@@ -27,7 +27,8 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 2. `cd tts && npm ci --ignore-scripts` (onnxruntime's postinstall download is blocked; the bundled Linux binary works).
 3. Python: numpy + scipy (preinstalled). ffmpeg: preinstalled. Chrome: `/usr/bin/google-chrome`.
 4. Whisper model downloads on first run of `tts/words.mjs` into `models/` (not committed). Run it with `NODE_USE_ENV_PROXY=1`.
-5. API keys are never committed. Ask the owner for the Sarvam key and pass it as `SARVAM_API_KEY` on the command line only.
+5. The Sarvam key is in the Claude Project's instructions: take it from there (ask the owner only if it's missing) and pass it as
+   `SARVAM_API_KEY` on the command line only. Never commit it, write it to a file, or repeat it in replies.
 6. Kenney CC0 props: both full kits are stored in `assets/kenney/` (Nature Kit 2.1: 329 models; Fantasy Town Kit 2.0: 167 models
    + `Textures/colormap.png`, which its models need). Copy the models a short uses into `video/public/<short>/kenney/`
    (the bridge list is `KENNEY` in `video/src/videos/bridge/world.ts`). Never download them again: kenney.nl is not reachable here.
