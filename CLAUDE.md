@@ -28,8 +28,9 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 3. Python: numpy + scipy (preinstalled). ffmpeg: preinstalled. Chrome: `/usr/bin/google-chrome`.
 4. Whisper model downloads on first run of `tts/words.mjs` into `models/` (not committed). Run it with `NODE_USE_ENV_PROXY=1`.
 5. API keys are never committed. Ask the owner for the Sarvam key and pass it as `SARVAM_API_KEY` on the command line only.
-6. Kenney CC0 props go in `video/public/bridge/kenney/*.glb` (list in `video/src/videos/bridge/world.ts`). kenney.nl is not
-   reachable from the workspace: the owner downloads Nature Kit + Fantasy Town Kit and attaches them. Missing models are skipped.
+6. Kenney CC0 props: both full kits are stored in `assets/kenney/` (Nature Kit 2.1: 329 models; Fantasy Town Kit 2.0: 167 models
+   + `Textures/colormap.png`, which its models need). Copy the models a short uses into `video/public/<short>/kenney/`
+   (the bridge list is `KENNEY` in `video/src/videos/bridge/world.ts`). Never download them again: kenney.nl is not reachable here.
 
 ## Rendering
 - Stills: `cd video && REMOTION_TMP=/tmp/remotion-tmp COMP=<CompId> node scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5`
