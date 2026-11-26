@@ -229,7 +229,11 @@ const rockCubes = (out: Stage, n: number) => {
   for (let i = 0; i < n; i++) { const [dx, lv, dz, ry] = spots[i]; cube(out, S.ROCK[0] + dx, S.ROCK_TOP + C2 + lv * S.CUBE, S.ROCK[2] + dz, ry); }
 };
 /** the four cubes dropped behind the wombat in shot 2 (land positions) */
-const dropAt = (i: number): V3 => [S.W_HOME[0] + S.W_RUMP_DX - 0.07 - i * 0.12, C2, S.W_HOME[2] + 0.05 * (hrand(i, 2) - 0.5)];
+// flicker fix: these cubes used to sit right in the wombat card's plane (z +-2.5 cm), so the flat card sliced through
+// them and the cut flickered as they fell and turned. They now land 14 cm behind the card (it hides them where the
+// body overlaps), and the pop bursts sit 18 cm in front of it instead of z-fighting with it.
+const BEHIND = -0.14, AHEAD = 0.18;
+const dropAt = (i: number): V3 => [S.W_HOME[0] + S.W_RUMP_DX - 0.06 - i * 0.095, C2, S.W_HOME[2] + BEHIND + 0.04 * (hrand(i, 2) - 0.5)];
 const dropped = (out: Stage, f: number, live: boolean) => {
   for (let i = 0; i < 4; i++) {
     const f0 = S.F.pops[i];
@@ -296,7 +300,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       } else {
         home({ head: "side", eyes: "lid", squat: squatPulse(f, F.pops) });
         dropped(out, f, true);
-        F.pops.forEach((p0, i) => { const [x, , z] = dropAt(i); pop(out, f, p0, [x + 0.04, S.W_RUMP_DY, z + 0.02], 0.2); });
+        F.pops.forEach((p0, i) => { const [x] = dropAt(i); pop(out, f, p0, [x + 0.04, S.W_RUMP_DY, S.W_HOME[2] + AHEAD], 0.2); });
       }
       break;
     }
@@ -388,8 +392,8 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       if (id === 13 && f >= F.lastPop) {
         const [rx, , rz] = w.rump, gy = S.TOP_W[1] - 0.02;
         const u = clamp01((f - F.lastPop) / 6);
-        cube(out, rx - 0.08, gy + C2 + (S.W_RUMP_DY - C2) * (1 - u * u), rz + 0.04, 0.3, popIn(f, F.lastPop));
-        pop(out, f, F.lastPop, [rx - 0.06, S.TOP_W[1] + S.W_RUMP_DY, rz + 0.04], 0.2);
+        cube(out, rx - 0.08, gy + C2 + (S.W_RUMP_DY - C2) * (1 - u * u), rz + BEHIND, 0.3, popIn(f, F.lastPop));
+        pop(out, f, F.lastPop, [rx - 0.06, S.TOP_W[1] + S.W_RUMP_DY, rz + AHEAD], 0.2);
       }
       break;
     }

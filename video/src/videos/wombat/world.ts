@@ -12,7 +12,7 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage, W_GEO } from "./cast";
 import * as S from "./story";
-import { FPS, SHOTS, camAt, FOREGROUND, ShotDef, V3, smooth } from "./story";
+import { FPS, SHOTS, camAt, FOREGROUND, ShotDef, V3, smooth, clamp01 } from "./story";
 
 // ---------------- assets ----------------
 const KENNEY = ["grass_large", "log_large"];
@@ -94,14 +94,14 @@ class Gut {
     geo.setAttribute("position", new THREE.BufferAttribute(this.pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
     geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
     this.inner = new THREE.Mesh(geo, lam("gutInner", () => ({ vertexColors: true, side: THREE.DoubleSide })));
-    this.inner.receiveShadow = true; this.inner.castShadow = true;
+    this.inner.receiveShadow = true; this.inner.castShadow = false; // a moving double-sided surface in its own shadow map = crawling acne
     this.inner.position.set(gx, Y, gz);
     this.g.add(this.inner);
     // outer wall + cut rim (static)
     const outer = new THREE.CylinderGeometry(R + TH, R + TH, 2 * L, 48, 1, true, Math.PI / 2, Math.PI);
     outer.rotateZ(Math.PI / 2);
     const om = new THREE.Mesh(outer, lam("gutOuter", () => ({ color: "#d9707a", side: THREE.DoubleSide })));
-    om.position.set(gx, Y, gz); om.castShadow = true; om.receiveShadow = true; this.g.add(om);
+    om.position.set(gx, Y, gz); om.castShadow = true; om.receiveShadow = false; this.g.add(om);
     const rimM = lam("gutRim", () => ({ color: "#f6b8ad" }));
     for (const sz of [-1, 1]) {
       const rim = new THREE.Mesh(new THREE.BoxGeometry(2 * L, 0.03, TH + 0.02), rimM);
@@ -124,7 +124,7 @@ class Gut {
     // the poop (superellipsoid morph target)
     const sg = new THREE.SphereGeometry(1, 48, 28);
     this.base = new Float32Array(sg.attributes.position.array as Float32Array);
-    this.poop = new THREE.Mesh(sg, poopMat()); this.poop.castShadow = true; this.poop.receiveShadow = true; this.g.add(this.poop);
+    this.poop = new THREE.Mesh(sg, poopMat()); this.poop.castShadow = true; this.poop.receiveShadow = false; this.g.add(this.poop);
     this.g.visible = false;
     root.add(this.g);
   }
@@ -134,8 +134,24 @@ class Gut {
     const stretch = smooth((f - S.F.stretch + 6) / 10) * (1 - smooth((f - S.F.stiffer - 18) / 14));
     const wave = (0.05 + 0.13 * stretch) * Math.sin(2 * Math.PI * (x / 3.2 - t * 0.55));
     let r = S.GUT_R + (1 - st) * wave * fall - 0.07 * st * fall;
-    if (f >= S.F.follow) { const px = S.poopX(f), d = (x - px) / 0.75; r -= (1 - 0.7 * st) * 0.3 * Math.exp(-d * d) * fall * smooth((f - S.F.squeeze + 40) / 30); }
+    const px = S.poopX(f);
+    if (f >= S.F.follow) { const d = (x - px) / 0.75; r -= (1 - 0.7 * st) * 0.3 * Math.exp(-d * d) * fall * smooth((f - S.F.squeeze + 40) / 30); }
+    // flicker fix: the wave and the squeeze used to push the wall through the poop, so the moving intersection line
+    // (and the ink drawn along it) crawled every frame. Keep the wall just outside the poop's bounding box: in the
+    // cross-section, a ray from the axis at angle phi leaves the box at s = min((h - yc)/sin(phi), h/|cos(phi)|).
+    const { h, sx, yc } = this.poopBox(f), half = h * sx, w = clamp01((half + 0.12 - Math.abs(x - px)) / 0.12);
+    if (w > 0) {
+      const sn = Math.max(1e-3, Math.sin(phi)), cs = Math.abs(Math.cos(phi));
+      const out = Math.min((h - yc) / sn, cs > 1e-3 ? h / cs : 1e9);
+      if ((-h - yc) / sn <= out) r = Math.max(r, w * (out + 0.04));
+    }
     return r;
+  }
+  /** poop half-size h, x stretch sx, centre height yc relative to the gut axis (the morph pose at frame f) */
+  private poopBox(f: number) {
+    const m = smooth((f - (S.F.squeeze - 30)) / (S.F.cubes - 6 - (S.F.squeeze - 30)));
+    const h = 0.4, sx = 1.55 - 0.55 * m;
+    return { m, h, sx, yc: -S.GUT_R + h + 0.03 };
   }
   update(id: number, f: number) {
     this.g.visible = id === 6;
@@ -151,8 +167,7 @@ class Gut {
     const geo = this.inner.geometry;
     geo.attributes.position.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
     // poop: sausage -> rounded cube
-    const m = smooth((f - (S.F.squeeze - 30)) / (S.F.cubes - 6 - (S.F.squeeze - 30)));
-    const n = 2 + 7 * m, sx = 1.55 - 0.55 * m, h = 0.4;
+    const { m, h, sx, yc } = this.poopBox(f), n = 2 + 7 * m;
     const out = this.poop.geometry.attributes.position.array as Float32Array, b = this.base;
     for (let i = 0; i < b.length; i += 3) {
       const x = b[i], y = b[i + 1], z = b[i + 2];
@@ -160,8 +175,7 @@ class Gut {
       out[i] = (x / s) * h * sx; out[i + 1] = (y / s) * h; out[i + 2] = (z / s) * h;
     }
     this.poop.geometry.attributes.position.needsUpdate = true; this.poop.geometry.computeVertexNormals();
-    const px = S.poopX(f), wob = (1 - m) * 0.03 * Math.sin(f * 0.5);
-    this.poop.position.set(S.GUT[0] + px, S.GUT_Y - S.GUT_R + h + 0.03 + wob, S.GUT[2]);
+    this.poop.position.set(S.GUT[0] + S.poopX(f), S.GUT_Y + yc, S.GUT[2]); // no per-frame wobble (it read as jitter)
     this.poop.rotation.set(0, 0.25 * m, 0);
   }
 }
@@ -176,6 +190,7 @@ export class World {
   private fog = new THREE.Fog("#bccbec", 25, 420);
   private sunDisc: THREE.Sprite; private sunHalo: THREE.Sprite;
   private sunCache = new Map<number, THREE.Vector3>();
+  private rrCache = new Map<number, number>();
   private cloudMaps: Record<"day" | "golden", THREE.Texture[]>;
   private clouds: THREE.Mesh[] = [];
   private fgs: { o: THREE.Object3D; a: number; b: number }[] = [];
@@ -259,9 +274,21 @@ export class World {
     const K = LOOK[s.light], sunDir = this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
-    let Rr = THREE.MathUtils.clamp(dist * 1.15 + 7, 12, 95);
-    if (s.light === "golden") Rr = Math.max(Rr, 30);
-    this.sun.position.copy(focus).addScaledVector(sunDir, 220); this.sun.target.position.copy(focus);
+    // Shadow map kept still between frames (flicker fix): one size per shot (a size that changed every frame with the
+    // camera distance rescaled the shadow texels every frame), and its centre snapped to the shadow-texel grid in
+    // light space (a centre that slid with a moving look point made every shadow edge and acne pattern shimmer).
+    let Rr = this.rrCache.get(id);
+    if (Rr === undefined) {
+      let sum = 0, n = 0;
+      for (let ff = s.a; ff < s.b; ff += 3) { const cc = camAt(id, ff); sum += Math.hypot(cc.look[0] - cc.pos[0], cc.look[1] - cc.pos[1], cc.look[2] - cc.pos[2]); n++; }
+      Rr = Math.ceil(THREE.MathUtils.clamp((sum / Math.max(1, n)) * 1.15 + 7, 12, 95));
+      if (s.light === "golden") Rr = Math.max(Rr, 30);
+      this.rrCache.set(id, Rr);
+    }
+    const lf = sunDir.clone().negate(), lr = lf.clone().cross(V(0, 1, 0)).normalize(), lu = lr.clone().cross(lf).normalize();
+    const texel = (2 * Rr) / this.sun.shadow.mapSize.x, snap = (v: number) => Math.round(v / texel) * texel;
+    const sfocus = lr.clone().multiplyScalar(snap(focus.dot(lr))).addScaledVector(lu, snap(focus.dot(lu))).addScaledVector(lf, focus.dot(lf));
+    this.sun.position.copy(sfocus).addScaledVector(sunDir, 220); this.sun.target.position.copy(sfocus);
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 480; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
@@ -316,7 +343,7 @@ export class World {
     let ki = 0, bi = 0;
     for (const so of st.solids) {
       const list = so.kind === "cube" ? this.cubes : this.balls, i = so.kind === "cube" ? ki++ : bi++;
-      while (list.length <= i) { const m = new THREE.Mesh(so.kind === "cube" ? cubeGeo() : ballGeo(), poopMat()); m.castShadow = true; m.receiveShadow = true; m.rotation.order = "YXZ"; this.root.add(m); list.push(m); }
+      while (list.length <= i) { const m = new THREE.Mesh(so.kind === "cube" ? cubeGeo() : ballGeo(), poopMat()); m.castShadow = true; m.receiveShadow = false; m.rotation.order = "YXZ"; this.root.add(m); list.push(m); }
       const m = list[i], sc = so.s ?? 1;
       m.visible = sc > 0.01; m.position.set(so.x, so.y, so.z); m.rotation.set(so.rx ?? 0, so.ry ?? 0, so.rz ?? 0); m.scale.setScalar(Math.max(0.01, sc));
     }
