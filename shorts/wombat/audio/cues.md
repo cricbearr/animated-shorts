@@ -1,0 +1,56 @@
+# This Animal Literally Poops CUBES - sound cues
+
+Length 67.733 s, 48 kHz stereo 24-bit. Integrated -15.0 LUFS, true peak -1.2 dBTP.
+
+-   0.10 s (f3): strain hum
+-   1.73 s (f52): cut whoosh 58
+-   3.61 s (f108): pickup: geometry
+-   4.53 s (f136): flash
+-   4.67 s (f140): padding feet
+-   6.87 s (f206): cut whoosh 212
+-   7.72 s (f232): pickup pop 1
+-   8.12 s (f244): pickup pop 2
+-   8.49 s (f255): pickup pop 3
+-   8.82 s (f265): pickup pop 4
+-   9.67 s (f290): cut whoosh 296
+-  10.00 s (f300): pickup: floating cube
+-  13.67 s (f410): cube lands
+-  14.23 s (f427): cut whoosh 433
+-  17.13 s (f514): timpani: how
+-  17.27 s (f518): cut whoosh 524
+-  18.87 s (f566): boing: butt
+-  19.10 s (f573): cut whoosh 579
+-  19.30 s (f579): factory whir
+-  21.83 s (f655): cut whoosh 661
+-  23.03 s (f691): weird swell
+-  24.07 s (f722): cut whoosh 728
+-  25.07 s (f752): scientist shock
+-  26.57 s (f797): gut rumble + gurgles
+-  26.67 s (f800): squelch in
+-  29.83 s (f895): cut whoosh 901
+-  31.12 s (f934): rubbery stretch
+-  33.07 s (f992): stiff boings
+-  33.53 s (f1006): cut whoosh 1012
+-  35.30 s (f1059): squeeze squelches
+-  38.39 s (f1152): pickup: cube formed
+-  41.47 s (f1244): cut whoosh 1250
+-  41.67 s (f1250): pencil scratching
+-  44.33 s (f1330): timpani: department
+-  45.27 s (f1358): cut whoosh 1364
+-  47.07 s (f1412): cut whoosh 1418
+-  48.73 s (f1462): pickup: log
+-  48.93 s (f1468): cut whoosh 1474
+-  49.27 s (f1478): territory pops
+-  49.93 s (f1498): cut whoosh 1504
+-  50.27 s (f1508): ball appears
+-  50.53 s (f1516): ball rolling away
+-  51.87 s (f1556): pickup: cube on the slope
+-  53.07 s (f1592): ding: stays put
+-  53.67 s (f1610): cut whoosh 1616
+-  56.08 s (f1682): music cuts out: dramatic pause
+-  56.48 s (f1694): riser into the hit
+-  57.93 s (f1738): BOOM: stackable
+-  57.93 s (f1738): music slams back
+-  62.87 s (f1886): factory pops
+-  64.57 s (f1937): cut whoosh 1943
+-  66.53 s (f1996): pickup: the last cube
