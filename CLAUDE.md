@@ -8,8 +8,10 @@ The full pipeline, look values and gotchas are in `skill/SKILL.md` (from github.
 Follow it, with the overrides below. Where SKILL.md and this file disagree, this file wins.
 
 ## The owner's ground rules
-- Faceless. Narration is Sarvam Bulbul v3, voice **aditya** (`tts/sarvam.py`), English only, one steady tone.
-- Claude writes the script, code, sound and renders. The owner reviews and approves.
+- Faceless. Narration is **ElevenLabs** (`tts/elevenlabs.py`, from the beer-flood short on; Sarvam is retired), voice
+  **Daniel - Steady Broadcaster** (`onwK4e9ZLuTAKqWW03F9`), speed 1.2, stability 0.6, English only, one steady tone.
+- Claude never renders (not even test stills): it hands the owner the draft and final render commands for his Mac.
+- Claude writes the script, code and sound. The owner renders on his Mac, reviews and approves.
 - Stories, characters and voice are always our own. `skill/references/` is style study only: never upload, copy or name that channel.
 - Facts must be real and sourced (sources at the top of each `SCRIPT.md`). Jokes are researched real facts.
 - Always send a low-res DRAFT first. Render the final only after the owner approves.
@@ -19,7 +21,9 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 - Paths: the Remotion project is `video/` (shorts in `video/src/videos/<name>/`, registered in `video/src/Root.tsx`).
   Per-short script, voice and sound live in `shorts/<name>/` (`SCRIPT.md`, `voice/voice.wav`, `voice/words.json`, `audio/`).
 - Final export: 1080x1920 by default (`--scale 1`). 2K (`--scale 1.3333`) only if the owner asks.
-- Voice: `tts/sarvam.py` → `voice.wav`; word timings: `node tts/words.mjs voice.wav words.json` (Whisper, word-level), then hand-check.
+- Voice: `tts/elevenlabs.py episode` → `voice/segs/` (WAV + per-segment word times from the API's alignment), then
+  `python3 voice/assemble.py` (pauses, `voice.wav`, `words.json`, `seg_starts.json`) and `python3 beats.py` (word beats →
+  `video/src/videos/<name>/beats.ts` + `audio/beats.json`). No Whisper pass needed; spot-check the beats.
 - Verification: verifier rounds use whatever model the session runs on; keep rounds to what the look actually needs (usage limits).
 
 ## Session setup (fresh cloud workspace each chat)
@@ -27,13 +31,16 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 2. `cd tts && npm ci --ignore-scripts` (onnxruntime's postinstall download is blocked; the bundled Linux binary works).
 3. Python: numpy + scipy (preinstalled). ffmpeg: preinstalled. Chrome: `/usr/bin/google-chrome`.
 4. Whisper model downloads on first run of `tts/words.mjs` into `models/` (not committed). Run it with `NODE_USE_ENV_PROXY=1`.
-5. The Sarvam key is in the Claude Project's instructions: take it from there (ask the owner only if it's missing) and pass it as
-   `SARVAM_API_KEY` on the command line only. Never commit it, write it to a file, or repeat it in replies.
+5. The ElevenLabs key is in the Claude Project's instructions: take it from there (ask the owner only if it's missing) and pass it as
+   `ELEVENLABS_API_KEY` on the command line only. Never commit it, write it to a file, or repeat it in replies.
+   api.elevenlabs.io must be on the workspace network allowlist (claude.ai Settings > Capabilities). Free tier: 10k chars/month.
 6. Kenney CC0 props: both full kits are stored in `assets/kenney/` (Nature Kit 2.1: 329 models; Fantasy Town Kit 2.0: 167 models
    + `Textures/colormap.png`, which its models need). Copy the models a short uses into `video/public/<short>/kenney/`
    (the bridge list is `KENNEY` in `video/src/videos/bridge/world.ts`). Never download them again: kenney.nl is not reachable here.
 
-## Rendering
+## Rendering (on the owner's Mac; these commands are for him)
+- Mac: always `--concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"`
+  (without them renders fail with "Target closed"). Draft: `--scale 0.5 --props '{"post":{"dpr":0.5}}'`.
 - Stills: `cd video && REMOTION_TMP=/tmp/remotion-tmp COMP=<CompId> node scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5`
   (software WebGL `swangle` by default; `GL=angle` on a machine with a GPU).
 - Cloud speed (2 cores, no GPU): ~14 s per half-scale still, ~4 s per frame at 1080p → a 67 s short is ~2+ hours at 1080p.

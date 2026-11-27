@@ -1,0 +1,56 @@
+# London's Beer Tsunami - sound cues
+
+Length 80.033 s, 48 kHz stereo 24-bit. Integrated -15.0 LUFS, true peak -1.2 dBTP.
+
+-   0.00 s (f0): the wave roars (hook)
+-   2.30 s (f69): screams
+-   2.40 s (f72): crest boom: BEER
+-   3.90 s (f117): cut whoosh 123
+-   4.10 s (f123): wave crashes
+-   5.59 s (f168): flash
+-   6.83 s (f205): tankard clink
+-   7.80 s (f234): cut whoosh 240
+-  10.67 s (f320): cut whoosh 326
+-  18.17 s (f545): cut whoosh 551
+-  21.80 s (f654): hoop scrape
+-  22.37 s (f671): hoop CLANG
+-  23.00 s (f690): cut whoosh 696
+-  27.10 s (f813): thought bubble
+-  28.20 s (f846): cut whoosh 852
+-  29.73 s (f892): shrug
+-  31.30 s (f939): cut whoosh 945
+-  31.67 s (f950): music cuts out: NOT fine
+-  31.87 s (f956): low hit: NOT
+-  31.97 s (f959): staves creak
+-  32.87 s (f986): cut whoosh 992
+-  35.33 s (f1060): BURST
+-  35.33 s (f1060): music slams back (minor)
+-  35.67 s (f1070): beer sloshing in the storehouse
+-  36.03 s (f1081): staves land
+-  36.30 s (f1089): cut whoosh 1095
+-  39.90 s (f1197): tap pops
+-  39.97 s (f1199): gush
+-  40.97 s (f1229): cut whoosh 1235
+-  41.17 s (f1235): barrels burst in a chain
+-  45.30 s (f1359): cut whoosh 1365
+-  45.73 s (f1372): the wall bursts
+-  45.73 s (f1372): the wave roars down New Street
+-  45.83 s (f1375): rubble
+-  47.70 s (f1431): cut whoosh 1437
+-  50.77 s (f1523): cut whoosh 1529
+-  51.43 s (f1543): house falls (destroyed)
+-  52.83 s (f1585): house falls (collapsed)
+-  54.00 s (f1620): cut whoosh 1626
+-  54.40 s (f1632): swept away: shouts
+-  58.20 s (f1746): cut whoosh 1752
+-  58.47 s (f1754): sombre pad
+-  62.67 s (f1880): office: room tone + clock
+-  63.67 s (f1910): comic again
+-  64.13 s (f1924): cut whoosh 1930
+-  66.20 s (f1986): stamp
+-  67.63 s (f2029): coins
+-  68.07 s (f2042): cut whoosh 2048
+-  70.27 s (f2108): cut whoosh 2114
+-  72.80 s (f2184): stamp: beer money
+-  76.93 s (f2308): cut whoosh 2314
+-  77.13 s (f2314): dizzy stars twinkle

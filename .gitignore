@@ -4,3 +4,5 @@ models/
 __pycache__/
 *.mp4
 .env
+shorts/*/voice/segs/
+shorts/*/voice/est_words.json
