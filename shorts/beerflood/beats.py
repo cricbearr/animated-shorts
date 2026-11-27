@@ -30,7 +30,7 @@ BEATS = [
     ("andThis", ["and"]), ("comedy", ["comedy"]),
     ("eight", ["eight", "8"]), ("died", ["died"]),
     ("but", ["but"]), ("twist", ["twist"]),
-    ("brewery2", ["brewery"]), ("tax", ["tax"]), ("refund", ["refund"]), ("lost", ["lost"]),
+    ("brewery2", ["brewery"]), ("tax", ["tax"]), ("refund", ["refund"]), ("lost", ["lost", "last"]),
     ("imagine", ["imagine"]), ("government", ["government"]), ("disaster", ["disaster"]), ("saying", ["saying"]),
     ("well2", ["well"]), ("sort", ["sort"]), ("money", ["money"]),
     ("london2", ["london"]), ("tsunami", ["tsunami"]), ("instead", ["instead"]), ("water", ["water"]), ("worst", ["worst"]),

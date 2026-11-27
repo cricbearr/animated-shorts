@@ -8,8 +8,11 @@ The full pipeline, look values and gotchas are in `skill/SKILL.md` (from github.
 Follow it, with the overrides below. Where SKILL.md and this file disagree, this file wins.
 
 ## The owner's ground rules
-- Faceless. Narration is **ElevenLabs** (`tts/elevenlabs.py`, from the beer-flood short on; Sarvam is retired), voice
-  **Daniel - Steady Broadcaster** (`onwK4e9ZLuTAKqWW03F9`), speed 1.2, stability 0.6, English only, one steady tone.
+- Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Mike** (library voice `zfc8CJQpe8Kqyl0vvCzo`):
+  dramatic, emotional storytelling, directed with v3 audio tags ([dramatic], [whispers], [shouting], [sad] ...) per line.
+  The account is on the free plan, which blocks library voices over the API: Claude writes the tagged lines, the owner
+  generates the take on elevenlabs.io and attaches it; Claude builds voice.wav and runs `tts/words.mjs` (Whisper) for
+  word times, then hand-checks (Whisper can skip stretches and whispered lines). English only.
 - Claude never renders (not even test stills): it hands the owner the draft and final render commands for his Mac.
 - Claude writes the script, code and sound. The owner renders on his Mac, reviews and approves.
 - Stories, characters and voice are always our own. `skill/references/` is style study only: never upload, copy or name that channel.
@@ -21,9 +24,9 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 - Paths: the Remotion project is `video/` (shorts in `video/src/videos/<name>/`, registered in `video/src/Root.tsx`).
   Per-short script, voice and sound live in `shorts/<name>/` (`SCRIPT.md`, `voice/voice.wav`, `voice/words.json`, `audio/`).
 - Final export: 1080x1920 by default (`--scale 1`). 2K (`--scale 1.3333`) only if the owner asks.
-- Voice: `tts/elevenlabs.py episode` → `voice/segs/` (WAV + per-segment word times from the API's alignment), then
-  `python3 voice/assemble.py` (pauses, `voice.wav`, `words.json`, `seg_starts.json`) and `python3 beats.py` (word beats →
-  `video/src/videos/<name>/beats.ts` + `audio/beats.json`). No Whisper pass needed; spot-check the beats.
+- Voice: owner's take → `voice/voice.wav` (0.3 s lead, 1.7 s tail) → `node tts/words.mjs` → `words.json` (hand-fix) →
+  `seg_starts.json` (first word of each line) → `python3 beats.py` (word beats → `video/src/videos/<name>/beats.ts` +
+  `audio/beats.json`). With a paid plan, `tts/elevenlabs.py episode` + `voice/assemble.py` do it via the API instead.
 - Verification: verifier rounds use whatever model the session runs on; keep rounds to what the look actually needs (usage limits).
 
 ## Session setup (fresh cloud workspace each chat)

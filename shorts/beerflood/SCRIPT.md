@@ -1,5 +1,6 @@
 # "London's Beer Tsunami" — owner's script v1 (2026-11-27), 3 fact fixes approved
-Format: ~70 s, aditya voice (pace 1.35), one steady tone. No captions. Our own characters and world (1814 St Giles, London).
+Format: ~85 s. Voice: ElevenLabs "Mike" (library voice zfc8CJQpe8Kqyl0vvCzo, dramatic storytime delivery), one take generated
+by the owner on elevenlabs.io from the tagged lines below; word times by Whisper (tts/words.mjs) + hand fixes (32-45 s re-run, the whispered "It was NOT fine" set by hand). No captions. Our own characters and world (1814 St Giles, London).
 Composition: BeerFloodShort (video/src/videos/beerflood/).
 
 Facts and sources:
@@ -39,6 +40,11 @@ The brewery eventually received a tax refund for the beer it lost.
 Imagine the government looking at this disaster and saying...
 "Well, at least we can sort out the beer money."
 London really got a tsunami, except instead of water, it was everyone's worst hangover.
+
+## Voice direction (ElevenLabs v3 audio tags)
+01 [dramatic] ... of [shouting] BEER! [pause] [serious] ... | 02 [sarcastic] / [serious] | 03 [curious] | 04 [dramatic] | 05 [tense] ... [gasps] slipped off
+06 [curious] | 07 [sarcastic] | 08 [laughs] | 09 [whispers] | 10 [dramatic] ... [shouting] EXPLODED! | 11 [excited] | 12 [dramatic] | 13 [panicked]
+14 [serious] | 15 [sad] | 16 [curious] | 17 [sarcastic] | 18 [amused] | 19 [smug] | 20 [dramatic] ... [laughs]
 
 ## Shot notes (no on-screen text; the street is "New Street", the brewery's storehouse backs onto it)
 1. Hook: low angle up New Street, a 4.6 m foaming brown wave towering over the townsfolk (shock), kick on "BEER";
