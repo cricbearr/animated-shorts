@@ -84,4 +84,4 @@ skill/                 RETENTION.md (mandatory rules), SKILL.md, SCRIPT_example.
 - "What If Cows Are Actually Government Spies?!" (`shorts/cows`) — 519
 - "This Animal Literally Poops CUBES 💀" (`shorts/wombat`) — 1,300
 - "LONDON'S BEER TSUNAMI 💀" (`shorts/beerflood`) — 94
-- "This Shrimp's Snap Is As Hot As the Sun 🦐☀️" (pistol shrimp, not in repo) — 13
+- "This Shrimp's Snap Is As Hot As the Sun 🦐☀️" (`shorts/pistolshrimp`) — 13
