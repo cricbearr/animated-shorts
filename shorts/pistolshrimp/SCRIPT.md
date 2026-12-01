@@ -1,4 +1,4 @@
-# "This Shrimp Snaps as Hot as the Sun" — script v2 (2026-12-01)
+# "This Shrimp Snaps as Hot as the Sun" — script v3 (2026-12-01)
 Format: ~60 s, ElevenLabs voice Mike (zfc8CJQpe8Kqyl0vvCzo), dramatic storytelling with v3 tags. No captions. Our own characters and world.
 Composition: PistolShrimpShort (video/src/videos/pistolshrimp/).
 
@@ -17,7 +17,6 @@ Owner note v2: open cold on the kill (shrimp snaps, fish drops, nothing visible)
 No bite. No touch. Nothing you could even see.
 [dramatic] So what just killed it? [pause] A bubble... about as hot as the surface of the sun.
 Meet the pistol shrimp. Smaller than your thumb, with one normal claw... and one ridiculous, giant claw. Almost half its whole body.
-[sarcastic] Basically a tiny guy who skipped leg day and only ever trained one arm.
 For years, scientists thought the claw just slammed shut, and the noise did the damage.
 Then they filmed it at forty thousand frames a second. [pause] And it wasn't the claw at all.
 [dramatic] When the claw snaps, it fires a jet of water so fast... it rips a bubble open in the water.
@@ -37,7 +36,6 @@ And they live in huge colonies. In World War Two, their crackling was so loud it
 3. Slow push on the shrimp, claw still raised, fish floating past, nothing visible.
 4. Hard cut: freeze, rewind wobble; reveal a glowing white-hot bubble at the claw, sun disc beside it. White flash.
 5. Side MS of the shrimp: thumb for scale, normal claw vs giant claw (pop-in emphasis).
-6. Gag: shrimp flexing the giant claw like a gym arm, skinny other claw dangling.
 7. Two cartoon scientists at a tank, nodding "claw slams" (clack).
 8. High-speed camera on a tripod by the tank; slow-mo replay: claws close, no contact.
 9. Macro slow-mo: water jet streak shoots out, a bubble balloons open.
