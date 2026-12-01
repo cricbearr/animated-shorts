@@ -1,0 +1,46 @@
+# This Shrimp Snaps as Hot as the Sun - sound cues
+
+Length 80.900 s, 48 kHz stereo 24-bit. Integrated -15.1 LUFS, true peak -1.2 dBTP.
+
+-   0.00 s (f0): underwater bed (low rumble, bubbles, faint reef crackle)
+-   0.10 s (f3): fish swims in
+-   2.17 s (f65): music stops dead on the snap
+-   2.17 s (f65): the snap (small, muffled)
+-   2.33 s (f70): bloop: fish goes belly-up
+-   5.47 s (f164): ticks
+-   9.40 s (f282): timpani: killed
+-  10.73 s (f322): bubble sizzle
+-  14.22 s (f426): flash
+-  15.50 s (f465): thumb slides in
+-  17.50 s (f525): tiny claw clicks
+-  19.77 s (f593): tuba bwomp: giant claw
+-  25.13 s (f754): clack: slammed shut
+-  28.13 s (f844): rec beep
+-  28.70 s (f861): high-speed camera whir
+-  31.15 s (f934): record scratch: it wasn't the claw
+-  33.30 s (f999): slow-mo claw groan
+-  34.20 s (f1026): jet rush
+-  36.50 s (f1095): bubble swell
+-  38.57 s (f1157): wobble
+-  39.90 s (f1197): silence before the bang
+-  39.90 s (f1197): suck-in to the bang
+-  41.17 s (f1235): BANG
+-  42.07 s (f1262): shockwave whoosh
+-  43.43 s (f1303): second boom: loudest
+-  47.23 s (f1417): heat whine
+-  50.00 s (f1500): space: deep sun rumble
+-  50.00 s (f1500): sun boom
+-  52.87 s (f1586): faint tinks
+-  56.70 s (f1701): stern timpani: seriously
+-  58.57 s (f1757): sparkles: shrimpoluminescence
+-  60.40 s (f1812): replay snap
+-  61.37 s (f1841): bonk: the fish
+-  62.80 s (f1884): gap pop
+-  64.37 s (f1931): colony crackle bed (grows on crackling / loud)
+-  66.60 s (f1998): sonar ping
+-  69.80 s (f2094): pings garbled
+-  70.43 s (f2113): submarine hum
+-  74.28 s (f2229): sun-gun zap
+-  75.67 s (f2270): sub glides by
+-  78.07 s (f2342): fft: failed finger snap
+-  78.67 s (f2360): tuba womp womp
