@@ -176,7 +176,8 @@ export class World {
       a.mesh.visible = true;
       a.mesh.position.set(p.x, p.y, p.z);
       a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
-      a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
+      const fy = Math.cos(p.flip ?? 0), fyc = Math.abs(fy) < 0.06 ? Math.sign(fy || 1) * 0.06 : fy; // belly-up flip about the long axis
+      a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2 * fyc, sc2);
       a.mesh.castShadow = L.actorShadow;
       used.push(a);
     }

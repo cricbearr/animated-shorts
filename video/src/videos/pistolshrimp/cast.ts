@@ -54,13 +54,13 @@ export class Pool {
 // ---------------- card geometries (origin = soles / centre, see story.ts) ----------------
 const blank = (() => { const c = document.createElement("canvas"); c.width = c.height = 2; return new THREE.CanvasTexture(c); })();
 export const SU = 0.00216; // people: 1000 design units = 2.16 m
-export const SUT = 0.0008; // thumb: 1000 units = 0.8 m
+export const SUT = 0.001; // thumb: 1000 units = 1 m (a giant cartoon thumb)
 export const SUB_S = S.SUB_LEN / SUB_DW;
 const plane = (w: number, h: number, dy: number) => { const g = new THREE.PlaneGeometry(w, h); g.translate(0, dy, 0); return g; };
 export type GeoKey = "body" | "shrimp" | "fish" | "thumb" | "sub";
 export const GEOS: Record<GeoKey, THREE.BufferGeometry> = {
   body: plane(600 * SU, 1000 * SU, (975 - 500) * SU),
-  shrimp: plane(S_DW * S.SUS, S_DH * S.SUS, (S_DSOLE - S_DH / 2) * S.SUS),
+  shrimp: (() => { const g = plane(S_DW * S.SUS, S_DH * S.SUS, (S_DSOLE - S_DH / 2) * S.SUS); g.translate((S_DW / 2 - 500) * S.SUS, 0, 0); return g; })(),
   fish: plane(F_DW * S.SUF, F_DH * S.SUF, 0),
   thumb: plane(600 * SUT, 1000 * SUT, (980 - 500) * SUT),
   sub: plane(SUB_DW * SUB_S, SUB_DH * SUB_S, (300 - SUB_DH / 2) * SUB_S),
@@ -107,7 +107,7 @@ export class Fx {
 // ---------------- placements ----------------
 export type Place = {
   key: string; draw: (p: Pen) => void; x: number; y: number; z: number; geo: GeoKey;
-  scale?: number; mirror?: boolean; yaw?: number; roll?: number; size: [number, number, number];
+  scale?: number; mirror?: boolean; yaw?: number; roll?: number; flip?: number; size: [number, number, number];
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; face?: boolean; rot?: number; soft?: boolean; alpha?: number };
 export type Glow = { x: number; y: number; z: number; size: number; col: [number, number, number] };
@@ -119,7 +119,7 @@ const q = (v: number, n = 120) => Math.round(v * n) / n;
 const tmp = new THREE.Vector3();
 const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
 const tierP = (d: number): [number, number, number] => d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
-const tierS = (d: number): [number, number, number] => d < 0.55 ? [3200, 1920, 3.2] : d < 0.9 ? [2000, 1200, 2.0] : d < 1.8 ? [1400, 840, 1.4] : d < 4 ? [800, 480, 0.8] : [400, 240, 0.4];
+const tierS = (d: number): [number, number, number] => d < 0.55 ? [3840, 1920, 3.2] : d < 0.9 ? [2400, 1200, 2.0] : d < 1.8 ? [1680, 840, 1.4] : d < 4 ? [960, 480, 0.8] : [480, 240, 0.4];
 const tierF = (d: number): [number, number, number] => d < 1.0 ? [1400, 880, 2.0] : d < 2.2 ? [980, 616, 1.4] : d < 5 ? [560, 352, 0.8] : [280, 176, 0.4];
 
 let SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
@@ -168,11 +168,11 @@ const shotYaw = (id: number, x: number, z: number) => {
 };
 /** a side-view animal card at `at`, facing world direction `face` (x, z); returns the mirror sign */
 const animal = (id: number, cam: CamInfo, out: Stage, geo: GeoKey, at: V3, face: [number, number], key: string, draw: (p: Pen, light: number) => void,
-  tier: (d: number) => [number, number, number], scale = 1, roll = 0) => {
+  tier: (d: number) => [number, number, number], scale = 1, flip = 0) => {
   const yaw = shotYaw(id, at[0], at[2]), lx = Math.cos(yaw), lz = -Math.sin(yaw), mirror = face[0] * lx + face[1] * lz < 0;
   const d = cam.pos.distanceTo(tmp.set(at[0], at[1] + 0.1 * scale, at[2])) / scale;
   const [w, h, k] = tier(d), light = light2D(cam, mirror);
-  out.places.push({ key: `${key}|L${q(light, 4)}`, geo, x: at[0], y: at[1], z: at[2], yaw, mirror, roll, scale, draw: (p) => draw(p, light), size: [w, h, k] });
+  out.places.push({ key: `${key}|L${q(light, 4)}`, geo, x: at[0], y: at[1], z: at[2], yaw, mirror, flip, scale, draw: (p) => draw(p, light), size: [w, h, k] });
   return { sx: mirror ? -1 : 1, lx, lz };
 };
 const shrimpCard = (id: number, cam: CamInfo, out: Stage, at: V3, o: SOpts, scale = 1, face: [number, number] = [1, 0], shadow = true) => {
@@ -180,12 +180,12 @@ const shrimpCard = (id: number, cam: CamInfo, out: Stage, at: V3, o: SOpts, scal
   if (shadow) blob(out, at[0] + 0.02 * scale, at[1], at[2], 0.5 * scale, 0.16 * scale);
   return r;
 };
-const fishCard = (id: number, cam: CamInfo, out: Stage, at: V3, o: FOpts, face: [number, number], roll = 0, scale = 1) =>
-  animal(id, cam, out, "fish", at, face, `FI|${fkey(o)}`, (p, light) => fish(p, { ...o, light }), tierF, scale, roll);
+const fishCard = (id: number, cam: CamInfo, out: Stage, at: V3, o: FOpts, face: [number, number], flip = 0, scale = 1) =>
+  animal(id, cam, out, "fish", at, face, `FI|${fkey(o)}`, (p, light) => fish(p, { ...o, light }), tierF, scale, flip);
 
 /** world position of the big-claw tip for a shrimp card placed at `at` with mirror sign sx (card axis lx, lz) */
 const clawTip = (at: V3, flex: number, sx: number, lx: number, lz: number, scale = 1): V3 => {
-  const [tx, ty] = tipAt(flex), dx = (tx - S_DW / 2) * S.SUS * scale * sx;
+  const [tx, ty] = tipAt(flex), dx = (tx - 500) * S.SUS * scale * sx;
   return [at[0] + dx * lx, at[1] + (S_DSOLE - ty) * S.SUS * scale, at[2] + dx * lz];
 };
 
@@ -241,8 +241,8 @@ const colony = (id: number, cam: CamInfo, out: Stage, f: number, rate: number) =
   COLONY.forEach((m, i) => {
     const per = Math.max(8, Math.round(m.per / rate)), ph = (f + m.off) % per;
     const open = ph > per - 5 ? 1 : 0;
-    const r = shrimpCard(id, cam, out, [m.x, 0, m.z], { open, eyes: "lid" }, 1.4, [m.mirror ? -1 : 1, 0], false);
-    if (ph < 6) burst(out, ph, 0, clawTip([m.x, 0, m.z], 0, r.sx, r.lx, r.lz, 1.4), 0.55, "#fffbe0", 6);
+    const r = shrimpCard(id, cam, out, [m.x, 0, m.z], { open, eyes: "lid" }, 2.0, [m.mirror ? -1 : 1, 0], false);
+    if (ph < 6) burst(out, ph, 0, clawTip([m.x, 0, m.z], 0, r.sx, r.lx, r.lz, 2.0), 0.75, "#fffbe0", 6);
   });
 };
 
@@ -280,7 +280,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       if (f >= K.cut4b && f < K.cut4c + 4) {
         const u = easeOut((f - K.thumbIn) / 12) * (1 - smooth((f - K.thumbOut) / 8));
         const at: V3 = [0.62 + 1.2 * (1 - u), 0, 0.06];
-        out.places.push({ key: `TH|${q(light2D(cam, false), 4)}`, geo: "thumb", x: at[0], y: 0, z: at[2], yaw: shotYaw(id, 0.62, 0.06), draw: (p) => thumbHand(p, light2D(cam, false)), size: [900, 1500, 1.5] });
+        out.places.push({ key: `TH|${q(light2D(cam, false), 4)}`, geo: "thumb", x: at[0], y: 0, z: at[2], yaw: shotYaw(id, 0.62, 0.06), draw: (p) => thumbHand(p, light2D(cam, false)), size: [1020, 1700, 1.7] });
         blob(out, at[0], 0, at[2], 0.45, 0.18);
       }
       ambient(id, cam, out, t);
@@ -415,7 +415,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       } else if (f < K.cut16c) {
         out.places.push(person(cam, 13, YOU, "you", Y, { mode: "stand", expr: "nervous", look: 0, blink: 0, wave: 0 }));
         const k = smooth((f - K.cut16b - 3) / 10), kq = q(k, 12);
-        out.fx.push({ key: `snapHand|${kq}`, cw: 800, ch: 800, draw: (p) => snapHand(p, kq, -2.1), x: Y[0] + 0.22, y: 1.62, z: Y[2] + 0.62, w: 0.3, h: 0.3, face: true });
+        out.fx.push({ key: `snapHand|${kq}`, cw: 800, ch: 800, draw: (p) => snapHand(p, kq, -2.1), x: Y[0] + 0.3, y: 1.55, z: Y[2] + 0.5, w: 0.22, h: 0.22, face: true });
       } else {
         out.places.push(person(cam, 13, YOU, "you", Y, { mode: "stand", expr: "nervous", look: -1, blink: lidAt(t, 13), headTilt: -4 }));
       }

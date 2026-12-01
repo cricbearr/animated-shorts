@@ -24,7 +24,7 @@ const part = (p: Pen, pts: P2[], col: string, light: number, R: number, ow: numb
   p.inkRing(pts, ow, thickAngle(light));
 };
 // ---------------- the pistol shrimp ----------------
-export const S_DW = 1000, S_DH = 600, S_DSOLE = 560;
+export const S_DW = 1200, S_DH = 600, S_DSOLE = 560; // body centre stays at x = 500 (the claw reaches past 1000)
 const BODY = "#f2784a", BAND = "#fff0dc", BELLY = "#ffb08a", CLAW = "#f06a3c", CLAW_TIP = "#ffd9b8";
 export type SEyes = "open" | "lid" | "squint" | "shut" | "smug" | "wide" | "up" | "side";
 export type SOpts = {
@@ -33,7 +33,10 @@ export type SOpts = {
 };
 /** claw shoulder (where the big claw's arm leaves the body) and the closed tip, design units */
 export const SHOULDER: P2 = [745, 420];
-export const TIP: P2 = [975, 300];
+/** the claw is drawn at 1.55x about the shoulder (a real snapper claw is up to half the body) */
+export const CS = 1.55;
+const cs = (pts: P2[]): P2[] => pts.map(([x, y]) => [SHOULDER[0] + (x - SHOULDER[0]) * CS, SHOULDER[1] + (y - SHOULDER[1]) * CS]);
+export const TIP: P2 = cs([[975, 300]])[0];
 export const FLEX_A = -38; // degrees the whole claw lifts at flex 1
 export const tipAt = (flex: number): P2 => rotP([TIP], rad(FLEX_A * flex), SHOULDER[0], SHOULDER[1])[0];
 
@@ -55,7 +58,7 @@ const shrimpEye = (p: Pen, x: number, y: number, r: number, o: SOpts, back: bool
   p.ell(x, y, R, R * 1.08, null, 7 * k);
 };
 
-/** side view facing screen-right on a 1000 x 600 canvas, soles at y = 560 */
+/** side view facing screen-right on a 1200 x 600 canvas (body centre x = 500), soles at y = 560 */
 export const shrimp = (p: Pen, o: SOpts) => {
   const light = o.light ?? rad(-120), ow = 9, body = o.tint ?? BODY, open = o.open ?? 0, flex = o.flex ?? 0, wig = o.wig ?? 0;
   const ph = (o.phase ?? 0) * Math.PI * 2, walk = o.walk ?? 0;
@@ -118,25 +121,23 @@ export const shrimp = (p: Pen, o: SOpts) => {
   else if (m === "o") p.ell(758, 394, 10, 12, "#4a1e28", 5);
   // the giant snapper claw (in front of everything), lifted about the shoulder by `flex`
   p.rot = flex ? [rad(FLEX_A * flex), SHOULDER[0], SHOULDER[1]] : null;
-  const arm: P2[] = [[SHOULDER[0] - 12, SHOULDER[1] + 18], [SHOULDER[0] + 14, SHOULDER[1] - 30], [812, 336], [834, 362], [790, 410], [SHOULDER[0] + 26, SHOULDER[1] + 26]];
-  part(p, arm, body, light, 60, ow);
+  const arm: P2[] = cs([[SHOULDER[0] - 12, SHOULDER[1] + 18], [SHOULDER[0] + 14, SHOULDER[1] - 30], [812, 336], [834, 362], [790, 410], [SHOULDER[0] + 26, SHOULDER[1] + 26]]);
+  part(p, arm, body, light, 90, ow);
   // palm (propodus): big bulbous oval
-  const palm = ell(866, 318, 84, 54, -6);
-  part(p, palm, CLAW, light, 80, ow + 1);
-  p.clip(palm, () => { p.ell(850, 350, 70, 18, mul(CLAW, [1.08, 1.1, 1.12]), 0); p.ell(830, 296, 22, 10, "rgba(255,255,255,0.35)", 0, 0, 360, -10); });
-  p.inkRing(palm, ow + 1, thickAngle(light));
+  const palm = cs(ell(866, 318, 84, 54, -6));
+  part(p, palm, CLAW, light, 125, ow + 2);
+  p.clip(palm, () => { p.poly(cs(ell(850, 350, 70, 18)), mul(CLAW, [1.08, 1.1, 1.12]), 0); p.poly(cs(ell(830, 296, 22, 10, -10)), "rgba(255,255,255,0.35)", 0); });
+  p.inkRing(palm, ow + 2, thickAngle(light));
   // fixed finger
-  const fixed: P2[] = [[922, 300], [978, 304], [984, 316], [960, 334], [918, 340]];
-  p.poly(fixed, CLAW_TIP, 7);
+  p.poly(cs([[922, 300], [978, 304], [984, 316], [960, 334], [918, 340]]), CLAW_TIP, 8);
   // dactyl (movable finger), hinged at the palm's upper front; open rotates it up
-  const hinge: P2 = [904, 280], A = rad(-62 * open);
-  const dac = rotP([[896, 268], [944, 270], [980, 290], [972, 302], [930, 298], [898, 296]], A, hinge[0], hinge[1]);
-  p.poly(dac, CLAW_TIP, 7);
-  p.dot(...hinge, 7);
+  const hinge: P2 = cs([[904, 280]])[0], A = rad(-62 * open);
+  const dac = rotP(cs([[896, 268], [944, 270], [980, 290], [972, 302], [930, 298], [898, 296]]), A, hinge[0], hinge[1]);
+  p.poly(dac, CLAW_TIP, 8);
+  p.dot(...hinge, 9);
   // the plunger tooth and its socket (the real mechanism, read in close-ups)
-  const tooth = rotP([[930, 298], [944, 312], [952, 298]], A, hinge[0], hinge[1]);
-  p.poly(tooth, CLAW_TIP, 5);
-  p.ell(946, 318, 8, 5, mul(CLAW, [0.5, 0.4, 0.4]), 0);
+  p.poly(rotP(cs([[930, 298], [944, 312], [952, 298]]), A, hinge[0], hinge[1]), CLAW_TIP, 6);
+  p.poly(cs(ell(946, 318, 8, 5)), mul(CLAW, [0.5, 0.4, 0.4]), 0);
   p.rot = null;
 };
 
@@ -181,7 +182,7 @@ export const fish = (p: Pen, o: FOpts) => {
 };
 
 // ---------------- hands ----------------
-const SKINH = "#f2c29a";
+const SKINH = "#f7b98c";
 /** a giant fist with the thumb up, on a 600 x 1000 canvas, resting at y = 980 */
 export const thumbHand = (p: Pen, light: number) => {
   const ow = 12;

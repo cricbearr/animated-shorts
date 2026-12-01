@@ -41,8 +41,8 @@ const rockTex = (key: string, base: string) => ctex("rock" + key, 512, 512, (g, 
   g.globalAlpha = 1;
 });
 const brainTex = () => ctex("brainCoral", 512, 512, (g, r) => {
-  g.fillStyle = "#e9c25a"; g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = "rgba(150,100,30,0.6)"; g.lineWidth = 7; g.lineCap = "round";
+  g.fillStyle = "#c98f7a"; g.fillRect(0, 0, 512, 512);
+  g.strokeStyle = "rgba(110,60,50,0.55)"; g.lineWidth = 7; g.lineCap = "round";
   for (let k = 0; k < 26; k++) {
     let x = r() * 512, y = r() * 512, a = r() * 6.28; g.beginPath(); g.moveTo(x, y);
     for (let i = 0; i < 26; i++) { a += (r() - 0.5) * 1.6; x += 12 * Math.cos(a); y += 12 * Math.sin(a); g.lineTo(x, y); }
@@ -241,7 +241,7 @@ export const buildAll = (root: THREE.Object3D): Moving => {
   rock(b, rockM[0], 1.25, -0.75, 0.28, 0.7, 23);
   coral(b, coralM[0], 1.15, -1.25, 1.1, 5); coral(b, coralM[1], -1.1, -0.9, 0.9, 9); coral(b, coralM[2], 2.6, -2.4, 1.3, 15);
   coral(b, coralM[0], -2.2, -2.6, 1.4, 21); coral(b, coralM[1], 3.8, 0.8, 1.0, 25); coral(b, coralM[2], -0.2, -2.0, 1.0, 27);
-  brain(b, brainM, 0.55, -1.0, 0.32); brain(b, brainM, -1.9, -0.3, 0.42); brain(b, brainM, 2.2, -0.9, 0.36);
+  brain(b, brainM, 2.5, -2.7, 0.3); brain(b, brainM, -2.3, -1.6, 0.34); brain(b, brainM, 3.1, -1.2, 0.28);
   tubes(b, tubeM, tubeIn, -0.55, -1.35, 1.0, 31); tubes(b, tubeM, tubeIn, 1.7, -2.9, 1.3, 33); tubes(b, tubeM, tubeIn, -3.2, -1.2, 1.2, 35);
   const wr = rng(41);
   for (let i = 0; i < 16; i++) {

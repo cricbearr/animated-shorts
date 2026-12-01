@@ -19,11 +19,11 @@ export const easeIn = (u: number) => clamp01(u) ** 3;
 export const SH: V3 = [0, 0, 0];
 export const BURROW: V3 = [-0.32, 0, -0.12];
 export const ROCK: V3 = [-0.75, 0, -0.55];
-/** shrimp card: 1000 x 600 design canvas, soles at y = 560, body centre x = 500; 1000 units = 0.5 m (cartoon scale) */
+/** shrimp card: 1200 x 600 design canvas, soles at y = 560, body centre x = 500; 1000 units = 0.5 m (cartoon scale) */
 export const SUS = 0.0005;
-export const S_W = 1000, S_H = 600, S_SOLE = 560;
-/** big-claw tip when closed, in design units (shrimptoon.ts draws it there) */
-export const CLAW_DX = (975 - 500) * SUS, CLAW_DY = (S_SOLE - 300) * SUS;
+export const S_W = 1200, S_H = 600, S_SOLE = 560;
+/** big-claw tip when closed, in design units (shrimptoon.ts TIP: (975, 300) scaled 1.55x about the shoulder (745, 420)) */
+export const CLAW_DX = (745 + 1.55 * 230 - 500) * SUS, CLAW_DY = (S_SOLE - (420 - 1.55 * 120)) * SUS;
 export const CT: V3 = [SH[0] + CLAW_DX, CLAW_DY, SH[2] + 0.01];
 /** where the cavitation bubble forms: in the jet just ahead of the claw */
 export const BUB: V3 = [CT[0] + 0.07, CT[1] + 0.005, CT[2] + 0.02];
@@ -176,23 +176,23 @@ const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({
 const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
 
 const S1a = (f: number) => dolly([-0.55, 0.22, 1.5], [0.45, 0.17, -0.05], pushK(f, 0, 0.0012), { fov: 44, roll: 0.02 });
-const S1b = (f: number) => dolly([0.22, 0.2, 1.4], [0.08, 0.14, 0], push2(f, K.cut1b, 0.002, K.snap0, 0.008, 20), { fov: 40, roll: -0.02 });
+const S1b = (f: number) => dolly([0.08, 0.2, 1.6], [0.05, 0.14, 0], push2(f, K.cut1b, 0.002, K.snap0, 0.008, 20), { fov: 40, roll: -0.02 });
 const S1c = (f: number) => dolly([1.0, 0.27, 1.05], [0.8, 0.17, 0], push2(f, K.cut1c, 0.0025, F.dead, 0.007), { fov: 40, roll: 0.035 });
 const S2a = (f: number) => dolly([0.3, 0.34, 3.0], [0.28, 0.15, 0], push2(f, 165, 0.0008, F.noTouch, 0.004), { fov: 40 });
-const S3a = (f: number) => dolly([0.26, 0.21, 1.25], [0.05, 0.15, 0], push2(f, 262, 0.0022, F.killed, 0.007), { fov: 40, roll: 0.03 });
-const S3b = (f: number) => dolly([BUB[0] - 0.05, BUB[1] + 0.035, BUB[2] + 0.62], [BUB[0] - 0.03, BUB[1] + 0.01, BUB[2]], push2(f, K.cut3b, 0.0025, F.sun0, 0.008), { fov: 40, roll: -0.03 });
-const S4a = (f: number) => dolly([0.04, 0.2, 1.7], [0.02, 0.14, 0], pushK(f, 432, 0.0018), { fov: 40 });
+const S3a = (f: number) => dolly([0.16, 0.21, 1.3], [0.12, 0.15, 0], push2(f, 262, 0.0022, F.killed, 0.007), { fov: 40, roll: 0.03 });
+const S3b = (f: number) => dolly([BUB[0] - 0.06, BUB[1] + 0.035, BUB[2] + 0.62], [BUB[0] - 0.045, BUB[1] + 0.01, BUB[2]], push2(f, K.cut3b, 0.0025, F.sun0, 0.008), { fov: 40, roll: -0.03 });
+const S4a = (f: number) => dolly([0.06, 0.2, 1.8], [0.05, 0.14, 0], pushK(f, 432, 0.0018), { fov: 40 });
 const S4b = (f: number) => dolly([0.3, 0.42, 3.1], [0.26, 0.36, 0], pushK(f, K.cut4b, 0.0012), { fov: 40 });
 const S4c = (f: number) => dolly([0.18, 0.1, 0.78], [0.16, 0.07, 0], pushK(f, K.cut4c, 0.0025), { fov: 40, roll: 0.03 });
 const S4c2 = (f: number) => dolly([0.2, 0.16, 0.8], [0.19, 0.13, 0], pushK(f, F.ridiculous, 0.003), { fov: 40, roll: -0.03 });
-const S4d = (f: number) => dolly([0.3, 0.05, 0.95], [0.08, 0.2, 0], push2(f, K.cut4d, 0.002, F.claw2, 0.007), { fov: 48, roll: 0.06 });
-const S4e = (f: number) => dolly([0.02, 0.2, 1.75], [0.0, 0.14, 0], pushK(f, F.half, 0.0012), { fov: 40 });
+const S4d = (f: number) => dolly([0.38, 0.05, 1.05], [0.15, 0.22, 0], push2(f, K.cut4d, 0.002, F.claw2, 0.007), { fov: 48, roll: 0.06 });
+const S4e = (f: number) => dolly([0.07, 0.2, 1.85], [0.05, 0.14, 0], pushK(f, F.half, 0.0012), { fov: 40 });
 const S5a = (f: number) => dolly(at(LAB, 0.15, 1.55, 4.4), at(LAB, 0, 1.15, 0.3), pushK(f, 687, 0.0012), { fov: 40 });
 const S5b = (f: number) => dolly(at(LAB, -0.05, 1.45, 3.75), at(LAB, 0, 1.25, 0.4), push2(f, K.cut5b, 0.0008, F.damage, 0.003), { fov: 40, roll: 0.03 });
 const S6a = (f: number) => dolly(at(LAB, 1.25, 1.45, 3.3), at(LAB, 0.05, 1.1, 0.6), push2(f, 828, 0.0012, F.forty, 0.004), { fov: 40, roll: -0.02 });
 const S6b = (f: number) => dolly(at(LAB, 0.02, 1.6, 2.6), at(LAB, 0.02, 1.45, 0.5), push2(f, K.cut6b, 0.0012, F.atAll, 0.006), { fov: 40 });
-const S7a = (f: number) => dolly([CT[0] + 0.02, CT[1] + 0.03, CT[2] + 0.6], [CT[0] + 0.03, CT[1], CT[2]], pushK(f, 981, 0.0015), { fov: 40, roll: 0.02 });
-const S7b = (f: number) => dolly([BUB[0] - 0.02, BUB[1] + 0.02, BUB[2] + 0.42], [BUB[0] - 0.02, BUB[1], BUB[2]], push2(f, K.wob, 0.002, K.col0, 0.006), { fov: 40, roll: -0.025 });
+const S7a = (f: number) => dolly([CT[0] - 0.04, CT[1] + 0.03, CT[2] + 0.62], [CT[0] - 0.03, CT[1], CT[2]], pushK(f, 981, 0.0015), { fov: 40, roll: 0.02 });
+const S7b = (f: number) => dolly([BUB[0] - 0.045, BUB[1] + 0.02, BUB[2] + 0.48], [BUB[0] - 0.035, BUB[1], BUB[2]], push2(f, K.wob, 0.002, K.col0, 0.006), { fov: 40, roll: -0.025 });
 const S8a = (f: number) => dolly([BUB[0] - 0.02, BUB[1] + 0.02, BUB[2] + 0.5], [BUB[0], BUB[1], BUB[2]], pushK(f, 1235, 0.004), { fov: 40 });
 const S8b = (f: number) => dolly([0.7, 0.85, 4.6], [0.45, 0.35, 0], pushK(f, K.cut8b, 0.0012), { fov: 46 });
 const S8c = (f: number) => dolly([0.6, 2.4, 9.5], [0.4, 0.5, 0], pushK(f, F.loudest, 0.001), { fov: 46 });
@@ -256,7 +256,7 @@ export const camAt = (id: number, f: number): Cam => {
 
 // ---------------- lens ----------------
 export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
-const shrimpEye = (): V3 => [SH[0] + 0.12, 0.2, SH[2]];
+const shrimpEye = (): V3 => [SH[0] + 0.1, 0.17, SH[2]];
 export const DOF: Dof[] = [
   { f: 0, cInf: 8, focus: (f) => { const p = fishCold(f); return [p.x, p.y, p.z]; } },
   { f: K.cut1b, cInf: 13, focus: shrimpEye },
