@@ -25,7 +25,7 @@ const part = (p: Pen, pts: P2[], col: string, light: number, R: number, ow: numb
 };
 // ---------------- the pistol shrimp ----------------
 export const S_DW = 1200, S_DH = 600, S_DSOLE = 560; // body centre stays at x = 500 (the claw reaches past 1000)
-const BODY = "#f2784a", BAND = "#fff0dc", BELLY = "#ffb08a", CLAW = "#f06a3c", CLAW_TIP = "#ffd9b8";
+const BODY = "#f2784a", BAND = "#fff0dc", BELLY = "#ffb08a", CLAW = "#f06a3c", FINGER = "#e85f34", CLAW_TIP = "#ffe2c4";
 export type SEyes = "open" | "lid" | "squint" | "shut" | "smug" | "wide" | "up" | "side";
 export type SOpts = {
   open?: number; flex?: number; wig?: number; eyes?: SEyes; look?: number; brow?: number; mouth?: "none" | "flat" | "smirk" | "o";
@@ -124,19 +124,22 @@ export const shrimp = (p: Pen, o: SOpts) => {
   const arm: P2[] = cs([[SHOULDER[0] - 12, SHOULDER[1] + 18], [SHOULDER[0] + 14, SHOULDER[1] - 30], [812, 336], [834, 362], [790, 410], [SHOULDER[0] + 26, SHOULDER[1] + 26]]);
   part(p, arm, body, light, 90, ow);
   // palm (propodus): big bulbous oval
-  const palm = cs(ell(866, 318, 84, 54, -6));
+  const palm = cs(ell(852, 318, 96, 46, -5));
   part(p, palm, CLAW, light, 125, ow + 2);
-  p.clip(palm, () => { p.poly(cs(ell(850, 350, 70, 18)), mul(CLAW, [1.08, 1.1, 1.12]), 0); p.poly(cs(ell(830, 296, 22, 10, -10)), "rgba(255,255,255,0.35)", 0); });
+  p.clip(palm, () => { p.poly(cs(ell(840, 348, 80, 14)), mul(CLAW, [1.08, 1.1, 1.12]), 0); p.poly(cs(ell(812, 300, 24, 8, -8)), "rgba(255,255,255,0.35)", 0); });
   p.inkRing(palm, ow + 2, thickAngle(light));
   // fixed finger
-  p.poly(cs([[922, 300], [978, 304], [984, 316], [960, 334], [918, 340]]), CLAW_TIP, 8);
+  const fixed = cs([[922, 302], [978, 304], [984, 316], [960, 332], [918, 338]]);
+  p.poly(fixed, FINGER, 8);
+  p.poly(cs([[962, 304], [978, 304], [984, 316], [970, 322]]), CLAW_TIP, 6);
   // dactyl (movable finger), hinged at the palm's upper front; open rotates it up
   const hinge: P2 = cs([[904, 280]])[0], A = rad(-62 * open);
   const dac = rotP(cs([[896, 268], [944, 270], [980, 290], [972, 302], [930, 298], [898, 296]]), A, hinge[0], hinge[1]);
-  p.poly(dac, CLAW_TIP, 8);
+  p.poly(dac, FINGER, 8);
+  p.poly(rotP(cs([[958, 282], [980, 290], [972, 302], [956, 300]]), A, hinge[0], hinge[1]), CLAW_TIP, 6);
   p.dot(...hinge, 9);
   // the plunger tooth and its socket (the real mechanism, read in close-ups)
-  p.poly(rotP(cs([[930, 298], [944, 312], [952, 298]]), A, hinge[0], hinge[1]), CLAW_TIP, 6);
+  p.poly(rotP(cs([[930, 298], [944, 312], [952, 298]]), A, hinge[0], hinge[1]), FINGER, 6);
   p.poly(cs(ell(946, 318, 8, 5)), mul(CLAW, [0.5, 0.4, 0.4]), 0);
   p.rot = null;
 };
@@ -181,36 +184,44 @@ export const fish = (p: Pen, o: FOpts) => {
   p.stroke([[470, 160], [470, 280]], 4, mul(body, [0.82, 0.78, 0.7]));
 };
 
-// ---------------- hands ----------------
-const SKINH = "#f7b98c";
-/** a giant fist with the thumb up, on a 600 x 1000 canvas, resting at y = 980 */
-export const thumbHand = (p: Pen, light: number) => {
-  const ow = 12;
-  const thumb: P2[] = [[300, 640], [292, 260], [300, 200], [340, 172], [388, 182], [418, 230], [422, 640]];
-  part(p, thumb, SKINH, light, 220, ow);
-  p.poly([[318, 244], [330, 206], [372, 200], [398, 226], [396, 268], [330, 272]], "#ffe6d6", 6);
-  p.stroke([[310, 470], [404, 470]], 6, mul(SKINH, [0.8, 0.7, 0.68]));
-  const fist: P2[] = [[110, 980], [104, 700], [140, 600], [470, 600], [500, 700], [494, 980]];
-  part(p, fist, SKINH, light, 320, ow);
-  for (let i = 0; i < 3; i++) p.stroke([[150, 690 + i * 80], [452, 690 + i * 80]], 7, mul(SKINH, [0.78, 0.68, 0.66]));
-  p.stroke([[300, 600], [300, 660], [430, 660]], 7, mul(SKINH, [0.78, 0.68, 0.66]));
-  p.poly([[96, 940], [508, 940], [508, 1000], [96, 1000]], "#4f8fd0", ow); // sleeve cuff
+// ---------------- hands (the cast's style: puffy rounded shapes, flat skin + soft crescent, thick-thin plum ink) ----------------
+const SKINH = "#c99067"; // "you" (cast.ts YOU) skin
+const SLEEVE = "#4f8fd0";
+/** a rounded capsule from a to b (radius r at a, r2 at b), clockwise */
+const capsule = (a: P2, b: P2, r: number, r2 = r, n = 14): P2[] => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], ang = Math.atan2(dy, dx), out: P2[] = [];
+  for (let i = 0; i <= n; i++) { const t = ang + Math.PI / 2 + (i / n) * Math.PI; out.push([a[0] + r * Math.cos(t), a[1] + r * Math.sin(t)]); }
+  for (let i = 0; i <= n; i++) { const t = ang - Math.PI / 2 + (i / n) * Math.PI; out.push([b[0] + r2 * Math.cos(t), b[1] + r2 * Math.sin(t)]); }
+  return out;
 };
-/** a hand trying to snap, on an 800 x 800 canvas; k 0 = pinched ready, 1 = slipped, limp */
+const skinPart = (p: Pen, pts: P2[], light: number, R: number, ow: number, col = SKINH) => {
+  p.shadedFill(pts, col, mul(col, [0.86, 0.8, 0.84]), light, R, 0.4);
+  p.inkRing(pts, ow, thickAngle(light));
+};
+/** a giant cartoon fist with the thumb up, on a 600 x 1000 canvas, resting at y = 980 */
+export const thumbHand = (p: Pen, light: number) => {
+  const ow = 16;
+  skinPart(p, capsule([300, 960], [300, 930], 150), light, 160, ow, SLEEVE);          // sleeve cuff
+  skinPart(p, capsule([330, 650], [345, 250], 72, 66), light, 120, ow);              // thumb
+  p.poly(ell(345, 262, 34, 26), mul(SKINH, [1.12, 1.1, 1.08]), 0);                   // nail
+  const fist = ell(300, 770, 180, 165);
+  skinPart(p, fist, light, 190, ow);
+  for (let i = 0; i < 3; i++) { const y = 690 + i * 78; p.arc(205, y, 70, 30, 200, 340, 9); } // curled finger creases
+  p.arc(300, 640, 58, 30, 20, 160, 9);
+};
+/** a cartoon hand trying to snap, on an 800 x 800 canvas; k 0 = pinched ready, 1 = slipped, limp */
 export const snapHand = (p: Pen, k: number, light: number) => {
-  const ow = 11, dn = 120 * k;
-  part(p, [[250, 800], [240, 560], [290, 430], [520, 420], [570, 560], [560, 800]], SKINH, light, 260, ow); // palm + wrist
-  for (const [x, y] of [[300, 430], [372, 418], [444, 422]] as P2[]) // curled ring/pinky/index knuckles
-    p.ell(x, y, 34, 42, SKINH, ow);
-  // middle finger: up and pressing the thumb (k 0) -> slid down past it, bent (k 1)
-  part(p, [[468, 430], [470, 250 + dn], [500, 216 + dn], [540, 230 + dn], [548, 430]], SKINH, light, 120, ow);
-  // thumb
-  const th = rotP([[520, 540], [552, 340], [572, 262], [612, 250], [628, 290], [615, 560]], rad(-16 * k), 570, 550);
-  part(p, th, SKINH, light, 120, ow);
-  p.poly([[300, 760], [560, 760], [562, 800], [300, 800]], "#4f8fd0", ow);
+  const ow = 15, dn = 130 * k;
+  skinPart(p, capsule([420, 800], [420, 700], 92), light, 120, ow, SLEEVE);          // sleeve
+  for (const [x, y, r] of [[330, 470, 46], [318, 548, 44], [326, 622, 40]] as [number, number, number][]) // curled fingers
+    skinPart(p, ell(x, y, r + 8, r), light, 50, ow);
+  skinPart(p, ell(430, 560, 120, 130), light, 140, ow);                                // palm
+  skinPart(p, capsule([450, 450], [462, 250 + dn], 40, 36), light, 80, ow);          // middle finger (slides down when it slips)
+  const th = rotP(capsule([520, 560], [548, 300], 44, 38), rad(-18 * k), 520, 560);   // thumb, pressing the middle finger
+  skinPart(p, th, light, 80, ow);
   if (k > 0.6) { // a sad little puff instead of a snap
     const a = (k - 0.6) / 0.4;
-    for (let i = 0; i < 3; i++) p.ell(640 + 30 * i + 20 * a, 230 - 30 * i - 30 * a, 16 - 3 * i, 13 - 3 * i, `rgba(236,236,236,${(0.9 * (1 - a * 0.6)).toFixed(3)})`, 4);
+    for (let i = 0; i < 3; i++) p.ell(600 + 34 * i + 20 * a, 250 - 32 * i - 30 * a, 20 - 4 * i, 16 - 4 * i, `rgba(236,236,236,${(0.9 * (1 - a * 0.6)).toFixed(3)})`, 6);
   }
 };
 
