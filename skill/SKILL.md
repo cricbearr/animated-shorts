@@ -1,9 +1,12 @@
 ---
 name: cartoon-3d-short
-description: Make a ~55-70 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
+description: Make a ~40-62 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
 ---
 
 # Cartoon 3D story short (three.js + Remotion)
+
+> **Read `skill/RETENTION.md` first.** It holds the story, voice, shot-cadence, caption and safety rules from the
+> 2026-12-01 study of the reference's top-10 shorts vs ours, and it overrides the script and pacing parts of this file.
 
 Proven example: **The Bridge That Fell for a Song**. It is an original 67 s short about the 1831 Broughton bridge and 74 soldiers marching in step.
 - Code: `src/videos/bridge/` of your Remotion project (composition `BridgeShort`, 1080x1920, 30 fps).
@@ -15,33 +18,30 @@ The style reference is a channel studied privately (`references/`: STYLE_BIBLE.m
 - Never copy their scripts, characters or shots. Story, characters and voice are always OUR OWN.
 - Never say the channel's name in a voice-over or description.
 
-User rules that apply:
-- No captions or labels in the video.
+User rules that apply (CLAUDE.md wins where they differ):
+- Captions ON: one word at a time (`video/src/shared/Captions.tsx`, RETENTION.md §5). In-world signs/labels are wanted.
 - English only.
-- Voice: one steady tone.
-- Jokes are researched real facts.
-- Standard mix: music +3 dB, SFX -6 dB, voice unchanged.
-- Final export 2K vertical: 1440x2560, `--scale 1.3333`.
-- Opus max verifies every check.
-- Save after every step.
+- Voice: fast, continuous storytelling (3.6-4.1 words/s, ≤3 gaps > 0.4 s), drama in the words, not in pauses.
+- Content: real facts, invented characters around real mechanisms, or pure brain-rot fiction, within RETENTION.md §7.
+- Standard mix: music +3 dB, SFX -6 dB, voice unchanged; master -14 LUFS.
+- Final export 1080x1920 (`--scale 1`); 2K only on request.
 - "Just do it" once the script is approved.
 
 ## Pipeline
-1. **Topic and facts.** Pick one surprising true story with a physical cause and effect (it should be visual), plus a simple everyday analogy that explains it.
-   - Write the facts with their source at the top of `SCRIPT.md`.
-2. **Script** (~3.7 words/s, 55-70 s). Beat formula from the bridge short:
-   - **Hook:** the absurd fact in one line ("Seventy-four soldiers knocked down an iron bridge just by walking across it.").
-   - **Setting:** year, place, pride.
-   - **Action:** escalation over three or four beats, each a little bigger.
-   - **Snap:** the moment it breaks.
-   - **Deadpan double line:** "Luckily ... / Unluckily ...".
-   - **Explanation:** one physics idea through an everyday analogy (the kid on a swing).
-   - **Consequence:** the rule it created.
-   - **Callback twist:** the ending.
-   - Never describe on screen what the viewer already sees.
-3. **Voice.** Record or generate `voice.wav`, then make its word timings `words.json` (any speech-to-text with word times).
-   - Put them in the project folder, e.g. `~/bridge-short/voice/`.
-   - Hand-fix the word timings. Everything is timed to words.json.
+1. **Topic and facts** (RETENTION.md §1). A strange-sounding action whose reason is a real mechanism, told as a story with a
+   hero and a doubter, plus one everyday analogy for the reveal. Facts with sources at the top of `SCRIPT.md`, each marked
+   REAL / INVENTED CHARACTER / FICTION, plus the §7 safety line. Pitch 3-6 hooks to the owner and let him pick.
+2. **Script** (RETENTION.md §2: the mystery-action formula, 40-62 s, ~3.8 words/s, 150-230 words, 15-22 lines):
+   - **Hook (0-3 s):** someone doing something that sounds stupid or impossible, NO reason ("He sawed gaps into a railroad every 39 feet.").
+   - **Stakes (3-10 s):** "You see, ..." what is at risk, who is against him.
+   - **Doubters + escalation (10-40 s):** mocking, 3-4 growing beats, ≥2 short quoted character lines.
+   - **Turn (40-50 s):** what he predicted starts happening.
+   - **Reveal (50-60 s):** "You see, ..." the real mechanism through one everyday analogy, first time it is explained.
+   - **Payoff, then stop:** the doubter pays or the twist lands; no outro/moral/extra fact; ideally loops into the hook.
+   - Example: `skill/SCRIPT_example.md`. Never describe on screen what the viewer already sees.
+3. **Voice.** Owner's ElevenLabs take (speed 1.1-1.15, sparse tags) → `voice.wav` → `words.json` (Whisper, hand-fixed) →
+   `python3 tts/tighten_gaps.py <name>` → `python3 video/scripts/pace_check.py <name>` must PASS → `seg_starts.json`,
+   `beats.py`, and `python3 video/scripts/make_captions.py <name>`. Everything is timed to the tightened words.json.
 4. **Shot plan** in `story.ts`: copy `templates/bridge/` (the final bridge source, same as `src/videos/bridge/` of your Remotion project) to `src/videos/<name>/`, register a new composition next to `BridgeShort` in `src/Root.tsx`, and rename it.
    - `SHOTS`: id, a/b frames, light day/golden, crowd mode, `tau` story time.
    - `XFADE`: crossfades at place/time changes.
@@ -51,6 +51,10 @@ User rules that apply:
    - `DOF`/`dofAt`: lens blur per beat.
    - `FOREGROUND`: near framing props.
    - Every visual reaction lands 0-3 frames before its word.
+   - **Cadence (RETENTION.md §4):** a new picture every 1-1.5 s (2-4 shots per line), no framing held > 2.5 s, nothing
+     empty > 1 s; plan from word beats so every named thing is on screen on its word; first frame = hook character
+     mid-action (no establishing shot, no fade-in); 5-9 places/times; cutaway diagrams + an analogy mini-scene for the
+     reveal; last frame = payoff image, video ends 0.5-1 s after the last word (no black fade).
 5. **World.**
    - `lights.ts`: LIGHTS plus the LOOK sky/river/cloud palette per light.
    - `shade.ts`: two-tone shading and `untone()`.
@@ -61,6 +65,11 @@ User rules that apply:
    - `toon.ts`: the Canvas2D `Pen` drawing API, 600x1000 design canvas, soles at y = 975, bean heads, stick limbs, plum variable-width outline, face library.
    - `cast.ts`: camera-facing billboards, crowds, effect cards, blinks, walk cycles. All billboards go on the `NOINK` layer.
    - `cardshade.ts`: cards lit by the scene light, no emissive.
+   - **Acting (RETENTION.md §4):** characters big (CU/MS most of the time, faces above the caption band at 58-70 %
+     height), a new expression and pose on every line, two-shots for confrontations, ≥4 different emotion FX cards
+     (sweat drop, steam puffs, purple/red angry face, tears, shock lines, ?, sparkle, Zzz, dizzy stars).
+   - **World gags:** ≥2 in-world text signs/labels that tell the story or add a joke (unlit sign material), dense
+     set dressing and crowds in every place.
 7. **Post** (`Bridge.tsx` + `ink.ts` + `lensblur.ts` + `grade.ts`).
    - Composer order: ink → lens pre → lens main → bloom → NEUTRAL tone map → grade (MSAA 4).
    - Every pixel parameter scales with output height / 1920.
@@ -76,6 +85,7 @@ User rules that apply:
     - `npx remotion render src/index.ts <Comp> out/<name>/video.mp4 --codec h264 --crf 16 --scale 1.3333`
     - Mux with `-map 0:v:0 -map 1:a:0` (Remotion writes a silent audio track).
     - QA: `python scripts/short_qa.py final.mp4 out/<name>/qa shots.json` checks every frame for black, white, frozen and pop frames, plus loudness and sheets.
+    - Retention QA: tick RETENTION.md §8 and quote the results in the draft hand-off.
     - Fix anything it finds, then run a deep Opus audit.
 11. **Deliver.** SendUserFile the final mp4, update memory, write notes.
 

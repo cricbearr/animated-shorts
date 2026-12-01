@@ -19,6 +19,8 @@ import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
 import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt } from "./story";
+import { Captions } from "../../shared/Captions";
+import { WORDS } from "./captions";
 
 export const BRIDGE_FRAMES = TOTAL;
 
@@ -111,6 +113,8 @@ export const BridgeShort: React.FC = () => {
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
+      {/* burned-in word captions, always on top (skill/RETENTION.md) */}
+      <Captions words={WORDS} />
     </AbsoluteFill>
   );
 };

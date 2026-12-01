@@ -1,22 +1,34 @@
 # Animated shorts channel — working notes for Claude
 
 Production system for a faceless, 2D-animated story-shorts YouTube channel (sister channel of `cricbearr/cricket-ai`).
-Each video is ~55–70 s, vertical 1080x1920, 2D cartoon characters in a 3D world, rendered with three.js inside Remotion.
+Each video is ~40–62 s, vertical 1080x1920, 2D cartoon characters in a 3D world, rendered with three.js inside Remotion.
 Everything is code: picture (three.js + Canvas2D), music and SFX (Python synthesis). Only the voice is external.
 
 The full pipeline, look values and gotchas are in `skill/SKILL.md` (from github.com/mromidev/claude-animated-shorts, MIT).
 Follow it, with the overrides below. Where SKILL.md and this file disagree, this file wins.
 
+**`skill/RETENTION.md` is mandatory for every short** (study of 2026-12-01: the reference's 10 most-viewed shorts vs our
+first 5, frame by frame + word-timed transcripts). It sets the topic test, the mystery-action script formula, voice
+pace, shot cadence, acting/FX, in-world sign gags, captions, title style, channel safety and the pre-draft QA list.
+Order of authority: this file > RETENTION.md > SKILL.md.
+
 ## The owner's ground rules
 - Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Mike** (library voice `zfc8CJQpe8Kqyl0vvCzo`):
-  dramatic, emotional storytelling, directed with v3 audio tags ([dramatic], [whispers], [shouting], [sad] ...) per line.
+  fast, continuous, expressive storytelling (3.6–4.1 words/s, speed 1.1–1.15 on elevenlabs.io); the drama comes from the
+  words, not pauses. v3 tags only where a line needs colour ([excited], [shouting] on quoted lines, [laughs],
+  [sarcastic]); no [pause], no whole-line [whispers], no "..." between sentences (they caused our 17–25 gaps per short).
   The account is on the free plan, which blocks library voices over the API: Claude writes the tagged lines, the owner
   generates the take on elevenlabs.io and attaches it; Claude builds voice.wav and runs `tts/words.mjs` (Whisper) for
   word times, then hand-checks (Whisper can skip stretches and whispered lines). English only.
 - Claude never renders (not even test stills): it hands the owner the draft and final render commands for his Mac.
 - Claude writes the script, code and sound. The owner renders on his Mac, reviews and approves.
 - Stories, characters and voice are always our own. `skill/references/` is style study only: never upload, copy or name that channel.
-- Facts must be real and sourced (sources at the top of each `SCRIPT.md`). Jokes are researched real facts.
+- Content: real facts, invented characters around a real mechanism, or pure brain-rot fiction are all allowed, as long as
+  they cannot cause trouble for the channel (RETENTION.md §7: no fiction passed off as news about real people/events,
+  no fake quotes from real people, no harmful misinformation, family-safe, original assets only). Real facts stay
+  sourced at the top of each `SCRIPT.md`; every fact line is marked REAL / INVENTED CHARACTER / FICTION.
+- Captions are always on (one word at a time, `video/src/shared/Captions.tsx`).
+- Titles: plain curiosity titles, 3–7 words, Title Case, no emoji, no all-caps, no spoiler (RETENTION.md §6).
 - Always send a low-res DRAFT first. Render the final only after the owner approves.
 - Keep replies short; no unrequested extras.
 
@@ -25,8 +37,10 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
   Per-short script, voice and sound live in `shorts/<name>/` (`SCRIPT.md`, `voice/voice.wav`, `voice/words.json`, `audio/`).
 - Final export: 1080x1920 by default (`--scale 1`). 2K (`--scale 1.3333`) only if the owner asks.
 - Voice: owner's take → `voice/voice.wav` (0.3 s lead, 1.7 s tail) → `node tts/words.mjs` → `words.json` (hand-fix) →
+  `python3 tts/tighten_gaps.py <name>` (every gap → 0.28 s) → `python3 video/scripts/pace_check.py <name>` (must PASS:
+  40–62 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s; else ask for a faster take or trim the script) →
   `seg_starts.json` (first word of each line) → `python3 beats.py` (word beats → `video/src/videos/<name>/beats.ts` +
-  `audio/beats.json`). With a paid plan, `tts/elevenlabs.py episode` + `voice/assemble.py` do it via the API instead.
+  `audio/beats.json`) → `python3 video/scripts/make_captions.py <name>` (→ `captions.ts`). With a paid plan, `tts/elevenlabs.py episode` + `voice/assemble.py` do it via the API instead.
 - Verification: verifier rounds use whatever model the session runs on; keep rounds to what the look actually needs (usage limits).
 
 ## Session setup (fresh cloud workspace each chat)
@@ -55,13 +69,19 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 ## Folder map
 ```
 video/                 Remotion project (three.js)
-  src/videos/bridge/   reference short "The Bridge That Fell for a Song": copy it for each new short
-  scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py
-audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py
-tts/                   sarvam.py (voice), words.mjs (word timings), transcribe.mjs (pronunciation check)
+  src/videos/bridge/   template short "The Bridge That Fell for a Song": copy it for each new short (has <Captions>)
+  src/shared/          Captions.tsx (burned-in word captions, Montserrat from public/fonts/, OFL)
+  scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py,
+                       pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts)
+audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py (-14 LUFS)
+tts/                   elevenlabs.py, words.mjs (word timings), tighten_gaps.py (cut pauses), transcribe.mjs, sarvam.py (retired)
 shorts/<name>/         per-short SCRIPT.md, voice/, audio/
-skill/                 SKILL.md, SCRIPT_example.md, references/ (style study only)
+skill/                 RETENTION.md (mandatory rules), SKILL.md, SCRIPT_example.md, references/ (style study only)
 ```
 
-## Published so far
-- none yet
+## Published so far (made before RETENTION.md; views as of 2026-12-01)
+- "Why did aliens visit her when she cooks?" (aliens/pressure cooker, not in repo) — 582
+- "What If Cows Are Actually Government Spies?!" (`shorts/cows`) — 519
+- "This Animal Literally Poops CUBES 💀" (`shorts/wombat`) — 1,300
+- "LONDON'S BEER TSUNAMI 💀" (`shorts/beerflood`) — 94
+- "This Shrimp's Snap Is As Hot As the Sun 🦐☀️" (pistol shrimp, not in repo) — 13
