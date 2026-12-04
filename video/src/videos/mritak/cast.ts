@@ -236,6 +236,18 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       });
       break;
     }
+    case 19: {
+      // the cover: same funeral, the hero closer to the lens, mid-yell with an arm up
+      const H = S.COVER_HERO;
+      stand(out, cam, hero(), H, { expr: "shock", wave: 0.2, tilt: -5, blink: 0 });
+      emo(out, cam, hcOf(H), "shock", 0.35, 0.85);
+      const mourn: [number, number][] = [[-1.5, 15.1], [-0.3, 14.85], [1.9, 15.0], [-2.1, 16.4], [2.8, 15.6]];
+      mourn.forEach(([x, z], i) => {
+        stand(out, cam, villager(i), [x, 0, z], { expr: i % 2 ? "shock" : "nervous", look: x < H[0] ? 1 : -1, blink: 0 });
+        if (i === 0 || i === 2) emo(out, cam, hcOf([x, 0, z]), "q", 0.2 + i * 0.3, 0.9);
+      });
+      break;
+    }
     case 2: {
       if (f < S.F.office1 - 2) {
         const z = S.walkZ(f);

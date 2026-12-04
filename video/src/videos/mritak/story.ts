@@ -61,6 +61,9 @@ export const SCREEN: V3 = [LIB[0] + 0.45, 1.12, LIB[2] - 1.05]; // the monitor f
 export const CROWD_Z = -14;                        // association crowd in the street (golden)
 export const GATE_PLATE: V3 = [WALL_X - 0.3, 1.42, GATE_W + 0.25]; // nameplate on the gate pillar, facing -x (the road)
 export const HERO_GATE: V3 = [4.75, 0, 0.55];
+/** cover still: the hero yelling in front of his own bier, the RIP banner readable above him */
+export const COVER_F = TOTAL + 100;
+export const COVER_HERO: V3 = [0.75, 0, 18.5];
 
 // ---------------- shots: one per script line ----------------
 export type Light = "day" | "golden";
@@ -85,6 +88,7 @@ export const SHOTS: ShotDef[] = [
   { id: 16, a: cut(15), b: cut(16), light: "day", sunAz: 140, sunEl: 62 }, // the library screen says LOST
   { id: 17, a: cut(16), b: cut(17), light: "day", sunAz: 140, sunEl: 62 }, // only the screen can say you're back
   { id: 18, a: cut(17), b: TOTAL, light: "golden", sunAz: 30, sunEl: 8 },  // alive now, still "Mritak"
+  { id: 19, a: TOTAL + 100, b: TOTAL + 101, light: "day", sunAz: 125 },    // the cover still (MritakCover), never in the film
 ];
 export const XFADE: Record<number, number> = { 4: 8, 13: 10, 14: 10, 18: 10 };
 export const FLASH_AT = cut(1);
@@ -229,7 +233,11 @@ const S18a2 = orb([HERO_GATE[0], 1.2, HERO_GATE[2]], 2.3, -45, 4, 42, F.official
 const S18b = orb(GATE_PLATE, 0.8, -90, 0, 40, F.mritak2 - 6, 0.003, F.mritak2, 0.007);
 const S18c = orb(head(HERO_GATE, -0.1), 1.45, -80, 3, 40, F.name2 - 2, 0.0035);
 
+// shot 19: the cover still (static)
+const S19 = (): Shot => ({ pos: [0.75, 1.0, 22.5], look: [0.7, 1.6, 15.5], fov: 44 });
+
 const CAMS: Record<number, Key[]> = {
+  19: [{ f: 0, s: S19 }],
   1: [{ f: 0, s: S1a }, { f: F.stood, cut: true, s: S1b }, { f: F.yelling, cut: true, s: S1c }],
   2: [{ f: A(2), s: S2a }, { f: F.farmer - 2, cut: true, s: S2b }, { f: F.office1 - 2, cut: true, s: S2c }, { f: F.loan - 4, cut: true, s: S2d }],
   3: [{ f: A(3), s: S3a }, { f: F.register1 - 2, cut: true, s: S3b }, { f: F.sorry - 2, cut: true, s: S3c }, { f: F.dead1 - 6, cut: true, s: S3d }],

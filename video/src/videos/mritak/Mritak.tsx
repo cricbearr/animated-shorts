@@ -18,7 +18,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
-import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt } from "./story";
+import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt, COVER_F } from "./story";
 import { Captions } from "../../shared/Captions";
 import { WORDS } from "./captions";
 
@@ -48,8 +48,8 @@ const useKit = () => {
   return kit;
 };
 
-const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
-  const f = useCurrentFrame();
+const Inner: React.FC<{ id: number; kit: Kit; at?: number; cInf?: number }> = ({ id, kit, at, cInf }) => {
+  const cur = useCurrentFrame(), f = at ?? cur;
   const { camera, scene } = useThree();
   const world = useMemo(() => new World(kit), [kit]);
   const target = useMemo(() => new THREE.Vector3(), []);
@@ -83,7 +83,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   cam.getWorldDirection(fwd);
   if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
-  fx.lens.cInf = d.cInf;
+  fx.lens.cInf = cInf ?? d.cInf;
   gradeFor(fx.grade, SHOTS[id - 1].light);
   fx.grain.seed = f; // deterministic per frame
   return (
@@ -96,11 +96,11 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number }> = ({ id, kit, alpha }) => (
+const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; at?: number; cInf?: number }> = ({ id, kit, alpha, at, cInf }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
       camera={{ fov: 40, near: 0.2, far: 1500 }}>
-      <Inner id={id} kit={kit} />
+      <Inner id={id} kit={kit} at={at} cInf={cInf} />
     </ThreeCanvas>
   </AbsoluteFill>
 );
@@ -116,6 +116,17 @@ export const MritakShort: React.FC = () => {
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       {/* burned-in word captions, always on top (skill/RETENTION.md); no fade at the end */}
       <Captions words={WORDS} style={{ accent: ["mritak", "1994", "rejected"] }} />
+    </AbsoluteFill>
+  );
+};
+
+/** Shorts cover still (no captions): render with `npx remotion still src/index.ts MritakCover out/mritak/cover.png` */
+export const MritakCover: React.FC = () => {
+  const kit = useKit();
+  if (!kit) return null;
+  return (
+    <AbsoluteFill style={{ background: "#cfe3f2" }}>
+      <ShotView id={19} kit={kit} alpha={1} at={COVER_F} cInf={4} />
     </AbsoluteFill>
   );
 };

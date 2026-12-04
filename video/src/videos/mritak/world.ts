@@ -138,8 +138,18 @@ const fanAt = (root: THREE.Object3D, b: Batch, x: number, y: number, z: number) 
   root.add(g);
   return g;
 };
+/** the RIP banner on two bamboo poles as its own group (the cover still swaps it for a smaller copy) */
+const ripRig = (root: THREE.Object3D, c: V3, w: number, h: number, poles: number[], bamboo: THREE.Material) => {
+  const g = new THREE.Group();
+  for (const px of poles) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, c[1] + h / 2 + 0.1, 0.1), bamboo); m.position.set(px, (c[1] + h / 2 + 0.1) / 2, c[2] - 0.05); m.castShadow = true; m.receiveShadow = true; g.add(m); }
+  const board = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, h + 0.06, 0.04), col("signBack", "#4a3426")); board.position.set(c[0], c[1], c[2] - 0.03); board.castShadow = true; g.add(board);
+  sign(g, null, "ripBanner", 1200, 300, (p) => wallSign(p, 1200, 300, ["RIP LAL BIHARI"], "#f4f1ea", "#2a2a2a", "#6b4a34"), c, w, h, 0, false);
+  root.add(g);
+  return g;
+};
 const buildSets = (R: THREE.Object3D, kit: Kit) => {
   const b = new Batch(), fans: THREE.Object3D[] = [];
+  let ripMain!: THREE.Group, ripCover!: THREE.Group;
   const bamboo = col("bamboo", "#c9a25a"), white = col("sheet", "#f4f1ea"), mari = col("marigold", "#f29a1e"), mari2 = col("marigold2", "#f5c32a");
   // ---- the funeral in the street: a charpai bier with a white sheet and marigold garlands, a RIP banner ----
   {
@@ -151,8 +161,10 @@ const buildSets = (R: THREE.Object3D, kit: Kit) => {
     const ball = new THREE.SphereGeometry(0.075, 8, 6);
     for (let i = 0; i < 24; i++) { const u = i / 23; b.add(ball, i % 2 ? mari : mari2, new THREE.Matrix4().makeTranslation(x - 0.9 + 1.8 * u, 0.68 + 0.05 * Math.sin(u * 9), z + 0.44)); }
     for (let i = 0; i < 9; i++) b.add(ball, i % 2 ? mari2 : mari, new THREE.Matrix4().makeTranslation(x - 0.3 + (i % 3) * 0.25, 0.75, z - 0.15 + Math.floor(i / 3) * 0.15));
-    for (const px of [-1.8, 2.3]) box(b, x + px - 0.05, 0, z - 1.95, x + px + 0.05, 3.3, z - 1.85, bamboo);
-    sign(R, b, "ripBanner", 1200, 300, (p) => wallSign(p, 1200, 300, ["RIP LAL BIHARI"], "#f4f1ea", "#2a2a2a", "#6b4a34"), [x + 0.25, 2.75, z - 1.88], 3.9, 0.95, 0);
+    ripMain = ripRig(R, [x + 0.25, 2.75, z - 1.88], 3.9, 0.95, [x - 1.8, x + 2.3], bamboo);
+    // the cover still's copy: narrower and higher, so it reads above his head in a close vertical frame
+    ripCover = ripRig(R, [S.COVER_HERO[0], 3.15, 15.3], 2.8, 0.7, [S.COVER_HERO[0] - 1.5, S.COVER_HERO[0] + 1.5], bamboo);
+    ripCover.visible = false;
   }
   // ---- street dressing: stalls, a cart, the AZAMGARH sign ----
   for (const [n, x, z, yaw] of [["stall-red", -5.3, 33, Math.PI / 2], ["stall-green", 5.3, 37, -Math.PI / 2], ["stall-bench", -5.0, 41, Math.PI / 2], ["cart", 4.9, 27.5, 0.4], ["stall-red", 5.3, 22, -Math.PI / 2]] as const) prop(b, kit, n, x, 0, z, 2.4, yaw);
@@ -274,7 +286,7 @@ const buildSets = (R: THREE.Object3D, kit: Kit) => {
   sign(R, null, "assocBanner", 1600, 300, banner, [0, 3.7, S.CROWD_Z - 5.98], 7.0, 1.31, 0, false);
   sign(R, null, "gatePlate", 600, 260, gatePlate, S.GATE_PLATE, 0.55, 0.24, -Math.PI / 2, false);
   b.build(R);
-  return { fans, screen: screen!, lost, found };
+  return { fans, screen: screen!, lost, found, ripMain, ripCover };
 };
 
 
@@ -292,6 +304,7 @@ export class World {
   private clouds: THREE.Mesh[] = [];
   private fgs: { o: THREE.Object3D; a: number; b: number }[] = [];
   private fans: THREE.Object3D[] = [];
+  private ripMain!: THREE.Group; private ripCover!: THREE.Group;
   private screen!: THREE.Mesh; private scrLost!: THREE.Texture; private scrFound!: THREE.Texture;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -335,7 +348,7 @@ export class World {
     }
     buildColony(R, kit, S, sightLines());
     const sets = buildSets(R, kit);
-    this.fans = sets.fans; this.screen = sets.screen; this.scrLost = sets.lost; this.scrFound = sets.found;
+    this.fans = sets.fans; this.screen = sets.screen; this.scrLost = sets.lost; this.scrFound = sets.found; this.ripMain = sets.ripMain; this.ripCover = sets.ripCover;
     for (const fg of FOREGROUND) {
       const o = kitClone(kit, fg.kit, fg.s ?? 1);
       if (!o) continue;
@@ -406,6 +419,7 @@ export class World {
     for (const g of this.fgs) g.o.visible = f >= g.a && f < g.b && g.a < s.b && g.b > s.a;
     // ceiling fans spin; the library screen says LOST until "back"
     for (const fan of this.fans) fan.rotation.y = t * 9.5;
+    this.ripMain.visible = id !== 19; this.ripCover.visible = id === 19;
     (this.screen.material as THREE.MeshBasicMaterial).map = id === 17 && f >= S.F.back - 2 ? this.scrFound : this.scrLost;
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
