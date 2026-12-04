@@ -5,6 +5,7 @@ import { CowsShort, COWS_FRAMES } from "./videos/cows/Cows";
 import { WombatShort, WOMBAT_FRAMES } from "./videos/wombat/Wombat";
 import { BeerFloodShort, BEERFLOOD_FRAMES } from "./videos/beerflood/BeerFlood";
 import { PistolShrimpShort, PISTOLSHRIMP_FRAMES } from "./videos/pistolshrimp/PistolShrimp";
+import { MritakShort, MRITAK_FRAMES } from "./videos/mritak/Mritak";
 
 // One <Composition> per short. Copy src/videos/bridge to src/videos/<name> and register it here.
 export const Root: React.FC = () => (
@@ -14,5 +15,6 @@ export const Root: React.FC = () => (
     <Composition id="WombatCubesShort" component={WombatShort} durationInFrames={WOMBAT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BeerFloodShort" component={BeerFloodShort} durationInFrames={BEERFLOOD_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="PistolShrimpShort" component={PistolShrimpShort} durationInFrames={PISTOLSHRIMP_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="MritakShort" component={MritakShort} durationInFrames={MRITAK_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );
