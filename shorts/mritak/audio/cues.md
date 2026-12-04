@@ -1,50 +1,50 @@
 # Why This Farmer Threw His Own Funeral - sound cues
 
-Length 65.600 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+Length 67.233 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
 
 -   0.00 s (f0): a soft whoosh on every cut
 -   0.00 s (f0): funeral: street + murmuring mourners
--   2.63 s (f79): mourners gasp
--   3.76 s (f113): flash
--   3.80 s (f114): music: comic band
--   3.80 s (f114): street, 1970s
--   7.27 s (f218): land office: room tone, ceiling fan, distant queue
--   7.97 s (f239): sparkle: loan
--   9.40 s (f282): register page
--   9.97 s (f299): DECEASED stamp
--  11.30 s (f339): low hit: dead
--  11.30 s (f339): music stops: 'dead' sting
--  11.80 s (f354): sneaky minor (the uncle)
--  12.50 s (f375): envelope slides
--  13.47 s (f404): pen strikes his name
--  14.13 s (f424): the farm: wind, birds
--  15.47 s (f464): shrug
--  17.90 s (f537): NEXT!
--  18.43 s (f553): home room
--  19.02 s (f570): writing MRITAK
--  22.13 s (f664): signing 'the late'
--  25.40 s (f762): REJECTED slam
--  25.80 s (f774): steam hiss
--  26.27 s (f788): rally street
--  27.37 s (f821): the giant rally roars
--  31.07 s (f932): ballot drops in the box
--  31.77 s (f953): sad pad
--  31.77 s (f953): sad tuba
--  33.30 s (f999): assembly murmur
--  33.30 s (f999): driving minor (assembly)
--  33.47 s (f1004): doors bang open
--  33.77 s (f1013): members gasp
--  36.83 s (f1105): guards' boots
--  38.30 s (f1149): dizzy stars
--  39.07 s (f1172): golden street: the 'dead' crowd
--  39.07 s (f1172): lift (the Association)
--  42.57 s (f1277): the Association cheers
--  44.23 s (f1327): dawn birds
--  49.50 s (f1485): the pen crosses DECEASED out
--  49.90 s (f1497): ALIVE chime
--  53.37 s (f1601): person -> line glide
--  54.43 s (f1633): library hush
--  56.20 s (f1686): error beep: LOST
--  60.50 s (f1815): success chime: FOUND
--  61.00 s (f1830): golden evening at his gate
--  61.00 s (f1830): warm ending + sting
+-   3.27 s (f98): mourners gasp
+-   4.73 s (f142): flash
+-   4.77 s (f143): music: comic band
+-   4.77 s (f143): street, 1970s
+-   8.20 s (f246): land office: room tone, ceiling fan, distant queue
+-   8.90 s (f267): sparkle: loan
+-  10.47 s (f314): register page
+-  11.03 s (f331): DECEASED stamp
+-  12.30 s (f369): low hit: dead
+-  12.30 s (f369): music stops: 'dead' sting
+-  12.73 s (f382): sneaky minor (the uncle)
+-  13.73 s (f412): envelope slides
+-  14.73 s (f442): pen strikes his name
+-  15.43 s (f463): the farm: wind, birds
+-  16.83 s (f505): shrug
+-  19.13 s (f574): NEXT!
+-  19.63 s (f589): home room
+-  20.28 s (f608): writing MRITAK
+-  23.27 s (f698): signing 'the late'
+-  26.70 s (f801): REJECTED slam
+-  27.10 s (f813): steam hiss
+-  27.50 s (f825): rally street
+-  28.53 s (f856): the giant rally roars
+-  32.33 s (f970): ballot drops in the box
+-  33.47 s (f1004): sad pad
+-  33.47 s (f1004): sad tuba
+-  34.70 s (f1041): assembly murmur
+-  34.70 s (f1041): driving minor (assembly)
+-  35.00 s (f1050): doors bang open
+-  35.30 s (f1059): members gasp
+-  38.03 s (f1141): guards' boots
+-  39.57 s (f1187): dizzy stars
+-  40.13 s (f1204): golden street: the 'dead' crowd
+-  40.13 s (f1204): lift (the Association)
+-  43.63 s (f1309): the Association cheers
+-  45.43 s (f1363): dawn birds
+-  51.20 s (f1536): the pen crosses DECEASED out
+-  51.60 s (f1548): ALIVE chime
+-  55.10 s (f1653): person -> line glide
+-  56.20 s (f1686): library hush
+-  57.97 s (f1739): error beep: LOST
+-  62.37 s (f1871): success chime: FOUND
+-  62.83 s (f1885): golden evening at his gate
+-  62.83 s (f1885): warm ending + sting

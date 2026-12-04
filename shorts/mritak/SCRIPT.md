@@ -1,5 +1,5 @@
 # "Why This Farmer Threw His Own Funeral": script v1, approved (2026-12-04)
-Format: 65.6 s (speech 64.7 s), 218 words, Mike voice (owner's own sped-up take, gaps tightened to 0.28 s), captions on.
+Format: 67.2 s (speech 66.2 s), 218 words, Mike voice take 2 (hook clip at speed 1.0, rest at 1.15, emotion tags; gaps tightened to 0.28 s), captions on.
 Composition: MritakShort (video/src/videos/mritak/).
 Title: "Why This Farmer Threw His Own Funeral"
 
@@ -64,10 +64,10 @@ the tiny farm, his home room, the giant rally down the cross road, the count roo
 - [x] Original assets only (Kenney CC0 props, our drawings, synthesized music/SFX).
 
 ## QA (RETENTION.md §8)
-- pace_check.py: speech 64.7 s (target 40-62), 3.37 words/s (target 3.4-4.2), 0 gaps > 0.4 s. Owner approved the take as is.
+- pace_check.py: speech 66.2 s (target 40-62), 3.29 words/s (target 3.4-4.2), 0 gaps > 0.4 s. Owner chose the slower hook + more emotion over the pace target.
 - Hook = funeral + yelling hero on frame 0, reason withheld; quoted lines: "Sorry, sir. You're dead." / "Paper says dead. Next!" / "Make me alive!".
 - Mechanism only in L15-17; ends on the payoff line.
 - 59 camera setups, mean 1.1 s per picture; longest single framing ~2.6 s (the walk, tracking).
 - Emotion FX: shock lines, sweat, ?, sparkle, steam, anger mark, tears, dizzy stars (8). Sign gags: 15+. Places: 9.
-- Captions: 182 entries from words.json; accents MRITAK / 1994 / REJECTED.
-- Mix: -14.0 LUFS, -1.2 dBTP, 65.6 s.
+- Captions: 183 entries from words.json; accents MRITAK / 1994 / REJECTED.
+- Mix: -14.0 LUFS, -1.2 dBTP, 67.2 s.
