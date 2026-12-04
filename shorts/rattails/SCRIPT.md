@@ -1,7 +1,7 @@
 # "Why Hanoi Paid for Rat Tails": mystery-action script (skill/RETENTION.md)
 
-- **Length:** about 57 s, 225 words at about 3.9 words/s.
-- **Voice:** Mike, speed 1.12, fast continuous read. Tags only where marked. Captions on.
+- **Length:** 62.2 s (speech 61.3 s), 225 words, 3.69 words/s.
+- **Voice:** Mike take at speed 1.12 (68 s raw), gaps tightened to 0.28 s (66.9 s), then `atempo=1.06` (the documented last resort, ≤1.08) to pass the 62 s gate; words.json scaled by 1/1.06 from the tightened Whisper times. pace_check: PASS (61.3 s, 3.69 w/s, 0 gaps > 0.4 s).
 - **Composition:** RatTailsShort (`video/src/videos/rattails/`).
 - **Title:** "Why Hanoi Paid for Rat Tails"
 - **Caption accent:** "one", "cent", "1902".
@@ -25,7 +25,7 @@
 - [x] The invented people are generic (no real names).
 - [x] No jokes about plague victims; the comedy is on the official.
 - [x] The hunters and farmers are shown as clever, not as a caricature. No nationality or ethnic stereotype.
-- [x] Family-safe: no gore. Tails are snipped off-screen; the rats run away cartoon-happy.
+- [x] Family-safe: no gore. The snip is a cartoon "SNIP!" burst; the rats run away cartoon-happy. Fires are never shown being lit.
 
 ## Lines (owner's ElevenLabs take: Mike, speed 1.1–1.15)
 1. He paid people one cent for every rat tail, and the city filled up with rats that had no tails.
@@ -46,30 +46,33 @@
 16. So the city cancels the bounty.
 17. And the rat farmers, stuck with thousands of useless rats, open the cages and let them all go.
 
-## Shot sketch (a new picture every 1–1.5 s; faces above the caption band)
-- **L1:** official CU slapping a coin on the counter (sparkle) → tail dropped in a bucket → street crawling with tailless rats.
-  - Sign: "1 TAIL = 1 CENT".
-- **L2–3:**
-  - New sewer grate with a French flag ribbon and a "GRAND OPENING" sign.
-  - Cross-section cutaway: rats racing through the pipes like cars on a highway.
-  - Fancy toilet: a rat pops up, a lady in a big hat shrieks (shock lines).
-- **L4–5:** worried crowd ("PLAGUE?" newspaper) → proud official at the town-hall window, chest out, lightbulb grin → official CU shouting the offer.
-  - Poster on the wall: "TAILS WANTED".
-- **L6–7:** clerk holding his nose over a pile of tails → line of hunters with buckets → official counting coins, delighted (sparkle eyes).
-  - Board: "RAT-FREE CITY: 3 DAYS".
-- **L8–9:** two-shot: clerk at the window pointing at a busy street; official waves a fistful of tails, laughing.
-- **L10–11:** desk CU with a tailless rat scurrying across the papers → official's face drains, sweat drop → rats everywhere, all tailless (question marks).
-  - Board now reads "RAT-FREE CITY: ??? DAYS".
-- **L12–13:**
-  - Hunter in the alley: snip off-screen, the rat runs off happy.
-  - Cutaway: one rat → babies → tails growing on each with a "+1¢" pop.
-- **L14:** countryside barn sign "RAT FARM – FRESH TAILS DAILY" → rows of cages, farmer grinning.
-- **L15:** analogy mini-scene: firefighter with a "PAID PER FIRE" badge, small fire → many fires.
-- **L16:** "BOUNTY CANCELLED" stamp slams on the "TAILS WANTED" poster → official red-faced, steam puffs.
-- **L17:** farmer shrugs and flips every cage open → a wave of rats floods the road toward the city, official and clerk in its path. Last frame, still moving; no fade (loops into the hook).
+## Shot list (as built: video/src/videos/rattails/story.ts, 17 shots, 54 camera setups, longest hold 2.4 s)
+Places: the bounty office (day; golden morning in 10-11), the French-quarter street (rats, the grate opening, plague crowd, fires),
+the town-hall steps, the sewer-highway board, the bathroom, the alley, the babies board, the rat farm (golden) and the road into town.
+- L1: official CU slaps a coin down (sparkle) → tail drops into the bucket on the counter → high wide: the street crawling with tailless rats → low CU: a rat turns to look for its tail (?). White flash.
+- L2: "HANOI 1902" plaque on a house front, strollers → the official cuts the tricolour ribbon over the new grate, crowd claps, "GRAND OPENING" → CU grate, eyes glowing below.
+- L3: sewer-highway cutaway board (rats racing in lanes, "RAT HIGHWAY", "EXIT: TOILETS") → closer on the lanes → the "DE LUXE" toilet, a rat pops out → the lady in the big hat shrieks (shock lines, sweat).
+- L4: worried street crowd (sweat), rats with tails underfoot → CU man with the "PLAGUE?" paper (shock) → the proud official at his counter (sparkle) → CU, light bulb, arm up.
+- L5: the official on the town-hall steps waving a tail, "TAILS WANTED" poster, "HOTEL DE VILLE", flags → the crowd lights up (sparkle, cheers).
+- L6: "TAILS ONLY!" sign on the counter → the clerk recoils from the "DEAD RATS – NO THANKS" crate (stink lines, sweat).
+- L7: the queue of hunters with buckets, "RAT-FREE CITY IN: 3 DAYS" board → tails pour onto the growing pile → official CU laughing with his money bag (sparkle, stars).
+- L8: the clerk frowning at the window (?) → two-shot: clerk points, the official smiles by the pile → the street from upstairs, still crawling.
+- L9: official crying-laughing, waving tails → two-shot with the giant pile, the clerk fuming (anger mark).
+- L10 (golden): the official whistles → a rat runs across the desk → it stops and looks for its tail (?) → official CU drains pale (shock, sweat).
+- L11: a second rat → the office floor floods, he's on his chair, the board reads "???".
+- L12: the alley: a hunter holds a rat up (sly grin) → "SNIP!" → the tailless rat runs off happy, the hunter waves.
+- L13: babies board: 1 live rat → 8 babies pop in → each grows a tail with a "+1¢" pop.
+- L14 (golden): "RAT FARM – FRESH TAILS DAILY" sign → the cage rack full of rats, farmer grinning → farmer CU with a fistful of tails.
+- L15: the firefighter with a "PAID PER FIRE" badge hosing one small fire → badge CU → fires all over the street (never shown being lit) → his sly grin.
+- L16: "BOUNTY CANCELLED" stamp slams onto the poster → the official goes red (steam, anger).
+- L17 (golden): the farmers shrug by the cages (sweat) → wide on the cages → the doors fly open, rats pour out → the road into town: a wave of rats runs at the pale official; the clerk smirks. Ends 0.75 s after "go", no fade.
 
 ## Emotion FX used (≥4)
 sparkle, shock lines, sweat drop, question marks, red face + steam puffs.
 
 ## In-world text gags (≥2)
 "1 TAIL = 1 CENT", "TAILS WANTED", "RAT-FREE CITY: 3 DAYS → ???", "RAT FARM – FRESH TAILS DAILY", "PAID PER FIRE", "BOUNTY CANCELLED".
+
+## Sound
+`shorts/rattails/audio/make_audio.py` → mix.wav (62.233 s, -14.08 LUFS, -1.18 dBTP), stems, cues.md. Comic band in D (pluck bass, vibes,
+glock hook), suspense pad on "one morning", dread sting on "no tail", driving minor for "hundreds" and the stampede, a final sting on "all".

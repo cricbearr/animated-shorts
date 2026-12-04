@@ -1,0 +1,62 @@
+# Why Hanoi Paid for Rat Tails - sound cues
+
+Length 62.233 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+
+-   0.00 s (f0): a soft whoosh on every cut
+-   0.00 s (f0): office: room tone + fan
+-   0.73 s (f22): coin slapped down
+-   1.83 s (f55): tail into the bucket
+-   2.73 s (f82): street crawling with rats
+-   4.27 s (f128): where's my tail?
+-   4.96 s (f149): flash
+-   5.00 s (f150): music: comic band
+-   5.00 s (f150): street 1902, opening crowd
+-   7.57 s (f227): ribbon snip
+-   7.67 s (f230): applause
+-   8.60 s (f258): squeak under the grate
+-   9.57 s (f287): rats zoom by on the highway
+-   9.57 s (f287): sewer rumble
+-  12.73 s (f382): bathroom
+-  12.90 s (f387): toilet bloop
+-  13.93 s (f418): the lady shrieks (whistle)
+-  14.90 s (f447): worried crowd
+-  16.30 s (f489): crowd gasps
+-  18.55 s (f556): light-bulb ding
+-  19.63 s (f589): town-hall crowd
+-  20.80 s (f624): the crowd cheers
+-  21.90 s (f657): bounty office: queue murmur
+-  22.82 s (f684): stink: tuba wah
+-  25.95 s (f778): tails pour onto the pile
+-  26.83 s (f805): ka-ching
+-  29.67 s (f890): street still crawling
+-  33.43 s (f1003): morning birds
+-  33.43 s (f1003): suspense pad (one morning)
+-  34.57 s (f1037): a rat scurries across the desk
+-  36.10 s (f1083): screech stop
+-  36.80 s (f1104): dread hit: no tail
+-  36.80 s (f1104): dread sting: no tail
+-  38.57 s (f1157): hundreds of rats
+-  38.67 s (f1160): driving minor (hundreds)
+-  38.77 s (f1163): he yelps
+-  39.63 s (f1189): alley
+-  39.63 s (f1189): sneaky (hunters)
+-  40.73 s (f1222): caught
+-  41.60 s (f1248): SNIP!
+-  42.70 s (f1281): the rat runs off happy
+-  43.40 s (f1302): light (babies, farm, fires)
+-  44.53 s (f1336): babies pop
+-  45.90 s (f1377): +1 cent blips
+-  47.60 s (f1428): the farm
+-  49.80 s (f1494): ka-ching (farm)
+-  50.80 s (f1524): fires crackle
+-  51.10 s (f1533): hose hiss
+-  52.45 s (f1573): paid per fire
+-  53.40 s (f1602): fires everywhere
+-  56.10 s (f1683): BOUNTY CANCELLED slam
+-  56.10 s (f1683): music drops at the stamp
+-  56.53 s (f1696): steam hiss
+-  57.10 s (f1713): driving minor to the end + final sting
+-  57.10 s (f1713): the farm at sunset
+-  60.07 s (f1802): cage doors fly open
+-  60.07 s (f1802): the stampede
+-  61.10 s (f1833): he yelps
