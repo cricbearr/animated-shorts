@@ -73,16 +73,16 @@ export const SHOTS: ShotDef[] = [
   { id: 7, a: cut(6), b: cut(7), light: "day", sunAz: 120, sunEl: 62 },     // tails pour in, he's thrilled
   { id: 8, a: cut(7), b: cut(8), light: "day", sunAz: 130, sunEl: 62 },     // the clerk: streets no emptier
   { id: 9, a: cut(8), b: cut(9), light: "day", sunAz: 120, sunEl: 62 },     // "Nonsense!"
-  { id: 10, a: cut(9), b: cut(10), light: "golden", sunAz: 150, sunEl: 14 },// one morning: a tailless rat on the desk
-  { id: 11, a: cut(10), b: cut(11), light: "golden", sunAz: 150, sunEl: 14 },// then hundreds
+  { id: 10, a: cut(9), b: cut(10), light: "day", sunAz: 150, sunEl: 40 },   // one morning: a tailless rat on the desk
+  { id: 11, a: cut(10), b: cut(11), light: "day", sunAz: 150, sunEl: 40 },  // then hundreds
   { id: 12, a: cut(11), b: cut(12), light: "day", sunAz: 40, sunEl: 64 },   // the alley: snip, let go
   { id: 13, a: cut(12), b: cut(13), light: "day", sunAz: 120, sunEl: 62 },  // babies grow new tails
-  { id: 14, a: cut(13), b: cut(14), light: "golden", sunAz: 30, sunEl: 10 },// the rat farm
+  { id: 14, a: cut(13), b: cut(14), light: "day", sunAz: 160, sunEl: 40 }, // the rat farm
   { id: 15, a: cut(14), b: cut(15), light: "day", sunAz: 120 },             // the firefighter analogy
   { id: 16, a: cut(15), b: cut(16), light: "day", sunAz: 120, sunEl: 62 },  // BOUNTY CANCELLED
-  { id: 17, a: cut(16), b: TOTAL, light: "golden", sunAz: 25, sunEl: 9 },   // the farmers let them all go
+  { id: 17, a: cut(16), b: TOTAL, light: "golden", sunAz: 160, sunEl: 16 }, // the farmers let them all go (sun behind the lens: lit fronts)
 ];
-export const XFADE: Record<number, number> = { 10: 8, 14: 10, 17: 8 };
+export const XFADE: Record<number, number> = { 14: 10, 17: 8 };
 export const FLASH_AT = cut(1);
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
@@ -166,7 +166,7 @@ const S4d = orb(face(OFFP, -0.12), 1.45, 10, 2, 40, F.brilliant - 4, 0.003, F.pl
 const S5a = orb(add(face(STEPS, -0.3), [0, 0, 0]), 2.4, 10, -5, 42, A(5), 0.003, F.bring, 0.006, -0.04);
 const S5b = orb([0, 1.3, -64.5], 4.6, 180, 6, 44, F.pay - 2, 0.0025, F.cent2, 0.006);
 // shot 6: TAILS ONLY; the clerk and the dead-rat crate
-const S6a = orb(add(DESKTOP(-0.85, -1.46), [0, 0.12, 0]), 1.1, 6, 4, 40, A(6), 0.003, F.tails6 + 4, 0.006);
+const S6a = orb(add(DESKTOP(-0.85, -1.46), [0, 0.05, 0]), 1.75, 6, 4, 40, A(6), 0.003, F.tails6 + 4, 0.006);
 const S6b = orb(face(CLERK_DESK, -0.2), 1.7, 12, 2, 40, F.nobody - 2, 0.003, F.dead, 0.007);
 // shot 7: the queue; the pile; the thrilled official
 const S7a = orb(of(0.2, -1.6, 1.45), 5.2, 22, 10, 46, A(7), 0.0022);
@@ -183,7 +183,7 @@ const S9b = along(F.look - 3);
 // shot 10: golden morning: the rat on the desk, no tail, his face
 const S10a = orb(of(0, -2.2, 1.3), 3.7, 20, 10, 44, A(10), 0.0025);
 const ratX = (f: number) => -1.15 + 2.3 * clamp01((f - F.rat10 + 2) / 40);
-const S10b = (f: number): Shot => { const x = ratX(f); return orb([x * 0.6, DESK.h + 0.12, OF[2] - 1.85], 1.25, 6, 7, 40, F.rat10 - 2, 0.003)(f); };
+const S10b = (f: number): Shot => { const x = ratX(f); return orb([x * 0.6, DESK.h + 0.22, OF[2] - 1.85], 1.35, 6, 12, 40, F.rat10 - 2, 0.003)(f); };
 const S10c = orb(DESKTOP(1.15, -1.85), 0.8, -62, 9, 40, F.desk + 4, 0.003, F.desk + 12, 0.006);
 const S10d = orb(face(OFFP, -0.12), 1.4, -8, 2, 40, F.no10 - 2, 0.003, F.no10, 0.011, 0.05);
 // shot 11: another; hundreds
@@ -191,8 +191,8 @@ const S11a = orb(DESKTOP(0, -1.9), 1.9, 24, 16, 42, A(11), 0.003);
 const S11b = orb(of(-0.6, -1.4, 1.3), 5.5, 22, 18, 48, F.hundreds - 3, 0.002);
 // shot 12: the alley
 const S12a = orb(face(HUNTER_A, -0.25), 1.9, 18, 4, 40, A(12), 0.003, F.catching, 0.006);
-const S12b = orb(add(HUNTER_A, [0.3, 1.12, 0]), 1.05, 18, 4, 40, F.snipping - 2, 0.003, F.snipping + 2, 0.008, 0.04);
-const S12c = (f: number): Shot => orb([0.2, 0.3, HUNTER_A[2] + 1.6], 2.0, 6, 8, 40, F.letting - 3, 0.003)(f);
+const S12b = orb(add(HUNTER_A, [0.25, 1.2, 0]), 1.75, 18, 4, 40, F.snipping - 2, 0.003, F.snipping + 2, 0.008, 0.04);
+const S12c = orb([0.25, 0.45, HUNTER_A[2] + 1.2], 3.1, 14, 7, 42, F.letting - 3, 0.003);
 // shot 13: the babies board
 const S13a = orb(add(DIAG2, [0, -0.05, 0]), 2.1, 0, 0, 40, A(13), 0.002, F.babies, 0.005);
 const S13b = orb([0, 1.12, DIAG2[2]], 1.2, 0, 0, 40, F.every13 - 3, 0.003, F.cent13, 0.007);
@@ -202,8 +202,8 @@ const S14b = orb([-3.6, 1.0, CAGE_Z], 4.2, 198, 8, 44, F.farmed - 2, 0.0025);
 const S14c = orb(face(FARMER1, -0.22), 1.6, 196, 3, 40, F.just - 3, 0.003, F.just + 6, 0.006);
 // shot 15: the firefighter
 const S15a = orb(add(FF, [-1.0, 1.15, -0.6]), 3.2, 32, 6, 44, A(15), 0.0025);
-const S15b = orb(add(FF, [0.05, 1.04, 0]), 0.95, 14, 0, 40, F.fire - 6, 0.003, F.fire, 0.008);
-const S15c = orb([0, 1.4, 27], 10, 8, 14, 46, F.pretty - 2, 0.002);
+const S15b = orb(add(FF, [0.05, 0.86, 0]), 0.95, 14, 0, 40, F.fire - 6, 0.003, F.fire, 0.008);
+const S15c = orb([0.3, 1.2, 28], 7.0, 10, 13, 46, F.pretty - 2, 0.002);
 const S15d = orb(face(FF, -0.18), 1.5, -18, 2, 40, F.fires - 6, 0.003, F.fires, 0.007, -0.04);
 // shot 16: the stamp; the red face
 const S16a = orb(add(POSTER, [0, -0.05, 0]), 1.35, 0, 0, 40, A(16), 0.002, STAMP, 0.012, 0.05);
@@ -211,8 +211,8 @@ const S16b = orb(face(OFFP, -0.15), 1.45, 10, 2, 40, F.bounty - 6, 0.004);
 // shot 17: the farmers shrug; the cages; the doors; the road into town
 const S17a = orb([-3.4, 1.2, CAGE_Z - 1.0], 3.4, 190, 6, 44, A(17), 0.0025);
 const S17b = orb([-3.8, 1.1, CAGE_Z], 6.6, 204, 10, 46, F.useless - 3, 0.002);
-const S17c = orb([-3.8, 1.2, CAGE_Z], 3.1, 172, 8, 42, F.open - 3, 0.003, DOORS, 0.006);
-const S17d = (f: number): Shot => { const k = pushK(f, F.let - 3, 0.0025); return { pos: [1.3, 0.5, ROAD_STAND_Z + 7.2 * k], look: [0, 1.3, ROAD_STAND_Z], fov: 44, roll: 0.03 }; };
+const S17c = orb([-3.8, 1.0, CAGE_Z], 4.3, 194, 9, 44, F.open - 3, 0.003, DOORS, 0.006);
+const S17d = (f: number): Shot => { const k = pushK(f, F.let - 3, 0.0025); return { pos: [1.1, 0.55, ROAD_STAND_Z + 5.4 * k], look: [0, 1.25, ROAD_STAND_Z], fov: 44, roll: 0.03 }; };
 
 const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: S1a }, { f: F.every1 - 2, cut: true, s: S1b }, { f: F.city1 - 2, cut: true, s: S1c }, { f: F.no1 - 4, cut: true, s: S1d }],
@@ -269,7 +269,7 @@ export const DOF: Dof[] = [
   D(A(7), 6), D(F.thousand - 4, 11), D(F.thrilled - 14, 13),
   D(A(8), 12), D(F.sir - 2, 7), D(F.streets - 3, 0),
   D(A(9), 13), D(F.look - 3, 7),
-  D(A(10), 7), D(F.rat10 - 2, 12), D(F.desk + 4, 14), D(F.no10 - 2, 13),
+  D(A(10), 7), D(F.rat10 - 2, 8), D(F.desk + 4, 14), D(F.no10 - 2, 13),
   D(A(11), 10), D(F.hundreds - 3, 0),
   D(A(12), 12), D(F.snipping - 2, 13), D(F.letting - 3, 12),
   D(A(13), 0), D(F.every13 - 3, 0),

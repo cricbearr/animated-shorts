@@ -227,7 +227,7 @@ const buildSets = (R: THREE.Object3D, kit: Kit): Sets => {
     for (const x of [S.WIN.x0 - 0.08, (S.WIN.x0 + S.WIN.x1) / 2 - 0.03, S.WIN.x1]) box(b, cx + x, S.WIN.y0, bz, cx + x + 0.08 - (x === (S.WIN.x0 + S.WIN.x1) / 2 - 0.03 ? 0.02 : 0), S.WIN.y1, bz + 0.06, frame);
     for (const x of [-5.4, 5.0]) { box(b, cx + x - 0.45, 0, bz - 0.03, cx + x + 0.45, 1.9, bz + 0.45, col("almirah", "#7d9a8a")); box(b, cx + x - 0.43, 1.9, bz, cx + x + 0.35, 2.25, bz + 0.42, filesTex()); }
     // desk signs: 1 TAIL = 1 CENT standing on the counter, TAILS ONLY on its front
-    sign(R, null, "deskTailCent", 700, 260, (p) => wallSign(p, 700, 260, ["1 TAIL = 1 CENT"], "#fff3c4", "#7a1a1a"), [cx - 0.1, D.h + 0.11, cz + D.z1 - 0.12], 0.56, 0.21, 0, false);
+    sign(R, null, "deskTailCent", 700, 260, (p) => wallSign(p, 700, 260, ["1 TAIL = 1 CENT"], "#fff3c4", "#7a1a1a"), [cx - 1.0, D.h + 0.11, cz + D.z1 - 0.3], 0.5, 0.19, 0.25, false);
     sign(R, null, "tailsOnly", 700, 260, (p) => wallSign(p, 700, 260, ["TAILS ONLY!"], "#c8323a", "#ffffff", "#2a2a2a"), [cx - 0.85, D.h + 0.13, cz + D.z1 - 0.06], 0.62, 0.23, 0, false);
     for (let k = 0; k < 3; k++) box(b, cx - S.OF_HX, S.OF_H - 0.12, cz - 3 + k * 2.4, cx + S.OF_HX, S.OF_H, cz - 2.88 + k * 2.4, col("beam", "#6b4a34"));
     // ---- the bathroom with the fanciest toilet in town ----

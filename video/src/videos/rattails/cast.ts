@@ -267,14 +267,14 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       const lookBack = f >= F.no1 - 2;
       ratP(out, cam, [0.35, 0, 7.2], { tail: false, phase: 0, sit: true, look: lookBack, expr: lookBack ? "worried" : "happy" }, -1, 0.5);
       if (lookBack) emo(out, cam, [0.2, 0.42, 7.2], "q", t, 0.7);
-      ratP(out, cam, [0.95 - 0.8 * ((t * 1.3) % 1), 0, 7.6], { tail: false, phase: (t * 3.4) % 1 }, -1, 0.45);
+      ratP(out, cam, [0.6 - 0.9 * ((t * 1.3) % 1), 0, 6.4], { tail: false, phase: (t * 3.4) % 1 }, -1, 0.45);
       ratP(out, cam, [-0.5 + 0.9 * ((t * 1.1) % 1), 0, 6.7], { tail: false, phase: (t * 3.1 + 0.4) % 1, expr: "sly" }, 1, 0.45);
       break;
     }
     case 2: {
       // the shiny new sewer: the official cuts the ribbon, the crowd claps; eyes under the grate
       for (let i = 0; i < 5; i++) {
-        const x = [2.4, -3.0, 1.0, 3.3, -2.2][i], dir = i % 2 ? 1 : -1, z = 18 + i * 2.4 + dir * 0.9 * (t - S.A(2) / FPS);
+        const x = [2.4, -3.0, -1.7, 3.3, -2.2][i], dir = i % 2 ? 1 : -1, z = 15 + i * 2.0 + dir * 0.9 * (t - S.A(2) / FPS);
         out.places.push(person(cam, villager(i + 4), x, 0, z, { mode: "stroll", phase: walkPh(t, 1.1, i * 0.3), expr: "smile" }));
         blob(out, x, 0, z);
       }
@@ -422,11 +422,11 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       emo(out, cam, hcOf(H), "sparkle", t);
       const R = new THREE.Vector3(cam.right.x, 0, cam.right.z).normalize();
       if (!gone) {
-        const hp: V3 = [H[0] + R.x * 0.42, 0.78 + 0.03 * Math.sin(t * 9), H[2] + R.z * 0.42];
+        const hp: V3 = [H[0] + R.x * 0.46, 1.02 + 0.03 * Math.sin(t * 9), H[2] + R.z * 0.46];
         ratP(out, cam, hp, { tail: !snipped, phase: q((t * 2) % 1, 8), sit: true, expr: snipped ? "shock" : "worried" }, 1, 0.42, { roll: 0.35 });
         if (snipped) near(out, cam, hcOf(H), -0.45, -0.25, "tailHeld", 300, 300, 0.24, 0.24, (p) => tailBunch(p, 2));
       }
-      if (f >= F.snipping - 2 && f < F.snipping + 14) near(out, cam, [H[0] + R.x * 0.42, 1.05, H[2] + R.z * 0.42], -0.1, 0.1, `snip${q(clamp01((f - F.snipping + 2) / 8), 8)}`, 500, 400, 0.5, 0.4, (p) => fxSnip(p, q(clamp01((f - F.snipping + 2) / 8), 8)));
+      if (f >= F.snipping - 2 && f < F.snipping + 14) near(out, cam, [H[0] + R.x * 0.46, 1.25, H[2] + R.z * 0.46], -0.15, 0.12, `snip${q(clamp01((f - F.snipping + 2) / 8), 8)}`, 500, 400, 0.5, 0.4, (p) => fxSnip(p, q(clamp01((f - F.snipping + 2) / 8), 8)));
       if (gone) {
         const u = (f - F.letting + 3) / FPS;
         ratP(out, cam, [0.25, 0, H[2] + 0.5 + 2.4 * u], { tail: false, phase: (t * 3.8) % 1, expr: "happy" }, sfac(cam, 0.15, 1), 0.46);
@@ -484,7 +484,8 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
         if (i > 0 && !many) return;
         const sz = i === 0 && !many ? 1 - 0.6 * out0 : 0.9 + 0.2 * hh(i, 5);
         const fq = q((t + i * 0.37) % 1, 10);
-        card(out, `flame${fq}`, 300, 400, [fp[0], 0.38 * sz, fp[2]], 0.6 * sz, 0.8 * sz, (p) => fxFlame(p, fq));
+        const fs = many ? 1.7 * sz : sz;
+        card(out, `flame${fq}`, 300, 400, [fp[0], 0.38 * fs, fp[2]], 0.6 * fs, 0.8 * fs, (p) => fxFlame(p, fq));
       });
       if (!many) emo(out, cam, [S.FIRE0[0], 0.3, S.FIRE0[2]], "steam", t, 1.2);
       if (many) [[-4.9, 26], [5.0, 30], [-5.0, 34], [4.9, 22]].forEach(([x, z], i) => { stand(out, cam, villager(i + 33), [x, 0.12, z], { expr: "shock", blink: 0 }); emo(out, cam, hcOf([x, 0.12, z]), "shock", t + i * 0.3, 0.8); });
