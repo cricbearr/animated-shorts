@@ -1,6 +1,6 @@
 # "Why Hanoi Paid for Rat Tails": mystery-action script (skill/RETENTION.md)
 
-- **Length:** about 54 s, 205 words at about 3.8 words/s.
+- **Length:** about 58 s, 222 words at about 3.8 words/s.
 - **Voice:** Mike, speed 1.12, fast continuous read. Tags only where marked. Captions on.
 - **Composition:** RatTailsShort (`video/src/videos/rattails/`).
 - **Title:** "Why Hanoi Paid for Rat Tails"
