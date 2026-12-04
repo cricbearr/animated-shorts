@@ -1,3 +1,4 @@
+import type { Box } from "../../shared/framing";
 // Timeline of the bridge short: shots timed to the the voice words (~/bridge-short/voice/words.json),
 // story physics (column position, march phase, deck bounce, collapse) and the camera grammar measured in the
 // reference study: continuous slow push-ins; symmetric ease-in-out moves ~23 f (10 in / 10 out), peak ~15 px/f at 720p;
@@ -280,6 +281,17 @@ export const camAt = (id: number, f: number): Cam => {
   const m = (3 / 640) * Math.tan((c.fov * Math.PI) / 360) * L * a; // metres at the look distance for 3 px x a
   return { ...c, look: [c.look[0] - (d[2] / h) * m, c.look[1] + 0.6 * m, c.look[2] + (d[0] / h) * m], roll: c.roll + a * 0.004 };
 };
+/** framing subjects (RETENTION.md §4a, checked by `node video/scripts/framing_check.mjs <name>` without rendering):
+ *  one box per camera setup = what that setup is ABOUT (whole body/group for MS and wides, head + shoulders for a CU).
+ *  a/b are global frames inside the shot (default: the whole shot). Build new framings with fitShot() + LENS from
+ *  ../../shared/framing so the box fills <= 80 % of the width. The bridge short predates the rule: these two entries
+ *  are examples, and shot 1's front row (3.2 m wide at 7 m with a 23-deg-across lens) is exactly the side-crop FAIL. */
+export type Subject = { shot: number; a?: number; b?: number; box: Box | ((f: number) => Box); note?: string };
+export const SUBJECTS: Subject[] = [
+  { shot: 1, a: 30, b: 72, box: (f) => ({ c: [0, D0 + 0.95, Fz(1, f)], w: 3.2, h: 1.9, d: 0.8 }), note: "front row, 4 abreast" },
+  { shot: 1, a: 72, b: 130, box: (f) => ({ c: [0, D0 + 0.25, Fz(1, f)], w: 1.6, h: 0.5, d: 0.6 }), note: "boots CU" },
+];
+
 /** frame at which the current key's move has finished (for picking billboard views per key, not per frame) */
 export const keyEnd = (id: number, f: number) => {
   let e = 0;

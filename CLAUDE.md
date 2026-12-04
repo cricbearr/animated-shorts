@@ -41,6 +41,9 @@ Order of authority: this file > RETENTION.md > SKILL.md.
   40–62 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s; else ask for a faster take or trim the script) →
   `seg_starts.json` (first word of each line) → `python3 beats.py` (word beats → `video/src/videos/<name>/beats.ts` +
   `audio/beats.json`) → `python3 video/scripts/make_captions.py <name>` (→ `captions.ts`). With a paid plan, `tts/elevenlabs.py episode` + `voice/assemble.py` do it via the API instead.
+- Framing: three.js fov is vertical (fov 40 = 23° across on 9:16), which is why our shots were cut at the sides. Lens by
+  subject width (`LENS`), cameras via `fitShot()`, a `SUBJECTS` box per camera setup, and
+  `node video/scripts/framing_check.mjs <name>` must show 0 FAIL before every draft (RETENTION.md §4a).
 - Verification: verifier rounds use whatever model the session runs on; keep rounds to what the look actually needs (usage limits).
 
 ## Session setup (fresh cloud workspace each chat)
@@ -70,9 +73,11 @@ Order of authority: this file > RETENTION.md > SKILL.md.
 ```
 video/                 Remotion project (three.js)
   src/videos/bridge/   template short "The Bridge That Fell for a Song": copy it for each new short (has <Captions>)
-  src/shared/          Captions.tsx (burned-in word captions, Montserrat from public/fonts/, OFL)
+  src/shared/          Captions.tsx (burned-in word captions, Montserrat from public/fonts/, OFL),
+                       framing.ts (LENS presets, fitShot, judge: vertical-frame framing math)
   scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py,
-                       pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts)
+                       pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts),
+                       framing_check.mjs (subject-inside-frame gate, no rendering)
 audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py (-14 LUFS)
 tts/                   elevenlabs.py, words.mjs (word timings), tighten_gaps.py (cut pauses), transcribe.mjs, sarvam.py (retired)
 shorts/<name>/         per-short SCRIPT.md, voice/, audio/

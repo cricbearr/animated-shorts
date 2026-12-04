@@ -55,6 +55,9 @@ User rules that apply (CLAUDE.md wins where they differ):
      empty > 1 s; plan from word beats so every named thing is on screen on its word; first frame = hook character
      mid-action (no establishing shot, no fade-in); 5-9 places/times; cutaway diagrams + an analogy mini-scene for the
      reveal; last frame = payoff image, video ends 0.5-1 s after the last word (no black fade).
+   - **Framing (RETENTION.md §4a):** fov is VERTICAL, so fov 40 is only 23 deg across on 9:16. Pick the lens from
+     `LENS` (shared/framing.ts) by subject width, place cameras with `fitShot()`, declare a `SUBJECTS` box per setup,
+     and run `node video/scripts/framing_check.mjs <name>` (0 FAIL) before handing over the draft.
 5. **World.**
    - `lights.ts`: LIGHTS plus the LOOK sky/river/cloud palette per light.
    - `shade.ts`: two-tone shading and `untone()`.

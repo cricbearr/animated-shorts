@@ -83,6 +83,26 @@
   - The analogy gets its own mini-scene (blowing on soup, a car on a bend).
 - **Last frame:** the payoff image, still moving. No fade to black, no end card; the video ends 0.5–1 s after the last word. This replaces BLACK_A/BLACK_B fades.
 
+## 4a. Framing for a vertical frame (added 2026-12-04)
+**Problem:** our shots look cut off at the sides; the reference keeps every subject whole with background on both sides.
+
+**Causes in our setup:**
+- three.js `fov` is the **vertical** angle. On 9:16 the horizontal angle is only `2·atan(tan(fov/2)·9/16)`: fov 40 → **23° across**, which acts like a long lens.
+- We placed cameras 3–7 m away and shot wide subjects: a wombat side-on, two characters side by side, a bridge. They spilled past both edges (wombat short 22–24 s; gut close-ups).
+
+**Rules:**
+- **The main subject is always whole:** its full silhouette fits inside the middle **80 % of the width** (10 % margin each side), with headroom. A close-up's subject is the head and shoulders, not the whole animal. Never crop a body at both sides at once.
+- **Lens by subject width** (`LENS` in `video/src/shared/framing.ts`):
+  - `wide` 62° (37° across): establishing shots, crowds, wide animals, two people at full body
+  - `normal` 52° (30° across): default medium shots and waist-up two-shots
+  - `portrait` 44°: one tall character
+  - `tele` 36°: single-face close-ups only
+  - Fov 40 is no longer the default.
+- **Place cameras with `fitShot(box, from, LENS.x)`:** it computes the distance so the box fills ≤80 % of the width and ≤70 % of the height. It also lifts the subject above the caption band (`lift` 0.18 by default).
+- **Compose for vertical:** one subject centred, or two subjects stacked in depth (one nearer and lower, one farther and higher) rather than side by side. Two characters side by side only waist-up on `normal`, standing close together.
+- **Design characters tall and narrow:** hat or hair, head and body stacked, about 1 : 2.5 or taller. Wide animals face the camera or sit at ¾ view, not side-on, in medium shots.
+- **Declare one subject box per camera setup** in `SUBJECTS` (story.ts; see the bridge template), then run `node video/scripts/framing_check.mjs <name>`. It reads the camera math only, so no rendering is needed. It must have **0 FAIL** (subject cut by an edge) before the draft. Fix any WARN (subject in the outer 10 %) unless the shot is a deliberate push-in.
+
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a black outline, centred at 64 % of the height, hard swaps on each word (`video/src/shared/Captions.tsx`).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.
@@ -117,6 +137,7 @@ Quote the results in the hand-off message:
 - [ ] Hook is a strange action or impossible claim with no reason given, and the first frame shows it.
 - [ ] Doubter plus at least two quoted character lines; mechanism only in the last 10–15 s; ends on the payoff line.
 - [ ] Shot list: ≥1 new picture per 1.5 s, no framing held > 2.5 s, nothing empty > 1 s.
+- [ ] `framing_check.mjs` 0 FAIL: every setup has a SUBJECTS box, the subject is whole inside 80 % of the width, the lens is chosen by subject width (§4a).
 - [ ] ≥4 emotion FX, ≥2 in-world text gags, 5+ places.
 - [ ] Captions generated and spell-checked; faces clear of the caption band.
 - [ ] −14 LUFS mix; title follows section 6; safety checklist in section 7 ticked in SCRIPT.md.
