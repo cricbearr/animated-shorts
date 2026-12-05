@@ -493,10 +493,10 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     }
     case 18: {
       // cover: the tailless rat on the counter looks back for its tail; the official beams over his fistful of tails behind it
-      ratP(out, cam, S.COVER_RAT, { tail: false, phase: 0, sit: true, look: true, expr: "worried" }, -1, 0.36);
-      emo(out, cam, [S.COVER_RAT[0] + 0.05, S.COVER_RAT[1] + 0.3, S.COVER_RAT[2]], "q", t, 0.55);
+      ratP(out, cam, S.COVER_RAT, { tail: false, phase: 0, sit: true, look: true, expr: "shock" }, 1, 0.36);
+      emo(out, cam, [S.COVER_RAT[0] - 0.02, S.COVER_RAT[1] + 0.1, S.COVER_RAT[2]], "q", t, 0.55);
       officeBack("laugh", { wave: 1, tilt: -4, blink: 0 });
-      near(out, cam, hcOf(O), 0.3, 0.25, "coverTails", 300, 300, 0.3, 0.3, (p) => tailBunch(p, 1.3));
+      near(out, cam, hcOf(O), 0.32, 0.04, "coverTails", 300, 300, 0.3, 0.3, (p) => tailBunch(p, 1.3));
       emo(out, cam, hcOf(O), "sparkle", t);
       pile(1);
       break;

@@ -136,11 +136,11 @@ export const rat = (p: Pen, o: RatOpts) => {
     for (let i = 0; i <= 18; i++) { const t = i / 18; pts.push([cx - 150 - 175 * t, cy + 10 - 90 * Math.sin(t * 2.6 + 0.3) * (0.6 + 0.4 * Math.sin(ph + t * 3)) + 40 * t]); }
     p.line(pts, PINK, 20);
   } else {
-    p.ell(cx - 160, cy + 6, 17, 14, PINK, ol);
-    p.stroke([[cx - 176, cy - 4], [cx - 190, cy - 16]], 4); p.stroke([[cx - 176, cy + 4], [cx - 194, cy + 2]], 4);
+    p.ell(cx - 172, cy - 4, 24, 20, PINK, ol);
+    p.stroke([[cx - 194, cy - 14], [cx - 214, cy - 30]], 6); p.stroke([[cx - 196, cy - 2], [cx - 222, cy - 4]], 6); p.stroke([[cx - 194, cy + 10], [cx - 214, cy + 22]], 6);
   }
   // far legs
-  const leg = (x: number, a: number, col: string) => { const sx = run ? 26 * Math.sin(a) : 0; p.ell(x + sx, 958, 30, 16, col, ol); };
+  const leg = (x: number, a: number, col: string) => { const sx = run ? 26 * Math.sin(a) : 0; p.ell(x + sx, 946, 30, 18, col, ol); };
   leg(cx - 90, ph + Math.PI, FUR_SH); leg(cx + 95, ph, FUR_SH);
   // body
   const body: P2[] = [];
@@ -150,8 +150,8 @@ export const rat = (p: Pen, o: RatOpts) => {
   p.poly(body, null, ol);
   // near legs
   leg(cx - 60, ph, FUR); leg(cx + 125, ph + Math.PI, FUR);
-  // head: round skull + pointed snout, turned back when looking at its behind
-  const back = !!o.look, hx = back ? cx - 60 : cx + 135, hy = cy - 95, s = back ? -1 : 1;
+  // head: round skull + pointed snout; `look`: the head stays over the front shoulder but turns to look back along the body
+  const back = !!o.look, hx = back ? cx + 100 : cx + 135, hy = back ? cy - 128 : cy - 95, s = back ? -1 : 1;
   const head: P2[] = [];
   for (let i = 0; i <= 30; i++) { const a = (i / 30) * Math.PI * 2; head.push([hx + 80 * Math.cos(a), hy + 70 * Math.sin(a)]); }
   const snout: P2[] = [[hx + s * 40, hy - 45], [hx + s * 112, hy + 8], [hx + s * 40, hy + 55]];
@@ -168,8 +168,8 @@ export const rat = (p: Pen, o: RatOpts) => {
   else p.arc(ex, ey + 6, 13, 10, 200, 340, 7);
   if (e === "shock") p.ell(hx + s * 70, hy + 40, 11, 14, "#5a2a2a", 5);
   else p.arc(hx + s * 75, hy + 26, 20, 12, 20, 160, 6);
-  // front paw
-  p.ell(hx + s * 10, cy + 20 - (run ? 12 * Math.sin(ph) : 0), 22, 18, FUR, ol);
+  // front paw (always at the front of the body)
+  p.ell(back ? cx + 125 : hx + s * 10, cy + 20 - (run ? 12 * Math.sin(ph) : 0), 22, 18, FUR, ol);
 };
 /** draw a rat anywhere on a diagram canvas: (x, y) = feet, s = scale, flip = face left */
 export const ratAt = (p: Pen, x: number, y: number, s: number, o: RatOpts, flip = false) => {
