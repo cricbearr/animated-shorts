@@ -81,7 +81,11 @@ export const SHOTS: ShotDef[] = [
   { id: 15, a: cut(14), b: cut(15), light: "day", sunAz: 120 },             // the firefighter analogy
   { id: 16, a: cut(15), b: cut(16), light: "day", sunAz: 120, sunEl: 62 },  // BOUNTY CANCELLED
   { id: 17, a: cut(16), b: TOTAL, light: "golden", sunAz: 160, sunEl: 16 }, // the farmers let them all go (sun behind the lens: lit fronts)
+  { id: 18, a: TOTAL + 50, b: TOTAL + 200, light: "day", sunAz: 125, sunEl: 55 }, // Shorts cover still (never in the video)
 ];
+/** the cover still: a tailless rat on the counter looks back at its stub; behind it, out of focus, the official beams over his tails */
+export const COVER_F = TOTAL + 100;
+export const COVER_RAT: V3 = [OF[0] + 0.3, 1.0, OF[2] - 1.5];
 export const XFADE: Record<number, number> = { 14: 10, 17: 8 };
 export const FLASH_AT = cut(1);
 
@@ -212,6 +216,7 @@ const S16b = orb(face(OFFP, -0.15), 1.45, 10, 2, 40, F.bounty - 6, 0.004);
 const S17a = orb([-3.4, 1.2, CAGE_Z - 1.0], 3.4, 190, 6, 44, A(17), 0.0025);
 const S17b = orb([-3.8, 1.1, CAGE_Z], 6.6, 204, 10, 46, F.useless - 3, 0.002);
 const S17c = orb([-3.8, 1.0, CAGE_Z], 4.3, 194, 9, 44, F.open - 3, 0.003, DOORS, 0.006);
+const S18 = (f: number): Shot => ({ pos: [OF[0] + 0.35, 1.4, OF[2] - 0.3], look: [OF[0] + 0.2, 1.15, OF[2] - 2.2], fov: 40, roll: 0 });
 const S17d = (f: number): Shot => { const k = pushK(f, F.let - 3, 0.0025); return { pos: [1.1, 0.55, ROAD_STAND_Z + 5.4 * k], look: [0, 1.25, ROAD_STAND_Z], fov: 44, roll: 0.03 }; };
 
 const CAMS: Record<number, Key[]> = {
@@ -231,6 +236,7 @@ const CAMS: Record<number, Key[]> = {
   14: [{ f: A(14), s: S14a }, { f: F.farmed - 2, cut: true, s: S14b }, { f: F.just - 3, cut: true, s: S14c }],
   15: [{ f: A(15), s: S15a }, { f: F.fire - 6, cut: true, s: S15b }, { f: F.pretty - 2, cut: true, s: S15c }, { f: F.fires - 6, cut: true, s: S15d }],
   16: [{ f: A(16), s: S16a }, { f: F.bounty - 6, cut: true, s: S16b }],
+  18: [{ f: A(18), s: S18 }],
   17: [{ f: A(17), s: S17a }, { f: F.useless - 3, cut: true, s: S17b }, { f: F.open - 3, cut: true, s: S17c }, { f: F.let - 3, cut: true, s: S17d }],
 };
 
@@ -276,7 +282,7 @@ export const DOF: Dof[] = [
   D(A(14), 7), D(F.farmed - 2, 8), D(F.just - 3, 13),
   D(A(15), 9), D(F.fire - 6, 13), D(F.pretty - 2, 0), D(F.fires - 6, 13),
   D(A(16), 11), D(F.bounty - 6, 13),
-  D(A(17), 9), D(F.useless - 3, 0), D(F.open - 3, 10), D(F.let - 3, 9),
+  D(A(17), 9), D(F.useless - 3, 0), D(F.open - 3, 10), D(F.let - 3, 9), D(A(18), 9),
 ];
 export const dofAt = (f: number): { cInf: number; focus?: (f: number) => V3 } => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;

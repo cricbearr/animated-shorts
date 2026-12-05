@@ -491,6 +491,16 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       if (many) [[-4.9, 26], [5.0, 30], [-5.0, 34], [4.9, 22]].forEach(([x, z], i) => { stand(out, cam, villager(i + 33), [x, 0.12, z], { expr: "shock", blink: 0 }); emo(out, cam, hcOf([x, 0.12, z]), "shock", t + i * 0.3, 0.8); });
       break;
     }
+    case 18: {
+      // cover: the tailless rat on the counter looks back for its tail; the official beams over his fistful of tails behind it
+      ratP(out, cam, S.COVER_RAT, { tail: false, phase: 0, sit: true, look: true, expr: "worried" }, -1, 0.36);
+      emo(out, cam, [S.COVER_RAT[0] + 0.05, S.COVER_RAT[1] + 0.3, S.COVER_RAT[2]], "q", t, 0.55);
+      officeBack("laugh", { wave: 1, tilt: -4, blink: 0 });
+      near(out, cam, hcOf(O), 0.3, 0.25, "coverTails", 300, 300, 0.3, 0.3, (p) => tailBunch(p, 1.3));
+      emo(out, cam, hcOf(O), "sparkle", t);
+      pile(1);
+      break;
+    }
     case 16: {
       // BOUNTY CANCELLED; the official goes red
       burst(out, f, S.STAMP, add3(S.POSTER, [0, 0, 0.1]), 0.9, "#ffffff", 6);

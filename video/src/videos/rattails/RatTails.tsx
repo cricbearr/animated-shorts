@@ -18,7 +18,7 @@ import { InkPass, noInkFallback } from "./ink";
 import { LensBlur, GrainEffect } from "./lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./grade";
 import { Kit } from "./build";
-import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt } from "./story";
+import { TOTAL, FLASH_AT, SHOTS, layersAt, dofAt, COVER_F } from "./story";
 import { Captions } from "../../shared/Captions";
 import { WORDS } from "./captions";
 
@@ -120,3 +120,14 @@ export const RatTailsShort: React.FC = () => {
   );
 };
 
+
+/** Shorts cover still (no captions): `npx remotion still src/index.ts RatTailsCover out/rattails/cover.png` */
+export const RatTailsCover: React.FC = () => {
+  const kit = useKit();
+  if (!kit) return null;
+  return (
+    <AbsoluteFill style={{ background: "#efe3c4" }}>
+      <ShotView id={18} kit={kit} alpha={1} at={COVER_F} cInf={9} />
+    </AbsoluteFill>
+  );
+};
