@@ -1,0 +1,56 @@
+# The War Australia Lost to Birds - sound cues
+
+Length 58.933 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+
+-   0.00 s (f0): a soft whoosh on every cut
+-   0.00 s (f0): hook: thundering emu feet
+-   0.97 s (f29): emu drum-booms
+-   2.00 s (f60): gunner gulps (whistle up)
+-   2.80 s (f84): smug sparkle
+-   3.36 s (f101): flash
+-   3.40 s (f102): music: comic band
+-   3.40 s (f102): the farm: breeze, birds, emus
+-   6.17 s (f185): emus hop the fence
+-   6.90 s (f207): pecking crunches
+-   9.85 s (f296): the farmer gasps
+-  10.60 s (f318): the truck arrives, idles off
+-  11.41 s (f342): tuba: the army
+-  12.40 s (f372): gun clank
+-  15.43 s (f463): sneaky ambush
+-  15.43 s (f463): the waterhole
+-  18.00 s (f540): RAT-TAT-TAT (into the air)
+-  19.03 s (f571): CLICK! the jam
+-  19.03 s (f571): sting: the jam
+-  19.38 s (f582): deflating whistle
+-  20.00 s (f600): faster band: scatter + chase
+-  20.50 s (f615): scatter: feet everywhere
+-  22.53 s (f676): emus zip past
+-  25.03 s (f751): pan swing
+-  25.48 s (f764): WHIFF
+-  25.77 s (f773): engine: idle, then the chase
+-  26.53 s (f796): CLANK!
+-  27.83 s (f835): off they go
+-  28.40 s (f852): bump boings
+-  30.43 s (f913): wah: can't aim
+-  32.10 s (f963): the emu overtakes
+-  33.37 s (f1001): deflated pad: retreat
+-  33.37 s (f1001): the truck pulls out
+-  33.57 s (f1007): steam hiss
+-  35.53 s (f1066): sad tuba: fall back
+-  38.27 s (f1148): scoreboard flips
+-  38.27 s (f1148): victory sting
+-  38.37 s (f1151): emus cheer (booms)
+-  38.80 s (f1164): light band: the swap
+-  38.80 s (f1164): the camp, the porch
+-  42.53 s (f1276): the gun slides across
+-  44.28 s (f1329): sandwich mountain reveal
+-  46.30 s (f1389): DEAL!
+-  46.77 s (f1403): morning birds
+-  48.40 s (f1452): awkward crickets
+-  50.30 s (f1509): march: the hats and the parade
+-  51.53 s (f1546): hat pop
+-  52.67 s (f1580): sunset: crickets
+-  53.17 s (f1595): second hat pop
+-  53.90 s (f1617): marching feet in step
+-  56.33 s (f1690): suspended pad to the hard cut
+-  57.35 s (f1720): sandwich crunch
