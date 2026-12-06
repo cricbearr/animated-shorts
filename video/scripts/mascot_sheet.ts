@@ -4,7 +4,7 @@
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { writeFileSync } from "fs";
 import { drawMascot, MascotOpts, KC } from "../src/shared/mascot";
-GlobalFonts.registerFromPath(__dirname + "/../public/fonts/Montserrat-VF.ttf", "M");
+GlobalFonts.registerFromPath(process.cwd() + "/public/fonts/Montserrat-VF.ttf", "M");
 const big: MascotOpts = { pose: "hero", expr: "grin", cup: true, wind: 0.2 };
 const smalls: [string, MascotOpts][] = [
   ["wave", { pose: "wave", expr: "laugh", wind: 0.5 }],
@@ -33,4 +33,4 @@ smalls.forEach(([name, o], i) => {
 // palette chips
 const chips: [string, string][] = [["suit", KC.suit], ["cape", KC.cape], ["lining", KC.lining], ["mask", KC.mask], ["skin", KC.skin], ["cup", KC.cup], ["ink", KC.ink]];
 chips.forEach(([n, col], i) => { const x = 80 + i * 95, y = 1430; g.fillStyle = col; g.fillRect(x, y, 70, 50); g.strokeStyle = KC.ink; g.lineWidth = 4; g.strokeRect(x, y, 70, 50); g.fillStyle = KC.ink; g.font = "500 20px M"; g.fillText(n, x, y - 10); });
-writeFileSync(__dirname + "/../../skill/mascot_concept.png", c.toBuffer("image/png"));
+writeFileSync(process.cwd() + "/../skill/mascot_concept.png", c.toBuffer("image/png"));
