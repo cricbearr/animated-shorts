@@ -260,7 +260,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   switch (id) {
     case 1: {
       // a wall of emus charging through the wheat
-      emuCrowd(out, cam, t, 34, -9, 9, -38, -26, { seed: 1, dx: 0.15, dz: 1, sp: 3.2, expr: "smug" });
+      emuCrowd(out, cam, t, 30, S.CHARGE[0] - 8, S.CHARGE[0] + 8, S.CHARGE[2] - 10, S.CHARGE[2] + 2, { seed: 1, dx: 0.15, dz: 1, sp: 3.2, expr: "smug" });
       // the gunner behind the gun, sweating
       stand(out, cam, gunner(), S.HIDE, { mode: "sit", expr: "shock", blink: 0 });
       emo(out, cam, hcOf(S.HIDE, 0, true), "sweat", t); emo(out, cam, hcOf(S.HIDE, 0, true), "shock", t, 0.8);
@@ -337,6 +337,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       for (let i = 0; i < 44; i++) {
         const a = (i / 44) * Math.PI * 2 + hh(i, 31) * 0.3, rr = 1.05 + 0.5 * hh(i, 32);
         const p: V3 = [wx + (S.WATER_R.x * rr) * Math.cos(a), 0, wz + (S.WATER_R.z * rr) * Math.sin(a)];
+        if (p[2] > wz + 2.5) continue; // keep the near shore clear: nobody stands between the lens and the soldiers
         emuP(out, cam, p, { phase: 0, peck: rr < 1.2 ? clamp01(0.6 + 0.4 * Math.sin(t * 3 + i)) : 0, expr: EX[i % 5], blink: lidAt(t, 300 + i) }, Math.cos(a) > 0 ? -1 : 1);
       }
       break;

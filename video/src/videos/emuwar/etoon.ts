@@ -111,11 +111,11 @@ export const scoreboard = (p: Pen, emus: number) => {
   p.ol = 12;
   rect(p, 10, 10, 1290, 370, "#3a2a20", 12);
   rect(p, 40, 40, 1260, 340, "#2f5a48", 0);
-  txt(p, "ARMY", 230, 190, 120, "#f6efdc");
-  rect(p, 395, 90, 545, 290, "#f6efdc", 8); txt(p, "0", 470, 195, 150, "#2a2a2a");
-  txt(p, "–", 650, 185, 120, "#f6efdc");
-  txt(p, "EMUS", 870, 190, 120, "#f6efdc");
-  rect(p, 1045, 90, 1195, 290, emus ? "#ffe9a8" : "#f6efdc", 8); txt(p, String(emus), 1120, 195, 150, emus ? RED : "#2a2a2a");
+  txt(p, "ARMY", 205, 192, 104, "#f6efdc", { maxW: 290 });
+  rect(p, 375, 100, 505, 280, "#f6efdc", 8); txt(p, "0", 440, 195, 130, "#2a2a2a");
+  rect(p, 595, 175, 705, 205, "#f6efdc", 6);
+  txt(p, "EMUS", 900, 192, 104, "#f6efdc", { maxW: 290 });
+  rect(p, 1070, 100, 1200, 280, emus ? "#ffe9a8" : "#f6efdc", 8); txt(p, String(emus), 1135, 195, 130, emus ? RED : "#2a2a2a");
 };
 /** SANDWICHES WANTED / NO QUESTIONS ASKED poster, 600 x 800 */
 export const wantedPoster = (p: Pen) => {

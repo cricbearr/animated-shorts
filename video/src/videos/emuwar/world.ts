@@ -153,7 +153,7 @@ const buildSets = (R: THREE.Object3D, kit: Kit): Sets => {
     b.add(rim, lam("waterHole", () => ({ map: rep(water(), 3, 2) })), new THREE.Matrix4().compose(V(wx, 0.02, wz), new THREE.Quaternion(), V(wr.x, 1, wr.z)));
     const grassM = col("tussock", "#8f9a4e");
     for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2; tussock(b, wx + (wr.x + 1.6) * Math.cos(a), wz + (wr.z + 1.4) * Math.sin(a), 1.0 + 0.4 * (i % 3), grassM); }
-    for (const dx of [-1.4, -0.7, 0, 0.7, 1.4, 2.0, -2.0]) tussock(b, S.HIDE[0] + dx, S.HIDE[2] - 0.75 + 0.1 * Math.sin(dx * 3), 1.25, grassM);
+    for (const dx of [-2.6, -2.0, 2.2, 2.8]) tussock(b, S.HIDE[0] + dx, S.HIDE[2] - 0.4 + 0.1 * Math.sin(dx * 3), 1.2, grassM);
     const log = new THREE.CylinderGeometry(0.25, 0.28, 3.2, 12); log.rotateZ(Math.PI / 2);
     b.add(log, col("log", "#7a5a3c"), new THREE.Matrix4().makeRotationY(0.4).setPosition(wx + 8.5, 0.24, wz - 2));
     b.add(log, col("log", "#7a5a3c"), new THREE.Matrix4().makeRotationY(-0.9).setPosition(wx - 9, 0.24, wz + 3));

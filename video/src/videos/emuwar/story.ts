@@ -29,8 +29,8 @@ export const FENCE_Z = -10, FAR_FENCE_Z = -70;          // wheat field between t
 export const GATE_HW = 1.6;                             // open gate gap at x = 0 in the near fence
 export const WHEAT = { x0: -40, x1: 40, z0: -68, z1: -11.5 };
 export const SIGN_WHEAT: V3 = [2.4, 1.25, FENCE_Z + 0.08];  // WHEAT – DO NOT EAT, faces +z
-export const SIGN_ROAD: V3 = [-7.5, 1.75, -0.6];       // WESTERN AUSTRALIA 1932, faces +z
-export const SCORE: V3 = [-12, 2.6, -7.6];              // ARMY 0 – EMUS n, faces +z
+export const SIGN_ROAD: V3 = [-7.5, 1.75, -7.4];       // WESTERN AUSTRALIA 1932 (behind the road), faces +z
+export const SCORE: V3 = [22, 2.6, -7.6];               // ARMY 0 – EMUS n, faces +z (out of sight of the camp shots)
 export const TENT: V3 = [-15, 0, 7];
 export const TRUCK_STOP: V3 = [-6, 0, -4];              // the truck parks here (heading +x)
 export const OFFICER_P: V3 = [-4.6, 0, 0.6];
@@ -54,6 +54,7 @@ export const PARADE = { x0: -9, x1: 9, z0: 36, z1: 56 };
 export const NARR: V3 = [0, 0, 84];
 export const DIAG: V3 = [0, 1.5, -900];                 // the analogy board (1.08 x 1.5 m, faces +z)
 export const CHASE_Z = 46;                              // the bumpy paddock
+export const CHARGE: V3 = [-62, 0, -30];                // the hook: open scrub west of the field
 
 // ---------------- shots: one per script line ----------------
 export type Light = "day" | "golden";
@@ -179,16 +180,16 @@ const truckBox = (tp: TruckPose): Box => bx([tp.p[0], 1.25, tp.p[2]], 4.8, 2.6, 
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
-    { f: 0, box: bx([0, 1.0, -30], 6.5, 2.1, 2), az: 0, lens: LENS.wide, rise: -0.7, rate: 0.004, blur: 0, note: "wall of emus charging" },
+    { f: 0, box: bx([CHARGE[0], 1.0, CHARGE[2] - 3], 6.0, 2.0, 6), az: 0, lens: LENS.wide, rise: -0.35, rate: 0.004, blur: 0, note: "wall of emus charging" },
     { f: F.army1 - 2, box: headB(HIDE), az: 175, lens: LENS.portrait, rate: 0.003, p0: F.machine1, punch: 0.008, blur: 13, note: "gunner sweating" },
     { f: F.guns1 - 4, box: emuB(GUN_LEFT), az: 10, lens: LENS.portrait, rise: -0.3, rate: 0.003, roll: 0.04, blur: 12, note: "emu, foot on the gun" },
   ],
   2: [
     { f: A(2), box: bx([SIGN_ROAD[0] + 0.4, 1.35, SIGN_ROAD[2] - 0.6], 3.0, 2.7, 1.5), az: 8, lens: LENS.normal, rate: 0.0025, blur: 8, note: "WESTERN AUSTRALIA 1932" },
-    { f: F.emus2 - 2, box: bx([0, 1.1, FAR_FENCE_Z + 1], 5.5, 2.2, 3), az: 180, lens: LENS.wide, rise: -0.4, rate: 0.003, blur: 0, note: "emus leap the far fence" },
+    { f: F.emus2 - 2, box: bx([0, 1.1, FAR_FENCE_Z + 2], 5.5, 2.2, 3), az: 0, lens: LENS.wide, rise: 0.6, rate: 0.003, blur: 0, note: "emus leap the far fence" },
     { f: F.wheat - 3, box: bx([3.1, 1.0, FENCE_Z - 0.8], 2.6, 2.0, 1.8), az: 4, lens: LENS.normal, fill: 0.5, rate: 0.003, p0: F.wheat + 4, punch: 0.006, blur: 10, note: "pecking by the WHEAT sign" },
     { f: F.farmers2 - 4, box: headB(FARMER_GATE), az: 180, lens: LENS.portrait, rate: 0.003, p0: F.vanish - 6, punch: 0.008, blur: 13, note: "farmer CU" },
-    { f: F.crops - 3, box: bx([0, 0.8, -32], 26, 2, 30), az: 0, lens: LENS.wide, rise: 9, rate: 0.002, blur: 0, note: "the field full of emus" },
+    { f: F.crops - 3, box: bx([0, 0.8, -28], 16, 2, 18), az: 0, lens: LENS.wide, rise: 8, rate: 0.002, blur: 0, note: "the field full of emus" },
   ],
   3: [
     { f: A(3), box: (f) => truckBox(tp3(f)), az: 20, lens: LENS.wide, rate: 0.002, blur: 0, note: "the army truck drives in" },
@@ -201,28 +202,28 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   5: [
     { f: A(5), box: bx([HIDE[0], 0.8, HIDE[2]], 2.6, 1.6, 1.4), az: 180, lens: LENS.normal, rise: -0.2, rate: 0.003, blur: 10, note: "soldiers hide in the tussocks" },
-    { f: F.thousand - 3, box: bx([WATER[0], 1.0, WATER[2] - 1], 14, 2, 10), az: 0, lens: LENS.wide, rise: 2.5, rate: 0.002, blur: 0, note: "a thousand emus at the waterhole" },
+    { f: F.thousand - 3, box: bx([WATER[0], 1.0, WATER[2] - 1], 10, 2, 8), az: 20, lens: LENS.wide, rise: 3.5, rate: 0.002, blur: 0, note: "a thousand emus at the waterhole" },
     { f: F.open - 4, box: bx([HIDE[0] + 0.2, 0.95, HIDE[2]], 1.7, 1.5, 1), az: 172, lens: LENS.portrait, rate: 0.003, p0: FIRE0, punch: 0.007, blur: 12, note: "open fire (into the air)" },
     { f: F.jams - 3, box: bx([HIDE[0] + 0.25, 0.75, HIDE[2] - 0.2], 1.3, 1.1, 0.8), az: 168, lens: LENS.portrait, fill: 0.46, rate: 0.003, p0: JAM, punch: 0.008, roll: 0.05, blur: 14, note: "CLICK!" },
   ],
   6: [
-    { f: A(6), box: bx([-40, 0.8, 14], 22, 1.6, 22), az: 15, lens: LENS.wide, rise: 16, rate: 0.0018, blur: 0, note: "the flock splits" },
+    { f: A(6), box: bx([-40, 0.8, 14], 13, 1.6, 13), az: 15, lens: LENS.wide, rise: 11, rate: 0.0018, blur: 0, note: "the flock splits" },
     { f: F.scatter - 3, box: body([-38, 0, 36]), az: 190, lens: LENS.normal, rate: 0.003, blur: 9, note: "groups zip past a dizzy soldier" },
     { f: F.like - 4, box: bx([DIAG[0], DIAG[1], DIAG[2]], 1.08, 1.5, 0.1), az: 0, lens: LENS.normal, rise: 0, lift: 0.04, rate: 0.0018, blur: 0, note: "pan board" },
     { f: F.frying - 4, box: bx([DIAG[0] + 0.12, DIAG[1] + 0.1, DIAG[2]], 0.7, 0.95, 0.1), az: 0, lens: LENS.normal, rise: 0, lift: 0.04, rate: 0.003, p0: F.pan, punch: 0.007, blur: 0, note: "pan board closer" },
   ],
   7: [
-    { f: A(7), box: bx([TRUCK_STOP[0] - 1.2, 1.4, TRUCK_STOP[2]], 2.6, 2.4, 2.2), az: 25, lens: LENS.normal, fill: 0.5, rate: 0.003, p0: CLANK, punch: 0.008, blur: 10, note: "bolting the gun on" },
+    { f: A(7), box: bx([TRUCK_STOP[0] - 1.2, 1.55, TRUCK_STOP[2]], 1.9, 1.9, 1.8), az: 25, lens: LENS.normal, fill: 0.5, rate: 0.003, p0: CLANK, punch: 0.008, blur: 10, note: "bolting the gun on" },
     { f: F.give - 4, box: (f) => truckBox(tp7(f)), az: -30, lens: LENS.wide, rate: 0.002, blur: 0, note: "truck roars off" },
   ],
   8: [
     { f: A(8), box: (f) => truckBox(tp8(f)), az: 20, lens: LENS.wide, rate: 0.0015, blur: 6, note: "truck bouncing" },
     { f: F.gunner - 3, box: (f) => { const p = onTruck(tp8(f), -1.2, 1.0, 0); return bx([p[0], p[1] + 1.25, p[2]], 1.3, 1.5, 0.8); }, az: 15, lens: LENS.portrait, rate: 0.002, blur: 11, note: "gunner flopping" },
-    { f: F.emus8 - 4, box: (f) => { const e = jogEmu(f); return bx([e[0] - 1.6, 1.15, e[2] - 1.4], 6.5, 2.4, 4.5); }, az: 12, lens: LENS.wide, rate: 0.0015, blur: 4, note: "emu jogs past the truck" },
+    { f: F.emus8 - 4, box: (f) => { const e = jogEmu(f); return bx([e[0] - 0.9, 1.1, e[2] - 1.2], 4.2, 2.3, 4); }, az: 12, lens: LENS.wide, rate: 0.0015, blur: 4, note: "emu jogs past the truck" },
   ],
   9: [
     { f: A(9), box: headB(OFFICER_P), az: -8, lens: LENS.portrait, rate: 0.003, p0: F.week, punch: 0.007, blur: 13, note: "officer red, steaming" },
-    { f: F.pulls - 3, box: (f) => { const t = truckAt(9, f); return bx([t.p[0] + 0.5, 1.3, ROAD_Z], 5.5, 2.6, 3); }, az: 12, lens: LENS.wide, rate: 0.0015, blur: 0, note: "truck pulls out" },
+    { f: F.pulls - 3, box: (f) => { const t = truckAt(9, f); return bx([t.p[0] + 1.5, 1.3, ROAD_Z + 1.5], 4.6, 2.6, 4); }, az: 12, lens: LENS.wide, rate: 0.0015, blur: 0, note: "truck pulls out" },
     { f: F.fall1 - 4, box: (f) => { const p = onTruck(tp9(f), -1.3, 1.0, 0); return bx([p[0], p[1] + 1.15, p[2]], 1.6, 1.9, 1); }, az: 20, lens: LENS.portrait, rate: 0.002, blur: 11, note: "FALL BACK!" },
   ],
   10: [
@@ -233,31 +234,31 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.keep - 3, box: emuB(GUN_LEFT), az: 12, lens: LENS.portrait, rise: 0.1, fill: 0.52, rate: 0.003, p0: F.jammed, punch: 0.007, blur: 12, note: "emu pats the gun" },
   ],
   12: [
-    { f: A(12), box: bx([14.3, 1.2, 16.6], 2.8, 2.4, 2.4), az: 18, lens: LENS.normal, fill: 0.5, rate: 0.0025, p0: SWAP, punch: 0.006, blur: 10, note: "the swap on the porch" },
+    { f: A(12), box: bx([14.3, 1.2, 16.6], 2.3, 2.3, 2.4), az: 18, lens: LENS.normal, fill: 0.5, rate: 0.0025, p0: SWAP, punch: 0.006, blur: 10, note: "the swap on the porch" },
     { f: F.sandwiches - 4, box: bx([PILE[0] + 0.6, 1.25, PILE[2] + 0.5], 4.0, 2.5, 2.5), az: 8, lens: LENS.wide, rise: -0.4, rate: 0.003, p0: F.sandwiches, punch: 0.006, blur: 6, note: "the sandwich mountain" },
   ],
   13: [
     { f: A(13), box: headB(FARMER_PORCH, -0.1), az: 10, lens: LENS.portrait, rate: 0.003, p0: F.deal, punch: 0.01, roll: 0.05, blur: 13, note: "farmer hugs the gun" },
   ],
   14: [
-    { f: A(14), box: bx([TABLE[0] + 0.5, 1.1, TABLE[2] - 0.2], 2.6, 2.2, 2), az: 6, lens: LENS.normal, rate: 0.0025, p0: F.gone, punch: 0.007, blur: 9, note: "empty table, farmer ??" },
-    { f: F.nobody - 3, box: bx([POSTER[0], POSTER[1], POSTER[2]], 0.95, 1.25, 0.1), az: 0, lens: LENS.portrait, rise: 0, lift: 0.08, rate: 0.003, blur: 9, note: "SANDWICHES WANTED" },
+    { f: A(14), box: bx([TABLE[0] + 0.6, 1.1, TABLE[2] - 0.3], 2.1, 2.2, 2), az: 6, lens: LENS.normal, rate: 0.0025, p0: F.gone, punch: 0.007, blur: 9, note: "empty table, farmer ??" },
+    { f: F.nobody - 3, box: bx([POSTER[0], POSTER[1], POSTER[2]], 0.95, 1.25, 0.1), az: 0, lens: LENS.portrait, rise: 0, lift: 0.24, fill: 0.5, rate: 0.003, blur: 9, note: "SANDWICHES WANTED" },
   ],
   15: [
     { f: A(15), box: bx([HAT_EMU[0] + 0.2, 0.95, HAT_EMU[2]], 1.6, 1.9, 1), az: 10, lens: LENS.portrait, rate: 0.0025, blur: 10, note: "the hat lands" },
     { f: F.hat - 3, box: emuHead(HAT_EMU), az: 14, lens: LENS.tele, rate: 0.003, p0: F.hat, punch: 0.007, roll: 0.04, blur: 13, note: "emu in a hat CU" },
   ],
   16: [
-    { f: A(16), box: bx([2.0, 1.0, 25.2], 2.2, 2.0, 2), az: 10, lens: LENS.normal, rate: 0.003, blur: 10, note: "a second hat" },
-    { f: F.all16 - 3, box: bx([0, 1.0, 46], 16, 2, 20), az: 0, lens: LENS.wide, rise: 2.2, rate: 0.002, blur: 0, note: "20,000 marching at sunset" },
+    { f: A(16), box: bx([2.0, 1.0, 25.2], 1.8, 1.9, 2), az: 10, lens: LENS.normal, rate: 0.003, blur: 10, note: "a second hat" },
+    { f: F.all16 - 3, box: bx([0, 1.0, 44], 10, 2, 14), az: 0, lens: LENS.wide, rise: 1.6, rate: 0.002, blur: 0, note: "20,000 marching at sunset" },
     { f: F.marching - 3, box: bx([0, 0.6, PARADE.z0 + 0.4], 3.4, 1.2, 1), az: 0, lens: LENS.normal, rise: -0.32, rate: 0.002, blur: 8, note: "feet in step" },
   ],
   17: [
-    { f: A(17), box: emuHead(NARR), az: 8, lens: LENS.tele, rate: 0.004, blur: 14, note: "narrator CU" },
+    { f: A(17), box: bx([NARR[0] + 0.35, 1.3, NARR[2]], 0.9, 1.0, 0.4), az: 8, lens: LENS.portrait, lift: 0.08, fill: 0.55, rate: 0.003, blur: 13, note: "narrator CU" },
   ],
   18: [
-    { f: A(18), box: emuHead(NARR), az: 8, lens: LENS.tele, rate: 0.0, blur: 14, note: "narrator CU (hold)" },
-    { f: A(18) + 4, box: bx([NARR[0] + 0.25, 1.05, NARR[2]], 1.5, 2.1, 0.6), az: 8, lens: LENS.portrait, rate: 0.0, dur: 22, blur: 11, note: "pull back: medals + sandwich" },
+    { f: A(18), box: bx([NARR[0] + 0.35, 1.3, NARR[2]], 0.9, 1.0, 0.4), az: 8, lens: LENS.portrait, lift: 0.08, fill: 0.55, rate: 0.0, blur: 13, note: "narrator CU (hold)" },
+    { f: A(18) + 4, box: bx([NARR[0] + 0.2, 1.0, NARR[2]], 1.15, 1.85, 0.6), az: 8, lens: LENS.portrait, lift: 0.1, rate: 0.0, dur: 22, blur: 11, note: "pull back: medals + sandwich" },
   ],
 };
 /** the parade marches along +x: x of column c at frame f (wraps inside the parade ground) */

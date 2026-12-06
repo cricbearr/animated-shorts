@@ -1050,7 +1050,6 @@ export const buildOutback = (root: THREE.Object3D, kit: Kit, rays: Ray[] = []) =
   }
   for (let i = 0; i < 26; i++) prop(b, kit, "tree-high-round", -60 + r() * 120, 0, ST.FAR_FENCE_Z - 8 - r() * 30, 8 + r() * 5, r() * 6); // the bush beyond the far fence
   for (const [x, z, h] of [[-22, 12, 7], [-26, 3, 8], [22, 24, 7.5], [-4, 16, 6.5], [30, 14, 8], [-52, 44, 7], [-28, 46, 7.5], [8, 36, 7]] as const) prop(b, kit, "tree-high-round", x, 0, z, h, x);
-  for (let i = 0; i < 40; i++) prop(b, kit, pick(["plant_bush", "plant_bushLarge"]), -70 + r() * 140, 0, 4 + r() * 90, 0.6 + r() * 0.6, r() * 6);
   // the bumpy paddock: low dirt mounds along the chase line
   const mound = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2);
   const dm = lam("moundDirt", () => ({ color: "#c08452" }));
