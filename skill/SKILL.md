@@ -1,6 +1,6 @@
 ---
 name: cartoon-3d-short
-description: Make a ~40-62 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
+description: Make a ~45-50 s vertical cartoon story short in the "2D characters in a colourful 3D world" style (flat bean-head cartoon cards with ink outlines, painted 3D town/world with black ink lines, saturated sky, depth-of-field backgrounds, gliding cameras, voice narration, synthesized SFX + march-style music), rendered with three.js inside Remotion. Proven on "The Bridge That Fell for a Song" (2026-10-31). Use when the user asks for another video "like the bridge video", "like the soldiers/bridge short", "in that cartoon 3D style", a history/science story short with cartoon characters in 3D, or says "use the cartoon short skill".
 ---
 
 # Cartoon 3D story short (three.js + Remotion)
@@ -31,7 +31,7 @@ User rules that apply (CLAUDE.md wins where they differ):
 1. **Topic and facts** (RETENTION.md §1). A strange-sounding action whose reason is a real mechanism, told as a story with a
    hero and a doubter, plus one everyday analogy for the reveal. Facts with sources at the top of `SCRIPT.md`, each marked
    REAL / INVENTED CHARACTER / FICTION, plus the §7 safety line. Pitch 3-6 hooks to the owner and let him pick.
-2. **Script** (RETENTION.md §2: the mystery-action formula, 40-62 s, ~3.8 words/s, 150-230 words, 15-22 lines):
+2. **Script** (RETENTION.md §2: the mystery-action formula, 45-50 s, ~3.8 words/s, 170-190 words, 14-18 lines; first-second rules in §0):
    - **Hook (0-3 s):** someone doing something that sounds stupid or impossible, NO reason ("He sawed gaps into a railroad every 39 feet.").
    - **Stakes (3-10 s):** "You see, ..." what is at risk, who is against him.
    - **Doubters + escalation (10-40 s):** mocking, 3-4 growing beats, ≥2 short quoted character lines.

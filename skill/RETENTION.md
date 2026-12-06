@@ -21,6 +21,23 @@
 | Integrated loudness | −14.0 LUFS | −15.1 LUFS |
 | Titles | Plain curiosity: "Why Perfect Railroads Don't Work" | Caps + emoji: "LONDON'S BEER TSUNAMI 💀" |
 
+## 0. The first second (our analytics, 2026-12-06)
+Three shorts made under these rules: rat tails 52.5 % stayed / 47.5 % swiped, Lal Bihari 66 / 34, wombat 58 / 42.
+All three got ~1.3–1.5K views in the first hours, then went flat: YouTube tested them on a small audience and stopped.
+After the first ~12 s, the mystery-action shorts (rat tails, Lal Bihari) stay flat at about 58–60 % and end at about
+46 %; wombat (an explainer) kept sliding to about 20 %. Every curve starts above 100 % (rewatches). So **the story holds;
+the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80 %. Our goal is
+≤ 30 % swiped away. Per-short numbers live in `skill/ANALYTICS.md`.
+- **Frame 1** (before any word lands): a face plus the strangest image of the whole story, **already moving**. No
+  establishing shot, no slow push onto an empty set, no mascot. Pick it like a thumbnail.
+- **Line 1:** open on the weirdest words ("His own funeral…", "A wave of beer…", "Seventy-four soldiers…"), never on
+  a date, a place or "In 1902". Hook ≤ 2.5 s.
+- **Setup ≤ 5 s:** the first ~12 s lose about a third of the viewers who stayed, so cut stakes to one line and get to
+  the first doubter by about 6 s.
+- **Off-putting openings are banned:** rats, guts, insects, gross close-ups, gore, nothing that makes a thumb flinch.
+  They can appear later in the story, never in the first 3 s or as the topic's face.
+- **Length 45–50 s** (about 170–190 words). The ending must loop back into line 1.
+
 ## 1. Topic
 - **Best topics:** a clever or strange action whose reason is a real mechanism (physics, psychology, law, money, a loophole), shown as a story. Examples from the top 10:
   - an earthquake detector jar
@@ -31,17 +48,24 @@
   - Japan's "do nothing" rooms
   - the pachinko prize-window loophole
 - **Weaker topics:** "weird animal fact" and "disaster happened" make poor stories unless they are reframed around a person with a goal.
+- **Pick from these five types (2026-12-06).** Run 2–3 of each type and compare stayed-to-watch % in ANALYTICS.md before settling on one:
+  1. **Someone beats the system with a clever trick:** loopholes, scams, workarounds, proving you're alive (Lal Bihari, our best opening).
+  2. **Why does an everyday thing work the way it does?** Traffic, trains, food, phones, money. A bigger test audience, because everyone already cares.
+  3. **A real story with a ridiculous rule or official:** bans, laws and schemes that backfired, told around a person.
+  4. **A real start with a fake brain-rot ending:** a real event that escalates into absurd fiction (the emu war). Keep or drop by its numbers.
+  5. **Indian stories, told in English,** if Studio → Audience → Geography shows mostly Indian viewers.
+- **Avoid:** topics whose face is off-putting (§0), and topics that are mostly a science explanation.
 - **Allowed:** real facts, invented characters around a real mechanism, and pure "brain rot" fiction (absurd made-up stories). Stay inside the channel-safety rules in section 7.
 - **Test before writing:** can the hook be one sentence where someone does something that sounds stupid or impossible? If not, pick another topic.
 
-## 2. Script formula: the mystery action (40–62 s, about 3.8 words/s, 150–230 words)
+## 2. Script formula: the mystery action (45–50 s, about 3.8 words/s, 170–190 words)
 | Time | Beat | What it does |
 |---|---|---|
 | 0–3 s | **Hook** | One sentence: a person doing a strange action, or a claim that sounds impossible. Give **no reason**. "He sawed gaps into a railroad every 39 feet." "They buried a man alive with a bell tied to his finger." "If you plant a tree beside an empty road, cars will steer right into it." |
-| 3–10 s | **Stakes** | Start with "You see, …". Say what's at risk and who is against the hero, in one or two lines. |
-| 10–40 s | **Doubters + escalation** | Someone laughs at, mocks or overrules the hero: a boss goes purple, the court laughs, the police laugh, the captain yells. Three or four beats, each bigger. Include **at least two short quoted lines** in character voice ("You're wrecking my railroad!"). |
-| 40–50 s | **Turn** | "Then one night…" / "On the hottest day…". The thing the hero predicted starts happening. |
-| 50–60 s | **Reveal + mechanism** | "You see, …" again. The real cause in plain words through **one everyday analogy** (blowing on soup, a car on a hairpin bend, a kid on a swing). This is the first time the mechanism is explained. |
+| 2.5–6 s | **Stakes** | Start with "You see, …". One line: what's at risk and who is against the hero. |
+| 6–32 s | **Doubters + escalation** | Someone laughs at, mocks or overrules the hero: a boss goes purple, the court laughs, the police laugh, the captain yells. Three or four beats, each bigger. Include **at least two short quoted lines** in character voice ("You're wrecking my railroad!"). |
+| 32–38 s | **Turn** | "Then one night…" / "On the hottest day…". The thing the hero predicted starts happening. |
+| 38–48 s | **Reveal + mechanism** | "You see, …" again. The real cause in plain words through **one everyday analogy** (blowing on soup, a car on a hairpin bend, a kid on a swing). This is the first time the mechanism is explained. |
 | last line | **Payoff and stop** | The doubter gets what they deserve, or the twist lands. End on that line: no outro, no "and that's why…", no extra fact, no moral. Ideally the last line flows back into the hook so the short loops. |
 
 ### Line rules
@@ -50,7 +74,7 @@
 - Every line must move the story forward. Cut any line that only restates or comments (our "it was not fine", "and this wasn't some drunken comedy scene").
 - Jokes come from the situation (the tow-truck driver with a lawn chair), not from narrator asides at the end.
 - Numbers make it concrete: 39 feet, 3 a.m., one inch to the left.
-- Write the script as 15–22 short lines, one per shot group.
+- Write the script as 14–18 short lines, one per shot group.
 
 ## 3. Voice
 - Mike voice, read as **fast, continuous storytelling**: 3.6–4.1 words/s with the drama in the wording, not in pauses.
@@ -103,6 +127,19 @@
 - **Design characters tall and narrow:** hat or hair, head and body stacked, about 1 : 2.5 or taller. Wide animals face the camera or sit at ¾ view, not side-on, in medium shots.
 - **Declare one subject box per camera setup** in `SUBJECTS` (story.ts; see the bridge template), then run `node video/scripts/framing_check.mjs <name>`. It reads the camera math only, so no rendering is needed. It must have **0 FAIL** (subject cut by an edge) before the draft. Fix any WARN (subject in the outer 10 %) unless the shot is a deliberate push-in.
 
+## 4b. Mascot cameo (KC, `skill/MASCOT.md`)
+- Every short is a standalone story; there's no series. The mascot KC appears **once per short as a cameo**: a hidden
+  Easter egg (peeking from a crate or window, in a crowd, on a poster), a witness who reacts, or the guy who gets
+  blamed. He never narrates or explains, and nobody needs to know him to follow the story.
+- **Never in the first 3 s, and never the subject of frame 1** (§0). The best spots are mid-story (15–35 s) or in the
+  final frame as a loop-teaser.
+- Keep him small to medium in frame and stay on him ≤ 1.5 s, so he rewards rewatches and comments ("found him at 0:23")
+  without eating story time.
+- Draw him with `drawMascot()` from `video/src/shared/mascot.ts` (poses hero / wave / point / sip / peek, expressions
+  grin / smug / shock / laugh / wink). Never redraw or restyle him per short, and never give him features of a film or
+  comic character.
+- Note the cameo's time and form at the top of SCRIPT.md, and log it in ANALYTICS.md.
+
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a black outline, centred at 64 % of the height, hard swaps on each word (`video/src/shared/Captions.tsx`).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.
@@ -133,7 +170,9 @@
 
 ## 8. QA before sending the draft
 Quote the results in the hand-off message:
-- [ ] `pace_check.py` PASS: 40–62 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s.
+- [ ] `pace_check.py` PASS: 42–52 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s.
+- [ ] §0: frame 1 shows a face plus the strangest image, already moving; line 1 opens on the weirdest words; first doubter by ~6 s; nothing off-putting in the first 3 s; the ending loops into line 1.
+- [ ] §4b: one KC cameo, not in the first 3 s, ≤ 1.5 s on screen, noted in SCRIPT.md.
 - [ ] Hook is a strange action or impossible claim with no reason given, and the first frame shows it.
 - [ ] Doubter plus at least two quoted character lines; mechanism only in the last 10–15 s; ends on the payoff line.
 - [ ] Shot list: ≥1 new picture per 1.5 s, no framing held > 2.5 s, nothing empty > 1 s.
@@ -141,3 +180,8 @@ Quote the results in the hand-off message:
 - [ ] ≥4 emotion FX, ≥2 in-world text gags, 5+ places.
 - [ ] Captions generated and spell-checked; faces clear of the caption band.
 - [ ] −14 LUFS mix; title follows section 6; safety checklist in section 7 ticked in SCRIPT.md.
+
+## 9. Results log (after every upload)
+48 h after publishing, the owner sends Studio screenshots (views, stayed vs swiped, retention curve, likes, subs,
+traffic source). Add a row to `skill/ANALYTICS.md` with the story type, hook line, frame-1 description, length and
+cameo, and re-read the table before pitching the next topic: pick more of what keeps people, drop what loses them.

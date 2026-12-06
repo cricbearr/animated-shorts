@@ -1,7 +1,7 @@
 # Animated shorts channel — working notes for Claude
 
 Production system for a faceless, 2D-animated story-shorts YouTube channel (sister channel of `cricbearr/cricket-ai`).
-Each video is ~40–62 s, vertical 1080x1920, 2D cartoon characters in a 3D world, rendered with three.js inside Remotion.
+Each video is ~45–50 s, vertical 1080x1920, 2D cartoon characters in a 3D world, rendered with three.js inside Remotion.
 Everything is code: picture (three.js + Canvas2D), music and SFX (Python synthesis). Only the voice is external.
 
 The full pipeline, look values and gotchas are in `skill/SKILL.md` (from github.com/mromidev/claude-animated-shorts, MIT).
@@ -28,6 +28,11 @@ Order of authority: this file > RETENTION.md > SKILL.md.
   no fake quotes from real people, no harmful misinformation, family-safe, original assets only). Real facts stay
   sourced at the top of each `SCRIPT.md`; every fact line is marked REAL / INVENTED CHARACTER / FICTION.
 - Captions are always on (one word at a time, `video/src/shared/Captions.tsx`).
+- Standalone stories, no series. The mascot **KC** (`skill/MASCOT.md`, original design, `video/src/shared/mascot.ts`)
+  makes one cameo per short: never in the first 3 s, ≤1.5 s on screen. Never draw or borrow from Krrish or any film character.
+- The first second decides everything (RETENTION.md §0, from our analytics): frame 1 shows a face plus the strangest
+  image, already moving; line 1 opens on the weirdest words; setup ≤5 s; nothing off-putting in the first 3 s.
+- After each upload, log the owner's Studio numbers in `skill/ANALYTICS.md` and re-read it before pitching topics.
 - Titles: plain curiosity titles, 3–7 words, Title Case, no emoji, no all-caps, no spoiler (RETENTION.md §6).
 - Always send a low-res DRAFT first. Render the final only after the owner approves.
 - Keep replies short; no unrequested extras.
@@ -38,7 +43,7 @@ Order of authority: this file > RETENTION.md > SKILL.md.
 - Final export: 1080x1920 by default (`--scale 1`). 2K (`--scale 1.3333`) only if the owner asks.
 - Voice: owner's take → `voice/voice.wav` (0.3 s lead, 1.7 s tail) → `node tts/words.mjs` → `words.json` (hand-fix) →
   `python3 tts/tighten_gaps.py <name>` (every gap → 0.28 s) → `python3 video/scripts/pace_check.py <name>` (must PASS:
-  40–62 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s; else ask for a faster take or trim the script) →
+  42–52 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s; else ask for a faster take or trim the script) →
   `seg_starts.json` (first word of each line) → `python3 beats.py` (word beats → `video/src/videos/<name>/beats.ts` +
   `audio/beats.json`) → `python3 video/scripts/make_captions.py <name>` (→ `captions.ts`). With a paid plan, `tts/elevenlabs.py episode` + `voice/assemble.py` do it via the API instead.
 - Framing: three.js fov is vertical (fov 40 = 23° across on 9:16), which is why our shots were cut at the sides. Lens by
@@ -74,19 +79,18 @@ Order of authority: this file > RETENTION.md > SKILL.md.
 video/                 Remotion project (three.js)
   src/videos/bridge/   template short "The Bridge That Fell for a Song": copy it for each new short (has <Captions>)
   src/shared/          Captions.tsx (burned-in word captions, Montserrat from public/fonts/, OFL),
-                       framing.ts (LENS presets, fitShot, judge: vertical-frame framing math)
+                       framing.ts (LENS presets, fitShot, judge: vertical-frame framing math),
+                       mascot.ts (KC mascot: drawMascot poses/expressions, palette)
   scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py,
                        pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts),
-                       framing_check.mjs (subject-inside-frame gate, no rendering)
+                       framing_check.mjs (subject-inside-frame gate, no rendering), mascot_sheet.ts (KC concept sheet)
 audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py (-14 LUFS)
 tts/                   elevenlabs.py, words.mjs (word timings), tighten_gaps.py (cut pauses), transcribe.mjs, sarvam.py (retired)
 shorts/<name>/         per-short SCRIPT.md, voice/, audio/
-skill/                 RETENTION.md (mandatory rules), SKILL.md, SCRIPT_example.md, references/ (style study only)
+skill/                 RETENTION.md (mandatory rules), ANALYTICS.md (results log), MASCOT.md + mascot_concept.png,
+                       SKILL.md, SCRIPT_example.md, references/ (style study only)
 ```
 
-## Published so far (made before RETENTION.md; views as of 2026-12-01)
-- "Why did aliens visit her when she cooks?" (aliens/pressure cooker, not in repo) — 582
-- "What If Cows Are Actually Government Spies?!" (`shorts/cows`) — 519
-- "This Animal Literally Poops CUBES 💀" (`shorts/wombat`) — 1,300
-- "LONDON'S BEER TSUNAMI 💀" (`shorts/beerflood`) — 94
-- "This Shrimp's Snap Is As Hot As the Sun 🦐☀️" (`shorts/pistolshrimp`) — 13
+## Published so far
+Numbers and lessons for every short are in `skill/ANALYTICS.md`: aliens, cows, wombat, beer flood, pistol shrimp
+(before RETENTION.md), then Lal Bihari (`mritak`), rat tails (`rattails`) and the emu war (`emuwar`).
