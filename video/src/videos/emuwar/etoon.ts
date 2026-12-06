@@ -146,6 +146,8 @@ export type EmuOpts = {
   /** 0 = head up, 1 = beak on the ground (pecking) */
   peck?: number;
   hat?: boolean; medals?: boolean; sandwich?: boolean;
+  /** medal banner text (default BIRD WAR VETERAN) */
+  banner?: string;
   /** wing flap 0..1 (cheering) */
   flap?: number;
   /** blink 0..1 */
@@ -201,7 +203,7 @@ export const emu = (p: Pen, o: EmuOpts) => {
     }
     const ribbon: P2[] = [[bx - 10, by + 30], [bx + 210, by + 4], [bx + 214, by + 62], [bx - 6, by + 88]];
     p.poly(ribbon, "#f6efdc", 6);
-    txt(p, "BIRD WAR VETERAN", bx + 102, by + 46, 30, RED, { rot: -0.12, maxW: 205 });
+    txt(p, o.banner ?? "BIRD WAR VETERAN", bx + 102, by + 46, o.banner ? 46 : 30, RED, { rot: -0.12, maxW: 205 });
   }
   // near leg in front of the body
   leg(bx + 40, march ? 0.3 * Math.max(0, Math.sin(ph)) : swing * Math.sin(ph), LEG, liftA);

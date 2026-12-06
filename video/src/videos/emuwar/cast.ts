@@ -462,6 +462,13 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
       }
       break;
     }
+    case 19: {
+      // the cover: the veteran towers over the lens; the army truck flees on the horizon in a dust cloud
+      emuP(out, cam, S.COVER_EMU, { phase: 0, hat: true, medals: true, sandwich: true, banner: "VETERAN", expr: "smug", blink: 0 }, 1);
+      for (let k = 0; k < 4; k++) card(out, `dust${k}`, 300, 300, add3(S.COVER_TRUCK, [2.6 + k * 1.3, 0.8 + 0.2 * k, 0]), 1.8 + k * 0.5, 1.8 + k * 0.5,
+        (p) => p.ell(150, 150, 130, 110, `rgba(222,190,150,${(0.85 - k * 0.15).toFixed(2)})`, 0), 0, true);
+      break;
+    }
     case 17: case 18: {
       // the narrator: an emu in an army hat, chest full of medals, eating a sandwich
       emuP(out, cam, S.NARR, { phase: 0, hat: true, medals: true, sandwich: true, expr: id === 18 ? "chew" : "smug", blink: lidAt(t, 11) }, 1);

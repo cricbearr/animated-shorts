@@ -121,13 +121,13 @@ export const EmuWarShort: React.FC = () => {
 };
 
 
-/** Shorts cover still (no captions): `npx remotion still src/index.ts EmuWarCover out/rattails/cover.png` */
+/** Shorts cover still (no captions): `npx remotion still src/index.ts EmuWarCover out/emuwar/cover.png` */
 export const EmuWarCover: React.FC = () => {
   const kit = useKit();
   if (!kit) return null;
   return (
     <AbsoluteFill style={{ background: "#efe3c4" }}>
-      <ShotView id={11} kit={kit} alpha={1} at={COVER_F} cInf={9} />
+      <ShotView id={19} kit={kit} alpha={1} at={COVER_F} cInf={10} />
     </AbsoluteFill>
   );
 };

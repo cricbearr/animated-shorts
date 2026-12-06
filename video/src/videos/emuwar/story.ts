@@ -79,6 +79,7 @@ export const SHOTS: ShotDef[] = [
   { id: 16, a: cut(15), b: cut(16), light: "golden", sunAz: 160, sunEl: 14 }, // a second; then all 20,000 marching
   { id: 17, a: cut(16), b: cut(17), light: "golden", sunAz: 150, sunEl: 10 }, // "And how do I know all this?"
   { id: 18, a: cut(17), b: TOTAL, light: "golden", sunAz: 150, sunEl: 10 },   // "Because I was there."
+  { id: 19, a: TOTAL + 50, b: TOTAL + 200, light: "golden", sunAz: 150, sunEl: 12 }, // Shorts cover still (never in the video)
 ];
 export const XFADE: Record<number, number> = { 14: 8, 16: 8 };
 export const FLASH_AT = cut(1);
@@ -124,6 +125,7 @@ export const truckAt = (id: number, f: number): TruckPose => {
     return { p: [TRUCK_STOP[0] - 2.6 * u * u - 1.5 * u, 0, TRUCK_STOP[2]], yaw: Math.PI, pitch: 0, roll: 0, on: true };
   }
   if (id >= 4 && id <= 6) return still(TRUCK_STOP);
+  if (id === 19) return still(COVER_TRUCK, Math.PI); // fleeing toward -x on the horizon
   return { ...still([0, -50, 0]), on: false }; // gone for good
 };
 /** a point on the truck (local: x forward, y up, z left->right of the cab) in world space */
@@ -256,6 +258,9 @@ export const SETUPS: Record<number, Setup[]> = {
   17: [
     { f: A(17), box: bx([NARR[0] + 0.35, 1.3, NARR[2]], 0.9, 1.0, 0.4), az: 8, lens: LENS.portrait, lift: 0.08, fill: 0.55, rate: 0.003, blur: 13, note: "narrator CU" },
   ],
+  19: [
+    { f: TOTAL + 50, box: bx([NARR[0] + 0.25, 1.0, NARR[2]], 1.15, 1.9, 0.5), az: 8, lens: LENS.portrait, rise: -0.55, lift: 0.04, fill: 0.62, rate: 0, blur: 10, note: "cover: the veteran" },
+  ],
   18: [
     { f: A(18), box: bx([NARR[0] + 0.35, 1.3, NARR[2]], 0.9, 1.0, 0.4), az: 8, lens: LENS.portrait, lift: 0.08, fill: 0.55, rate: 0.0, blur: 13, note: "narrator CU (hold)" },
     { f: A(18) + 4, box: bx([NARR[0] + 0.2, 1.0, NARR[2]], 1.15, 1.85, 0.6), az: 8, lens: LENS.portrait, lift: 0.1, rate: 0.0, dur: 22, blur: 11, note: "pull back: medals + sandwich" },
@@ -330,4 +335,7 @@ export const dofAt = (f: number): { cInf: number; focus?: (f: number) => V3 } =>
 /** near framing objects (Kenney props), visible a <= f < b inside their own shot */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number };
 export const FOREGROUND: Fg[] = [];
-export const COVER_F = A(11) + 40;
+/** the cover: the medalled veteran emu towers over the camera at sunset, sandwich in beak; far behind him the army truck flees in a dust cloud */
+export const COVER_F = TOTAL + 100;
+export const COVER_EMU: V3 = [NARR[0], 0, NARR[2]];
+export const COVER_TRUCK: V3 = [NARR[0] - 13, 0, NARR[2] - 38]; // small on the horizon, left of the emu, inside the frame // left of the emu, clear of his body
