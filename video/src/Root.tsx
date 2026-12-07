@@ -8,6 +8,7 @@ import { PistolShrimpShort, PISTOLSHRIMP_FRAMES } from "./videos/pistolshrimp/Pi
 import { MritakShort, MRITAK_FRAMES, MritakCover } from "./videos/mritak/Mritak";
 import { RatTailsShort, RATTAILS_FRAMES, RatTailsCover } from "./videos/rattails/RatTails";
 import { EmuWarShort, EMUWAR_FRAMES, EmuWarCover } from "./videos/emuwar/EmuWar";
+import { EiffelShort, EIFFEL_FRAMES, EiffelCover } from "./videos/eiffel/Eiffel";
 
 // One <Composition> per short. Copy src/videos/bridge to src/videos/<name> and register it here.
 export const Root: React.FC = () => (
@@ -22,6 +23,8 @@ export const Root: React.FC = () => (
     <Still id="RatTailsCover" component={RatTailsCover} width={1080} height={1920} />
     <Composition id="EmuWarShort" component={EmuWarShort} durationInFrames={EMUWAR_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="EmuWarCover" component={EmuWarCover} width={1080} height={1920} />
+    <Composition id="EiffelShort" component={EiffelShort} durationInFrames={EIFFEL_FRAMES} fps={30} width={1080} height={1920} />
+    <Still id="EiffelCover" component={EiffelCover} width={1080} height={1920} />
     <Still id="MritakCover" component={MritakCover} width={1080} height={1920} />
   </>
 );

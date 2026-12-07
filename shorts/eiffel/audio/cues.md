@@ -1,0 +1,73 @@
+# The Man Who Sold the Eiffel Tower - sound cues
+
+Length 49.300 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+The mix ends on the decay of "again." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): a soft whoosh on every cut
+-   0.00 s (f0): music: downbeat hit + bright caper
+-   0.00 s (f0): the tower: park breeze, birds, tourists
+-   0.02 s (f1): handshake
+-   0.05 s (f2): the sign creaks on the leg
+-   0.33 s (f10): SOLD! ding
+-   2.60 s (f78): embarrassed: whistle down
+-   3.10 s (f93): sweat drop
+-   3.20 s (f96): the con man jingles off with the money
+-   4.03 s (f121): flash
+-   4.07 s (f122): sneaky caper: the con
+-   4.07 s (f122): the Champ de Mars
+-   6.10 s (f183): hotel suite: room tone, murmurs
+-   7.50 s (f225): OFFICIAL card sparkle
+-   7.90 s (f237): he points at the poster
+-   9.40 s (f282): dealers murmur
+-  11.30 s (f339): hit: the laugh
+-  11.30 s (f339): the dealer laughs
+-  12.50 s (f375): fist on the table
+-  13.90 s (f417): smug sparkle
+-  14.50 s (f435): bright: the tour
+-  14.50 s (f435): the tour: the limo arrives
+-  15.40 s (f462): the limo stops
+-  15.73 s (f472): dealers: ooh
+-  16.53 s (f496): cymbal swell
+-  17.40 s (f522): boom: 7,000 tons
+-  18.25 s (f547): envelopes into the bid box
+-  20.10 s (f603): starry eyes
+-  20.90 s (f627): doubtful pad: the parlour
+-  20.90 s (f627): parlour: the clock
+-  21.07 s (f632): the wife
+-  21.57 s (f647): sniff
+-  21.87 s (f656): fishy?
+-  23.33 s (f700): he leans in (chair creak)
+-  24.70 s (f741): bribe sting
+-  24.70 s (f741): sting: the bribe
+-  25.33 s (f760): light: board + waiter
+-  25.38 s (f762): the board
+-  27.62 s (f828): NEVER ASK drops in
+-  28.90 s (f867): light bulb ding
+-  29.90 s (f897): the cafe street
+-  30.93 s (f928): coins in the tips jar
+-  31.40 s (f942): steam: annoyed
+-  32.93 s (f988): STAFF sparkle
+-  34.77 s (f1043): the fish pops up
+-  35.27 s (f1058): the hook reels down
+-  35.77 s (f1073): chomp: he takes the bait
+-  36.10 s (f1083): money bags slide
+-  36.40 s (f1092): ka-ching
+-  36.90 s (f1107): fast bright: the getaway
+-  36.90 s (f1107): the platform: chuffs, steam
+-  37.00 s (f1110): train whistle
+-  39.52 s (f1186): suitcase of cash
+-  39.90 s (f1197): deflated pad: the police door
+-  39.90 s (f1197): the police street
+-  41.15 s (f1234): a timid knock
+-  41.15 s (f1235): all of Paris laughing
+-  42.17 s (f1265): sad tuba
+-  43.23 s (f1297): the kiosk
+-  43.28 s (f1298): paper rustle
+-  43.30 s (f1299): EXTRA! pop
+-  45.40 s (f1362): nothing: whistle
+-  45.67 s (f1370): sneaky caper to the loop
+-  45.67 s (f1370): the cafe again
+-  45.72 s (f1371): page flips
+-  47.87 s (f1436): the tower again (same bed as frame 0)
+-  48.40 s (f1452): the FOR SALE sign swings
+-  48.59 s (f1458): pickup G-A-B + snare roll into the loop's downbeat
