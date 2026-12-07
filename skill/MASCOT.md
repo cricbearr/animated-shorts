@@ -1,6 +1,6 @@
 # KC: the Krrish Clips mascot
 
-**Status:** concept approved for use as a cameo on 2026-12-06. The name "KC" is a working name; the owner may rename him.
+**Status:** approved as a cameo on 2026-12-06; colours chosen 2026-12-07 (purple / lime / orange). The first teal/orange concept is kept as `KC_V1` (`skill/mascot_concept_v1.png`). The name "KC" is a working name; the owner may rename him.
 - **Concept sheet:** `skill/mascot_concept.png`. To regenerate it: `video/scripts/mascot_sheet.ts`, built with esbuild and `@napi-rs/canvas`. This is a design sheet, not a video render.
 - **Code:** `video/src/shared/mascot.ts` (`drawMascot`, `KC` palette, `MASCOT_BOX`).
 
@@ -11,13 +11,13 @@ A cheerful, slightly clumsy masked hero who keeps turning up at the edges of his
 | Part | Spec |
 |---|---|
 | Build | Tall and narrow (about 1 : 2.6), big head, about 1.9 m tall in scene scale |
-| Mask | **Yellow** rounded visor across the eyes with two tied tails fluttering at the back. Big white eyes with black pupils. |
+| Mask | **Orange** rounded visor across the eyes with two tied tails fluttering at the back. Big white eyes with black pupils. |
 | Hair | Black, spiky tuft plus a fringe |
-| Suit | Teal bodysuit (`#1fa39a`) with a darker side shade |
-| Cape | Bright orange (`#ff7a1a`), flared, scalloped hem, yellow lining at the edges, yellow shoulder clasps |
-| Hands and feet | Orange gloves and boots |
-| Emblem | White chest disc with a stroked "KC" in dark teal (vector strokes, no font) |
-| Belt | Yellow, with a square buckle |
+| Suit | Purple bodysuit (`#6a3fb5`) with a darker side shade |
+| Cape | Lime green (`#8fd13f`), flared, scalloped hem, white lining at the edges, orange shoulder clasps |
+| Hands and feet | White gloves and boots |
+| Emblem | White chest disc with a stroked "KC" in dark purple (vector strokes, no font) |
+| Belt | Orange, with a square buckle |
 | Signature prop | Clay chai cup (kulhad) with steam: his running gag |
 | Skin | `#f5c9a0`; ink outline `#241726` at 12 units, the same as every other card |
 

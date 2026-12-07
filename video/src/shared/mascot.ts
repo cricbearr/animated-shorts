@@ -4,8 +4,8 @@
 //   { key: `KC|${pose}|${expr}`, draw: (p) => drawMascot(p.g, { pose: "wave", expr: "grin" }), ... }
 // Design box: 600 x 1000 units, feet at y = 975, centre x = 300 (the same frame as toon.ts bodyFront), so his card
 // uses the same size/scale as the other people (1000 units = 2.16 m at SU). He is drawn about 1.9 m tall.
-// Look (never change without the owner): teal suit, orange flared cape with yellow lining, a YELLOW rounded visor mask
-// with tied tails (not a black half-mask), orange gloves and boots, white chest disc with a stroked "KC", black spiky
+// Look (never change without the owner): purple suit, lime flared cape with white lining, an ORANGE rounded visor mask
+// with tied tails (not a black half-mask), white gloves and boots, white chest disc with a stroked "KC", black spiky
 // hair, and his signature clay chai cup (kulhad). Nothing is taken from any film character.
 
 export type MascotPose = "hero" | "wave" | "point" | "sip" | "peek";
@@ -23,7 +23,7 @@ export type MascotOpts = {
   wind?: number;
   /** outline width in design units (toon.ts Pen uses 12) */
   ol?: number;
-  /** colour variant (default KC); e.g. KC_V2 */
+  /** colour override (default KC, the chosen look); KC_V1 = first concept */
   palette?: Partial<Palette>;
 };
 export const MASCOT_BOX = { w: 600, h: 1000, sole: 975 } as const;
@@ -52,13 +52,13 @@ const KC0 = {
   tongue: "#ff8a8a",
 };
 export type Palette = { [K in keyof typeof KC0]: string };
-/** default palette */
-export const KC: Palette = { ...KC0 };
+/** first concept colours (teal suit, orange cape, yellow mask), kept as an option */
+export const KC_V1: Palette = { ...KC0 };
 /** palette in use while drawMascot runs */
-let C: Palette = KC;
+let C: Palette = KC_V1;
 
-/** variant 2 (2026-12-07 concept): purple suit, lime cape with white lining, orange mask, white gloves/boots */
-export const KC_V2: Palette = {
+/** the chosen look (owner, 2026-12-07): purple suit, lime cape with white lining, orange mask, white gloves/boots */
+export const KC: Palette = {
   ...KC0,
   suit: "#6a3fb5", suitShade: "#53309a",
   cape: "#8fd13f", capeShade: "#6fb02a", lining: "#ffffff",
