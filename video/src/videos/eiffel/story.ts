@@ -42,7 +42,7 @@ export const LEG_SIGN_W = 12, LEG_SIGN_H = 6;
 /** the tour: the limo stops here, the dealers gawk up at the leg; KC sips chai beside them */
 export const TOUR: V3 = [22, 0, -462];
 export const LIMO_STOP: V3 = [16, 0, -458];
-export const KC_P: V3 = [25.6, 0, -461.2];
+export const KC_P: V3 = [24.9, 0, -463.0];
 export const TONS_SIGN: V3 = [30.5, 1.7, -476];            // 7,300 TONS OF IRON on two posts, faces +z
 export const SIGN_1925: V3 = [-6.5, 2.3, -236];            // PARIS 1925 on a lamp post, faces +z
 export const WALK_Z0 = -300;                               // the con man walks back down the Champ (shot 13)
@@ -51,7 +51,7 @@ export const POLICE_Z = 30;                                // police station: a 
 export const POLICE_DOOR: V3 = [-5.95, 0, POLICE_Z];
 export const POI_POL: V3 = [-4.75, 0.12, POLICE_Z + 0.2];
 export const CAFE_Z = 44;                                  // the cafe: a house on the right row (front at x = 6, faces -x)
-export const CAFE_TABLE: V3 = [4.55, 0.12, CAFE_Z - 0.6];
+export const CAFE_TABLE: V3 = [4.5, 0.12, CAFE_Z - 1.25];
 export const WAITER_P: V3 = [3.7, 0.12, CAFE_Z - 1.6];
 export const CUSTOMER_P: V3 = [4.7, 0.12, CAFE_Z - 0.2];   // seated at the table
 export const CON_CAFE: V3 = [4.75, 0.12, CAFE_Z + 2.2];    // seated, reading the papers (shot 13)
@@ -61,7 +61,7 @@ export const NEWSBOY: V3 = [3.4, 0.12, 7.2];
 
 // ---------------- interiors and boards (open-top sets far off the map, +x) ----------------
 export const HT: V3 = [1000, 0, 0];                        // hotel suite: x -6..6, z -4.5..4.5 (relative)
-export const HT_HX = 6, HT_HZ = 4.5, HT_Z1 = 12.5, HT_H = 4.6;
+export const HT_HX = 15, HT_HZ = 4.5, HT_Z1 = 12.5, HT_H = 4.6;
 export const ht = (x: number, z: number, y = 0): V3 => [HT[0] + x, y, HT[2] + z];
 export const TABLE = { x0: -2.2, x1: 2.2, z0: -1.15, z1: 0.05, h: 0.78 };
 export const CON_HT = ht(0.35, -1.75);                     // the con man stands behind the table
@@ -186,7 +186,7 @@ const mid = (a: V3, b: V3): V3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] +
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
-    { f: 0, box: bx([44.02, 1.3, -470.15], 1.95, 1.45, 0.6), az: 0, lens: LENS.normal, rise: -0.75, lift: 0.1, rate: 0.004, blur: 5, note: "handshake under the SOLD sign" },
+    { f: 0, box: bx([44.02, 1.3, -470.15], 1.6, 1.45, 0.6), az: 0, lens: LENS.normal, rise: -0.75, lift: 0.1, rate: 0.004, blur: 5, note: "handshake under the SOLD sign" },
     { f: F.buyer - 3, box: headB(POI_HS), az: 12, lens: LENS.portrait, rise: -0.15, rate: 0.003, p0: F.embarrassed, punch: 0.009, blur: 12, note: "Poisson CU: proud, then red" },
     { f: F.tell1 - 3, box: waist(POI_HS), az: -14, lens: LENS.normal, rise: -0.3, rate: 0.003, roll: 0.05, blur: 10, note: "Poisson MS, red, looking round" },
   ],
@@ -194,32 +194,32 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: A(2), box: bx([TOWER[0], 150, TOWER[2]], 128, 300, 128), az: 0, lens: LENS.wide, rise: -146, lift: 0.06, fill: 0.62, rate: 0.0012, blur: 0, note: "the tower from the Champ de Mars" },
     { f: F.y1925 - 2, box: bx([SIGN_1925[0], SIGN_1925[1] - 0.25, SIGN_1925[2]], 1.5, 1.6, 0.4), az: 6, lens: LENS.normal, rise: -0.6, rate: 0.003, blur: 0, note: "PARIS 1925 sign, the tower behind" },
     { f: F.con2 - 2, box: headB(CON_HT), az: 8, lens: LENS.portrait, rate: 0.003, p0: F.official2, punch: 0.008, roll: 0.04, blur: 13, note: "con man CU + OFFICIAL card" },
-    { f: F.offers - 2, box: bx([ht(1.15, 0)[0], 1.35, ht(0, -2.5)[2]], 2.2, 2.3, 1.6), az: 14, lens: LENS.normal, rate: 0.003, p0: F.rusting, punch: 0.006, blur: 9, note: "con man points at TOWER FOR SALE" },
-    { f: F.six - 2, box: bx([ht(0, 0)[0], 1.1, ht(0, -0.9)[2]], 6.0, 2.0, 2.4), az: 0, lens: LENS.wide, fill: 0.8, rise: 1.4, rate: 0.0025, blur: 4, note: "six dealers round the table" },
+    { f: F.offers - 2, box: bx([ht(1.05, 0)[0], 1.4, ht(0, -2.4)[2]], 1.7, 2.0, 1.2), az: 14, lens: LENS.normal, rate: 0.003, p0: F.rusting, punch: 0.006, blur: 9, note: "con man points at TOWER FOR SALE" },
+    { f: F.six - 2, box: bx([ht(-0.6, 0)[0], 1.0, ht(0, -0.6)[2]], 2.4, 1.9, 2.5), az: 78, lens: LENS.wide, fill: 0.7, rise: 1.0, rate: 0.0025, blur: 4, note: "six dealers round the table" },
   ],
   3: [
     { f: A(3), box: headB(LAUGHER, 0, true), az: 22, lens: LENS.portrait, rate: 0.003, p0: LAUGH0, punch: 0.01, roll: 0.05, blur: 13, note: "laughing dealer CU" },
-    { f: F.sell3 - 2, box: bx(mid(add(LAUGHER, [0, 0.95, 0]), add(CON_HT, [0, 1.45, 0])), 3.5, 1.5, 1.6), az: 22, lens: LENS.normal, rate: 0.003, roll: -0.04, blur: 9, note: "dealer points + laughs at the con man" },
+    { f: F.sell3 - 2, box: waist(LAUGHER, true), az: 34, lens: LENS.normal, rate: 0.003, roll: -0.04, blur: 9, note: "dealer points + laughs at the con man" },
     { f: F.who - 3, box: headB(CON_HT), az: -8, lens: LENS.portrait, rate: 0.003, p0: F.believe, punch: 0.007, blur: 13, note: "con man CU, unbothered" },
   ],
   4: [
     { f: A(4), box: (f) => { const c = limoAt(4, f); return bx([c.p[0], 1.15, c.p[2]], 5.4, 2.3, 2.2); }, az: 22, lens: LENS.wide, rise: -0.4, rate: 0.002, blur: 2, note: "the limo pulls up at the leg" },
-    { f: F.all4 - 2, box: bx([TOUR[0] + 0.9, 1.1, TOUR[2]], 5.6, 2.2, 1.4), az: 4, lens: LENS.wide, rise: -0.7, lift: 0.12, rate: 0.003, blur: 4, note: "dealers gawk up; KC sips chai" },
+    { f: F.all4 - 2, box: bx([TOUR[0] + 0.8, 1.1, TOUR[2] - 0.3], 3.0, 2.2, 4), az: 50, lens: LENS.wide, fill: 0.72, rise: -0.7, lift: 0.12, rate: 0.003, blur: 4, note: "dealers gawk up; KC sips chai" },
     { f: F.tons - 2, box: bx([TONS_SIGN[0], TONS_SIGN[1], TONS_SIGN[2]], 2.1, 1.3, 0.3), az: -6, lens: LENS.normal, rise: -0.8, lift: 0.0, rate: 0.003, p0: F.iron, punch: 0.006, blur: 0, note: "7,300 TONS OF IRON, the leg above" },
     { f: F.asks4 - 2, box: bx([BIDBOX[0], BIDBOX[1] + 0.3, BIDBOX[2]], 0.75, 0.8, 0.5), az: 10, lens: LENS.portrait, rise: 0.45, lift: 0.1, rate: 0.003, p0: DROP, punch: 0.007, blur: 10, note: "SEALED BIDS box, envelopes drop" },
   ],
   5: [
     { f: A(5), box: headB(POI_HT, 0, true), az: -16, lens: LENS.portrait, rate: 0.003, p0: F.badly, punch: 0.01, roll: -0.05, blur: 13, note: "Poisson CU, starry-eyed" },
-    { f: PARLOUR_F, box: bx(mid(add(POI_PH, [0, 0.9, 0]), add(WIFE_PH, [0, 1.3, 0])), 2.6, 1.9, 1.2), az: 6, lens: LENS.normal, rate: 0.003, blur: 9, note: "parlour: the wife, arms folded; Poisson sweats" },
+    { f: PARLOUR_F, box: bx(mid(add(POI_PH, [0, 0.9, 0]), add(WIFE_PH, [0, 1.3, 0])), 1.9, 1.7, 1.2), az: 6, lens: LENS.normal, rate: 0.003, blur: 9, note: "parlour: the wife, arms folded; Poisson sweats" },
     { f: F.smells - 2, box: headB(WIFE_PH), az: 10, lens: LENS.portrait, rate: 0.003, p0: F.fishy, punch: 0.008, roll: 0.04, blur: 13, note: "wife CU sniffing; the deal stinks" },
   ],
   6: [
-    { f: A(6), box: bx(mid(add(POI_HT, [0, 0.9, 0]), add(ht(2.2, -1.3), [0, 1.35, 0])), 1.8, 1.7, 1.2), az: -24, lens: LENS.normal, rate: 0.003, p0: F.leans, punch: 0.006, blur: 10, note: "con man leans in over Poisson" },
+    { f: A(6), box: bx(mid(add(POI_HT, [0, 0.98, 0]), add(ht(2.2, -1.3), [0, 1.44, 0])), 1.35, 1.25, 1.0), az: -24, lens: LENS.normal, rate: 0.003, p0: F.leans, punch: 0.006, blur: 10, note: "con man leans in over Poisson" },
     { f: F.asks6 - 2, box: headB(ht(2.2, -1.3)), az: -20, lens: LENS.portrait, rate: 0.003, roll: 0.05, blur: 13, note: "con man CU, sly, rubbing fingers" },
     { f: F.bribe - 2, box: headB(POI_HT, 0, true), az: -10, lens: LENS.portrait, rate: 0.003, p0: F.bribe, punch: 0.011, roll: -0.05, blur: 13, note: "Poisson CU: shock" },
   ],
   7: [
-    { f: A(7), box: bx([DIAG[0], DIAG[1], DIAG[2]], 1.08, 1.5, 0.1), az: 0, lens: LENS.normal, rise: 0, lift: 0.04, rate: 0.0018, blur: 0, note: "bribe board" },
+    { f: A(7), box: bx([DIAG[0], DIAG[1], DIAG[2]], 1.08, 1.5, 0.1), az: 0, lens: LENS.normal, rise: 0, lift: 0.04, fill: 0.74, rate: 0.0018, blur: 0, note: "bribe board" },
     { f: F.no7 - 2, box: bx([DIAG[0], DIAG[1] - 0.33, DIAG[2]], 0.95, 0.78, 0.1), az: 0, lens: LENS.normal, rise: 0, lift: 0.06, rate: 0.003, p0: F.dare, punch: 0.007, blur: 0, note: "board closer: the con man NEVER asks" },
     { f: F.dare + 4, box: headB(POI_HT, 0, true), az: 14, lens: LENS.portrait, rate: 0.003, roll: 0.04, blur: 13, note: "Poisson CU: light bulb" },
   ],
@@ -231,7 +231,7 @@ export const SETUPS: Record<number, Setup[]> = {
   9: [
     { f: A(9), box: bx([POI_HT[0] - 0.12, POI_HT[1] + HSIT - 0.05, POI_HT[2]], 0.95, 0.85, 0.3), az: -12, lens: LENS.portrait, rate: 0.003, p0: F.fish, punch: 0.009, blur: 13, note: "Poisson CU + the fish" },
     { f: HOOK0 - 1, box: waist(POI_HT, true), az: -20, lens: LENS.normal, rise: 0.1, rate: 0.003, p0: BITE, punch: 0.008, blur: 10, note: "the hook: he bites" },
-    { f: PAY - 1, box: bx([ht(1.4, -0.9)[0], 0.95, ht(1.4, -0.9)[2]], 3.2, 1.7, 1.6), az: -8, lens: LENS.normal, rise: 0.6, rate: 0.003, blur: 8, note: "money bags slide to the con man" },
+    { f: PAY - 1, box: bx([ht(1.3, -1.1)[0], 1.1, ht(1.3, -1.1)[2]], 2.0, 1.5, 1.4), az: -8, lens: LENS.normal, rise: 0.5, rate: 0.003, blur: 8, note: "money bags slide to the con man" },
   ],
   10: [
     { f: A(10), box: (f) => bx([trainX(f), 1.7, TRAIN_Z], 6.4, 3.3, 2.6), az: 22, lens: LENS.wide, rise: -0.3, rate: 0.002, blur: 3, note: "the train to Vienna pulls out" },
@@ -251,10 +251,10 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: A(13), box: waist(CON_CAFE, true), az: -60, lens: LENS.normal, rate: 0.003, blur: 9, note: "con man reads every paper" },
     { f: F.word - 2, box: headB(CON_CAFE, 0, true), az: -66, lens: LENS.portrait, rate: 0.003, roll: 0.04, blur: 13, note: "con man CU, grin" },
     { f: F.goes - 2, box: (f) => body(walkAt(f), 1.6, 2.3), az: 4, lens: LENS.wide, rise: -0.2, rate: 0.0015, blur: 2, note: "he walks back to the tower with the FOR SALE sign" },
-    { f: F.sell13 - 2, box: bx([44.02, 1.3, -470.15], 1.95, 1.45, 0.6), az: 0, lens: LENS.normal, rise: -0.75, lift: 0.1, rate: 0.004, blur: 5, note: "the same framing as frame 1: FOR SALE, hand out" },
+    { f: F.sell13 - 2, box: bx([44.02, 1.3, -470.15], 1.6, 1.45, 0.6), az: 0, lens: LENS.normal, rise: -0.75, lift: 0.1, rate: 0.004, blur: 5, note: "the same framing as frame 1: FOR SALE, hand out" },
   ],
   14: [
-    { f: TOTAL + 50, box: bx([44.02, 1.3, -470.15], 1.95, 1.45, 0.6), az: 0, lens: LENS.normal, rise: -0.75, lift: 0.1, rate: 0, blur: 5, note: "cover: the handshake under SOLD" },
+    { f: TOTAL + 50, box: bx([44.02, 1.3, -470.15], 1.6, 1.45, 0.6), az: 0, lens: LENS.normal, rise: -0.75, lift: 0.1, rate: 0, blur: 5, note: "cover: the handshake under SOLD" },
   ],
 };
 

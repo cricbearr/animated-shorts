@@ -245,8 +245,8 @@ const buildSets = (R: THREE.Object3D, kit: Kit): Sets => {
     sign(R, b, "cafeSign2", 900, 300, (p) => wallSign(p, 900, 300, ["CAFE"], "#2f5a48", "#ffe9a8", "#c9a24a"), [5.93, 2.0, z - 2.6], 1.2, 0.4, -Math.PI / 2);
     sign(R, b, "cafeSign", 900, 300, (p) => wallSign(p, 900, 300, ["CAFE"], "#2f5a48", "#ffe9a8", "#c9a24a"), [5.92, 3.45, z], 1.8, 0.6, -Math.PI / 2);
     for (const c of [S.CUSTOMER_P, S.CON_CAFE]) {
-      box(b, c[0] - 0.22, c[1], c[2] - 0.22, c[0] + 0.22, c[1] + 0.46, c[2] + 0.22, post);
-      box(b, c[0] + 0.18, c[1] + 0.46, c[2] - 0.22, c[0] + 0.24, c[1] + 1.0, c[2] + 0.22, post);
+      box(b, c[0] + 0.1, c[1], c[2] - 0.22, c[0] + 0.56, c[1] + 0.44, c[2] + 0.22, post);
+      box(b, c[0] + 0.56, c[1] + 0.44, c[2] - 0.22, c[0] + 0.62, c[1] + 1.0, c[2] + 0.22, post);
     }
     for (const t of [S.CAFE_TABLE, S.CAFE_TABLE2]) {
       b.add(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 20), col("cafeTop", "#f2ece0"), new THREE.Matrix4().makeTranslation(t[0], t[1] + 0.74, t[2]));
@@ -269,7 +269,7 @@ const buildSets = (R: THREE.Object3D, kit: Kit): Sets => {
     box(b, cx + T.x0, T.h - 0.06, cz + T.z0, cx + T.x1, T.h, cz + T.z1, col("tableGreen", "#2f6a48"));
     box(b, cx + T.x0 - 0.04, T.h - 0.1, cz + T.z0 - 0.04, cx + T.x1 + 0.04, T.h - 0.06, cz + T.z1 + 0.04, dark);
     for (const sx of [T.x0 + 0.15, T.x1 - 0.15]) for (const sz of [T.z0 + 0.15, T.z1 - 0.15]) box(b, cx + sx - 0.05, 0, cz + sz - 0.05, cx + sx + 0.05, T.h - 0.1, cz + sz + 0.05, dark);
-    for (const p of [S.LAUGHER, S.POI_HT, S.DEALERS[3]]) { box(b, p[0] - 0.24, 0, p[2] - 0.24, p[0] + 0.24, 0.48, p[2] + 0.24, dark); }
+    for (const p of [S.LAUGHER, S.POI_HT, S.DEALERS[3]]) { box(b, p[0] - 0.24, 0, p[2] - 0.62, p[0] + 0.24, 0.46, p[2] - 0.12, dark); box(b, p[0] - 0.24, 0.46, p[2] - 0.66, p[0] + 0.24, 1.05, p[2] - 0.6, dark); }
     // easel + poster
     const [ex, , ez] = S.EASEL;
     for (const sx of [-1, 1]) box(b, ex + sx * 0.4 - 0.03, 0, ez - 0.05, ex + sx * 0.4 + 0.03, 1.9, ez + 0.01, wood);
@@ -295,7 +295,7 @@ const buildSets = (R: THREE.Object3D, kit: Kit): Sets => {
     const tx = cx + 0.35, tz = cz - 0.25;
     box(b, tx - 0.9, 0.72, tz - 0.5, tx + 0.9, 0.78, tz + 0.5, col("clothWhite", "#f2ece0"));
     for (const sx of [-0.8, 0.8]) for (const sz of [-0.42, 0.42]) box(b, tx + sx - 0.04, 0, tz + sz - 0.04, tx + sx + 0.04, 0.72, tz + sz + 0.04, dark);
-    box(b, S.POI_PH[0] - 0.24, 0, S.POI_PH[2] - 0.24, S.POI_PH[0] + 0.24, 0.48, S.POI_PH[2] + 0.24, dark);
+    box(b, S.POI_PH[0] - 0.24, 0, S.POI_PH[2] - 0.62, S.POI_PH[0] + 0.24, 0.46, S.POI_PH[2] - 0.12, dark); box(b, S.POI_PH[0] - 0.24, 0.46, S.POI_PH[2] - 0.66, S.POI_PH[0] + 0.24, 1.05, S.POI_PH[2] - 0.6, dark);
     b.add(new THREE.CylinderGeometry(0.03, 0.12, 0.45, 10).translate(tx - 0.6, 1.0, tz - 0.2), col("brass", "#c9a24a"));
     b.add(new THREE.ConeGeometry(0.22, 0.24, 14, 1, true).translate(tx - 0.6, 1.3, tz - 0.2), col("lampShade", "#f2d48a"));
     sign(R, null, "parlourClock", 256, 256, (p) => { p.ell(128, 128, 110, 110, "#f7f1e1", 10); p.stroke([[128, 128], [128, 50]], 10); p.stroke([[128, 128], [180, 150]], 8); }, [cx - 1.8, 2.2, cz - S.PH_HZ + 0.04], 0.5, 0.5, 0, false);

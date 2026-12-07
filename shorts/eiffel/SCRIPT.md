@@ -61,8 +61,8 @@ the bribe board, the street cafe, the railway platform at sunset, the police-sta
   proud with the deed, goes red on "embarrassed" (sweat) → Poisson MS red, looking round (?), the con man strolls off
   laughing with a money bag. White flash.
 - L2: the whole tower from the Champ de Mars → PARIS 1925 lamp-post sign → hotel: con man CU flashing the OFFICIAL
-  (TOTALLY REAL) card, sparkle → he points at the TOWER FOR SALE / SCRAP ONLY poster (rust spots) → wide: six dealers
-  round the table, SECRET MEETING on the door.
+  (TOTALLY REAL) card, sparkle → he points at the TOWER FOR SALE / SCRAP ONLY poster (rust spots) → down the table from its end:
+  Poisson near, the dealers stacked behind, SECRET MEETING on the door.
 - L3: laughing dealer CU (tears) → he points and laughs at the con man, "HA HA!", the others grin → con man CU, unbothered.
 - L4: the limo pulls up at the leg → the dealers gawk up, KC sips chai beside them (cameo) → 7,300 TONS OF IRON sign,
   Poisson starry-eyed → hotel: three envelopes drop into the SEALED BIDS box.
@@ -108,4 +108,7 @@ the last bar's pickup lands on the frame-0 hit. SFX on every cut, impact, reveal
 - [x] 9 emotion FX, 20+ text gags, 9 places.
 - [x] Captions generated (accent: 1925, bribe, it again.).
 - [x] -14 LUFS mix; title rule; safety ticked above.
-- [ ] Look check: needs the owner's draft render (Claude does not render).
+- [x] Draft 1 reviewed (2026-12-07): grass foregrounds → gravel plaza to z -415; hotel/parlour wides tightened (side view
+  down the table); chairs moved behind sitters; cafe table moved off the customer's face; waiter in a white jacket;
+  tour shot on a diagonal with KC closer; tighter frame-1 two-shot.
+- [ ] Look check of draft 2 (owner's render).

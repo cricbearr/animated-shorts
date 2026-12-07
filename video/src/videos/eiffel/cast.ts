@@ -326,12 +326,12 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     case 4: {
       if (si <= 2) {
         const lp = S.limoAt(4, f), out1 = f >= S.A(4) + 24;
-        const ROW: V3[] = [[-1.7, 0, 0.3], [-0.6, 0, 0.0], [0.5, 0, 0.25], [1.6, 0, -0.05], [2.6, 0, 0.3]].map((d) => add3(S.TOUR, d as V3));
+        const ROW: V3[] = [[-0.9, 0, 0.5], [-0.15, 0, 0.1], [0.6, 0, -0.3], [1.35, 0, -0.7], [2.1, 0, -1.1]].map((d) => add3(S.TOUR, d as V3));
         if (si === 0) {
           if (out1) [0, 1, 2].forEach((i) => stand(out, cam, i === 0 ? poisson() : dealer(i), add3(lp.p, [-0.6 + i * 1.0, 0, 1.5 + 0.2 * i]), { expr: "shock", blink: lidAt(t, 30 + i) }));
           if (out1) stand(out, cam, con(), add3(lp.p, [2.8, 0, 1.4]), { expr: "grin", wave: 1, blink: lidAt(t, 1) });
         } else {
-          stand(out, cam, con(), add3(S.TOUR, [-2.8, 0, 0.6]), { expr: "grin", wave: wave(t, 1.2), blink: lidAt(t, 1) });
+          stand(out, cam, con(), add3(S.TOUR, [-1.7, 0, 1.0]), { expr: "grin", wave: wave(t, 1.2), blink: lidAt(t, 1) });
           ROW.forEach((p, i) => stand(out, cam, i === 2 ? poisson() : i === 0 ? laugher() : dealer(i), p, { expr: i === 2 ? "grin" : "shock", blink: lidAt(t, 30 + i) }));
           if (si === 1) { emo(out, cam, hcOf(ROW[2]), "sparkle", t); emo(out, cam, hcOf(ROW[0]), "shock", t, 0.8); }
           // KC cameo: a tourist sipping chai beside them, smug (setup 1 only, ~1.2 s)

@@ -407,7 +407,7 @@ export const DEALER: Outfit[] = [
   { jacket: "#8a5a4a", pants: "#3b3646", boots: INK, hat: "hair", hair: "#5a3b2a", moustache: "#5a3b2a", skin: "#d9a77a" },
 ];
 export const WIFE: Outfit = { jacket: "#b5c9e6", pants: "#3b3f52", boots: "#7a4f33", hat: "hair", hair: "#4a3020", bun: "#4a3020", dress: "#3f5f8a", skin: "#f2d0b0" };
-export const WAITER: Outfit = { jacket: "#2a2a30", pants: "#2a2a30", boots: INK, hat: "hair", hair: "#1d1614", moustache: "#1d1614", buttons: "#f4f1ea", dress: "#f7f5f0", skin: "#e8c09a" };
+export const WAITER: Outfit = { jacket: "#f4f1ea", pants: "#2a2a30", boots: INK, hat: "hair", hair: "#1d1614", moustache: "#1d1614", buttons: "#2a2a30", belt: "#2a2a30", skin: "#e8c09a" };
 export const CUSTOMER: Outfit = { jacket: "#e8b0c0", pants: "#3b3f52", boots: "#7a4f33", hat: "bighat", bun: "#7a4f33", dress: "#c25a7a", skin: "#f2d0b0" };
 export const NEWSBOY: Outfit = { jacket: "#c98a6a", pants: "#5a4a3a", boots: "#5a3b2a", hat: "cap", cap: "#3a3d47", build: "kid", skin: "#f2c6a0" };
 

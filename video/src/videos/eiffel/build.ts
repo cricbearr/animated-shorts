@@ -1023,13 +1023,13 @@ export const buildParis = (root: THREE.Object3D, kit: Kit, rays: Ray[] = []) => 
   prop(b, kit, "stall-green", -4.9, 0.12, 54, 2.6, Math.PI / 2);
   // the Champ de Mars: gravel mall, lawns either side, tree rows, lamps, hedges
   b.add(flat(-16, 16, -470, -80, 0.012, 4, 48), lam("gravelHD", () => ({ map: stoneHD("gravelHD", ["#ddd0b4", "#d4c6a8", "#e2d6bc", "#cfc0a0"], "#b8a888") })));
-  b.add(flat(-60, 60, -640, -470, 0.011, 15, 21), lam("gravelHD", () => ({ map: stoneHD("gravelHD", ["#ddd0b4", "#d4c6a8", "#e2d6bc", "#cfc0a0"], "#b8a888") })));
-  for (const sx of [-1, 1]) for (let z = -455; z <= -95; z += 13) {
+  b.add(flat(-70, 70, -640, -415, 0.011, 18, 28), lam("gravelHD", () => ({ map: stoneHD("gravelHD", ["#ddd0b4", "#d4c6a8", "#e2d6bc", "#cfc0a0"], "#b8a888") })));
+  for (const sx of [-1, 1]) for (let z = -410; z <= -95; z += 13) {
     prop(b, kit, pick(["tree-high-round", "tree_default"]), sx * 22, 0, z, 8 + r() * 2, r() * 6);
     prop(b, kit, pick(["tree_default", "tree_oak"]), sx * 46, 0, z + 6, 9 + r() * 3, r() * 6);
     if (Math.round(z) % 2 === 0) prop(b, kit, "lantern", sx * 16.6, 0, z + 3, 3.2);
   }
-  for (const sx of [-1, 1]) for (let z = -440; z <= -100; z += 40) prop(b, kit, "hedge", sx * 18.5, 0, z, 1.0, Math.PI / 2);
+  for (const sx of [-1, 1]) for (let z = -400; z <= -100; z += 40) prop(b, kit, "hedge", sx * 18.5, 0, z, 1.0, Math.PI / 2);
   // far trees all round (the city's edge reads as parkland)
   for (let i = 0; i < 90; i++) {
     const a = r() * Math.PI * 2, d = 160 + r() * 260;
