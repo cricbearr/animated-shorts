@@ -12,6 +12,11 @@ first 5, frame by frame + word-timed transcripts). It sets the topic test, the m
 pace, shot cadence, acting/FX, in-world sign gags, captions, title style, channel safety and the pre-draft QA list.
 Order of authority: this file > RETENTION.md > SKILL.md.
 
+**2026-12-08 check (Eiffel vs the reference's railroad short):** our picture was static and flat (55 % near-static
+steps vs 11 %, 38 hard cuts vs 12, flat-fill sets, sun behind the camera). New rules are marked (12-08) in RETENTION.md
+(§0 line 1, §2, §3, §4, §4c, §8) and the surface recipe is "Look v2: textured surfaces" in SKILL.md. Every draft must
+pass `python3 video/scripts/motion_check.py <draft.mp4>` (the owner runs it on his render, or attaches the draft).
+
 ## The owner's ground rules
 - Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Mike** (library voice `zfc8CJQpe8Kqyl0vvCzo`):
   fast, continuous, expressive storytelling (3.6–4.1 words/s, speed 1.1–1.15 on elevenlabs.io); the drama comes from the
@@ -83,7 +88,8 @@ video/                 Remotion project (three.js)
                        mascot.ts (KC mascot: drawMascot poses/expressions, palette)
   scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py,
                        pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts),
-                       framing_check.mjs (subject-inside-frame gate, no rendering), mascot_sheet.ts (KC concept sheet)
+                       framing_check.mjs (subject-inside-frame gate, no rendering), mascot_sheet.ts (KC concept sheet),
+                       motion_check.py (draft mp4: near-static share, hard cuts, frozen runs)
 audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py (-14 LUFS)
 tts/                   elevenlabs.py, words.mjs (word timings), tighten_gaps.py (cut pauses), transcribe.mjs, sarvam.py (retired)
 shorts/<name>/         per-short SCRIPT.md, voice/, audio/
@@ -93,4 +99,5 @@ skill/                 RETENTION.md (mandatory rules), ANALYTICS.md (results log
 
 ## Published so far
 Numbers and lessons for every short are in `skill/ANALYTICS.md`: aliens, cows, wombat, beer flood, pistol shrimp
-(before RETENTION.md), then Lal Bihari (`mritak`), rat tails (`rattails`) and the emu war (`emuwar`).
+(before RETENTION.md), then Lal Bihari (`mritak`), rat tails (`rattails`), the emu war (`emuwar`) and the Eiffel Tower
+(`eiffel`, 2026-12-07; numbers still to be logged).
