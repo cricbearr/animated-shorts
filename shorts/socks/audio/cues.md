@@ -1,0 +1,69 @@
+# Why Winter Mornings Feel So Cold - sound cues
+
+Length 52.400 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+The mix ends right after "socks." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): a soft whoosh on every cut
+-   0.00 s (f0): music: downbeat hit + cosy music-box lullaby
+-   0.00 s (f0): night room: winter wind, clock tick
+-   0.02 s (f1): wool sock stretch (each yank)
+-   2.50 s (f75): grin sparkle
+-   3.28 s (f98): flash
+-   3.40 s (f102): sneaky caper: the roommate
+-   3.97 s (f119): frost crackles across the glass
+-   4.07 s (f122): a gust
+-   6.03 s (f181): hm? (finger at the temple)
+-   6.65 s (f200): the roommate laughs
+-   9.12 s (f274): smug sparkle
+-  10.83 s (f325): quilt thumps down
+-  11.73 s (f352): the hood pops up
+-  12.80 s (f384): steam off his head
+-  13.90 s (f417): eyes pop: wide awake
+-  14.53 s (f436): cosy: asleep
+-  14.93 s (f448): KC peeks out of the basket
+-  16.33 s (f490): stopwatch ding: 4:00
+-  17.27 s (f518): snoring
+-  17.97 s (f539): BRRRM: tractor snore
+-  18.07 s (f542): the bed rattles
+-  18.70 s (f561): nights two and three
+-  18.70 s (f561): sneaky: nights two and three
+-  18.89 s (f567): the counter flips to 2
+-  20.68 s (f620): hot water bottle slosh
+-  22.30 s (f669): 2:00 beeps
+-  23.19 s (f696): the counter flips to 3
+-  23.77 s (f713): dial clicks to MAX
+-  24.80 s (f744): hit: MAX
+-  24.80 s (f744): the heater roars up
+-  26.23 s (f787): out cold: snore
+-  27.30 s (f819): 5 a.m.: colder wind
+-  27.30 s (f819): cold glass tones: 5 a.m.
+-  28.63 s (f859): the alarm bell
+-  29.07 s (f872): he leaps out
+-  29.83 s (f895): ice creaks over the window + heater
+-  30.37 s (f911): teeth chatter
+-  31.17 s (f935): the wind howls
+-  32.90 s (f987): the inside view: hushed
+-  32.90 s (f987): warm pad: the inside view
+-  33.27 s (f998): shimmer: the inside view
+-  34.40 s (f1032): the core cools (slide down)
+-  36.07 s (f1082): heat flows down the legs, out of the feet
+-  39.03 s (f1171): vessels open wide
+-  40.13 s (f1204): bright: the car window
+-  40.13 s (f1204): sunny street
+-  40.20 s (f1206): window motor
+-  40.35 s (f1210): the heat whooshes out
+-  41.70 s (f1251): steam under the pile
+-  42.27 s (f1268): heat bounces back
+-  43.53 s (f1306): cold again: dawn
+-  43.53 s (f1306): dawn again
+-  44.17 s (f1325): thermometer sinks
+-  45.17 s (f1355): ting: the coldest point
+-  47.08 s (f1412): the blanket flies off
+-  47.60 s (f1428): a blast of cold
+-  48.17 s (f1445): night room again (same bed as frame 0)
+-  48.17 s (f1445): sneaky heist to the loop
+-  48.27 s (f1448): tiptoe steps
+-  50.45 s (f1514): GULP
+-  51.05 s (f1532): the sock explosion
+-  51.08 s (f1532): the drawer bangs open
+-  51.50 s (f1545): pickup C-D-E + snare roll into the loop's downbeat
