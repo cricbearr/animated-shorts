@@ -9,6 +9,7 @@ import { V, Kit, lam, Batch, boxGeo, quad, prop, house } from "./build";
 import { ctex, cloudHD, grassHD } from "./paint";
 import { planksRelief, plasterWall, quiltRelief, rugRelief, woodPanel, asphaltRelief, pavingRelief, metalPlate, brickRelief, surf, surfRep, Surface } from "../../shared/surface";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
+import { Quilt, Bump, dropAt } from "../../shared/cloth";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
@@ -78,18 +79,9 @@ const sign = (root: THREE.Object3D, b: Batch | null, key: string, cw: number, ch
   }
   return m;
 };
-/** a soft quilt slab as its own mesh (so it can drop or fly) */
-const quiltMesh = (R: THREE.Object3D, key: string, s: Surface, w: number, h: number, d: number) => {
-  const g = new RoundedBoxGeometry(w, h, d, 4, Math.min(0.07, h / 2.1));
-  const m = new THREE.Mesh(g, sm(key, s, w / 1.0, d / 1.0));
-  m.castShadow = true; m.receiveShadow = true;
-  R.add(m);
-  return m;
-};
-
 // ---------------- the bedroom ----------------
 export type Sets = {
-  heroBlanket: THREE.Mesh; pile: THREE.Mesh[]; drawer: THREE.Group; grille: THREE.MeshBasicMaterial; heatGlow: THREE.Sprite;
+  heroQ: { g: THREE.Group; q: Quilt }; mateQ: { g: THREE.Group; q: Quilt }; pile: { g: THREE.Group; q: Quilt }[]; drawer: THREE.Group; grille: THREE.MeshBasicMaterial; heatGlow: THREE.Sprite;
   winView: THREE.MeshBasicMaterial; winMaps: THREE.Texture[]; frost: THREE.Mesh; frostMaps: THREE.Texture[]; ice: THREE.Mesh[];
   nights: THREE.Mesh; nightMaps: THREE.Texture[]; lampShade: THREE.MeshBasicMaterial; lampGlow: THREE.Sprite; pool: THREE.Mesh;
   car: THREE.Group; glass: THREE.Mesh;
@@ -160,9 +152,6 @@ const buildRoom = (R: THREE.Object3D) => {
     bevel(b, fx - 0.04, 0, B.z0, fx + 0.04, 0.68, B.z1, bedW, 0.02);
   };
   bed(S.HERO_BED, true); bed(S.MATE_BED, false);
-  // the roommate's own quilt (under the pile) is static
-  const mq = new RoundedBoxGeometry(S.PILE.x1 - S.PILE.x0 + 0.1, 0.12, S.PILE.z1 - S.PILE.z0 + 0.1, 4, 0.05);
-  soft.add(mq, sm("quiltMateM", QUILTS.mate(), 1.2, 1.0), new THREE.Matrix4().makeTranslation((S.PILE.x0 + S.PILE.x1) / 2 - 0.05, S.MATT + 0.04, (S.PILE.z0 + S.PILE.z1) / 2));
   // ---- nightstands, lamp, the heater, the dresser, the basket, the rug, a shelf, a plant ----
   const furn = sm("furnM", FURN(), 1, 1), knob = col("brassKnob", "#c9a24a");
   for (const N of [S.NS_HERO, S.NS_MATE]) {
@@ -231,11 +220,25 @@ const buildRoom = (R: THREE.Object3D) => {
   b.add(new THREE.CylinderGeometry(0.15, 0.11, 0.24, 14).translate(-0.9, 0.12, S.ROOM.z0 + 0.4), col("pot", "#c8643f"));
   // slippers by the sock guy's bed, a sock on the floor
   for (const dx of [0, 0.14]) b.add(new RoundedBoxGeometry(0.11, 0.05, 0.26, 2, 0.02), col("slipper", "#7a5aa8"), new THREE.Matrix4().makeTranslation(-2.2 + dx, 0.025, -2.25));
+  // floor clutter in front of the beds (foreground for the low lenses): books, a mug, rolled socks, sneakers, a guitar case
+  for (let k = 0; k < 4; k++) bevel(b, -0.95 + 0.02 * k, k * 0.045, -0.45 + 0.01 * k, -0.62 - 0.02 * k, (k + 1) * 0.045, -0.2 - 0.01 * k, col("fbook" + k, ["#2f6a8a", "#e0a030", "#c8423a", "#6ab04c"][k]), 0.008);
+  b.add(new THREE.CylinderGeometry(0.05, 0.045, 0.11, 14).translate(-0.5, 0.055, -0.55), col("mug2", "#c8423a"));
+  const sockTex = lam("sockBallM", () => ({ map: ctex("sockBallTex", 128, 128, (g) => { for (let y = 0; y < 128; y += 16) { g.fillStyle = (y / 16) % 2 ? "#f6ead2" : "#d8423a"; g.fillRect(0, y, 128, 16); } }) }));
+  for (const [x, z, s2] of [[0.55, -0.6, 1], [0.72, -0.48, 0.85], [-1.25, 0.15, 0.9], [1.35, 0.3, 1]] as const) b.add(new THREE.SphereGeometry(0.075 * s2, 14, 10).scale(1.2, 0.8, 1), sockTex, new THREE.Matrix4().makeTranslation(x, 0.06 * s2, z));
+  for (const dx of [0, 0.15]) b.add(new RoundedBoxGeometry(0.12, 0.09, 0.3, 3, 0.04), col("sneaker", "#f4f1ea"), new THREE.Matrix4().makeRotationY(0.4).setPosition(1.55 + dx, 0.045, -0.9 + dx * 0.3));
+  for (const dx of [0, 0.15]) b.add(new RoundedBoxGeometry(0.13, 0.03, 0.31, 2, 0.012), col("sneakerSole", "#c8423a"), new THREE.Matrix4().makeRotationY(0.4).setPosition(1.55 + dx, 0.015, -0.9 + dx * 0.3));
+  b.add(new RoundedBoxGeometry(0.42, 1.05, 0.14, 4, 0.06), col("guitarCase", "#2a2a30"), new THREE.Matrix4().makeRotationZ(0.18).setPosition(4.55, 0.52, -2.3));
   walls.build(R, false); b.build(R, true); soft.build(R, true);
-  // the sock guy's quilt (flies off at dawn) and the three quilts that drop onto the roommate
-  const HB = S.HERO_BED;
-  const heroBlanket = quiltMesh(R, "quiltHeroM", QUILTS.hero(), 1.36, 0.2, HB.z1 - HB.z0 + 0.12);
-  const pile = [QUILTS.q1(), QUILTS.q2(), QUILTS.q3()].map((q, i) => quiltMesh(R, "quiltPile" + i, q, S.PILE.x1 - S.PILE.x0 + 0.06 * i, S.PILE.t, S.PILE.z1 - S.PILE.z0 + 0.05 * i));
+  // soft quilts (shared/cloth.ts): the sock guy's (flies off at dawn), the roommate's own, and the three that drop onto him
+  const quilt = (key: string, q: Surface, at: [number, number], spec: ConstructorParameters<typeof Quilt>[2]) => {
+    const g = new THREE.Group(); g.position.set(at[0], 0, at[1]); R.add(g);
+    const m = sm(key, q, (spec.x1 - spec.x0) / 1.0, (spec.z1 - spec.z0) / 1.0, { side: THREE.DoubleSide });
+    return { g, q: new Quilt(g, m, spec) };
+  };
+  const HB = S.HERO_BED, MBd = S.MATE_BED, hz = (HB.z0 + HB.z1) / 2;
+  const heroQ = quilt("quiltHeroM", QUILTS.hero(), [S.HQ_X, hz], { x0: -0.82, x1: 0.6, z0: -0.47, z1: 0.82, sx0: HB.x0 + 0.03 - S.HQ_X, sx1: HB.x1 - 0.03 - S.HQ_X, sz0: -0.455, sz1: 0.455, seed: 3 });
+  const mateQ = quilt("quiltMateM", QUILTS.mate(), [S.MQ_X, hz], { x0: -0.9, x1: 0.6, z0: -0.47, z1: 0.8, sx0: MBd.x0 + 0.03 - S.MQ_X, sx1: MBd.x1 - 0.03 - S.MQ_X, sz0: -0.455, sz1: 0.455, seed: 7 });
+  const pile = [QUILTS.q1(), QUILTS.q2(), QUILTS.q3()].map((qq, i) => quilt("quiltPile" + i, qq, [S.MQ_X - 0.03 * i, hz + 0.01 * i], { x0: -0.82 + 0.05 * i, x1: 0.62 - 0.03 * i, z0: -0.47, z1: 0.84 - 0.04 * i, sx0: MBd.x0 + 0.03 - S.MQ_X, sx1: MBd.x1 - 0.03 - S.MQ_X, sz0: -0.455, sz1: 0.455, seed: 11 + 5 * i, wrinkle: 0.015 }));
   // the view through the window (night / dawn), the frost on the glass, icicles (dawn), the moonlight pool on the floor
   const winMaps = [false, true].map((dawn) => tex("winView" + dawn, 800, 700, (p) => windowView(p, dawn)));
   const winView = new THREE.MeshBasicMaterial({ map: winMaps[0], color: 0xffffff });
@@ -257,7 +260,7 @@ const buildRoom = (R: THREE.Object3D) => {
   const nights = sign(R, null, "nightsSign", 600, 520, (p) => nightsSign(p, 1), S.SIGN_N, 0.6, 0.52, 0);
   const nb = new Batch(); nb.add(new THREE.BoxGeometry(0.65, 0.57, 0.025), col("signBack", "#3a2a22"), new THREE.Matrix4().makeTranslation(S.SIGN_N[0], S.SIGN_N[1], S.SIGN_N[2] - 0.02)); nb.build(R);
   sign(R, null, "boltPoster", 520, 720, boltPoster, [4.3, 2.05, S.ROOM.z0 + 0.012], 0.38, 0.52, 0);
-  return { heroBlanket, pile, drawer, grille, heatGlow, winView, winMaps, frost: fr, frostMaps, ice, nights, nightMaps, lampShade, lampGlow, pool };
+  return { heroQ, mateQ, pile, drawer, grille, heatGlow, winView, winMaps, frost: fr, frostMaps, ice, nights, nightMaps, lampShade, lampGlow, pool };
 };
 
 // ---------------- the street + the car ----------------
@@ -447,24 +450,32 @@ export class World {
     (Z.nights.material as THREE.MeshBasicMaterial).map = Z.nightMaps[n - 1];
     const fl = f - flipF;
     Z.nights.scale.set(1, fl >= -4 && fl < 4 ? Math.max(0.08, Math.abs(fl) / 4) : 1, 1);
-    // the sock guy's quilt: on his bed (over him while he sleeps, socks poking out at the foot); thrown back when he
-    // leaps up at 5:00; at dawn (L13) it flies up and off on "blanket"
-    const HB = S.HERO_BED, hbz = (HB.z0 + HB.z1) / 2 + 0.04;
-    let bxp = -1.95, by = S.MATT + 0.12, bry = 0, brz = 0;
-    if (id === 4 && f >= S.JUMP) { const u = S.easeOut((f - S.JUMP) / 8); bxp -= 0.45 * u; brz = 0.12 * u; }
-    if (id === 8 && f >= S.YANKOFF) { const u = (f - S.YANKOFF) / FPS; by += 2.6 * u - 2.4 * u * u; bxp += 1.8 * u; brz = -1.6 * u; bry = 0.7 * u; }
-    Z.heroBlanket.position.set(bxp, by, hbz); Z.heroBlanket.rotation.set(0, bry, brz);
-    // the pile on the roommate: quilts drop one by one in L4; all three stay for L6, L12 (and in bed in L5/L7 backgrounds)
-    const P = S.PILE;
-    Z.pile.forEach((m, i) => {
-      let on = line >= 3, y = P.base + 0.05 + i * (P.t + 0.004);
-      if (line === 3) {
-        const u = (f - S.QUILT_F[i]) / 9;
-        on = u >= 0; y += u < 1 ? 1.6 * (1 - u) * (1 - u) : 0.03 * Math.sin((u - 1) * 3) * Math.exp(-(u - 1) * 2);
-      }
-      m.visible = on;
-      m.position.set((P.x0 + P.x1) / 2 - 0.03 * i, y, (P.z0 + P.z1) / 2 + 0.02 * (i % 2));
-      m.rotation.set(0, 0.04 * (i - 1), 0.02 * (i - 1));
+    // the sock guy's quilt: soft over him while he sleeps (his body shapes it, the socks stick out at the foot), rumpled
+    // when he is up, thrown back when he leaps out at 5:00, and at dawn (L13) it flies off fluttering on "blanket"
+    const sleeping = (line >= 4 && line <= 6) || line === 9 || line === 10 || line === 11 || line === 13 || (line === 7 && f < S.JUMP) || (line === 12 && f < S.YANKOFF);
+    const HQ = Z.heroQ;
+    HQ.g.position.set(S.HQ_X, 0, (S.HERO_BED.z0 + S.HERO_BED.z1) / 2); HQ.g.rotation.set(0, 0, 0);
+    let hst: { top: number; hang: number; squash?: number; flutter?: number; bumps: Bump[] } = { top: S.MATT + 0.02, hang: 1, bumps: sleeping ? S.BODY_BUMPS : S.EMPTY_BUMPS };
+    if (sleeping) hst.squash = 1 + 0.02 * Math.sin(t * 1.6);                      // he breathes under it
+    if (line === 4 && f >= S.F.tractor - 2) hst.squash = 1 + 0.06 * Math.sin(t * 40); // the tractor snore shakes it
+    if ((id === 4 && f >= S.JUMP) || (line === 8)) { const u = S.easeOut((f - S.JUMP) / 8); hst = { top: S.MATT + 0.02, hang: 1 - 0.65 * u, bumps: S.THROWN_BUMPS.map((b) => ({ ...b, h: b.h * u })).concat(S.EMPTY_BUMPS) }; }
+    if (id === 8 && f >= S.YANKOFF) {
+      const u = (f - S.YANKOFF) / FPS;
+      HQ.g.position.set(S.HQ_X + 1.6 * u, 2.4 * u - 2.2 * u * u, (S.HERO_BED.z0 + S.HERO_BED.z1) / 2 + 0.6 * u);
+      HQ.g.rotation.set(0.5 * u, 0.5 * u, -1.3 * u);
+      hst = { top: S.MATT + 0.02, hang: Math.max(0, 1 - u * 5), flutter: 0.06 + 0.06 * Math.min(1, u * 3), bumps: S.EMPTY_BUMPS };
+    }
+    HQ.q.update({ ...hst, t });
+    // the roommate's own quilt and the pile: three quilts drop one by one in L4 (fall, flutter, land, squash, settle)
+    const lap = (i: number): Bump[] => S.LAP_BUMPS.map((b) => ({ ...b, h: b.h + 0.015 * i }));
+    Z.mateQ.q.update({ top: S.MATT + 0.02, hang: 1, bumps: line === 7 || line === 8 || line === 13 || line === 6 ? S.EMPTY_BUMPS : lap(0), t });
+    Z.pile.forEach((P, i) => {
+      const top = S.MATT + 0.02 + 0.035 * (i + 1), away = line === 6 || line === 7 || line === 8 || line === 13;
+      let on = line >= 3, dy = 0, hang = 1, squash = 1, flutter = 0;
+      if (line === 3) { const d = dropAt(f, S.QUILT_F[i], 1.5, 9); on = f >= S.QUILT_F[i] - 1; dy = d.dy; hang = d.hang; squash = d.squash; flutter = d.flutter; }
+      P.g.visible = on;
+      P.g.position.y = dy;
+      P.q.update({ top, hang, squash, flutter, t: t + i, bumps: away ? S.EMPTY_BUMPS.map((b) => ({ ...b, h: b.h + 0.04 * i })) : lap(i + 1) });
     });
     // the sock drawer flies open on "steals"
     const open = id === 9 ? S.easeOut((f - S.OPEN) / 5) : 0;

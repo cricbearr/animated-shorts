@@ -20,7 +20,7 @@ const rr = (x0: number, y0: number, x1: number, y1: number, r: number, n = 6): P
 // ---------------- the cast ----------------
 export const SOCK_RED = "#d8423a", SOCK_CREAM = "#f6ead2";
 /** the sock guy: blue pyjamas, messy brown hair; in his giant red wool socks (boots = the socks) */
-export const HERO: Outfit = { jacket: "#4f86cf", pants: "#3f68aa", boots: SOCK_RED, hat: "hair", hair: "#4a2e1e", skin: "#f0c8a4", buttons: "#f4f1ea" };
+export const HERO: Outfit = { jacket: "#4f86cf", pants: "#3f68aa", boots: SOCK_RED, hat: "hair", hair: "#4a2e1e", skin: "#f0c8a4", buttons: "#f4f1ea", sock: { col: SOCK_RED, stripe: SOCK_CREAM, cuff: SOCK_CREAM } };
 /** the same before the socks go on (bare feet) */
 export const HERO_BARE: Outfit = { ...HERO, boots: "#f0c8a4" };
 /** the roommate: grey tee, ginger hair; later the mustard hoodie with the hood up */
@@ -29,7 +29,7 @@ export const MATE_HOOD: Outfit = { ...MATE, jacket: "#e0a030", hat: "hood", cap:
 export const hot = (o: Outfit): Outfit => ({ ...o, skin: "#e9765e" });
 export const frozen = (o: Outfit): Outfit => ({ ...o, skin: "#cfe0ef" });
 /** a driver in the car analogy is the sock guy in a T-shirt */
-export const HERO_TEE: Outfit = { ...HERO, jacket: "#e8e2d4", buttons: "#e8e2d4" };
+export const HERO_TEE: Outfit = { ...HERO, jacket: "#e8e2d4", buttons: "#e8e2d4", sock: undefined };
 
 // ---------------- props ----------------
 /** one giant striped wool sock, 300 x 520, toe at the bottom-right; stretch 0..1 pulls the cuff up (being yanked on) */
@@ -214,10 +214,15 @@ export const frost = (p: Pen, k: number) => {
 export const xrayBody = (p: Pen, cool: number, flow: number, t: number) => {
   const g = p.g;
   p.ol = 8;
-  const body: P2[] = [[150, 140], [230, 120], [330, 125], [560, 140], [700, 150], [860, 170], [930, 175], [960, 210], [930, 245], [860, 250], [700, 270], [560, 285], [330, 300], [230, 300], [150, 280]];
-  g.save(); g.globalAlpha = 0.82;
-  p.poly(body, "#bfe0f6", 8);
-  p.ell(100, 210, 80, 84, "#bfe0f6", 8);
+  // a cartoon body seen from the side, lying head-left: head, torso, an arm along it, two legs to the feet
+  g.save(); g.globalAlpha *= 0.8;
+  const fill = "#c4e2f6";
+  p.poly(rr(170, 130, 560, 290, 70), fill, 8);                               // torso
+  p.line([[540, 190], [930, 196]], fill, 52); p.line([[540, 236], [930, 236]], fill, 52); // legs
+  p.line([[925, 196], [968, 160]], fill, 40); p.line([[925, 236], [968, 200]], fill, 40); // feet, toes up
+  p.line([[230, 170], [420, 180], [520, 196]], "#b4d6ee", 30);               // arm
+  p.ell(100, 210, 82, 86, fill, 8);                                          // head
+  p.line([[165, 205], [182, 210]], fill, 46, false);                          // neck
   g.restore();
   // core glow at the chest
   const r = 120 - 50 * cool, hot = mix("#ff7a2a", "#5aa0e6", cool);
@@ -225,10 +230,10 @@ export const xrayBody = (p: Pen, cool: number, flow: number, t: number) => {
   cg.addColorStop(0, mix("#fff0b0", "#e6f4ff", cool)); cg.addColorStop(0.5, hot); cg.addColorStop(1, "rgba(255,120,60,0)");
   g.fillStyle = cg; g.beginPath(); g.ellipse(330, 210, r * 1.3, r, 0, 0, Math.PI * 2); g.fill();
   // arteries to the feet
-  for (const dy of [-22, 22]) p.stroke([[330, 210 + dy * 0.3], [560, 212 + dy], [860, 210 + dy * 0.8], [935, 210 + dy * 0.4]], 10 + 8 * flow, "rgba(214,48,48,0.85)");
+  for (const [dy, ly] of [[-12, 196], [12, 236]]) p.stroke([[330, 210 + dy * 0.5], [540, ly], [920, ly], [955, ly - 30]], 8 + 7 * flow, "rgba(214,48,48,0.85)");
   // heat travelling down the legs and leaving through the feet
   if (flow > 0) for (let k = 0; k < 6; k++) {
-    const u = (t * 0.9 + k / 6) % 1, x = 380 + 560 * u, y = 210 + 14 * Math.sin(u * 20 + k);
+    const u = (t * 0.9 + k / 6) % 1, x = 380 + 560 * u, y = (k % 2 ? 236 : 196) + 4 * Math.sin(u * 20 + k);
     const a = Math.min(1, flow * 1.4) * (u > 0.92 ? (1 - u) / 0.08 : 1);
     p.poly([[x - 26, y - 16], [x + 18, y], [x - 26, y + 16]], `rgba(255,96,40,${a.toFixed(3)})`, 0);
   }

@@ -46,7 +46,7 @@ export const LABEL: V3 = [-4.4, 0.88, -2.975];                         // SOCKS 
 export const BASKET: V3 = [-0.66, 0, -2.78];                           // laundry basket (KC peeks out)
 export const SIGN_N: V3 = [2.05, 1.78, -3.585];                         // NIGHTS AWAKE over the roommate's bed
 export const POSTER: V3 = [-2.05, 1.78, -3.585];                        // SLEEP CHAMP over the sock guy's bed
-export const THERMO: V3 = [-3.55, 1.28, -2.95];                        // the core thermometer (cutaway card) by his head
+export const THERMO: V3 = [-3.42, 1.42, -3.52];                        // the core thermometer (cutaway card) on the wall above the nightstand
 
 /** the sock guy sitting on the foot of his bed (frame 1), standing (dawn), lying asleep (feet at x, head left) */
 export const HS: V3 = [-1.55, BED_DY, -2.42];
@@ -62,6 +62,15 @@ export const MS: V3 = [1.6, 0, -2.15];
 /** the pile on the roommate's lap: three quilts drop one by one (L4) */
 export const PILE = { x0: 1.85, x1: 3.05, z0: -3.5, z1: -2.52, base: MATT + 0.04, t: 0.11 };
 export const QUILT_F = [F.three4 - 3, F.blankets4 - 2, F.blankets4 + 10];
+/** soft quilts (shared/cloth.ts): group centres along x, and what is under them (local coords, z = 0 at the bed's middle) */
+export const HQ_X = -1.86, MQ_X = 2.45;
+export type Bump = { x: number; z: number; h: number; rx: number; rz: number };
+export const BODY_BUMPS: Bump[] = [                                     // the sleeper: torso, hips, legs
+  { x: -0.54, z: 0.05, h: 0.28, rx: 0.32, rz: 0.3 }, { x: -0.12, z: 0.05, h: 0.2, rx: 0.26, rz: 0.28 }, { x: 0.31, z: 0.05, h: 0.12, rx: 0.32, rz: 0.22 },
+];
+export const EMPTY_BUMPS: Bump[] = [{ x: -0.3, z: 0.1, h: 0.07, rx: 0.3, rz: 0.3 }, { x: 0.25, z: -0.15, h: 0.05, rx: 0.25, rz: 0.2 }];
+export const THROWN_BUMPS: Bump[] = [{ x: 0, z: -0.3, h: 0.16, rx: 0.75, rz: 0.12 }];
+export const LAP_BUMPS: Bump[] = [{ x: 0.05, z: 0, h: 0.15, rx: 0.34, rz: 0.3 }, { x: -0.42, z: 0.02, h: 0.08, rx: 0.32, rz: 0.18 }];
 
 // ---------------- the street (car-window analogy), far off the map ----------------
 export const CAR: V3 = [600, 0, 0];                                     // car centre on the road; drives along +x
@@ -161,82 +170,84 @@ const PILE_MS = bx([2.45, 1.02, -3.0], 1.45, 1.5, 1.0);
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
-    // L1 the hook: yanking on a giant wool sock, frost on the window behind
-    { f: 0, box: bx([-1.5, 0.72, -2.38], 1.15, 1.35, 0.6), az: 16, lens: LENS.normal, rise: -0.35, lift: 0.12, rate: 0.004, orbit: 4, blur: 6, note: "frame 1: yanking on the sock" },
-    { f: F.wool - 3, dur: 12, box: bx([-1.38, 0.34, -2.2], 0.5, 0.62, 0.3), az: 8, lens: LENS.portrait, rise: 0.15, lift: 0.08, rate: 0.004, blur: 12, note: "the giant wool sock" },
-    { f: F.colder - 6, dur: 12, box: headB(HS, 0, true), az: 14, lens: LENS.portrait, rate: 0.003, p0: F.colder, punch: 0.009, blur: 12, note: "sock guy CU: grin, cold breath" },
+    // L1 the hook: pulling on a giant wool sock, both hands on the cuff, tug by tug; low lens, frost on the window behind
+    { f: 0, box: bx([-1.5, 0.7, -2.38], 1.0, 1.32, 0.6), az: 18, lens: LENS.normal, fill: 0.66, rise: -0.5, lift: 0.08, rate: 0.005, orbit: 7, blur: 6, note: "frame 1: pulling the sock on" },
+    { f: F.wool - 14, dur: 20, box: bx([-1.6, 0.42, -2.25], 0.6, 0.66, 0.3), az: 6, lens: LENS.portrait, rise: -0.05, lift: 0.06, rate: 0.004, blur: 12, note: "the sock on his leg" },
+    { f: F.colder - 18, dur: 18, box: headB(HS, 0, true), az: 14, lens: LENS.portrait, rise: -0.1, rate: 0.004, p0: F.colder, punch: 0.009, blur: 12, note: "sock guy CU: grin, cold breath" },
     // L2 (after the white flash) the frozen window, then across the room to the roommate
-    { f: cut(1), box: bx([0, 1.62, -3.55], 1.45, 1.45, 0.2), az: 0, lens: LENS.normal, rise: 0, lift: 0.04, rate: 0.003, blur: 0, note: "the frosted window, snow outside" },
-    { f: F.freezing + 8, dur: 24, box: waist(ME, true), az: -18, lens: LENS.normal, rate: 0.003, blur: 9, note: "roommate MS on his bed, staring" },
-    { f: F.lost - 4, dur: 10, box: headB(ME, 0, true), az: -12, lens: LENS.portrait, rate: 0.003, p0: F.lost, punch: 0.008, blur: 12, note: "roommate CU: finger at temple, ?" },
+    { f: cut(1), box: bx([0, 1.62, -3.55], 1.45, 1.45, 0.2), az: 0, lens: LENS.normal, rise: -0.25, lift: 0.04, rate: 0.006, orbit: 6, blur: 0, note: "the frosted window, snow outside" },
+    { f: F.freezing + 2, dur: 28, box: waist(ME, true), az: -18, lens: LENS.normal, rise: -0.4, rate: 0.004, orbit: -6, blur: 9, note: "roommate MS on his bed, staring" },
+    { f: F.lost - 14, dur: 18, box: headB(ME, 0, true), az: -12, lens: LENS.portrait, rise: -0.1, rate: 0.004, p0: F.lost, punch: 0.008, blur: 12, note: "roommate CU: finger at temple, ?" },
     // L3 "Socks to cool down? That's not how heat works!"
-    { f: cut(2), dur: 10, box: waist(ME, true), az: -24, lens: LENS.normal, rate: 0.003, p0: F.socks3, punch: 0.006, roll: 0.04, blur: 9, note: "roommate laughs, points" },
-    { f: F.heat3 - 4, dur: 9, box: bx([0, 0.85, -2.42], 3.6, 1.5, 0.6), az: 28, lens: LENS.wide, fill: 0.8, rise: 0.15, lift: 0.12, rate: 0.003, blur: 2, note: "two-shot: HA HA vs the unbothered sock guy" },
+    { f: cut(2) - 8, dur: 18, box: waist(ME, true), az: -26, lens: LENS.normal, rise: -0.42, rate: 0.004, p0: F.socks3, punch: 0.006, roll: 0.04, blur: 9, note: "roommate laughs, points" },
+    { f: F.heat3 - 12, dur: 20, box: bx([0, 0.85, -2.42], 3.6, 1.5, 0.6), az: 28, lens: LENS.wide, fill: 0.76, rise: -0.45, lift: 0.1, rate: 0.005, orbit: 3, blur: 2, note: "two-shot: HA HA vs the unbothered sock guy" },
     // L4 three blankets drop on him, the hood pops up, he sweats, wide awake
-    { f: cut(3), box: PILE_MS, az: -14, lens: LENS.normal, rise: 0.1, rate: 0.003, orbit: -5, blur: 8, note: "three quilts drop on the roommate" },
-    { f: F.hoodie - 3, dur: 9, box: headB(MB, 0, true), az: -10, lens: LENS.portrait, rate: 0.003, p0: F.hoodie, punch: 0.01, blur: 12, note: "the hood pops up" },
-    { f: F.sweating - 4, dur: 16, box: headB(MB, 0, true), az: 22, lens: LENS.portrait, rate: 0.003, p0: F.awake4, punch: 0.009, roll: -0.04, blur: 13, note: "red, sweating, wide awake" },
+    { f: cut(3), box: PILE_MS, az: -14, lens: LENS.normal, rise: -0.35, rate: 0.006, orbit: -10, blur: 8, note: "three quilts drop on the roommate" },
+    { f: F.hoodie - 14, dur: 18, box: headB(MB, 0, true), az: -10, lens: LENS.portrait, rate: 0.004, p0: F.hoodie, punch: 0.01, blur: 12, note: "the hood pops up" },
+    { f: F.sweating - 14, dur: 24, box: headB(MB, 0, true), az: 22, lens: LENS.portrait, rate: 0.004, p0: F.awake4, punch: 0.009, roll: -0.04, blur: 13, note: "red, sweating, wide awake" },
     // L5 meanwhile: asleep in four minutes, snoring like a tractor (KC peeks from the laundry basket)
-    { f: cut(4), box: BED_WIDE, az: 12, lens: LENS.normal, fill: 0.66, rise: -0.15, rate: 0.004, orbit: 5, blur: 4, note: "sock guy asleep, socks poking out; KC in the basket" },
-    { f: F.four - 4, dur: 10, box: bx([STOPWATCH[0], STOPWATCH[1] + 0.13, STOPWATCH[2]], 0.42, 0.42, 0.2), az: 6, lens: LENS.portrait, rise: 0.12, lift: 0.08, rate: 0.003, p0: F.four, punch: 0.009, blur: 12, note: "stopwatch: 4:00" },
-    { f: F.snoring - 6, dur: 12, box: LIE_HEAD, az: 10, lens: LENS.portrait, rate: 0.003, p0: F.tractor, punch: 0.011, blur: 12, note: "snoring like a tractor" },
+    { f: cut(4), box: BED_WIDE, az: 12, lens: LENS.normal, fill: 0.66, rise: -0.4, rate: 0.005, orbit: 8, blur: 4, note: "sock guy asleep, socks poking out; KC in the basket" },
+    { f: F.four - 16, dur: 18, box: bx([STOPWATCH[0] + 0.05, STOPWATCH[1] + 0.13, STOPWATCH[2]], 0.46, 0.42, 0.2), az: 6, lens: LENS.portrait, rise: 0.05, lift: 0.08, rate: 0.004, orbit: 8, p0: F.four, punch: 0.009, blur: 12, note: "stopwatch: 4:00" },
+    { f: F.snoring - 16, dur: 20, box: LIE_HEAD, az: 10, lens: LENS.portrait, rate: 0.004, orbit: 6, p0: F.tractor, punch: 0.011, blur: 12, note: "snoring like a tractor" },
   ],
   2: [
     // L6 night two: the counter flips to 2, the hot water bottle, 2:00
-    { f: A(2), box: bx([2.25, 1.35, -3.25], 1.55, 1.75, 0.8), az: -10, lens: LENS.normal, rate: 0.003, orbit: -4, blur: 6, note: "NIGHTS AWAKE flips to 2" },
-    { f: F.bottle - 8, dur: 14, box: PILE_MS, az: -20, lens: LENS.normal, rate: 0.003, p0: F.bottle, punch: 0.006, blur: 8, note: "hugging the hot water bottle" },
-    { f: F.awake6 - 4, dur: 10, box: headB(MB, 0, true), az: -14, lens: LENS.portrait, rate: 0.003, blur: 13, note: "roommate CU: still awake, glaring" },
-    { f: F.two - 5, dur: 10, box: bx([CLOCK2[0], CLOCK2[1] + 0.09, CLOCK2[2]], 0.5, 0.36, 0.2), az: -6, lens: LENS.portrait, rise: 0.1, lift: 0.06, rate: 0.003, p0: F.two, punch: 0.009, blur: 12, note: "2:00 on the clock" },
+    { f: A(2), box: bx([2.25, 1.35, -3.25], 1.55, 1.75, 0.8), az: -12, lens: LENS.normal, rise: -0.5, rate: 0.007, orbit: -12, blur: 6, note: "NIGHTS AWAKE flips to 2" },
+    { f: F.bottle - 18, dur: 22, box: PILE_MS, az: -22, lens: LENS.normal, rise: -0.35, rate: 0.004, orbit: 6, p0: F.bottle, punch: 0.006, blur: 8, note: "hugging the hot water bottle" },
+    { f: F.awake6 - 14, dur: 18, box: headB(MB, 0, true), az: -14, lens: LENS.portrait, rate: 0.004, blur: 13, note: "roommate CU: still awake, glaring" },
+    { f: F.two - 16, dur: 18, box: bx([CLOCK2[0], CLOCK2[1] + 0.09, CLOCK2[2]], 0.5, 0.36, 0.2), az: -6, lens: LENS.portrait, rise: 0.1, lift: 0.06, rate: 0.004, orbit: -8, p0: F.two, punch: 0.009, blur: 12, note: "2:00 on the clock" },
   ],
   3: [
     // L7 night three: the counter flips to 3, he cranks the heater to MAX, the sock guy is out cold first
-    { f: A(3), box: bx([2.25, 1.35, -3.25], 1.55, 1.75, 0.8), az: -4, lens: LENS.normal, rate: 0.003, orbit: 4, blur: 6, note: "NIGHTS AWAKE flips to 3" },
-    { f: F.cranks - 8, dur: 12, box: waist(MH), az: -16, lens: LENS.normal, rate: 0.003, blur: 8, note: "roommate at the heater" },
-    { f: F.max - 6, dur: 8, box: bx([0.06, 0.48, -3.2], 0.62, 0.5, 0.2), az: -4, lens: LENS.portrait, rise: 0.12, lift: 0.06, rate: 0.003, p0: F.max, punch: 0.01, blur: 10, note: "the dial hits MAX, TOO HOT" },
-    { f: F.out - 6, dur: 12, box: LIE_HEAD, az: 14, lens: LENS.portrait, rate: 0.003, p0: F.cold7, punch: 0.008, blur: 12, note: "the sock guy, out cold" },
+    { f: A(3), box: bx([2.25, 1.35, -3.25], 1.55, 1.75, 0.8), az: -4, lens: LENS.normal, rise: -0.5, rate: 0.006, orbit: 8, blur: 6, note: "NIGHTS AWAKE flips to 3" },
+    { f: F.cranks - 18, dur: 20, box: waist(MH), az: -16, lens: LENS.normal, rise: -0.6, rate: 0.004, orbit: -6, blur: 8, note: "roommate at the heater" },
+    { f: F.max - 16, dur: 18, box: bx([0.06, 0.48, -3.2], 0.62, 0.5, 0.2), az: -4, lens: LENS.portrait, rise: 0.08, lift: 0.06, rate: 0.004, orbit: 6, p0: F.max, punch: 0.01, blur: 10, note: "the dial hits MAX, TOO HOT" },
+    { f: F.out - 18, dur: 22, box: LIE_HEAD, az: 14, lens: LENS.portrait, rate: 0.004, orbit: 6, p0: F.cold7, punch: 0.008, blur: 12, note: "the sock guy, out cold" },
   ],
   4: [
-    // L8 5:00, the alarm rings, he leaps out, the room bites like ice; L9 "Why is it colder in the morning?"
-    { f: A(4), box: bx([ALARM[0], ALARM[1] + 0.13, ALARM[2]], 0.44, 0.46, 0.2), az: 8, lens: LENS.portrait, rise: 0.1, lift: 0.06, rate: 0.003, p0: F.rings, punch: 0.012, blur: 12, note: "the alarm clock rings at 5" },
-    { f: JUMP - 2, dur: 10, box: waist(HERO_UP), az: 12, lens: LENS.normal, rate: 0.003, blur: 8, note: "sock guy leaps out, shivering" },
-    { f: F.bites - 6, dur: 12, box: bx([0, 1.1, -3.4], 1.5, 2.1, 0.4), az: 0, lens: LENS.normal, rise: -0.2, lift: 0.08, rate: 0.003, blur: 4, note: "frost + icicles grow over the window and heater" },
-    { f: F.ice - 6, dur: 9, box: headB(HERO_UP), az: 14, lens: LENS.portrait, rate: 0.003, p0: F.ice, punch: 0.008, blur: 13, note: "sock guy CU: frozen, breath" },
-    { f: cut(8), box: waist(MS), az: -18, lens: LENS.normal, rate: 0.003, roll: -0.04, blur: 8, note: "roommate shouts at the ceiling" },
-    { f: F.colder9 - 2, dur: 12, box: headB(MS), az: 10, lens: LENS.portrait, rate: 0.003, p0: F.morning9, punch: 0.01, blur: 13, note: "roommate CU: why?!" },
+    // L8 5:00: crane down the frosted window to the alarm clock; it rings, he leaps out, the room bites like ice;
+    // L9 "Why is it colder in the morning?"
+    { f: A(4), box: bx([-1.6, 1.55, -3.4], 1.2, 1.2, 0.3), az: 6, lens: LENS.normal, rise: 0.2, rate: 0.005, blur: 4, note: "dawn: frost on the window" },
+    { f: A(4) + 6, dur: 26, box: bx([ALARM[0], ALARM[1] + 0.13, ALARM[2]], 0.44, 0.46, 0.2), az: 8, lens: LENS.portrait, rise: 0.1, lift: 0.06, rate: 0.004, orbit: 8, p0: F.rings, punch: 0.012, blur: 12, note: "the alarm clock rings at 5" },
+    { f: JUMP - 12, dur: 18, box: waist(HERO_UP), az: 12, lens: LENS.normal, rise: -0.6, rate: 0.004, blur: 8, note: "sock guy leaps out, shivering" },
+    { f: F.bites - 14, dur: 18, box: bx([0, 1.1, -3.4], 1.5, 2.1, 0.4), az: 0, lens: LENS.normal, rise: -0.5, lift: 0.08, rate: 0.005, orbit: 6, blur: 4, note: "frost + icicles grow over the window and heater" },
+    { f: F.ice - 14, dur: 18, box: headB(HERO_UP), az: 14, lens: LENS.portrait, rate: 0.004, p0: F.ice, punch: 0.008, blur: 13, note: "sock guy CU: frozen, breath" },
+    { f: cut(8), box: waist(MS), az: -18, lens: LENS.normal, rise: -0.6, rate: 0.005, orbit: -8, roll: -0.04, blur: 8, note: "roommate shouts at the ceiling" },
+    { f: F.colder9 - 10, dur: 18, box: headB(MS), az: 10, lens: LENS.portrait, rate: 0.004, p0: F.morning9, punch: 0.01, blur: 13, note: "roommate CU: why?!" },
   ],
   5: [
     // L10 the cutaway: the core cools (thermometer drops), heat leaves through the feet; L11a the vessels open wide
-    { f: A(5), box: BED_WIDE, az: 8, lens: LENS.normal, fill: 0.66, rise: -0.1, rate: 0.003, orbit: 4, blur: 3, note: "asleep; the inside view fades in" },
-    { f: F.core10 - 6, dur: 14, box: bx([-2.95, 0.98, -3.0], 1.25, 1.05, 0.6), az: 10, lens: LENS.normal, rate: 0.003, p0: F.cool10, punch: 0.007, blur: 8, note: "core glow shrinks, thermometer drops" },
-    { f: F.dumps - 8, dur: 16, box: bx([-1.25, 0.86, -2.95], 0.8, 0.85, 0.5), az: 14, lens: LENS.portrait, rate: 0.003, p0: F.feet, punch: 0.009, blur: 11, note: "heat follows the legs out of the feet" },
-    { f: cut(10), dur: 8, box: bx([-1.12, 0.9, -2.9], 0.55, 0.6, 0.3), az: 6, lens: LENS.portrait, rate: 0.003, p0: F.wide, punch: 0.01, blur: 12, note: "inside the sock: vessels open wide" },
-    { f: F.wide + 10, dur: 12, box: bx([-1.75, 0.85, -3.0], 1.6, 1.0, 0.8), az: 18, lens: LENS.normal, rate: 0.003, blur: 6, note: "heat waves pour off the socks" },
+    { f: A(5), box: BED_WIDE, az: 8, lens: LENS.normal, fill: 0.66, rise: -0.35, rate: 0.005, orbit: 8, blur: 3, note: "asleep; the inside view fades in" },
+    { f: F.core10 - 16, dur: 20, box: bx([-2.95, 0.98, -3.0], 1.25, 1.05, 0.6), az: 10, lens: LENS.normal, rise: -0.1, rate: 0.004, orbit: 6, p0: F.cool10, punch: 0.007, blur: 8, note: "core glow shrinks, thermometer drops" },
+    { f: F.dumps - 20, dur: 26, box: bx([-1.25, 0.86, -2.95], 0.8, 0.85, 0.5), az: 14, lens: LENS.portrait, rate: 0.004, p0: F.feet, punch: 0.009, blur: 11, note: "heat follows the legs out of the feet" },
+    { f: cut(10) - 8, dur: 18, box: bx([-1.12, 0.9, -2.9], 0.55, 0.6, 0.3), az: 6, lens: LENS.portrait, rate: 0.005, orbit: 14, p0: F.wide, punch: 0.01, blur: 12, note: "inside the sock: vessels open wide" },
+    { f: F.wide - 2, dur: 20, box: bx([-1.75, 0.85, -3.0], 1.6, 1.0, 0.8), az: 18, lens: LENS.normal, rise: -0.2, rate: 0.005, blur: 6, note: "heat waves pour off the socks" },
   ],
   6: [
     // L11b like rolling down a car window
-    { f: A(6), box: bx([DRIVER[0] - 0.05, 1.28, 0.86], 1.0, 0.95, 0.4), az: 8, lens: LENS.normal, rise: -0.05, rate: 0.004, p0: F.window, punch: 0.008, blur: 6, note: "driver CU through the window, it rolls down" },
-    { f: F.window - 2, dur: 12, box: bx([CAR[0], 0.9, CAR[2]], 4.3, 1.8, 2.0), az: 24, lens: LENS.wide, fill: 0.78, rise: -0.45, lift: 0.12, rate: 0.003, blur: 2, note: "the car on the sunny street, heat pours out" },
+    { f: A(6), box: bx([DRIVER[0] - 0.05, 1.28, 0.86], 1.0, 0.95, 0.4), az: 8, lens: LENS.normal, rise: -0.05, rate: 0.005, p0: F.window, punch: 0.008, blur: 6, note: "driver CU through the window, it rolls down" },
+    { f: F.window - 12, dur: 18, box: bx([CAR[0], 0.9, CAR[2]], 4.3, 1.8, 2.0), az: 24, lens: LENS.wide, fill: 0.78, rise: -0.6, lift: 0.12, rate: 0.004, blur: 2, note: "the car on the sunny street, heat pours out" },
   ],
   7: [
     // L12 three blankets just trap it in
-    { f: A(7), box: PILE_MS, az: -16, lens: LENS.normal, rate: 0.003, p0: F.trap, punch: 0.007, orbit: -4, blur: 8, note: "heat bounces back under the pile" },
-    { f: F.trap + 4, dur: 10, box: headB(MB, 0, true), az: -8, lens: LENS.portrait, rate: 0.003, blur: 12, note: "roommate CU: boiling" },
+    { f: A(7), box: PILE_MS, az: -16, lens: LENS.normal, rise: -0.35, rate: 0.006, p0: F.trap, punch: 0.007, orbit: -10, blur: 8, note: "heat bounces back under the pile" },
+    { f: F.trap - 8, dur: 18, box: headB(MB, 0, true), az: -8, lens: LENS.portrait, rate: 0.004, blur: 12, note: "roommate CU: boiling" },
   ],
   8: [
     // L13 by morning the core hits its coldest, right as the blanket comes off
-    { f: A(8), box: bx([-3.0, 1.0, -3.0], 1.35, 1.1, 0.6), az: 10, lens: LENS.normal, rate: 0.003, orbit: 4, blur: 8, note: "dawn: asleep, the thermometer sinking" },
-    { f: F.coldest - 6, dur: 10, box: bx([THERMO[0], THERMO[1], THERMO[2]], 0.32, 0.8, 0.2), az: 6, lens: LENS.portrait, rise: 0, lift: 0.04, rate: 0.003, p0: F.coldest, punch: 0.01, blur: 10, note: "the thermometer hits the bottom" },
-    { f: F.blanket13 - 6, dur: 10, box: bx([-2.0, 1.0, -2.85], 2.4, 1.6, 1.0), az: 12, lens: LENS.normal, fill: 0.74, rate: 0.004, blur: 4, note: "the blanket flies off" },
-    { f: F.off + 2, dur: 8, box: headB(HERO_UP), az: 14, lens: LENS.portrait, rate: 0.003, p0: F.off + 4, punch: 0.008, blur: 13, note: "sock guy CU: frozen" },
+    { f: A(8), box: bx([-3.0, 1.0, -3.0], 1.35, 1.1, 0.6), az: 10, lens: LENS.normal, rise: -0.15, rate: 0.005, orbit: 8, blur: 8, note: "dawn: asleep, the thermometer sinking" },
+    { f: F.coldest - 18, dur: 18, box: bx([THERMO[0], THERMO[1], THERMO[2]], 0.32, 0.8, 0.2), az: 6, lens: LENS.portrait, rise: 0, lift: 0.0, rate: 0.003, orbit: 6, p0: F.coldest, punch: 0.005, blur: 10, note: "the thermometer hits the bottom" },
+    { f: F.blanket13 - 18, dur: 18, box: bx([-2.0, 1.0, -2.85], 2.4, 1.6, 1.0), az: 12, lens: LENS.normal, fill: 0.74, rise: -0.5, rate: 0.005, blur: 4, note: "the blanket flies off" },
+    { f: F.off - 6, dur: 18, box: headB(HERO_UP), az: 14, lens: LENS.portrait, rate: 0.004, p0: F.off + 4, punch: 0.008, blur: 13, note: "sock guy CU: frozen" },
   ],
   9: [
     // L14 the roommate tiptoes to the dresser, gulps, yanks the drawer: socks explode out (the biggest motion)
-    { f: A(9), box: (f) => body(sneakAt(f), 1.1, 2.2), az: 6, lens: LENS.normal, rise: -0.3, rate: 0.002, blur: 4, note: "roommate tiptoes past the sleeping sock guy" },
-    { f: F.swallows - 4, dur: 10, box: bx([-4.2, 1.15, -2.7], 0.95, 1.05, 0.6), az: 14, lens: LENS.normal, rate: 0.003, p0: F.pride, punch: 0.008, blur: 9, note: "gulp at SOCKS – DO NOT TOUCH" },
-    { f: OPEN - 4, dur: 6, box: bx([-4.3, 1.05, -2.55], 1.7, 1.9, 1.0), az: 18, lens: LENS.normal, fill: 0.55, rate: 0.003, p0: OPEN, punch: 0.007, blur: 3, note: "the drawer flies open: a sock explosion" },
+    { f: A(9), box: (f) => body(sneakAt(f), 1.1, 2.2), az: 6, lens: LENS.normal, rise: -0.6, rate: 0.003, blur: 4, note: "roommate tiptoes past the sleeping sock guy" },
+    { f: F.swallows - 16, dur: 20, box: bx([-4.2, 1.15, -2.7], 0.95, 1.05, 0.6), az: 14, lens: LENS.normal, rise: -0.3, rate: 0.004, p0: F.pride, punch: 0.008, blur: 9, note: "gulp at SOCKS – DO NOT TOUCH" },
+    { f: OPEN - 14, dur: 18, box: bx([-4.3, 1.05, -2.55], 1.7, 1.9, 1.0), az: 18, lens: LENS.normal, fill: 0.55, rise: -0.5, rate: 0.003, orbit: 10, p0: OPEN, punch: 0.007, blur: 3, note: "the drawer flies open: a sock explosion" },
   ],
   10: [
-    { f: TOTAL + 50, box: bx([-1.5, 0.72, -2.38], 1.15, 1.35, 0.6), az: 16, lens: LENS.normal, rise: -0.35, lift: 0.12, rate: 0, blur: 5, note: "cover: yanking on the sock" },
+    { f: TOTAL + 50, box: bx([-1.5, 0.7, -2.38], 1.0, 1.32, 0.6), az: 18, lens: LENS.normal, fill: 0.66, rise: -0.5, lift: 0.08, rate: 0, blur: 5, note: "cover: pulling the sock on" },
   ],
 };
 

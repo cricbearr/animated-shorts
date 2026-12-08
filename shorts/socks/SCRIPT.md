@@ -111,3 +111,18 @@ sock poofs).
 - [ ] motion_check.py on the owner's draft render (near-static ≤ 25 %, median change ≥ 14, no frozen run).
 - [x] ≥4 FX, ≥2 text gags, 5+ places; captions generated ("3." -> "three."); -14 LUFS.
 - [x] Safety (§7) ticked above.
+
+## Draft 2 (owner review of draft 1, 2026-12-08)
+Draft 1 motion_check: FAIL (near-static 29 %, median change 13, 22 "cuts" = 8-10 f glides read as cuts, 4 frozen runs at
+9.5, 18.8, 27.3, 38.0 s).
+- Socks are drawn ON the legs now (toon.ts `sockOn`, outfit `sock`, FrontOpts `socks` / `grab`): a striped knit tube
+  follows the leg curve, bunches in rings over the foot while it is pulled and stretches at the cuff; both hands grip the
+  cuff and he tugs it up (L1 first sock, L3 second). The flat sock cards are gone (the sleeper's socks are his own legs).
+- Soft quilts (`video/src/shared/cloth.ts`): every quilt is a draped cloth solved per frame: it rests on the mattress,
+  folds over the edges and hangs, is shaped by what is under it (the sleeper's torso / hips / legs, the roommate's lap),
+  has wrinkles and a wavy hem, breathes with the sleeper, shakes with the tractor snore. The three pile quilts fall,
+  flutter, land, squash and spring back; the sock guy's quilt is thrown back at 5:00 and flies off fluttering at dawn.
+- Tears removed completely.
+- Camera: every glide ≥ 18 f, more orbit / creep on holds, low lenses on medium shots (less plain floor), floor clutter as
+  foreground; 5 a.m. opens with a crane from the frosted window down to the alarm clock; idle breathing sway on every card.
+- The inside view is a cartoon body (head, torso, arm, two legs) instead of a capsule; the CORE thermometer hangs on the wall.

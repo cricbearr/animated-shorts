@@ -1,14 +1,14 @@
 // The cast of "Why Winter Mornings Feel So Cold" as lit flat cards: the sock guy, his roommate and (once) the mascot KC,
 // all billboards (lying sleepers are cards rolled 90 deg with a fixed yaw). Each frame every card asks the pool for a
-// drawing (key + draw), so identical drawings share one canvas. Effects (Zzz, sweat, steam, shock, ?, tears, anger,
+// drawing (key + draw), so identical drawings share one canvas. Effects (Zzz, sweat, steam, shock, ?, anger,
 // sparkle, shiver, breath, word bursts) and props (the giant socks, hot water bottle, clocks, stopwatch, heater dial,
 // thermometer, the inside-the-body cutaway, heat waves, flying socks) are unlit cards.
 import * as THREE from "three";
 import { Pen, bodyFront, bodySide, fxBurst, fxShadow, fxContact, fxStars, Outfit, Expr, FrontOpts, SideOpts } from "./toon";
-import { fxSweat, fxTears, fxShock, fxQuestion, fxSparkle, fxAnger, fxSteam, fxWord } from "./ftoon";
+import { fxSweat, fxShock, fxQuestion, fxSparkle, fxAnger, fxSteam, fxWord } from "./ftoon";
 import {
-  HERO, HERO_BARE, MATE, MATE_HOOD, HERO_TEE, hot, frozen, sock, sockBall, hotWaterBottle, digitalClock, alarmClock, stopwatch,
-  heaterDial, xrayBody, thermometer, veinFoot, heatWaves, trappedHeat, fxZzz, fxShiver, fxBreath, flyingBlanket,
+  HERO, MATE, MATE_HOOD, HERO_TEE, hot, frozen, sock, sockBall, hotWaterBottle, digitalClock, alarmClock, stopwatch,
+  heaterDial, xrayBody, thermometer, veinFoot, heatWaves, trappedHeat, fxZzz, fxShiver, fxBreath,
 } from "./stoon";
 import { drawMascot, MascotOpts } from "../../shared/mascot";
 import * as S from "./story";
@@ -115,6 +115,7 @@ const tier = (d: number): [number, number, number] =>
   d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
 
 let SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
+let TNOW = 0;
 let DAYLIKE = false;
 const light2D = (cam: CamInfo) => {
   const sx = SUN.dot(cam.right), sy = -SUN.y;
@@ -159,12 +160,14 @@ type Who = { i: number; o: Outfit; okey: string };
 const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, fo: FrontOpts, extra: Partial<Place> = {}): Place => {
   const d = cam.pos.distanceTo(tmp.set(x, y + 1.0, z));
   const [w, h, k] = tier(d / (extra.scale ?? 1));
-  const f2: FrontOpts = { ...fo, light: light2D(cam), seed: who.i };
+  // idle life: a slow breathing sway on every standing / seated card (lying cards pass their own)
+  const sway = extra.roll ? 0 : 1.3 * Math.sin(TNOW * 2.3 + who.i * 1.7);
+  const f2: FrontOpts = { ...fo, tilt: (fo.tilt ?? 0) + sway, light: light2D(cam), seed: who.i };
   return { key: `F|${who.okey}|${fkey(f2)}`, x, y, z, draw: (p: Pen) => bodyFront(p, who.o, f2), size: [w, h, k], ...extra };
 };
 const W = (i: number, o: Outfit, okey: string): Who => ({ i, o, okey });
-type HV = "pj" | "bare" | "cold" | "tee" | "teehot";
-const hero = (v: HV = "pj") => W(1, v === "bare" ? HERO_BARE : v === "cold" ? frozen(HERO) : v === "tee" ? HERO_TEE : v === "teehot" ? hot(HERO_TEE) : HERO, "hero" + v);
+type HV = "pj" | "cold" | "tee" | "teehot";
+const hero = (v: HV = "pj") => W(1, v === "cold" ? frozen(HERO) : v === "tee" ? HERO_TEE : v === "teehot" ? hot(HERO_TEE) : HERO, "hero" + v);
 type MV = "" | "hood" | "hot" | "cold";
 const mate = (v: MV = "") => W(2, v === "hood" ? MATE_HOOD : v === "hot" ? hot(MATE_HOOD) : v === "cold" ? frozen(MATE_HOOD) : MATE, "mate" + v);
 const stand = (out: Stage, cam: CamInfo, who: Who, p: V3, fo: FrontOpts, extra: Partial<Place> = {}) => {
@@ -192,12 +195,11 @@ const near = (out: Stage, cam: CamInfo, at: V3, dx: number, dy: number, key: str
   const z = at[2] + cam.right.z * dx + cam.up.z * dy + toCam.z * 0.12;
   out.fx.push({ key, cw, ch, draw, x, y, z, w, h, soft });
 };
-type FxKind = "sweat" | "tears" | "shock" | "q" | "sparkle" | "anger" | "steam" | "stars" | "zzz" | "shiver" | "breath";
+type FxKind = "sweat" | "shock" | "q" | "sparkle" | "anger" | "steam" | "stars" | "zzz" | "shiver" | "breath";
 const emo = (out: Stage, cam: CamInfo, hc: V3, kind: FxKind, t: number, s = 1) => {
   const tq = q(t % 1, 15);
   switch (kind) {
     case "sweat": { const u = q((t * 0.9) % 1, 15); near(out, cam, hc, 0.27 * s, 0.1 * s, `sweat${u}`, 200, 300, 0.12 * s, 0.18 * s, (p) => fxSweat(p, u)); break; }
-    case "tears": near(out, cam, hc, 0, -0.11 * s, `tears${tq}`, 400, 300, 0.27 * s, 0.2 * s, (p) => fxTears(p, tq)); break;
     case "shock": near(out, cam, hc, 0, 0.02 * s, `shock${tq}`, 500, 500, 0.95 * s, 0.95 * s, (p) => fxShock(p, tq)); break;
     case "q": near(out, cam, hc, 0.22 * s, 0.42 * s, `q${tq}`, 240, 300, 0.22 * s, 0.28 * s, (p) => fxQuestion(p, tq)); break;
     case "sparkle": near(out, cam, hc, 0.3 * s, 0.16 * s, `spark${tq}`, 300, 300, 0.26 * s, 0.26 * s, (p) => fxSparkle(p, tq)); break;
@@ -237,8 +239,7 @@ const kc = (out: Stage, cam: CamInfo, p: V3, o: MascotOpts, scale: number) => {
 // ---------------- recurring set pieces ----------------
 /** the sock guy asleep, his socks poking out of the quilt; shake = tractor-snore bed rattle */
 const sleeper = (out: Stage, cam: CamInfo, t: number, v: HV = "pj", zzz = true, shake = 0) => {
-  lie(out, cam, hero(v), { expr: "smile_closed", blink: 1 }, shake);
-  for (const k of [0, 1]) fixedCard(out, "sockLie" + k, 300, 520, [S.LIE.feetX + 0.06, S.LIE.y + 0.02 + 0.11 * (k - 0.5) + shake, S.LIE.z + 0.5 + 0.02 * k], 0.24, 0.42, (p) => sock(p, 0, k), Math.PI / 2);
+  lie(out, cam, hero(v), { expr: "smile_closed", blink: 1, tilt: 1.2 * Math.sin(t * 1.6) }, shake);
   if (zzz) emo(out, cam, S.HEAD_LIE, "zzz", t, 1.2);
 };
 /** the roommate sitting up in bed under the pile */
@@ -254,16 +255,21 @@ const clocks = (out: Stage, f: number, line: number, t: number) => {
 // ---------------- per frame ----------------
 export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] }, t = f / FPS, line = id === 10 ? 0 : S.lineAt(f), light = S.SHOTS[id - 1].light;
-  DAYLIKE = light === "day"; SUN = cam.sun.clone().normalize();
+  DAYLIKE = light === "day"; SUN = cam.sun.clone().normalize(); TNOW = t;
   clocks(out, f, line, t);
   card(out, `dial${q(line === 6 ? S.dialK(f) : 0, 20)}`, 320, 320, S.DIAL, 0.13, 0.13, (p) => heaterDial(p, line === 6 ? S.dialK(f) : 0));
   switch (line) {
     case 0: case 1: case 2: {
-      // L1-L3: the sock guy on the foot of his bed yanking on the giant socks; the roommate on his own bed
-      const yank = q((t * 2.4) % 1, 12), up = 0.5 - 0.5 * Math.cos(yank * Math.PI * 2);
-      const sockLeg = line === 2 ? 1 : 0; // second sock in L3
-      sit(out, cam, hero(line === 0 && f < S.SOCK_ON ? "bare" : "pj"), S.HS, { expr: line === 2 ? (f >= F.works - 2 ? "grin" : "smile") : "grin", tilt: -7 - 4 * up, blink: lidAt(t, 1) });
-      if (line === 0 || line === 2) card(out, `yank${yank}`, 300, 520, [S.HS[0] - 0.12 + 0.24 * sockLeg, 0.24 + 0.1 * up, S.HS[2] + 0.18], 0.24, 0.42, (p) => sock(p, up, yank));
+      // L1-L3: the sock guy on the foot of his bed pulling the giant wool socks on, both hands on the cuff, tug by tug;
+      // the roommate on his own bed
+      const tug = (f0: number, f1: number) => { const u = clamp01((f - f0) / (f1 - f0)); return clamp01(0.1 + 0.9 * (u + 0.07 * Math.sin(u * Math.PI * 7))); };
+      const k1 = line === 0 ? tug(-6, S.SOCK_ON) : 1, k2 = line === 2 ? tug(S.SEG[2] - 6, F.works - 6) : -1;
+      const pulling = (line === 0 && k1 < 1) || (line === 2 && k2 < 1 && k2 >= 0);
+      const yank = pulling ? Math.sin(t * 15) : 0;
+      sit(out, cam, hero(), S.HS, {
+        expr: line === 2 ? (f >= F.works - 2 ? "grin" : "smile") : "grin", tilt: pulling ? -9 - 3 * yank : 2 * Math.sin(t * 2.2),
+        socks: [k1, k2], grab: line === 0 && k1 < 1 ? -1 : line === 2 && k2 >= 0 && k2 < 1 ? 1 : undefined, blink: lidAt(t, 1),
+      });
       const hc = hcOf(S.HS, true);
       emo(out, cam, hc, "breath", t);
       if (line === 0 && f >= F.colder - 4) emo(out, cam, hc, "sparkle", t);
@@ -277,7 +283,6 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
         emo(out, cam, mc, "breath", t + 0.4);
       } else if (line === 2) {
         sit(out, cam, mate(), S.ME, { expr: "laugh", wave: 1, tilt: 6 * Math.sin(t * 9), look: -0.8, blink: 0 });
-        emo(out, cam, mc, "tears", t);
         word(out, cam, mc, 0.2, 0.55, f, F.socks3 - 2, "HA HA!", 0.6, 30);
         word(out, cam, mc, -0.1, 0.6, f, F.heat3 - 2, "HA HA!", 0.75, 28);
       } else sit(out, cam, mate(), S.ME, { expr: "stern", look: -0.8, blink: lidAt(t, 2) });
@@ -404,7 +409,7 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
         emo(out, cam, hc, "shiver", t); emo(out, cam, hc, "breath", t);
         if (f < S.YANKOFF + 12) emo(out, cam, hc, "shock", t);
         const u = (f - S.YANKOFF) / FPS;
-        if (u < 1.2) card(out, `flyBl${q(t % 1, 12)}`, 700, 400, [-1.9 + 1.8 * u, S.MATT + 0.4 + 2.6 * u - 2.4 * u * u, -2.5], 1.3, 0.75, (p) => flyingBlanket(p, q(t % 1, 12)), -1.2 * u);
+        void u;
       }
       inBed(out, cam, t, "cold", { expr: "dazed" });
       break;
@@ -441,4 +446,4 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
   return out;
 };
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-void fxShock; void fxTears;
+void fxShock;

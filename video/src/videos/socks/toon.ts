@@ -18,6 +18,8 @@ export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
   build?: Build; bun?: string;
+  /** knitted wool socks drawn ON the legs (striped tube along the shin + a soft sock foot) */
+  sock?: { col: string; stripe: string; cuff: string };
 };
 type P2 = [number, number];
 
@@ -516,11 +518,56 @@ export type FrontOpts = {
   hand?: "head" | "shrug";
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
+  /** how far each sock is pulled up [screen-left leg, screen-right leg]: 0 = bunched at the toes, 1 = on; < 0 = bare foot.
+   *  Default: both on when the outfit has socks */
+  socks?: [number, number];
+  /** both hands grip the cuff of this leg (-1 / 1), pulling the sock up */
+  grab?: -1 | 1;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
   if (col !== INK) p.stroke([a, b], w + 3, INK);
   p.stroke([a, b], w, col);
+};
+
+/** a wool sock on a stick leg: the knit tube follows the leg curve from the ankle up (k = pulled-up fraction; a pulled
+ *  sock stretches at the cuff, an unpulled one bunches in rings over the foot); returns the cuff point */
+const sockOn = (p: Pen, leg: P2[], heel: P2, toe: P2, k: number, s: NonNullable<Outfit["sock"]>, u: number): P2 => {
+  const kk = clamp(k, 0, 1), cover = 0.1 + 0.42 * kk, n = leg.length - 1;
+  // arc-length sub-polyline from (1 - cover) to the ankle
+  const len: number[] = [0];
+  for (let i = 1; i <= n; i++) len.push(len[i - 1] + Math.hypot(leg[i][0] - leg[i - 1][0], leg[i][1] - leg[i - 1][1]));
+  const L = len[n], a0 = L * (1 - cover), pts: P2[] = [];
+  for (let i = 0; i < n; i++) if (len[i + 1] >= a0) {
+    if (!pts.length) { const t = (a0 - len[i]) / Math.max(1e-6, len[i + 1] - len[i]); pts.push(lerp2(leg[i], leg[i + 1], t)); }
+    pts.push(leg[i + 1]);
+  }
+  const W = 12.5 * u, bunch = 1 - kk;
+  // the sock foot: a fat rounded stroke heel -> toe, toe and heel patches
+  p.line([heel, toe], s.col, W * 1.05);
+  p.dot(toe[0], toe[1], W * 0.46, mix(s.col, INK, 0.25)); p.dot(heel[0], heel[1], W * 0.42, mix(s.col, INK, 0.25));
+  // bunched rings over the foot while it is still being pulled on
+  for (let r = 0; r < Math.round(3 * bunch); r++) {
+    const c = lerp2(heel, toe, 0.15 + 0.12 * r);
+    p.ell(c[0], c[1] - (3 + 3 * r) * u, W * (0.62 + 0.08 * bunch), 3.4 * u, s.col, 2.2 * u);
+  }
+  // the knit tube along the shin
+  p.line(pts, s.col, W);
+  // stripes across the tube, following the curve
+  let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], d = Math.hypot(x1 - x0, y1 - y0) || 1, tx = (x1 - x0) / d, ty = (y1 - y0) / d;
+    for (let a = (9 * u - acc) % (9 * u); a < d; a += 9 * u) {
+      const cx = x0 + tx * a, cy = y0 + ty * a, hw = W * 0.5;
+      p.stroke([[cx - ty * hw, cy + tx * hw], [cx + ty * hw, cy - tx * hw]], 3.6 * u, s.stripe);
+    }
+    acc = (acc + d) % (9 * u);
+  }
+  // folded cuff: wider while it is being stretched up
+  const c0 = pts[0], c1 = pts[Math.min(1, pts.length - 1)], d = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) || 1, tx = (c1[0] - c0[0]) / d, ty = (c1[1] - c0[1]) / d;
+  const cw = W * (0.62 + 0.25 * bunch), ch = 3.4 * u;
+  p.poly([[c0[0] - ty * cw - tx * ch, c0[1] + tx * cw - ty * ch], [c0[0] + ty * cw - tx * ch, c0[1] - tx * cw - ty * ch], [c0[0] + ty * cw + tx * ch, c0[1] - tx * cw + ty * ch], [c0[0] - ty * cw + tx * ch, c0[1] + tx * cw + ty * ch]], s.cuff, 2.2 * u);
+  return c0;
 };
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
@@ -536,13 +583,17 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
   const legW = 5.8 * u, footW = 7.5 * u;
+  const sockK = (side: number) => (opts.socks ? opts.socks[side < 0 ? 0 : 1] : o.sock ? 1 : -1);
+  const cuffs: (P2 | null)[] = [null, null];
   // ---- legs + feet (not rotated) ----
   p.rot = null;
   if (mode === "sit") {
     for (const side of [-1, 1]) {
       const h: P2 = [300 + side * 15 * u, hipY], k: P2 = [300 + side * 36 * u, hipY + 0.2 * HH], f: P2 = [300 + side * 44 * u, sole - 8 * u];
-      p.stroke(curve(h, k, f), legW, legCol);
-      footStroke(p, [f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], footW, footCol);
+      const leg = curve(h, k, f), sk = sockK(side);
+      p.stroke(leg, legW, legCol);
+      if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [f[0] - side * 2 * u, f[1]], [f[0] + side * 13 * u, f[1] - 5 * u], sk, o.sock, u);
+      else footStroke(p, [f[0] - side * 2 * u, f[1]], [f[0] + side * 12 * u, f[1] - 5 * u], footW, sk < 0 && o.sock ? skin : footCol);
     }
   } else if (mode === "fall") {
     const legs: [P2, P2, P2][] = [
@@ -565,8 +616,10 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const up = Math.max(0, Math.sin(two * (phase + ph))) * L;
       const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u, fy = sole - 4 * u - up;
       const k: P2 = [(hx + fx) / 2 + side * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
-      p.stroke(curve([hx, hipY], k, [fx, fy]), legW, legCol);
-      footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, footCol);
+      const leg = curve([hx, hipY], k, [fx, fy]), sk = sockK(side);
+      p.stroke(leg, legW, legCol);
+      if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u], sk, o.sock, u);
+      else footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, sk < 0 && o.sock ? skin : footCol);
     }
   }
   // ---- upper body: rotates about the hips (tilt + a small weight-shift sway on every step) ----
@@ -589,7 +642,15 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
   type Arm = { pts: [P2, P2, P2]; front: boolean };
   const arms: Arm[] = [];
-  if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
+  const grabAt = opts.grab ? cuffs[opts.grab < 0 ? 0 : 1] : null;
+  if (grabAt) {
+    // both hands on the cuff, in the (tilted) upper-body space
+    const g = rotAbout(grabAt, -rad(A), [300, hipY]);
+    for (const side of [-1, 1]) {
+      const S = sh(side), Hd: P2 = [g[0] + side * 6 * u, g[1] - 2 * u];
+      arms.push({ pts: [S, [(S[0] + Hd[0]) / 2 + side * 14 * u, (S[1] + Hd[1]) / 2 - 2 * u], Hd], front: true });
+    }
+  } else if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else if (hand === "shrug") for (const side of [-1, 1]) {
     const S = sh(side);
