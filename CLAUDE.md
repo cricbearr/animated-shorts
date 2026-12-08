@@ -17,6 +17,11 @@ steps vs 11 %, 38 hard cuts vs 12, flat-fill sets, sun behind the camera). New r
 (§0 line 1, §2, §3, §4, §4c, §8) and the surface recipe is "Look v2: textured surfaces" in SKILL.md. Every draft must
 pass `python3 video/scripts/motion_check.py <draft.mp4>` (the owner runs it on his render, or attaches the draft).
 
+**2026-12-08 topic plan (marked (12-08b) in RETENTION.md §1, new §1a):** two lanes only, replacing the five-type
+rotation. Lane A: a real person beats the system. Lane B: the strange-rule society ("In this society, every…"), one
+reusable Indian housing-society set and a recurring original cast. The next three shorts are Lane B, the first two in
+Hinglish as a test. Every topic passes the freshness check, the "seen it, used it, lived it" test and the calendar check.
+
 ## The owner's ground rules
 - Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Mike** (library voice `zfc8CJQpe8Kqyl0vvCzo`):
   fast, continuous, expressive storytelling (3.6–4.1 words/s, speed 1.1–1.15 on elevenlabs.io); the drama comes from the
@@ -24,16 +29,19 @@ pass `python3 video/scripts/motion_check.py <draft.mp4>` (the owner runs it on h
   [sarcastic]); no [pause], no whole-line [whispers], no "..." between sentences (they caused our 17–25 gaps per short).
   The account is on the free plan, which blocks library voices over the API: Claude writes the tagged lines, the owner
   generates the take on elevenlabs.io and attaches it; Claude builds voice.wav and runs `tts/words.mjs` (Whisper) for
-  word times, then hand-checks (Whisper can skip stretches and whispered lines). English only.
+  word times, then hand-checks (Whisper can skip stretches and whispered lines). English by default; Hinglish for the Lane B
+  language test (RETENTION.md §1a).
 - Claude never renders (not even test stills): it hands the owner the draft and final render commands for his Mac.
 - Claude writes the script, code and sound. The owner renders on his Mac, reviews and approves.
 - Stories, characters and voice are always our own. `skill/references/` is style study only: never upload, copy or name that channel.
+  The Lane B cast comes from stock types of colony life: never a recognisable version of a TV show's character, never a re-told episode.
 - Content: real facts, invented characters around a real mechanism, or pure brain-rot fiction are all allowed, as long as
   they cannot cause trouble for the channel (RETENTION.md §7: no fiction passed off as news about real people/events,
   no fake quotes from real people, no harmful misinformation, family-safe, original assets only). Real facts stay
   sourced at the top of each `SCRIPT.md`; every fact line is marked REAL / INVENTED CHARACTER / FICTION.
 - Captions are always on (one word at a time, `video/src/shared/Captions.tsx`).
-- Standalone stories, no series. The mascot **KC** (`skill/MASCOT.md`, original design, `video/src/shared/mascot.ts`)
+- Every short stands alone: no continuing plot. Lane B shorts share one society and a recurring cast (RETENTION.md §1a).
+  The mascot **KC** (`skill/MASCOT.md`, original design, `video/src/shared/mascot.ts`)
   makes one cameo per short: never in the first 3 s, ≤1.5 s on screen. Never draw or borrow from Krrish or any film character.
 - The first second decides everything (RETENTION.md §0, from our analytics): frame 1 shows a face plus the strangest
   image, already moving; line 1 opens on the weirdest words; setup ≤5 s; nothing off-putting in the first 3 s.

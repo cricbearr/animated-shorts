@@ -67,15 +67,65 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
   - Japan's "do nothing" rooms
   - the pachinko prize-window loophole
 - **Weaker topics:** "weird animal fact" and "disaster happened" make poor stories unless they are reframed around a person with a goal.
-- **Pick from these five types (2026-12-06).** Run 2–3 of each type and compare stayed-to-watch % in ANALYTICS.md before settling on one:
-  1. **Someone beats the system with a clever trick:** loopholes, scams, workarounds, proving you're alive (Lal Bihari, our best opening).
-  2. **Why does an everyday thing work the way it does?** Traffic, trains, food, phones, money. A bigger test audience, because everyone already cares.
-  3. **A real story with a ridiculous rule or official:** bans, laws and schemes that backfired, told around a person.
-  4. **A real start with a fake brain-rot ending:** a real event that escalates into absurd fiction (the emu war). Keep or drop by its numbers.
-  5. **Indian stories, told in English,** if Studio → Audience → Geography shows mostly Indian viewers.
+- **(12-08b) Two lanes only.** This replaces the five-type rotation of 2026-12-06 (owner's decision after a creator's
+  study of ~800 Shorts on 17 channels). Rotating types gives YouTube no clear signal of who the channel is for, so the
+  channel keeps one promise, *a strange 50-second story with a twist*, in two lanes:
+  - **Lane A: a real person beats the system** with a trick or a loophole (Lal Bihari, our best opening).
+  - **Lane B: the strange-rule society** (§1a): invented stories in one Indian housing society with a recurring cast.
+  - **The next three shorts are Lane B.** Then compare stayed %, average % viewed and end-of-curve retention (not
+    views) against Lane A in ANALYTICS.md, and commit to the winner. The old types 2–5 are parked.
+- **(12-08b) Freshness check, before any script:** search YouTube Shorts for the topic. If other channels have already
+  made it, or it is a fact most people have heard, drop it: viewers swipe what they already know. Our Eiffel Tower,
+  emu war, wombat cubes and rat tails topics were all well-worn (the study names the Eiffel story itself: two channels,
+  4K and 24K views). Lane B stories are invented, so check only that the rule isn't another channel's.
+- **(12-08b) Seen it, used it, lived it:** the topic or the rule must touch something the viewer has personally seen,
+  used or lived (queues, bargaining, landlords, exams, phones, water, society meetings). In the study, the hidden reason
+  behind everyday things, loophole stories, ordinary life in the past and one-strange-rule worlds kept winning.
+- **(12-08b) Timing:** when pitching, check the calendar. If a festival, season, exam period, big match or launch is
+  1–2 weeks away, prefer a topic tied to it and publish about 5 days before (the study's 6.8M-view short was a Black
+  Friday topic posted five days ahead; the same topic later got ~20K).
 - **Avoid:** topics whose face is off-putting (§0), and topics that are mostly a science explanation.
 - **Allowed:** real facts, invented characters around a real mechanism, and pure "brain rot" fiction (absurd made-up stories). Stay inside the channel-safety rules in section 7.
 - **Test before writing:** can the hook be one sentence where someone does something that sounds stupid or impossible? If not, pick another topic.
+
+## 1a. Lane B: the strange-rule society (added 2026-12-08)
+A world with one strange rule, set in everyday Indian colony life. Structure: rule, what it does to people, twist.
+- **The world:** one Indian housing society with an original name (to be agreed with the owner), built once as one
+  continuous space (§4) and reused in every Lane B short: courtyard, ring of balconies, gate, tea stall, kirana shop,
+  secretary's office. Build it as a shared set with the first Lane B short, at Look v2 quality (§4c).
+- **Line 1 is the rule:** "In this society, every…". The rule is **visible in frame 1**, before the words land (§0).
+  One rule per short.
+- **Recurring cast, original designs and names** (stock types of colony life; two carry each short, §2):
+  - the rule-loving society secretary (the usual doubter)
+  - the jugaadu schemer who hunts loopholes (the usual hero)
+  - the kanjoos shopkeeper
+  - the balcony gossip aunty
+  - the retired know-it-all uncle
+  - the kids' gang, smarter than the adults
+- **Our own, always:** never a recognisable version of any TV show's character (face, costume, name, catchphrase),
+  and never a re-told episode. Everyday colony situations belong to nobody and are free to use: festival fund
+  collection, water shortage, the guest who won't leave, missing society money, a cricket ball through a window, a new
+  neighbour.
+- **Every short still stands alone:** a cold viewer from the feed needs no earlier short. No "part 2", no callbacks
+  the story depends on.
+- **Recipe (mapped onto §2):** rule shown (hook) → the schemer finds a loophole (stakes) → the secretary tries to stop
+  him, or abuses the rule too (doubter + escalation, each beat bigger and crazier) → the turn → **the rule bites back**
+  (the twist replaces the mechanism reveal; no analogy scene) → loop into line 1.
+- **Rule bank (starting ideas):**
+  - Every lie makes your moustache grow.
+  - Gossip appears as text floating over your head.
+  - Anything borrowed comes back multiplied (one cup of sugar returns as a sack).
+  - "Just five minutes" always takes exactly five hours.
+  - Water only flows when nobody is looking at the tap.
+  - Every time you bargain, the price drops, and so does the product.
+  - Whoever arrives last to the meeting becomes secretary.
+  - Wedding guests multiply every time you count them.
+- **Language test:** the first two Lane B shorts are in **Hinglish** (the owner's Studio shows more than 50 % of
+  viewers in India), captions in Roman script. To settle on the first one: whether the Mike voice reads Hinglish well
+  (test one line, else pick another voice with the owner), whether `tts/words.mjs` times Hinglish words correctly
+  (hand-fix), and the pace gate's numbers. Log the language in ANALYTICS.md and compare with the English shorts.
+- **KC stays a cameo** (§4b), not a resident.
+- SCRIPT.md marks every line FICTION (§7).
 
 ## 2. Script formula: the mystery action (45–50 s, about 3.8 words/s, 170–190 words)
 | Time | Beat | What it does |
@@ -180,7 +230,7 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
 - **Declare one subject box per camera setup** in `SUBJECTS` (story.ts; see the bridge template), then run `node video/scripts/framing_check.mjs <name>`. It reads the camera math only, so no rendering is needed. It must have **0 FAIL** (subject cut by an edge) before the draft. Fix any WARN (subject in the outer 10 %) unless the shot is a deliberate push-in.
 
 ## 4b. Mascot cameo (KC, `skill/MASCOT.md`)
-- Every short is a standalone story; there's no series. The mascot KC appears **once per short as a cameo**: a hidden
+- Every short stands alone (Lane B shorts share a society and cast, §1a, but no plot carries over). The mascot KC appears **once per short as a cameo**: a hidden
   Easter egg (peeking from a crate or window, in a crowd, on a poster), a witness who reacts, or the guy who gets
   blamed. He never narrates or explains, and nobody needs to know him to follow the story.
 - **Never in the first 3 s, and never the subject of frame 1** (§0). The best spots are mid-story (15–35 s) or in the
@@ -260,6 +310,6 @@ Quote the results in the hand-off message:
 - [ ] −14 LUFS mix; title follows section 6; safety checklist in section 7 ticked in SCRIPT.md.
 
 ## 9. Results log (after every upload)
-48 h after publishing, the owner sends Studio screenshots (views, stayed vs swiped, retention curve, likes, subs,
+48 h after publishing, the owner sends Studio screenshots (views, stayed vs swiped, **average % viewed**, retention curve, likes, subs,
 traffic source). Add a row to `skill/ANALYTICS.md` with the story type, hook line, frame-1 description, length and
 cameo, and re-read the table before pitching the next topic: pick more of what keeps people, drop what loses them.
