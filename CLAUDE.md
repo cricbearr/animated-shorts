@@ -20,11 +20,12 @@ pass `python3 video/scripts/motion_check.py <draft.mp4>` (the owner runs it on h
 **2026-12-08 topic plan (marked (12-08b) in RETENTION.md §1, new §1a):** two lanes only, replacing the five-type
 rotation. Lane A: a real person beats the system. Lane B: the strange-rule society ("In this society, every…"), one
 reusable Indian housing-society set (Golmaal Dham Society: name only on the gate board, never spoken) and a recurring
-original cast. Never open on the gate; every Lane B short ends at it. The next three shorts are Lane B, the first two in
+original cast. Never open on the gate; a short may end at it when the story calls for it. The next three shorts are Lane B, the first two in
 Hinglish as a test (English narration, Hindi only in the characters' quoted taunts). Every topic passes the freshness check, the "seen it, used it, lived it" test and the calendar check.
 
 ## The owner's ground rules
-- Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Mike** (library voice `zfc8CJQpe8Kqyl0vvCzo`):
+- Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Alex** ("Alex - Upbeat, Energetic and Clear",
+  ElevenLabs library voice, stability 50 / similarity 75; from 2026-12-08, replacing Mike `zfc8CJQpe8Kqyl0vvCzo`):
   fast, continuous, expressive storytelling (3.6–4.1 words/s, speed 1.1–1.15 on elevenlabs.io); the drama comes from the
   words, not pauses. v3 tags only where a line needs colour ([excited], [shouting] on quoted lines, [laughs],
   [sarcastic]); no [pause], no whole-line [whispers], no "..." between sentences (they caused our 17–25 gaps per short).

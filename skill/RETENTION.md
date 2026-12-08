@@ -97,11 +97,11 @@ A world with one strange rule, set in everyday Indian colony life. Structure: ru
   material); the voice only says "this society".
 - **Line 1 is the rule:** "In this society, every…". The rule is **visible in frame 1**, before the words land (§0).
   One rule per short. **Never open on the gate:** §0 stands (a face plus the strangest image, already moving).
-- **Every Lane B short ends at the gate, board in frame** (owner's decision, 2026-12-08). It is where the payoff lands,
-  not an end card: the last beat spills out through the gate or the camera pulls back through it while the payoff is
-  still happening, so §4's last-frame rules hold (biggest motion in the last 3 s, still moving, no fade, loop into
-  line 1). The gate view takes ≤ 1 s and what happens in it differs every time, so viewers don't learn it as a cue
-  that the short is over.
+- **Ending at the gate, board in frame, only when the story calls for it** (owner's decision, 2026-12-08): not
+  every short. When used, it is where the payoff lands, not an end card: the last beat spills out through the gate or
+  the camera pulls back through it while the payoff is still happening, so §4's last-frame rules hold (biggest motion
+  in the last 3 s, still moving, no fade, loop into line 1). The gate view takes ≤ 1 s. In the other shorts the board
+  shows up in the background at some point.
 - **Recurring cast, original designs and names** (stock types of colony life; two carry each short, §2):
   - the rule-loving society secretary (the usual doubter)
   - the jugaadu schemer who hunts loopholes (the usual hero)
@@ -132,7 +132,7 @@ A world with one strange rule, set in everyday Indian colony life. Structure: ru
   taunts** (§2's two quoted lines), 2–5 words each, in Roman script in the captions. Each cast member gets their own
   original taunt that can recur as a catchphrase; never a TV show's catchphrase, never abuse. Pattern:
   `…and screams, [shouting] "Arre o jhoothe! Teri mooch toh gate tak pahunch gayi!"`
-  The owner tested this line on 2026-12-08 and found the read good for Hinglish. Still to settle on the first short:
+  The owner tested this line on 2026-12-08 with the Alex voice and found the read good for Hinglish. Still to settle on the first short:
   whether `tts/words.mjs` times the Hindi words correctly (hand-fix). Log the language in ANALYTICS.md and compare with
   the English shorts.
 - **KC stays a cameo** (§4b), not a resident.
@@ -163,7 +163,7 @@ A world with one strange rule, set in everyday Indian colony life. Structure: ru
 - **(12-08) Names the voice can't say cleanly are cut or respelled** (§3). At most one foreign name per short.
 
 ## 3. Voice
-- Mike voice, read as **fast, continuous storytelling**: 3.6–4.1 words/s with the drama in the wording, not in pauses.
+- Alex voice ("Alex - Upbeat, Energetic and Clear", from 2026-12-08; Mike before that), read as **fast, continuous storytelling**: 3.6–4.1 words/s with the drama in the wording, not in pauses.
 - ElevenLabs settings:
   - Speed 1.1–1.15.
   - Use tags only where a line needs a colour: [excited], [shouting] on quoted lines, [laughs], [sarcastic].
