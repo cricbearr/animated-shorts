@@ -21,6 +21,24 @@
 | Integrated loudness | −14.0 LUFS | −15.1 LUFS |
 | Titles | Plain curiosity: "Why Perfect Railroads Don't Work" | Caps + emoji: "LONDON'S BEER TSUNAMI 💀" |
 
+## The 2026-12-08 check: our Eiffel short vs the reference's railroad short
+Both uploads were sampled every 0.25 s (all frames read as 0.5 s sheets) and their auto-captions read with word times.
+The Eiffel short was built under the rules above and still came out static and flat, so the rules marked **(12-08)** below are new.
+
+| Measure | Reference (railroad, 65 s) | Ours (Eiffel, 49 s) |
+|---|---|---|
+| Near-static 0.25 s steps (`motion_check.py`) | 11 % | 55 % |
+| Median frame change | 21 | 7 |
+| Hard cuts | 12 (one per 5.4 s); the other new pictures are camera travel and 6–8 f dissolves | 38 (one per 1.3 s) |
+| Frozen runs ≥ 1 s | 0 | 5 |
+| Camera | Low and close, flying along the rails, orbiting faces, whip moves with blur | Locked-off setups with a slow creep |
+| Surfaces | Every surface carries painted detail with its own light and shade (faceted ballast stones, rock strata, wood grain, bolts), sun shadows across the frame, glare, smoke, sparks | Flat colour fields with thin lines; bare walls; plain floor filling the lower 40–50 % of many shots |
+| Mechanism | Shown as things happening (rails changing colour, a May/July calendar, a coin, a sheet of paper) | Told on a text board held ~3 s, mid-story |
+| Line 1 | The strange action only | The action **and** its outcome ("…and the buyer was too embarrassed to tell anyone") |
+| Cast | One hero, one doubter | Con man, buyer, wife, dealers, waiter, newsboy |
+| Auto-captions | Clean | "Poisson" heard three different ways; 7 [music] tags vs 3 |
+| Speech rate | 3.3 words/s | 3.4 words/s (the pace was not the gap) |
+
 ## 0. The first second (our analytics, 2026-12-06)
 Three shorts made under these rules: rat tails 52.5 % stayed / 47.5 % swiped, Lal Bihari 66 / 34, wombat 58 / 42.
 All three got ~1.3–1.5K views in the first hours, then went flat: YouTube tested them on a small audience and stopped.
@@ -31,7 +49,8 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
 - **Frame 1** (before any word lands): a face plus the strangest image of the whole story, **already moving**. No
   establishing shot, no slow push onto an empty set, no mascot. Pick it like a thumbnail.
 - **Line 1:** open on the weirdest words ("His own funeral…", "A wave of beer…", "Seventy-four soldiers…"), never on
-  a date, a place or "In 1902". Hook ≤ 2.5 s.
+  a date, a place or "In 1902". Hook ≤ 2.5 s. **(12-08)** Line 1 gives the action only: no reason **and no outcome**
+  (not "…and the buyer was too embarrassed to tell anyone"; that was the ending, spent in second 2).
 - **Setup ≤ 5 s:** the first ~12 s lose about a third of the viewers who stayed, so cut stakes to one line and get to
   the first doubter by about 6 s.
 - **Off-putting openings are banned:** rats, guts, insects, gross close-ups, gore, nothing that makes a thumb flinch.
@@ -75,6 +94,12 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
 - Jokes come from the situation (the tow-truck driver with a lawn chair), not from narrator asides at the end.
 - Numbers make it concrete: 39 feet, 3 a.m., one inch to the left.
 - Write the script as 14–18 short lines, one per shot group.
+- **(12-08) One hero and one doubter carry the story.** Any other character gets one line at most; no third named person.
+- **(12-08) The mechanism stays out of the middle.** It is explained once, in the reveal (last 10–15 s), and the
+  analogy takes ≤ 3 s. Until then the viewer only sees the strange action working or failing.
+- **(12-08) Write for the eye:** each line names something that can be seen moving or changing ("his face goes purple",
+  "the rails start groaning"). A line that can only be shown as a sign or a board gets rewritten.
+- **(12-08) Names the voice can't say cleanly are cut or respelled** (§3). At most one foreign name per short.
 
 ## 3. Voice
 - Mike voice, read as **fast, continuous storytelling**: 3.6–4.1 words/s with the drama in the wording, not in pauses.
@@ -87,10 +112,25 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
   2. `python3 tts/tighten_gaps.py <name>` cuts every gap to 0.28 s. `--keep word` leaves one deliberate beat, at most one or two per short.
   3. `python3 video/scripts/pace_check.py <name>` must PASS before any shot work.
   4. If the take is slow, ask for a re-take at a higher speed, or trim the script. `ffmpeg -af atempo=1.06` is a last resort (≤1.08); re-run Whisper after it.
+- **(12-08) Clarity check:** Whisper's raw output is the listener test. Any name, number or key word it hears wrongly
+  (or differently each time) is respelled phonetically in the ElevenLabs paste ("Pwah-sohn") and re-taken, or replaced
+  by a plain word. Captions keep the correct spelling.
+- **(12-08) After upload,** read YouTube's auto-captions once: garbled words and more than ~3 `[music]` tags go into
+  ANALYTICS.md notes (fix the word next time; take the music down 2 dB if the tags keep appearing).
 
 ## 4. Picture: shot and acting rules (story.ts, cast.ts, toon.ts)
 - **First frame:** the hook's character mid-action, filling the frame. No establishing shot, title card or fade-in.
-- **Cadence:** a new picture (cut, crossfade or strong camera move to a new subject) every **1–1.5 s**. One script line usually has 2–4 shots.
+- **Cadence:** a new picture every **1–1.5 s**. One script line usually has 2–4 shots.
+- **(12-08) New pictures come from camera travel, not from cuts.** Budget: **at most one hard cut per 3 s** (≤ 16 in a
+  48 s short), kept for jumps in place or time. Everything else is one of:
+  - a follow move (the camera rides an object or a pointing hand from one subject to the next),
+  - a push-in, pull-out, crane or orbit that ends on a new subject,
+  - a whip pan or fly-through (door, window, tunnel) with motion blur,
+  - a 6–8 f crossfade at a change of place.
+  Build each place as one continuous space so the camera can travel between its setups.
+- **(12-08) The picture never stops:** no frozen run of 1 s, near-static steps ≤ 25 %. A hold always has a push-in
+  **plus** something moving in frame (a gesture, smoke, a swinging sign, a passer-by; a blink alone doesn't count).
+  Gate: `python3 video/scripts/motion_check.py <draft.mp4>` must PASS on the draft.
 - **No hold of the same framing longer than 2.5 s**, and no frame without a character or a story-relevant object for longer than 1 s. No empty walls, no plain liquid, no sky-only frames.
 - **Show what the words say:** when the voice names a thing, that thing is on screen on that word ("a frog's open mouth" gets the frog CU; "a ticking clock" gets the clock insert). Plan shots from words.json word beats, not from beats per line.
 - **Characters:**
@@ -101,11 +141,23 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
 - **Emotion FX** (effect cards in cast.ts): sweat drop, steam puffs from the head, face turning purple or red with anger, tear streams, shock lines, question marks, sparkle on a grin, "Z z z" sleep, dizzy stars. At least 4 different FX per short.
 - **In-world text gags:** painted signs, labels and posters that tell the story or add a joke: "DAYS SINCE LAST CRASH 7" flipping to 0, "FIRST LINE IN GETS IT ALL!", a button labelled "FIRE EMPLOYEE", "TREE TOWING – CASH ONLY". At least 2 per short. Sign faces get an unlit material (SKILL.md readability traps). Text is short, in caps and English.
 - **Dense worlds:** crowds, market stalls, props and set dressing in every place. A place is never just a wall and a floor.
+- **(12-08) No empty lower half.** Plain floor, road or sky may fill at most ~25 % of a frame. `fitShot`'s lift pushes
+  the subject up and leaves floor under it, so for every medium and wide shot: drop the camera to 0.3–1.2 m and tilt
+  up, or put a recognisable foreground prop in the bottom third, or cover the ground with detail and a cast shadow (§4c).
+- **(12-08) Characters fill the frame:** in close-ups the head is ≥ 35 % of the frame height, in medium shots the
+  figure is ≥ 60 %. A character smaller than 25 % of the height is a wide and counts against the 20 % wide budget.
+- **(12-08) Signs support the acting; they never replace it.** At most 5 sign setups per short, none the only subject
+  for longer than 1.2 s, and no explainer board: a rule like "officials take bribes" is acted out (a hand under a desk,
+  coins sliding). Numbers and words on a sign match the voice exactly ("7,000 tons" spoken means "7,000 TONS" painted).
 - **Many places:** 5–9 distinct places or times of day per short (palace, courtyard, hill at sunset, night walls, rubble at dawn…).
 - **Explanation shots:**
   - Cutaway or cross-section diagrams in the same toon style: inside the jar with pendulum and rods, the ground cut open with a glowing fault, rails expanding.
-  - The analogy gets its own mini-scene (blowing on soup, a car on a bend).
+  - The analogy gets its own mini-scene (blowing on soup, a car on a bend), ≤ 3 s.
+  - **(12-08) Show the mechanism as a physical change over time:** a colour that shifts, a gap that closes, a gauge,
+    a calendar page, an object that fits in May and not in July. If the cause can't be seen, pick another topic.
 - **Last frame:** the payoff image, still moving. No fade to black, no end card; the video ends 0.5–1 s after the last word. This replaces BLACK_A/BLACK_B fades.
+- **(12-08) The last 3 s hold the biggest motion of the short** (a crash, a chase, a crowd, a collapse) and then loop.
+  A character holding a sign is not a payoff image.
 
 ## 4a. Framing for a vertical frame (added 2026-12-04)
 **Problem:** our shots look cut off at the sides; the reference keeps every subject whole with background on both sides.
@@ -139,6 +191,24 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
   grin / smug / shock / laugh / wink). Never redraw or restyle him per short, and never give him features of a film or
   comic character.
 - Note the cameo's time and form at the top of SCRIPT.md, and log it in ANALYTICS.md.
+
+## 4c. Textured 3D look (Look v2, added 2026-12-08)
+The full recipe is in SKILL.md ("Look v2: textured surfaces"). The rules every set must meet:
+- **No flat-fill surface within 15 m of a lens.** Floors, walls, ground, rock, wood and metal each use a surface
+  painter that gives colour **and** relief (map + normal map from one height field); a two-colour `wallTex` or a
+  flat-plank `woodFloor` written inside a short is not allowed any more.
+- **Detail at three sizes on every big surface:** large shapes (boards, blocks, strata), medium (per-piece tone
+  change, chips, stains) and small (grain, speckle, pebbles). Lines alone are not detail.
+- **Real geometry near the lens:** anything closer than 3 m has bevelled edges and real parts (stones, bolts,
+  skirting, mouldings, window reveals), not a painted plane.
+- **The sun is from the side or behind the subject, never behind the camera:** `sunAz` 30–80° and `sunEl` 25–45°
+  (lights.ts: 0 = straight ahead, 180 = behind the camera; the Eiffel day shots sat at 120–140° / 48–58°, which is flat
+  front light with no visible shadows). A cast shadow crosses the ground in every exterior shot, and characters cast
+  shadows by day too. Interiors get a window light pool on the floor and wall.
+- **Three depth layers** in every exterior: dressed foreground, the action, and a far layer (skyline, hills, canyon
+  wall) with haze, under a sky with 3-tone clouds.
+- **Atmosphere in at least 3 shots:** sun glare or a light shaft, dust, smoke, steam or sparks.
+- **One strong colour pair per place** (orange rock against blue sky, red seats against dark wood), saturated.
 
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a black outline, centred at 64 % of the height, hard swaps on each word (`video/src/shared/Captions.tsx`).
@@ -176,6 +246,14 @@ Quote the results in the hand-off message:
 - [ ] Hook is a strange action or impossible claim with no reason given, and the first frame shows it.
 - [ ] Doubter plus at least two quoted character lines; mechanism only in the last 10–15 s; ends on the payoff line.
 - [ ] Shot list: ≥1 new picture per 1.5 s, no framing held > 2.5 s, nothing empty > 1 s.
+- [ ] (12-08) Hard cuts ≤ 1 per 3 s; the rest is camera travel or 6–8 f crossfades. `motion_check.py` PASS on the
+      draft render (near-static ≤ 25 %, median change ≥ 14, no frozen run), numbers quoted.
+- [ ] (12-08) Line 1 has no outcome; one hero + one doubter; mechanism only in the reveal; no explainer board; ≤ 5 sign
+      setups; every sign number and word matches the voice.
+- [ ] (12-08) No frame with more than ~25 % plain floor or sky; CU heads ≥ 35 %, MS figures ≥ 60 % of the height.
+- [ ] (12-08) §4c: no flat-fill surface near a lens, side or back sun with a cast shadow in every exterior, three depth
+      layers, atmosphere in ≥ 3 shots; the last 3 s are the biggest motion.
+- [ ] (12-08) Whisper heard every name and number correctly (or the take was respelled and redone).
 - [ ] `framing_check.mjs` 0 FAIL: every setup has a SUBJECTS box, the subject is whole inside 80 % of the width, the lens is chosen by subject width (§4a).
 - [ ] ≥4 emotion FX, ≥2 in-world text gags, 5+ places.
 - [ ] Captions generated and spell-checked; faces clear of the caption band.

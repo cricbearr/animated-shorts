@@ -51,6 +51,10 @@ User rules that apply (CLAUDE.md wins where they differ):
    - `DOF`/`dofAt`: lens blur per beat.
    - `FOREGROUND`: near framing props.
    - Every visual reaction lands 0-3 frames before its word.
+   - **Camera travel, not cuts (RETENTION.md §4, 2026-12-08):** at most one hard cut per 3 s; the other new pictures
+     are follow moves, push-ins/orbits that end on a new subject, whip pans or fly-throughs with motion blur, and 6-8 f
+     crossfades. Build each place as one continuous space. Nothing frozen for 1 s: every hold has a push-in plus
+     motion in frame. No frame with more than ~25 % plain floor or sky: low lens (0.3-1.2 m) tilted up, or a foreground prop.
    - **Cadence (RETENTION.md §4):** a new picture every 1-1.5 s (2-4 shots per line), no framing held > 2.5 s, nothing
      empty > 1 s; plan from word beats so every named thing is on screen on its word; first frame = hook character
      mid-action (no establishing shot, no fade-in); 5-9 places/times; cutaway diagrams + an analogy mini-scene for the
@@ -58,7 +62,7 @@ User rules that apply (CLAUDE.md wins where they differ):
    - **Framing (RETENTION.md §4a):** fov is VERTICAL, so fov 40 is only 23 deg across on 9:16. Pick the lens from
      `LENS` (shared/framing.ts) by subject width, place cameras with `fitShot()`, declare a `SUBJECTS` box per setup,
      and run `node video/scripts/framing_check.mjs <name>` (0 FAIL) before handing over the draft.
-5. **World.**
+5. **World.** Surfaces, sun, shadows and atmosphere follow "Look v2: textured surfaces" below (RETENTION.md §4c).
    - `lights.ts`: LIGHTS plus the LOOK sky/river/cloud palette per light.
    - `shade.ts`: two-tone shading and `untone()`.
    - `build.ts`: town, houses and Kenney CC0 kit props, recoloured, with sight-line culling of anything blocking a camera.
@@ -81,6 +85,8 @@ User rules that apply (CLAUDE.md wins where they differ):
    - Output: mix.wav (48 kHz, exact length), stems and cues.md.
    - Lock the picture's time constants before the sound is made. Any later timing change means re-running the sound.
 9. **Look checks.** Run `node scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5`.
+   - Motion gate on the draft render: `python3 video/scripts/motion_check.py <draft.mp4>` must PASS (near-static
+     ≤ 25 %, median change ≥ 14, hard cuts ≤ 1 per 3 s, no frozen run ≥ 1 s). It lists every frozen run and cut time.
    - Set `BRIDGE_ENTRY=src/sandboxes/<n>/index.tsx` to render a sandbox copy.
    - Make side-by-sides against reference frames with `python scripts/sbs_sheet.py out.jpg --ours ... --ref ...`.
    - Send them to an Opus max verifier: 1-3 images, a ≤200-word verdict.
@@ -115,6 +121,58 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
   contact shadow ~.5 under the feet + sun-direction tail by day; golden rim inner only (never an offset outer copy).
 - **Camera** (`story.ts`): cuts on big jumps, smootherstep glides 18-40 f, every hold creeps (no static hold ≥4 f),
   flip kicks decaying over 7 f on impacts, 4-4.6° rolls, foreground props (`FOREGROUND`) in ~1/3 of shots.
+
+## Look v2: textured surfaces (2026-12-08)
+**Why the Eiffel short looked flat** next to the reference's railroad short, although it used this pipeline:
+- its sets were written per short with flat fills (`wallTex` = two colours, `woodFloor` = flat boards at 512 px), not the HD painters;
+- no surface had relief, so nothing caught the light inside a board, a stone or a wall;
+- the sun stood behind the camera (`sunAz` 120-140°, `sunEl` 48-58°): no form shadow, no cast shadow in frame;
+- Kenney props and day-time characters cast no shadows (`castShadow = false`, `actorShadow: false`);
+- rooms were a floor and four walls, and the camera stood high, so plain floor filled the bottom of the frame.
+
+The reference's surfaces are stylised hand-painted game textures: every piece (stone, board, rock band) has its own
+tone, a light top edge, a dark bottom edge and a dark joint, on real bevelled geometry, under one hard sun.
+Build this once with the next short as `video/src/shared/surface.ts` (+ the helpers below), then reuse it everywhere.
+
+1. **Surface painters with relief** (`shared/surface.ts`, same `ctex`/`rng` style as paint.ts, no image files):
+   - Each painter first paints a **height field** (grey canvas: pieces high, joints low, small noise), then derives
+     - the **colour map**: 4-6 palette tones picked per piece (±7 % jitter), a lit lip on the sun side (α .20-.35), a
+       shade lip on the other (α .15-.25), soft dark joints 4-8 px, speckle and stains (values: textures.md §5.1);
+     - the **normal map**: Sobel of the height field, strength 1.5-3, `colorSpace = NoColorSpace`, same repeat.
+   - Use both: `lam(key, () => ({ map, normalMap, normalScale }))`. `twoTone` lights with three's perturbed `normal`,
+     so the relief reacts to the sun with no shader change (confirm on the first still; the ink pass keeps using
+     geometry normals, so relief adds no ink noise).
+   - First set to write: `stonesGround` (Voronoi ballast / pebbles / cobbles), `planksRelief`, `strataRock`,
+     `plasterWall` (trowel blotches, cracks, panel relief), `brickRelief`, `dirtPebbles`, `metalPlate` (rivets + a
+     painted highlight band; Phong specular like the existing iron material).
+   - Texel density from textures.md §4 (≤ 6 screen px per texel at the closest lens): ground under a low lens
+     2048 px per 2 m, other surfaces 1024 px per 2-4 m, `anisotropy = 16`.
+   - Three sizes of detail on each: big shapes, per-piece tone and chips, fine grain. No surface is one flat fill.
+2. **Real geometry near the lens** (build.ts helpers):
+   - `bevelBox` (chamfered or `RoundedBoxGeometry`) for anything within 3 m: table edges, steps, kerbs, rails, crates.
+   - `scatter(area, n, geos)` as `InstancedMesh`: loose stones, tufts, papers, crumbs on every ground, denser near cameras.
+   - Rock, cliffs and rough ground as low-poly meshes with jittered vertices and `flatShading`, so facets take the two tones.
+   - Walls get trims: skirting, dado rail, cornice, door and window reveals, frames, curtains, lamps. A room has ≥ 12 props.
+3. **Sun and shadows** (lights.ts, world.ts):
+   - Per shot `sunAz` 30-80°, `sunEl` 25-45° (golden lower). Never above 100° (front light).
+   - Shadow map 4096, PCFSoft, shadow camera fitted to the shot's `SUBJECTS` box + 6 m. Props and Kenney models
+     `castShadow = true`; `actorShadow: true` in the day preset too. Re-check `bias` / `normalBias` on a still.
+   - Interiors: a window light pool (additive decal on floor and wall, the shape of the window) and one shaft card.
+4. **Atmosphere** (effect cards in cast.ts, `NOINK`, additive): sun glare when the sun is in frame (plus the existing
+   bloom), light shafts, dust motes, smoke / steam puffs, sparks. Fog starts at 25 m so the far layer goes hazy.
+   Every exterior has a far layer (skyline, hills, cliff) and 3-tone clouds (`cloudHD`).
+5. **Camera that shows the surface** (story.ts): lens 0.3-1.2 m above the ground on `wide` / `normal`, tilted up, the
+   textured ground running to the bottom edge; a foreground prop 1-2 m from the lens in ~1/3 of shots; glides along
+   rails, tables and walls.
+6. **Motion blur on fast moves** (post, after the lens blur): a directional blur along the screen-space camera
+   velocity, starting above ~25 px/f at 1080p. No sub-frame rendering (it multiplies the render time).
+7. **Ink stays thin:** silhouettes and creases only; no painted black joint wider than 3-5 px at 1080p. Relief and
+   baked shade carry the joints now.
+8. **Check before building shots:** the owner renders one still per new surface at its closest lens (CLAUDE.md:
+   Claude never renders); compare with `sbs_sheet.py` against the reference frames and the on-screen targets in
+   textures.md §5.5. Fix the surface kit first, then lay out shots.
+- Option: the owner may drop CC0 stylised texture sets into `assets/` (the cloud workspace cannot download them);
+  painters remain the default so everything stays our own code.
 
 ## Look targets (measured from the reference; see references/reports/)
 - **Ink:**
