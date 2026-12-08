@@ -13,7 +13,6 @@ The mix ends right after "socks." (no tail); the last bar's pickup lands on the 
 -   3.97 s (f119): frost crackles across the glass
 -   4.07 s (f122): a gust
 -   6.03 s (f181): hm? (finger at the temple)
--   6.65 s (f200): the roommate laughs
 -   9.12 s (f274): smug sparkle
 -  10.83 s (f325): quilt thumps down
 -  11.73 s (f352): the hood pops up

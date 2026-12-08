@@ -221,8 +221,8 @@ const buildRoom = (R: THREE.Object3D) => {
   // slippers by the sock guy's bed, a sock on the floor
   for (const dx of [0, 0.14]) b.add(new RoundedBoxGeometry(0.11, 0.05, 0.26, 2, 0.02), col("slipper", "#7a5aa8"), new THREE.Matrix4().makeTranslation(-2.2 + dx, 0.025, -2.25));
   // floor clutter in front of the beds (foreground for the low lenses): books, a mug, rolled socks, sneakers, a guitar case
-  for (let k = 0; k < 4; k++) bevel(b, -0.95 + 0.02 * k, k * 0.045, -0.45 + 0.01 * k, -0.62 - 0.02 * k, (k + 1) * 0.045, -0.2 - 0.01 * k, col("fbook" + k, ["#2f6a8a", "#e0a030", "#c8423a", "#6ab04c"][k]), 0.008);
-  b.add(new THREE.CylinderGeometry(0.05, 0.045, 0.11, 14).translate(-0.5, 0.055, -0.55), col("mug2", "#c8423a"));
+  for (let k = 0; k < 4; k++) bevel(b, 0.75 + 0.02 * k, k * 0.045, 0.05 + 0.01 * k, 1.08 - 0.02 * k, (k + 1) * 0.045, 0.3 - 0.01 * k, col("fbook" + k, ["#2f6a8a", "#e0a030", "#c8423a", "#6ab04c"][k]), 0.008);
+  b.add(new THREE.CylinderGeometry(0.05, 0.045, 0.11, 14).translate(0.6, 0.055, -0.05), col("mug2", "#c8423a"));
   const sockTex = lam("sockBallM", () => ({ map: ctex("sockBallTex", 128, 128, (g) => { for (let y = 0; y < 128; y += 16) { g.fillStyle = (y / 16) % 2 ? "#f6ead2" : "#d8423a"; g.fillRect(0, y, 128, 16); } }) }));
   for (const [x, z, s2] of [[0.55, -0.6, 1], [0.72, -0.48, 0.85], [-1.25, 0.15, 0.9], [1.35, 0.3, 1]] as const) b.add(new THREE.SphereGeometry(0.075 * s2, 14, 10).scale(1.2, 0.8, 1), sockTex, new THREE.Matrix4().makeTranslation(x, 0.06 * s2, z));
   for (const dx of [0, 0.15]) b.add(new RoundedBoxGeometry(0.12, 0.09, 0.3, 3, 0.04), col("sneaker", "#f4f1ea"), new THREE.Matrix4().makeRotationY(0.4).setPosition(1.55 + dx, 0.045, -0.9 + dx * 0.3));
@@ -238,7 +238,7 @@ const buildRoom = (R: THREE.Object3D) => {
   const HB = S.HERO_BED, MBd = S.MATE_BED, hz = (HB.z0 + HB.z1) / 2;
   const heroQ = quilt("quiltHeroM", QUILTS.hero(), [S.HQ_X, hz], { x0: -0.82, x1: 0.6, z0: -0.47, z1: 0.82, sx0: HB.x0 + 0.03 - S.HQ_X, sx1: HB.x1 - 0.03 - S.HQ_X, sz0: -0.455, sz1: 0.455, seed: 3 });
   const mateQ = quilt("quiltMateM", QUILTS.mate(), [S.MQ_X, hz], { x0: -0.9, x1: 0.6, z0: -0.47, z1: 0.8, sx0: MBd.x0 + 0.03 - S.MQ_X, sx1: MBd.x1 - 0.03 - S.MQ_X, sz0: -0.455, sz1: 0.455, seed: 7 });
-  const pile = [QUILTS.q1(), QUILTS.q2(), QUILTS.q3()].map((qq, i) => quilt("quiltPile" + i, qq, [S.MQ_X - 0.03 * i, hz + 0.01 * i], { x0: -0.82 + 0.05 * i, x1: 0.62 - 0.03 * i, z0: -0.47, z1: 0.84 - 0.04 * i, sx0: MBd.x0 + 0.03 - S.MQ_X, sx1: MBd.x1 - 0.03 - S.MQ_X, sz0: -0.455, sz1: 0.455, seed: 11 + 5 * i, wrinkle: 0.015 }));
+  const pile = [QUILTS.q1(), QUILTS.q2(), QUILTS.q3()].map((qq, i) => quilt("quiltPile" + i, qq, [S.MQ_X - 0.03 * i, hz + 0.01 * i], { x0: -0.82 + 0.05 * i, x1: 0.62 - 0.03 * i, z0: -0.47, z1: 0.84 - 0.04 * i, sx0: MBd.x0 + 0.03 - S.MQ_X, sx1: MBd.x1 - 0.03 - S.MQ_X, sz0: -0.455, sz1: 0.455, seed: 11 + 5 * i, wrinkle: 0.009, pad: 0.03 * (i + 1) }));
   // the view through the window (night / dawn), the frost on the glass, icicles (dawn), the moonlight pool on the floor
   const winMaps = [false, true].map((dawn) => tex("winView" + dawn, 800, 700, (p) => windowView(p, dawn)));
   const winView = new THREE.MeshBasicMaterial({ map: winMaps[0], color: 0xffffff });
@@ -470,7 +470,7 @@ export class World {
     const lap = (i: number): Bump[] => S.LAP_BUMPS.map((b) => ({ ...b, h: b.h + 0.015 * i }));
     Z.mateQ.q.update({ top: S.MATT + 0.02, hang: 1, bumps: line === 7 || line === 8 || line === 13 || line === 6 ? S.EMPTY_BUMPS : lap(0), t });
     Z.pile.forEach((P, i) => {
-      const top = S.MATT + 0.02 + 0.035 * (i + 1), away = line === 6 || line === 7 || line === 8 || line === 13;
+      const top = S.MATT + 0.02 + 0.05 * (i + 1), away = line === 6 || line === 7 || line === 8 || line === 13;
       let on = line >= 3, dy = 0, hang = 1, squash = 1, flutter = 0;
       if (line === 3) { const d = dropAt(f, S.QUILT_F[i], 1.5, 9); on = f >= S.QUILT_F[i] - 1; dy = d.dy; hang = d.hang; squash = d.squash; flutter = d.flutter; }
       P.g.visible = on;

@@ -176,9 +176,7 @@ put(whoosh(0.5, R, 0.05, 900, 4000, tail=0.3), fr(SEG[1]) - 0.12, -11, 0, "flash
 put(crackle(rng(210), 1.0), fr(F["freezing"]) - 0.1, -14, 0, "frost crackles across the glass")
 put(st(winter(1.2, 211, 2.0)), fr(F["freezing"]), -14, 0, "a gust")
 put(slide_whistle(R, 500, 900, 0.35), fr(F["lost"]) + 0.1, -18, 0.3, "hm? (finger at the temple)")
-# L3 the laugh
-put(laugh(rng(220), 8, 150, 1.05, 0.13), fr(F["socks3"]) - 0.25, -12, 0.3, "the roommate laughs")
-put(laugh(rng(221), 6, 175, 1.1, 0.12), fr(F["heat3"]), -15, 0.3)
+# L3 the roommate's "HA HA" (no laugh sound: owner's note on draft 2)
 put(stretch(rng(222), 0.32), fr(SEG[2]) + 0.2, -19, -0.3); put(stretch(rng(223), 0.32), fr(SEG[2]) + 0.6, -19, -0.3)
 put(glock(m2f(98), 0.5, R, 0.8), fr(F["works"]) + 0.05, -16, -0.2, "smug sparkle")
 # L4 three quilts, the hood, sweat
@@ -237,7 +235,6 @@ put(gulp(rng(340)), fr(F["pride"]) - 0.05, -12, -0.3, "GULP")
 put(thud(rng(341), 130, 0.8), fr(OPEN) + 0.08, -9, -0.3, "the drawer bangs open")
 put(cymbal(0.6, R, 1.6, 0.8), fr(OPEN) + 0.08, -16, 0)
 for k in range(14): put(poof(rng(350 + k)), fr(OPEN) + 0.05 + 0.06 * k, -14, -0.6 + 0.09 * k, "the sock explosion" if k == 0 else None)
-put(laugh(rng(370), 6, 165, 1.05, 0.12), fr(OPEN) + 0.4, -14, -0.3)
 
 # ---------------------------------------------------------------- music (100 bpm): cosy F-major lullaby / sneaky A minor / cold / bright C major
 BPM = 100; BEAT = 60 / BPM

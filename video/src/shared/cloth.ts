@@ -14,13 +14,15 @@ export type QuiltSpec = {
   /** cloth extents (local, m) */ x0: number; x1: number; z0: number; z1: number;
   /** support rectangle under it (local, m) */ sx0: number; sx1: number; sz0: number; sz1: number;
   nx?: number; nz?: number; seed?: number; wrinkle?: number;
+  /** extra outward offset of the hanging parts (stacked quilts: each layer hangs outside the one below) */
+  pad?: number;
 };
 export type QuiltState = { top: number; hang: number; squash?: number; flutter?: number; t?: number; bumps?: Bump[]; floor?: number };
 
 export class Quilt {
   mesh: THREE.Mesh; private geo: THREE.BufferGeometry; private rest: Float32Array; private s: Required<QuiltSpec>;
   constructor(parent: THREE.Object3D, mat: THREE.Material, spec: QuiltSpec) {
-    this.s = { nx: 44, nz: 30, seed: 1, wrinkle: 0.012, ...spec };
+    this.s = { nx: 44, nz: 30, seed: 1, wrinkle: 0.012, pad: 0, ...spec };
     const { x0, x1, z0, z1, nx, nz } = this.s;
     const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0, nx, nz);
     g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, (z0 + z1) / 2);
@@ -30,7 +32,7 @@ export class Quilt {
     parent.add(this.mesh);
   }
   update(st: QuiltState) {
-    const { sx0, sx1, sz0, sz1, seed, wrinkle } = this.s, sq = st.squash ?? 1, fl = st.flutter ?? 0, t = st.t ?? 0, hang = st.hang;
+    const { sx0, sx1, sz0, sz1, seed, wrinkle, pad } = this.s, sq = st.squash ?? 1, fl = st.flutter ?? 0, t = st.t ?? 0, hang = st.hang;
     const floor = st.floor ?? 0.015, bumps = st.bumps ?? [];
     const pos = this.geo.attributes.position as THREE.BufferAttribute, R = this.rest;
     const surf = (x: number, z: number) => {
@@ -47,8 +49,8 @@ export class Quilt {
       if (e > 1e-6) {
         // fold over the edge: hang straight down (with a soft round-over and a wavy hem) instead of sticking out
         const dx = ox / e, dz = oz / e, round = Math.min(e, 0.05);
-        const hem = 0.025 * Math.sin(23 * (x + z) + seed) * Math.min(1, e / 0.2);
-        const out = e * (1 - hang) + hang * (round * 0.8 + hem);
+        const hem = 0.012 * Math.sin(23 * (x + z) + seed) * Math.min(1, e / 0.2);
+        const out = e * (1 - hang) + hang * (round * 0.8 + hem + pad * Math.min(1, e / 0.05));
         let down = hang * Math.max(0, e - round) * 0.98 + hang * round * 0.5;
         py -= down;
         if (py < floor) { const extra = floor - py; py = floor; down -= extra; px += dx * extra * 0.9; pz += dz * extra * 0.9; }

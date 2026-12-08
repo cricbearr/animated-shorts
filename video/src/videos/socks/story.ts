@@ -46,7 +46,7 @@ export const LABEL: V3 = [-4.4, 0.88, -2.975];                         // SOCKS 
 export const BASKET: V3 = [-0.66, 0, -2.78];                           // laundry basket (KC peeks out)
 export const SIGN_N: V3 = [2.05, 1.78, -3.585];                         // NIGHTS AWAKE over the roommate's bed
 export const POSTER: V3 = [-2.05, 1.78, -3.585];                        // SLEEP CHAMP over the sock guy's bed
-export const THERMO: V3 = [-3.42, 1.42, -3.52];                        // the core thermometer (cutaway card) on the wall above the nightstand
+export const THERMO: V3 = [-3.22, 1.66, -3.52];                        // the core thermometer (cutaway card) on the wall above the nightstand
 
 /** the sock guy sitting on the foot of his bed (frame 1), standing (dawn), lying asleep (feet at x, head left) */
 export const HS: V3 = [-1.55, BED_DY, -2.42];
@@ -151,7 +151,7 @@ const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
  *  camera swings round the box over the setup (keeps every hold moving) */
 export type Setup = {
   f: number; box: Box | ((f: number) => Box); az: number; lens: number;
-  rise?: number; fill?: number; lift?: number; rate?: number; p0?: number; punch?: number; roll?: number; orbit?: number;
+  rise?: number; fill?: number; fillH?: number; lift?: number; rate?: number; p0?: number; punch?: number; roll?: number; orbit?: number;
   /** glide into this setup over `dur` frames instead of cutting */
   dur?: number;
   /** blur at infinity (px at 1080 wide) */
@@ -171,8 +171,9 @@ const PILE_MS = bx([2.45, 1.02, -3.0], 1.45, 1.5, 1.0);
 export const SETUPS: Record<number, Setup[]> = {
   1: [
     // L1 the hook: pulling on a giant wool sock, both hands on the cuff, tug by tug; low lens, frost on the window behind
-    { f: 0, box: bx([-1.5, 0.7, -2.38], 1.0, 1.32, 0.6), az: 18, lens: LENS.normal, fill: 0.66, rise: -0.5, lift: 0.08, rate: 0.005, orbit: 7, blur: 6, note: "frame 1: pulling the sock on" },
-    { f: F.wool - 14, dur: 20, box: bx([-1.6, 0.42, -2.25], 0.6, 0.66, 0.3), az: 6, lens: LENS.portrait, rise: -0.05, lift: 0.06, rate: 0.004, blur: 12, note: "the sock on his leg" },
+    // owner's note (draft 2): the sock is the subject; he is seen from the shoulders down, the lens at his shoulder height
+    { f: 0, box: bx([-1.66, 0.38, -2.4], 0.34, 0.62, 0.15), az: 12, lens: LENS.portrait, fill: 0.86, fillH: 0.93, rise: 0.36, lift: 0.0, rate: 0.003, orbit: 3, blur: 10, note: "frame 1: shoulders down, pulling the sock on" },
+    { f: F.wool - 14, dur: 20, box: bx([-1.7, 0.3, -2.38], 0.28, 0.46, 0.15), az: 6, lens: LENS.portrait, fill: 0.8, fillH: 0.9, rise: 0.42, lift: 0.0, rate: 0.003, orbit: 3, blur: 12, note: "the sock on his leg, from shoulder height" },
     { f: F.colder - 18, dur: 18, box: headB(HS, 0, true), az: 14, lens: LENS.portrait, rise: -0.1, rate: 0.004, p0: F.colder, punch: 0.009, blur: 12, note: "sock guy CU: grin, cold breath" },
     // L2 (after the white flash) the frozen window, then across the room to the roommate
     { f: cut(1), box: bx([0, 1.62, -3.55], 1.45, 1.45, 0.2), az: 0, lens: LENS.normal, rise: -0.25, lift: 0.04, rate: 0.006, orbit: 6, blur: 0, note: "the frosted window, snow outside" },
@@ -236,7 +237,7 @@ export const SETUPS: Record<number, Setup[]> = {
   8: [
     // L13 by morning the core hits its coldest, right as the blanket comes off
     { f: A(8), box: bx([-3.0, 1.0, -3.0], 1.35, 1.1, 0.6), az: 10, lens: LENS.normal, rise: -0.15, rate: 0.005, orbit: 8, blur: 8, note: "dawn: asleep, the thermometer sinking" },
-    { f: F.coldest - 18, dur: 18, box: bx([THERMO[0], THERMO[1], THERMO[2]], 0.32, 0.8, 0.2), az: 6, lens: LENS.portrait, rise: 0, lift: 0.0, rate: 0.003, orbit: 6, p0: F.coldest, punch: 0.005, blur: 10, note: "the thermometer hits the bottom" },
+    { f: F.coldest - 18, dur: 18, box: bx([THERMO[0], THERMO[1], THERMO[2]], 0.32, 0.8, 0.2), az: 6, lens: LENS.portrait, rise: 0, lift: 0.0, rate: 0.005, orbit: 14, p0: F.coldest, punch: 0.005, blur: 10, note: "the thermometer hits the bottom" },
     { f: F.blanket13 - 18, dur: 18, box: bx([-2.0, 1.0, -2.85], 2.4, 1.6, 1.0), az: 12, lens: LENS.normal, fill: 0.74, rise: -0.5, rate: 0.005, blur: 4, note: "the blanket flies off" },
     { f: F.off - 6, dur: 18, box: headB(HERO_UP), az: 14, lens: LENS.portrait, rate: 0.004, p0: F.off + 4, punch: 0.008, blur: 13, note: "sock guy CU: frozen" },
   ],
@@ -259,7 +260,7 @@ const setupCam = (s: Setup, f: number, end: number): Cam => {
   let fc = fitCache.get(s);
   if (!fc) {
     const b0 = boxAt(s, s.f);
-    const r = fitShot(b0, dirOf(s.az), s.lens, { fillW: s.fill ?? 0.6, fillH: 0.58, lift: s.lift ?? 0.18, rise: s.rise ?? 0.25 * b0.h });
+    const r = fitShot(b0, dirOf(s.az), s.lens, { fillW: s.fill ?? 0.6, fillH: s.fillH ?? 0.58, lift: s.lift ?? 0.18, rise: s.rise ?? 0.25 * b0.h });
     fc = { pos: r.pos, look: r.look, c0: b0.c };
     fitCache.set(s, fc);
   }

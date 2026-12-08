@@ -126,3 +126,14 @@ Draft 1 motion_check: FAIL (near-static 29 %, median change 13, 22 "cuts" = 8-10
 - Camera: every glide ≥ 18 f, more orbit / creep on holds, low lenses on medium shots (less plain floor), floor clutter as
   foreground; 5 a.m. opens with a crane from the frosted window down to the alarm clock; idle breathing sway on every card.
 - The inside view is a cartoon body (head, torso, arm, two legs) instead of a capsule; the CORE thermometer hangs on the wall.
+
+## Draft 3 (owner review of draft 2, 2026-12-08)
+Draft 2 motion_check: near-static 8 %, median change 17, 15 cuts (PASS); 1 frozen run 45.25-46.25 s (the thermometer insert).
+- Opening (owner's call, overrides RETENTION §0 "face in frame 1"): the sock is the subject. He is framed from the shoulders
+  down, the lens at his shoulder height, on the leg he is pulling the sock onto; his face comes in at "colder". The cover
+  still keeps the face.
+- No laugh sounds anywhere (the "HA HA!" bursts stay as pictures).
+- Stacked quilts: each layer hangs outside the one below (`pad`), more space between layers, finer wrinkles (draft 2 had
+  their hems crossing in a zig-zag).
+- Thermometer moved off the lamp (above the headboard); the insert orbits and the thermometer shivers after it bottoms out.
+- Floor clutter moved out of the opening's sight line (the book stack hid his feet in draft 2).

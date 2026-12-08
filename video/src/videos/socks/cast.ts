@@ -400,7 +400,9 @@ export const stage = (id: number, f: number, cam: CamInfo): Stage => {
     case 12: {
       // L13 dawn: the core at its coldest (thermometer bottoms out) right as the blanket comes off
       const lvl = 0.55 - 0.55 * clamp01((f - S.DROP2) / (S.BOTTOM - S.DROP2)), flash = f >= S.BOTTOM && f < S.BOTTOM + 12 ? q((f - S.BOTTOM) / 12, 12) : 0;
-      card(out, `thermoD${q(lvl, 30)}${flash}`, 220, 640, S.THERMO, 0.2, 0.58, (p) => thermometer(p, lvl, 1, flash));
+      const shiver = f >= S.BOTTOM ? 0.07 * Math.sin(t * 34) * Math.max(0.25, Math.exp(-(f - S.BOTTOM) / 25)) : 0;
+      card(out, `thermoD${q(lvl, 30)}${flash}`, 220, 640, S.THERMO, 0.2, 0.58, (p) => thermometer(p, lvl, 1, flash), q(shiver, 60));
+      if (f >= S.BOTTOM) near(out, cam, [S.THERMO[0], S.THERMO[1] + 0.05, S.THERMO[2]], 0, 0, `thermoShiv${q(t % 1, 15)}`, 400, 300, 0.36, 0.27, (p) => fxShiver(p, q(t % 1, 15)));
       burst(out, f, S.BOTTOM, [S.THERMO[0], S.THERMO[1] - 0.25, S.THERMO[2] + 0.05], 0.4, "#cfe6ff");
       if (f < S.YANKOFF - 2) sleeper(out, cam, t, "cold", false);
       else {
