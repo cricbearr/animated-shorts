@@ -1,4 +1,4 @@
-# "Why Winter Mornings Feel So Cold": script v1 (approved), draft build (2026-12-08)
+# "Why Winter Mornings Feel So Cold": script v1 (approved), final build (2026-12-08)
 
 - **Type (RETENTION.md §1):** 2, why does an everyday thing work the way it does (told as hero vs doubter).
 - **Length:** 52.4 s (speech 52.1 s), 179 words, 3.44 words/s.
@@ -137,3 +137,8 @@ Draft 2 motion_check: near-static 8 %, median change 17, 15 cuts (PASS); 1 froze
   their hems crossing in a zig-zag).
 - Thermometer moved off the lamp (above the headboard); the insert orbits and the thermometer shivers after it bottoms out.
 - Floor clutter moved out of the opening's sight line (the book stack hid his feet in draft 2).
+
+## Final pass (draft 3 approved by the owner, 2026-12-08)
+Draft 3 motion_check: near-static and median PASS, 16 cuts PASS; 1 frozen run 45.0-46.25 s (the flat wall behind the
+thermometer). Fix: after "coldest" the camera now pulls back slowly (38 f) from the thermometer to the bed, so the hold
+becomes travel and arrives before the blanket flies. No other changes; sound unchanged. Final export 1080x1920 (--scale 1).

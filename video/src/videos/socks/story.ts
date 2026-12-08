@@ -238,7 +238,7 @@ export const SETUPS: Record<number, Setup[]> = {
     // L13 by morning the core hits its coldest, right as the blanket comes off
     { f: A(8), box: bx([-3.0, 1.0, -3.0], 1.35, 1.1, 0.6), az: 10, lens: LENS.normal, rise: -0.15, rate: 0.005, orbit: 8, blur: 8, note: "dawn: asleep, the thermometer sinking" },
     { f: F.coldest - 18, dur: 18, box: bx([THERMO[0], THERMO[1], THERMO[2]], 0.32, 0.8, 0.2), az: 6, lens: LENS.portrait, rise: 0, lift: 0.0, rate: 0.005, orbit: 14, p0: F.coldest, punch: 0.005, blur: 10, note: "the thermometer hits the bottom" },
-    { f: F.blanket13 - 18, dur: 18, box: bx([-2.0, 1.0, -2.85], 2.4, 1.6, 1.0), az: 12, lens: LENS.normal, fill: 0.74, rise: -0.5, rate: 0.005, blur: 4, note: "the blanket flies off" },
+    { f: F.coldest + 4, dur: 38, box: bx([-2.0, 1.0, -2.85], 2.4, 1.6, 1.0), az: 12, lens: LENS.normal, fill: 0.68, rise: -0.5, rate: 0.003, blur: 4, note: "the blanket flies off" },
     { f: F.off - 6, dur: 18, box: headB(HERO_UP), az: 14, lens: LENS.portrait, rate: 0.004, p0: F.off + 4, punch: 0.008, blur: 13, note: "sock guy CU: frozen" },
   ],
   9: [
