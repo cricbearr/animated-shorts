@@ -90,11 +90,18 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
 
 ## 1a. Lane B: the strange-rule society (added 2026-12-08)
 A world with one strange rule, set in everyday Indian colony life. Structure: rule, what it does to people, twist.
-- **The world:** one Indian housing society with an original name (to be agreed with the owner), built once as one
+- **The world:** one Indian housing society, **Golmaal Dham Society** (owner's pick), built once as one
   continuous space (§4) and reused in every Lane B short: courtyard, ring of balconies, gate, tea stall, kirana shop,
   secretary's office. Build it as a shared set with the first Lane B short, at Look v2 quality (§4c).
+- **The name is never spoken.** It lives on a curved board over the gate ("GOLMAAL DHAM SOCIETY", unlit sign
+  material); the voice only says "this society".
 - **Line 1 is the rule:** "In this society, every…". The rule is **visible in frame 1**, before the words land (§0).
-  One rule per short.
+  One rule per short. **Never open on the gate:** §0 stands (a face plus the strangest image, already moving).
+- **Every Lane B short ends at the gate, board in frame** (owner's decision, 2026-12-08). It is where the payoff lands,
+  not an end card: the last beat spills out through the gate or the camera pulls back through it while the payoff is
+  still happening, so §4's last-frame rules hold (biggest motion in the last 3 s, still moving, no fade, loop into
+  line 1). The gate view takes ≤ 1 s and what happens in it differs every time, so viewers don't learn it as a cue
+  that the short is over.
 - **Recurring cast, original designs and names** (stock types of colony life; two carry each short, §2):
   - the rule-loving society secretary (the usual doubter)
   - the jugaadu schemer who hunts loopholes (the usual hero)
@@ -121,9 +128,13 @@ A world with one strange rule, set in everyday Indian colony life. Structure: ru
   - Whoever arrives last to the meeting becomes secretary.
   - Wedding guests multiply every time you count them.
 - **Language test:** the first two Lane B shorts are in **Hinglish** (the owner's Studio shows more than 50 % of
-  viewers in India), captions in Roman script. To settle on the first one: whether the Mike voice reads Hinglish well
-  (test one line, else pick another voice with the owner), whether `tts/words.mjs` times Hinglish words correctly
-  (hand-fix), and the pace gate's numbers. Log the language in ANALYTICS.md and compare with the English shorts.
+  viewers in India). Our Hinglish means: **the narration stays English; Hindi appears only in the characters' quoted
+  taunts** (§2's two quoted lines), 2–5 words each, in Roman script in the captions. Each cast member gets their own
+  original taunt that can recur as a catchphrase; never a TV show's catchphrase, never abuse. Pattern:
+  `…and screams, [shouting] "Arre o jhoothe! Teri mooch toh gate tak pahunch gayi!"`
+  The owner tested this line on 2026-12-08 and found the read good for Hinglish. Still to settle on the first short:
+  whether `tts/words.mjs` times the Hindi words correctly (hand-fix). Log the language in ANALYTICS.md and compare with
+  the English shorts.
 - **KC stays a cameo** (§4b), not a resident.
 - SCRIPT.md marks every line FICTION (§7).
 
