@@ -23,6 +23,10 @@ reusable Indian housing-society set (Golmaal Dham Society: name only on the gate
 original cast. Never open on the gate; a short may end at it when the story calls for it. The next three shorts are Lane B, the first two in
 Hinglish as a test (English narration, Hindi only in the characters' quoted taunts). Every topic passes the freshness check, the "seen it, used it, lived it" test and the calendar check.
 
+**2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
+cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default
+face with real expressions, hand gestures on every quoted line, layered idle instead of the toy-like sway.
+
 ## The owner's ground rules
 - Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Alex** ("Alex - Upbeat, Energetic and Clear",
   ElevenLabs library voice, stability 50 / similarity 75; from 2026-12-08, replacing Mike `zfc8CJQpe8Kqyl0vvCzo`):

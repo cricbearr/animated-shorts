@@ -271,6 +271,31 @@ The full recipe is in SKILL.md ("Look v2: textured surfaces"). The rules every s
 - **Atmosphere in at least 3 shots:** sun glare or a light shaft, dust, smoke, steam or sparks.
 - **One strong colour pair per place** (orange rock against blue sky, red seats against dark wood), saturated.
 
+## 4d. Character motion and acting (added 2026-12-08, the owner's review of the socks short)
+**What was wrong:** characters either stood in one place or slid across the frame; the walk cycle was used once in the
+whole short and its steps ran on time, not distance, so the feet skated; the two seated characters swayed like toys
+(the whole card tilting); sitting became standing in one frame; and the mouth is fixed by the expression, so quoted
+lines were "spoken" through a frozen grin.
+- **Nobody glides.** A character whose position changes on screen uses a walk, run, tiptoe or climb cycle, and the
+  cycle's phase comes from the **distance travelled** (one stride = 0.8 m × `stride`), never from time, so the feet
+  stay planted. Starts and stops get 2–4 frames of lean-in and settle. A run has a forward lean, both feet off the
+  ground mid-stride and pumping arms.
+- **No pose pops.** A change between lying, sitting, standing and falling happens on screen through at least 2
+  in-between drawings over 6–10 frames (push up on the hands, swing the legs down, stand), or off screen behind a cut.
+  Never sitting in one frame and standing in the next within a shot.
+- **Mouths speak.** The mouth is separate from the expression. On a character's quoted line the mouth runs through
+  talk shapes (closed, small, wide, O, teeth) timed to that line's words in words.json, changing on twos (12 per
+  second). Outside quoted lines the mouth is the expression's. The narrator's words never move a character's mouth.
+- **Faces act; the default face is neutral.** No held grin or laugh: a smile needs a reason in the line. The
+  expression changes on every line (§4) and passes through a blink or a 2–3 frame in-between. Eyes look at whoever is
+  talking or at the thing being named, and the brows move with the feeling.
+- **Hands talk.** Every quoted line gets a gesture: point, open palm, both hands up, finger wag, hands on hips,
+  facepalm, arms crossed, counting on fingers, hand on chest. A gesture eases in with a small anticipation and
+  overshoot, lands on the stressed word and holds ≤ 1 s. No arms hanging straight down while speaking.
+- **Idle is alive, not a pendulum.** No whole-card sway. Idle is layered: breathing in the torso, the head following a
+  beat later, a weight shift, a small hand fidget. Two characters in a shot never share a frequency or phase.
+- **Soft things stay soft:** cloth and props bend with the body (`video/src/shared/cloth.ts`), never flat "cardboard".
+
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a black outline, centred at 64 % of the height, hard swaps on each word (`video/src/shared/Captions.tsx`).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.
@@ -315,6 +340,8 @@ Quote the results in the hand-off message:
 - [ ] (12-08) §4c: no flat-fill surface near a lens, side or back sun with a cast shadow in every exterior, three depth
       layers, atmosphere in ≥ 3 shots; the last 3 s are the biggest motion.
 - [ ] (12-08) Whisper heard every name and number correctly (or the take was respelled and redone).
+- [ ] (12-08c) §4d: nobody glides (every move has a distance-locked cycle), no pose pops, lip movement on every quoted
+      line, neutral default face, a gesture on every quoted line, no whole-card sway.
 - [ ] `framing_check.mjs` 0 FAIL: every setup has a SUBJECTS box, the subject is whole inside 80 % of the width, the lens is chosen by subject width (§4a).
 - [ ] ≥4 emotion FX, ≥2 in-world text gags, 5+ places.
 - [ ] Captions generated and spell-checked; faces clear of the caption band.
