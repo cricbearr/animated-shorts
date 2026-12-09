@@ -4,14 +4,13 @@
   the first three cast members on `video/src/shared/actor`.
 - **Rule:** In this society, anything you borrow comes back multiplied.
 - **Language:** Hinglish test 1: English narration, Hindi only in the four quoted taunts (2–5 words, Roman script).
-- **Voice:** owner's take in ElevenLabs Alex (v4, speed 1.12, stability 50 / similarity 75), 59.0 s raw. Whisper
-  skipped all four Hindi taunts and heard "schemer" as "skimmer" twice: the Hindi words were placed by hand from the
-  waveform energy, "skimmer" fixed to "schemer", "200" split into "Two hundred". The take was too slow (56.0 s,
-  3.30 w/s after tightening), so `atempo=1.06` (word times scaled exactly, not re-transcribed: Whisper drops long
-  stretches of the tightened file) + gaps to 0.20 s (`tighten_gaps.py borrow --max 0.2`). The [laughs] before
-  "Two hundred" is cut by the gap tightening. pace_check: 51.6 s, 3.59 w/s, 0 gaps > 0.4 s: PASS.
-  Files: `voice/take.mp3` (owner), `voice_orig.wav` (lead/tail, before atempo), `voice.wav` + `words.json` (final).
-- **Length:** 185 words, 53.5 s file (51.6 s speech).
+- **Voice:** owner's take in ElevenLabs Alex (v4, speed 1.12 set by the owner, stability 50 / similarity 75), 59.0 s raw.
+  No speed change by us (owner's rule): only the pauses were cut (`tighten_gaps.py borrow --max 0.2`). Whisper skipped
+  all four Hindi taunts and heard "schemer" as "skimmer" twice: the Hindi words were placed by hand from the waveform
+  energy, "skimmer" fixed to "schemer", "200" split into "Two hundred". The [laughs] before "Two hundred" is cut by the
+  gap tightening. pace_check: 54.4 s, 3.40 w/s, 0 gaps > 0.4 s (length over the 52 s gate; accepted, no speed-up).
+  Files: `voice/take.mp3` (owner), `voice_orig.wav` (lead/tail added), `voice.wav` + `words.json` (final).
+- **Length:** 185 words, 56.4 s file (54.4 s speech).
 - **Title options:** "Never Lend Anything in This Society" / "The Society Where Loans Come Back Double"
 - **Frame 1:** the schemer hands a cup of sugar out of his door; a giant sugar sack bursts back through it and knocks him
   onto his back, grinning, sugar spraying, already moving. The rule is on screen before line 1 lands.
