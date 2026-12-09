@@ -213,7 +213,8 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.all15 - 18, dur: 20, box: (f) => bx([runAt(f)[0] - 2.0, 1.25, runAt(f)[2] + 0.2], 3.6, 2.4, 2.4), az: 100, lens: LENS.wide, fill: 0.84, rise: -0.55, lift: 0.06, rate: 0.0, blur: 0, note: "the whole society chasing him, dust" },
   ],
   7: [
-    { f: TOTAL + 50, box: bx([HERO_GAL[0] + 0.4, G1 + 1.0, HERO_GAL[2]], 1.8, 1.7, 0.6), az: 22, lens: LENS.normal, rise: 0.1, lift: 0.08, rate: 0, blur: 9, note: "cover: the sack slams into the schemer" },
+    // Shorts cover (thumbnail skill, 2026-12-09): one chair on his palm, the 40-chair tower beside him; top band clear for "1 -> 40"
+    { f: TOTAL + 50, box: bx([HERO_GAL[0] - 0.75, G1 + 1.45, HERO_GAL[2]], 2.3, 2.9, 0.5), az: 14, lens: LENS.portrait, fill: 0.72, fillH: 0.64, rise: 0.3, lift: -0.06, rate: 0, blur: 6, note: "cover: one chair in his hand, forty beside him" },
   ],
 };
 /** chairs stacked so far (L5) */

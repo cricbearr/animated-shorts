@@ -252,7 +252,7 @@ const backgroundLife = (out: Stage, cam: CamInfo, line: number, f: number) => {
 // ---------------- per frame ----------------
 export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
-  const f = id === 7 ? S.SACK_HIT + 16 : f0, t = f / FPS, line = S.lineAt(f);
+  const cover = id === 7, f = cover ? S.SEG[6] + 2 : f0, t = f / FPS, line = S.lineAt(f);
   SUN = cam.sun.clone().normalize(); TNOW = t; CAM = cam;
   backgroundLife(out, cam, line, f);
   // the NO LENDING notices stay on the ground-floor doors from L6 until the doors burst open (L12)
@@ -390,6 +390,15 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
       break;
     }
     case 6: {
+      if (cover) {
+        // the cover: a sly grin, one red chair held up on his palm (screen-right), the 40-chair tower on his other side
+        const H = S.HERO_GAL, side = sideOf(H, L.STACK) === 1 ? -1 : 1;
+        stand(out, cam, HERO, H, { expr: "sly", facing: side, look: 0.5 * side, gesture: { name: "palm", k: 1, side } });
+        const r = cam.right, hx = H[0] + 0.5 * side * r.x, hz = H[2] + 0.5 * side * r.z + 0.12;
+        card(out, "chairHeld", 300, 400, [hx, H[1] + 1.55, hz], 0.5, 0.67, (p) => plasticChair(p, 0), -0.1 * side);
+        emo(out, cam, hcOf(H), "sparkle", 0.3);
+        break;
+      }
       // L7 on his gallery, the chair tower behind him, he just lends louder: "Le lo, sab le lo!" (both arms wide)
       const H = S.HERO_GAL, hc = hcOf(H);
       stand(out, cam, HERO, H, { expr: f >= F.le1 - 4 ? "grin" : "smile", talk: talkOf(S.LELO), look: 0,

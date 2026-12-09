@@ -89,7 +89,7 @@ export class World {
   update(id: number, f0: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const s: ShotDef = SHOTS[id - 1], Lp = LIGHTS[s.light];
     const c = camAt(id, f0);
-    const f = id === 7 ? S.SACK_HIT + 16 : f0, t = f / FPS;
+    const f = id === 7 ? S.SEG[6] + 2 : f0, t = f / FPS; // the cover is staged in L7 (the tower full, the tank on the roof, doors shut)
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = 0.05; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
