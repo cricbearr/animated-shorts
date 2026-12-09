@@ -128,7 +128,7 @@ export const BorrowCover: React.FC = () => {
   if (!kit) return null;
   return (
     <AbsoluteFill style={{ background: "#8fb4e0" }}>
-      <ShotView id={10} kit={kit} alpha={1} at={COVER_F} cInf={5} />
+      <ShotView id={7} kit={kit} alpha={1} at={COVER_F} cInf={5} />
     </AbsoluteFill>
   );
 };
