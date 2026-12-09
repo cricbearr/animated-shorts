@@ -1,0 +1,67 @@
+# Never Lend Anything in This Society - sound cues
+
+Length 54.767 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+The mix ends right after "rule." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): a soft whoosh on every cut
+-   0.00 s (f0): courtyard: birds, far traffic, neighbours chatting
+-   0.00 s (f0): music: downbeat hit + bouncy D-major colony tune
+-   0.05 s (f2): the steel cup slides out
+-   0.67 s (f20): a hand takes it
+-   1.75 s (f53): the next door bursts open
+-   1.83 s (f55): the sack flies
+-   2.60 s (f78): WHUMP: the sack slams into him
+-   2.62 s (f79): sugar patters down
+-   3.30 s (f99): stars
+-   3.43 s (f103): creeping B minor: the secretary
+-   5.40 s (f162): ding: the light bulb
+-   5.93 s (f178): the crane down
+-   7.10 s (f213): found him (low thump)
+-   7.83 s (f235): the shop (quieter)
+-   7.93 s (f238): bouncy: the scheme
+-   9.15 s (f274): the coin flicked
+-   9.77 s (f293): it lands on the counter
+-  10.33 s (f310): the cash box springs open
+-  10.38 s (f312): a hundred coins rain on his head
+-  13.07 s (f392): clutches the box
+-  15.20 s (f456): empty!
+-  16.40 s (f492): a pressure cooker whistles somewhere upstairs
+-  16.93 s (f508): one chair handed over
+-  17.72 s (f532): forty chairs clack onto the stack
+-  19.27 s (f578): the tower tops out
+-  19.87 s (f596): creeping: the notices
+-  20.37 s (f611): THOK: the hammer
+-  20.37 s (f611): notices pop onto the doors
+-  23.57 s (f707): BAND! (timpani)
+-  24.17 s (f725): bouncy, brighter: louder, scooters, balloons
+-  25.70 s (f771): he leans over the railing
+-  26.83 s (f805): neighbours murmur on the galleries
+-  28.03 s (f841): the rusty scooter squeaks over
+-  28.73 s (f862): twelve scooter engines
+-  28.93 s (f868): PEEP / POM POM
+-  29.83 s (f895): KC rides pillion
+-  31.53 s (f946): a balloon handed over
+-  32.20 s (f966): POP: a thousand balloons burst out
+-  32.25 s (f968): balloons stream up
+-  33.03 s (f991): the tank creaks off its platform
+-  33.10 s (f993): up it goes
+-  33.43 s (f1003): water spills from the pipe
+-  34.90 s (f1047): creeping: the collar, the slap
+-  35.63 s (f1069): steam: he goes purple
+-  35.90 s (f1077): a far horn on the road
+-  36.28 s (f1089): grabs the collar
+-  39.17 s (f1175): BAHAR! (timpani)
+-  40.87 s (f1226): he leans in
+-  42.97 s (f1289): SLAP
+-  43.22 s (f1296): stars
+-  44.20 s (f1326): chase to the loop
+-  44.93 s (f1348): every door bangs open
+-  46.77 s (f1403): the crowd shouts
+-  46.97 s (f1409): running feet
+-  49.80 s (f1494): his sprint
+-  49.97 s (f1499): the street (same bed seed as frame 0)
+-  50.20 s (f1506): two hundred voices
+-  50.30 s (f1509): the whole society runs after him
+-  50.97 s (f1529): the iron gate clangs
+-  51.93 s (f1558): dust rushing past
+-  53.96 s (f1619): pickup A-B-C# + snare roll into the loop's downbeat

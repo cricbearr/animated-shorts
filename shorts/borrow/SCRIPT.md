@@ -1,4 +1,4 @@
-# "Never Lend Anything in This Society": script v1 (for approval), 2026-12-09
+# "Never Lend Anything in This Society": script v1 (approved), draft 1 build, 2026-12-09
 
 - **Lane (RETENTION.md §1a):** B, the strange-rule society. First Lane B short; builds the shared Golmaal Dham set and
   the first three cast members on `video/src/shared/actor`.
@@ -14,7 +14,7 @@
 - **Title options:** "Never Lend Anything in This Society" / "The Society Where Loans Come Back Double"
 - **Frame 1:** the schemer hands a cup of sugar out of his door; a giant sugar sack bursts back through it and knocks him
   onto his back, grinning, sugar spraying, already moving. The rule is on screen before line 1 lands.
-- **KC cameo:** rides pillion on one of the twelve returning scooters (L8, ~25 s), `wave` pose, grin, ≤ 1.2 s.
+- **KC cameo:** rides pillion on scooter 5 of the twelve going up the stairs (L8), `wave` pose, grin: f895-929 (29.8-31.0 s), 1.13 s.
 - **Ending:** at the gate (the story calls for it): the schemer bolts out under the GOLMAAL DHAM SOCIETY board with
   200 neighbours behind him; the last line flows into line 1.
 
@@ -74,3 +74,71 @@ In this society, anything you borrow comes back multiplied. You see, the schemer
 - `ActingTest` now plays the three of them (walk, idle, rise, the secretary's line + wag, the schemer's reply, the
   shopkeeper's line + facepalm, run). Design sheet: `video/scripts/cast_sheet.ts`.
 - Limit: rise mode has no prop, so the secretary's rule book appears only in standing shots.
+
+## Build (draft 1)
+- **Composition:** BorrowShort (`video/src/videos/borrow/`, copied from socks), cover still BorrowCover. 1643 f (54.77 s).
+- **The shared set:** `layout.ts` (numbers) + `society.ts` (geometry), Golmaal Dham Society, built to be copied unchanged by
+  the next Lane B shorts: paved courtyard, G+2 block on three sides (peach back, mint left, butter right, maroon dado),
+  open galleries with green railings, 40 hinged doors (every one can burst open), windows with grills, clothes lines,
+  AC boxes, potted plants, the kirana shop (counter, jars, shelves, sacks, rolled shutter), the secretary's office
+  (plate + notice board + bench), the outside staircase, the tea stall, a neem tree, cycles, the roof water tank (its
+  own group), the compound wall with the gate and the curved board, the street, houses across it and a skyline of
+  flats beyond the roofs. Look v2 painters on every near surface (plasterWall, pavingRelief, woodPanel, metalPlate,
+  brickRelief, asphaltRelief); bevelled frames, sills, steps, counter, railings.
+- **Cast:** the shared rig (`video/src/shared/actor/`) through `toon.ts` (re-export); `cast.ts` gives every card the
+  layered idle, lip-sync on the four quoted lines (`beats.ts` MERA / LENDING / LELO / EKAUR from words.json), a gesture on
+  every quoted line (gestureK onto the stressed word), gait() for walks and runs (planted feet), the fall in-between when
+  the sack knocks him onto it. Neighbours: `stoon.ts` neighbour(v), the aunty, the uncle, the kid.
+- **Camera:** 6 places in one continuous set; 8 hard cuts (f471, 593, 722, 822, 1044, 1188, 1308, 1395) + 3 crossfades
+  (8 f at f235, 929, 1499); everything else is glides (14-26 f), cranes, push-ins, orbits and a follow of the sprint.
+- **Day sun** per shot az 40-62 / el 32-40 (side-back), cast shadows on.
+
+## Shot list (story.ts SETUPS)
+- L1 (f0): at his door on the gallery, the steel cup already sliding out; a hand from next door takes it; the next door
+  bursts, the sack flies along the gallery and slams into him (sugar spray, burst, stars); fall in-between onto the sack.
+- L2: CU grin; the light bulb on "loophole"; crane down past the railing to the secretary in the courtyard, glaring up,
+  pointing (anger mark) on "found him".
+- L3 (crossfade): the kirana counter; the rupee spins onto the counter; the cash box springs open; a hundred coins rain on him.
+- L4: shopkeeper MS, arms crossed over the empty box; CU "Mera galla khaali!" with a facepalm (sweat, shock lines); NO CREDIT sign.
+- L5 (cut): one red chair to the aunty at her door; forty fly up and stack on his gallery (crane up the tower).
+- L6 (cut): THOK THOK THOK, notices pop onto five doors (wide); he strides out; CU "Lending band!" (point) / MS "Bilkul band!" (wag), steam.
+- L7 (cut): on his gallery, the chair tower behind; CU "Le lo, sab le lo!" (shrug then arms up); neighbours peek over the railings.
+- L8 (cut): the rusty scooter to the uncle at the stair foot; twelve scooters honk up the stairs (PEEP / POM POM), KC pillion on
+  scooter 5, LIFT OUT OF ORDER sign; they spill onto the gallery.
+- L9 (crossfade): one balloon for the kid; POP, a thousand stream up to the roof; crane up: the cloud lifts the water tank, water spills.
+- L10 (cut): secretary CU turns purple (steam, anger); grabs his collar (he goes up on his toes, sweat); "Ek aur udhaar,
+  aur tum bahar!" pointing out.
+- L11 (cut): a slow smile, he leans in, SLAP (a cartoon tap, burst, stars, the secretary dazed).
+- L12 (cut): wide, low: every door bursts open in a ripple, heads in every doorway (BANG!); the left wing.
+- L13 (cut): the crowd pours out of the ground-floor doors and down the stairs; his CU, shock + sweat.
+- L14-L15 (crossfade): he sprints at the lens through the gate (the board in frame ~0.5 s), then right along the street
+  with the whole society behind him, dust (the biggest motion in the last 3 s); loops into the rule.
+
+## Emotion FX (>= 4)
+stars, sparkle, light bulb, anger mark, steam, sweat, shock lines; bursts and word bursts (THOK!, PEEP!, POM POM!, SLAP!, BANG!).
+
+## In-world text gags (>= 2; 4 sign setups)
+NOTICE: NO LENDING – SECRETARY (on five doors), NO CREDIT TODAY / CREDIT TOMORROW (kirana), LIFT OUT OF ORDER (the stair
+the scooters climb), the GOLMAAL DHAM SOCIETY board over the gate (L14 only). Set dressing: KIRANA STORE, SECRETARY, SUGAR on the sack.
+
+## Sound
+`shorts/borrow/audio/make_audio.py` (cuts from `node shorts/borrow/audio/cuts.mjs`) -> mix.wav (54.767 s, -14.0 LUFS,
+-1.18 dBTP), stems, cues.md. Score at 112 bpm: a bouncy D-major colony tune for the scheme, a creeping B-minor theme
+whenever the secretary steps in, a chase over the last lines whose pickup lands on the frame-0 hit. SFX on every gag; no
+synthesized laughing.
+
+## QA (RETENTION.md §8) for draft 1
+- [ ] pace_check: 54.4 s, 3.40 w/s, 0 gaps > 0.4 s: length over the 52 s gate (owner's rule: no speed change by us).
+- [x] Frame 1: his face + the cup going out, already moving; the sack lands by 2.6 s; line 1 is the rule; the secretary
+      by 6.4 s; nothing off-putting; the chase loops into the rule.
+- [x] KC once, 29.8-31.0 s, 1.13 s.
+- [x] One hero + one doubter (the shopkeeper has one line); four quoted lines; ends on the payoff (the chase).
+- [x] Hard cuts 8 (<= 1 per 3 s); framing_check 0 FAIL, 12 WARN (push-ins and wide crowd frames).
+- [x] Sight-line check (`video/scripts/sightline_check.ts`, no rendering): no camera inside a block or under the floor; the
+      only hits are the gallery railing in front of the chair tower, the counter top in front of the shopkeeper's waist
+      and a street lamp for one frame.
+- [ ] motion_check.py on the owner's draft render (near-static <= 25 %, median change >= 14, no frozen run).
+- [x] >= 4 FX, >= 2 text gags, 6 places; captions generated (40 -> forty, 12 -> twelve; accent: multiplied, a thousand, slap); -14 LUFS.
+- [x] §4d: walks and runs on gait() (planted feet); the sit/fall changes go through the rig's fall drawing; lip-sync on
+      every quoted line; neutral default face; a gesture on every quoted line; layered idle, no card sway.
+- [x] Safety (§7) ticked above.
