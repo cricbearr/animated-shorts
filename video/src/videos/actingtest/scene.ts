@@ -1,40 +1,44 @@
-// Acting test for the shared character rig (src/shared/actor): a flat 2D clip, no three.js, so it renders in seconds.
-// It shows every rule of RETENTION.md 4d once: a distance-locked walk that settles into a stand, layered idle, a spoken
-// line with lip-sync and a pointing gesture, a seated -> standing in-between, a reply with two gestures while the
-// listener reacts, and a run. The two characters are placeholders, not the Golmaal Dham cast.
-// drawActingTest() is a pure function of the frame, so scripts/actor_sheet.ts can draw the same frames.
-import { Pen, bodyFront, bodySide, Outfit, Expr, FrontOpts, UNITS_PER_M } from "../../shared/actor/toon";
+// Acting test for the shared character rig (src/shared/actor) with the Golmaal Dham cast (src/shared/society/cast.ts):
+// a flat 2D clip, no three.js, so it renders in seconds. It shows every rule of RETENTION.md 4d once, played by the
+// real cast: the schemer's distance-locked walk that settles into a stand, layered idle on all three, the secretary's
+// seated -> standing in-between, his quoted line with lip-sync and a finger wag, the schemer's reply with open palms
+// while the secretary reacts, the shopkeeper's one line with a facepalm, and the schemer's run.
+// drawActingTest() is a pure function of the frame, so a sheet script can draw the same frames.
+import { Pen, bodyFront, bodySide, Expr, UNITS_PER_M } from "../../shared/actor/toon";
 import { Word, V3, talkShape, gestureK, gait, moveAt, idle, riseK, changeBlink } from "../../shared/actor/acting";
+import { SCHEMER, SECRETARY, SHOPKEEPER } from "../../shared/society/cast";
 
-export const ACTINGTEST_FRAMES = 300;
+export const ACTINGTEST_FRAMES = 310;
 const FPS = 30;
-export const TEST_A: Outfit = { jacket: "#e0803a", pants: "#3b4a6b", boots: "#3a2a22", hat: "hair", hair: "#2a1d18", skin: "#e9b98a" };
-export const TEST_B: Outfit = { jacket: "#4f7f5a", pants: "#4a4038", boots: "#2b2320", hat: "hair", hair: "#3a3a3a", skin: "#d9a273", moustache: "#2a201a", build: "stout" };
 
-const K = 0.95, PPM = UNITS_PER_M * K; // design units -> px, px per metre
+const K = 0.9, PPM = UNITS_PER_M * K; // design units -> px, px per metre
 const GROUND = 1400;
-// A walks in (f 0-70), talks (84-148), listens, then runs off past B (242-288). B sits, stands up (150-162), replies (168-235).
-const A_STOP: V3 = [0.8, 0, 0], B_AT: V3 = [1.98, 0, 0];
-const walkIn = moveAt([-0.75, 0, 0], A_STOP, 0, 70, 0.28), runOff = moveAt(A_STOP, [3.5, 0, 0], 242, 288, 0.2);
-const LINE_A: Word[] = [
-  { w: "Arre", s: 2.8, e: 3.05 }, { w: "o", s: 3.05, e: 3.18 }, { w: "jhoothe!", s: 3.18, e: 3.7 },
-  { w: "Yeh", s: 3.85, e: 4.02 }, { w: "kiski", s: 4.02, e: 4.36 }, { w: "chai", s: 4.36, e: 4.68 }, { w: "hai?", s: 4.68, e: 4.95 },
+// schemer walks in (f 0-60), listens, replies (148-196), runs off to the left (250-296)
+// secretary sits on the bench, stands up (66-78), bans lending (84-140), reacts, then points after the runner
+// shopkeeper stands on the right, his one line (200-242)
+const SCH_STOP: V3 = [0.56, 0, 0], SEC_AT = 1.31, SHOP_AT = 2.05;
+const walkIn = moveAt([-0.7, 0, 0], SCH_STOP, 0, 60, 0.28), runOff = moveAt(SCH_STOP, [-1.5, 0, 0], 250, 296, 0.2);
+const LINE_SEC: Word[] = [
+  { w: "Lending", s: 3.0, e: 3.28 }, { w: "band!", s: 3.28, e: 3.66 }, { w: "Bilkul", s: 3.84, e: 4.2 }, { w: "band!", s: 4.2, e: 4.56 },
 ];
-const LINE_B: Word[] = [
-  { w: "Meri", s: 5.6, e: 5.9 }, { w: "nahin", s: 5.9, e: 6.22 }, { w: "hai!", s: 6.22, e: 6.5 },
-  { w: "I", s: 6.75, e: 6.85 }, { w: "was", s: 6.85, e: 7.02 }, { w: "only", s: 7.02, e: 7.3 }, { w: "holding", s: 7.3, e: 7.65 }, { w: "it.", s: 7.65, e: 7.85 },
+const LINE_SCH: Word[] = [
+  { w: "Le", s: 5.1, e: 5.26 }, { w: "lo,", s: 5.26, e: 5.5 }, { w: "sab", s: 5.58, e: 5.82 }, { w: "le", s: 5.84, e: 6.04 }, { w: "lo!", s: 6.04, e: 6.38 },
+];
+const LINE_SHOP: Word[] = [
+  { w: "Mera", s: 6.9, e: 7.22 }, { w: "galla", s: 7.25, e: 7.56 }, { w: "khaali!", s: 7.58, e: 7.95 },
 ];
 const LABELS: [number, string][] = [
-  [0, "1  WALK: steps locked to the distance, settles into a stand"], [72, "2  IDLE: breathing, weight shift, blinks (not in sync)"],
-  [84, "3  SPEAKING: lip movement + pointing gesture"], [150, "4  SEATED -> STANDING: in-between poses"],
-  [168, "5  REPLY: finger wag, hand on chest; the listener reacts"], [242, "6  RUN: lean, pumping arms, both feet off the ground"],
+  [0, "1  WALK: steps locked to the distance (schemer)"], [60, "2  IDLE: breathing, weight shift, blinks (all three)"],
+  [66, "3  SEATED -> STANDING: in-between poses (secretary)"], [84, "4  SPEAKING: lip-sync + finger wag (secretary)"],
+  [146, "5  REPLY: open palms; the secretary reacts (schemer)"], [200, "6  ONE LINE: facepalm (shopkeeper)"],
+  [248, "7  RUN: lean, pumping arms, both feet off the ground"],
 ];
 
 type G2 = CanvasRenderingContext2D;
 const place = (g: G2, xm: number, mirror: boolean, draw: (p: Pen) => void) => {
   const x = xm * PPM;
   g.save();
-  g.fillStyle = "rgba(60,40,50,0.18)"; g.beginPath(); g.ellipse(x, GROUND + 5, 170 * K, 27 * K, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = "rgba(60,40,50,0.18)"; g.beginPath(); g.ellipse(x, GROUND + 5, 150 * K, 24 * K, 0, 0, Math.PI * 2); g.fill();
   if (mirror) { g.translate(x + 300 * K, GROUND - 975 * K); g.scale(-K, K); } else { g.translate(x - 300 * K, GROUND - 975 * K); g.scale(K, K); }
   draw(new Pen(g));
   g.restore();
@@ -48,43 +52,53 @@ export const drawActingTest = (g: G2, f: number, W: number, H: number) => {
   g.fillStyle = "#c9a27a"; g.fillRect(0, GROUND, W, H - GROUND);
   g.fillStyle = "#b58c64"; for (let i = 0; i < 9; i++) g.fillRect(i * 140 - 20, GROUND + 40 + (i % 3) * 190, 90, 8); // floor marks: watch the feet against them
   g.fillStyle = "#241726"; g.fillRect(0, GROUND - 3, W, 6);
-  // bench behind B
-  const bx = B_AT[0] * PPM, sh = 160 * K, seatY = GROUND - sh;
-  g.fillStyle = "#7a5838"; g.strokeStyle = "#241726"; g.lineWidth = 7;
-  for (const dx of [-190 * K, 170 * K]) { g.fillRect(bx + dx, seatY, 22 * K, sh); g.strokeRect(bx + dx, seatY, 22 * K, sh); }
-  g.fillRect(bx - 235 * K, seatY - 16 * K, 470 * K, 38 * K); g.strokeRect(bx - 235 * K, seatY - 16 * K, 470 * K, 38 * K);
+  // bench behind the secretary
+  const bx = SEC_AT * PPM, sh = 160 * K, seatY = GROUND - sh;
+  g.fillStyle = "#7a5838"; g.strokeStyle = "#241726"; g.lineWidth = 6;
+  for (const dx of [-150 * K, 128 * K]) { g.fillRect(bx + dx, seatY, 22 * K, sh); g.strokeRect(bx + dx, seatY, 22 * K, sh); }
+  g.fillRect(bx - 185 * K, seatY - 16 * K, 370 * K, 38 * K); g.strokeRect(bx - 185 * K, seatY - 16 * K, 370 * K, 38 * K);
 
-  // ---------------- B: seated, stands up, replies ----------------
-  const ib = idle(t, 5), talkB = talkShape(LINE_B, t);
-  const exprB: Expr = f < 96 ? "neutral" : f < 150 ? "shock" : f < 240 ? "stern" : f < 262 ? "shock" : "pained";
-  const wag = gestureK(f, 164, 196), chest = gestureK(f, 206, 236), palmF = gestureK(f, 258, 296);
-  const fb: FrontOpts = {
-    mode: "rise", pose: riseK(f, 150, 12), seed: 5, expr: exprB, talk: talkB, look: f > 250 ? 0.9 : -0.8,
-    breath: ib.breath, tilt: ib.tilt, headTilt: ib.headTilt + (f >= 96 && f < 150 ? -4 : 0), blink: Math.max(ib.blink, changeBlink(f, [96, 150, 240, 262])),
-    gesture: wag ? { name: "wag", k: wag, t, side: -1 } : chest ? { name: "chest", k: chest } : palmF ? { name: "facepalm", k: palmF } : undefined,
-  };
-  place(g, B_AT[0], false, (p) => bodyFront(p, TEST_B, fb));
+  // ---------------- shopkeeper: stands on the right, one line ----------------
+  const ik = idle(t, SHOPKEEPER.seed), talkK = talkShape(LINE_SHOP, t);
+  const exprK: Expr = f < 150 ? "neutral" : f < 202 ? "nervous" : f < 246 ? "pained" : "neutral";
+  const palm = gestureK(f, 206, 238);
+  place(g, SHOP_AT, false, (p) => bodyFront(p, SHOPKEEPER.outfit, {
+    mode: "stand", seed: SHOPKEEPER.seed, facing: -1, expr: exprK, talk: talkK, look: -0.8,
+    breath: ik.breath, tilt: ik.tilt, headTilt: ik.headTilt, blink: Math.max(ik.blink, changeBlink(f, [150, 202, 246])),
+    gesture: palm ? { name: "facepalm", k: palm } : undefined,
+  }));
 
-  // ---------------- A: walks in, talks, listens, runs off ----------------
-  const ia = idle(t, 3), talkA = talkShape(LINE_A, t);
-  if (f < 72) {
-    const gt = gait(walkIn, f, 0, 70, { stride: 0.75 });
-    place(g, walkIn(f)[0], gt.dir[0] < 0, (p) => bodySide(p, TEST_A, { mode: gt.mode, feet: gt.feet, stride: 0.75, seed: 3, expr: "neutral", blink: ia.blink }));
-  } else if (f < 242) {
-    const exprA: Expr = f < 84 ? "neutral" : f < 150 ? "stern" : f < 200 ? "neutral" : "nervous";
-    const point = gestureK(f, 89, 146), shrug = gestureK(f, 212, 238);
-    place(g, A_STOP[0], false, (p) => bodyFront(p, TEST_A, {
-      mode: "stand", seed: 3, expr: exprA, talk: talkA, look: 0.8, breath: ia.breath, tilt: ia.tilt + (f >= 200 ? -3 : 0), headTilt: ia.headTilt,
-      blink: Math.max(ia.blink, changeBlink(f, [84, 150, 200])),
-      gesture: point ? { name: "point", k: point } : shrug ? { name: "shrug", k: shrug } : undefined,
+  // ---------------- secretary: seated, stands up, bans lending, reacts ----------------
+  const is = idle(t, SECRETARY.seed), talkS = talkShape(LINE_SEC, t);
+  const exprS: Expr = f < 62 ? "neutral" : f < 158 ? "stern" : f < 204 ? "shock" : f < 248 ? "nervous" : "stern";
+  const wag = gestureK(f, 92, 136), chest = gestureK(f, 160, 194), point = gestureK(f, 254, 304); // one-handed (in the shots his right hand holds the rule book; rise mode has no prop, so it is left out here)
+  place(g, SEC_AT, false, (p) => bodyFront(p, SECRETARY.outfit, {
+    mode: "rise", pose: riseK(f, 66, 12), seed: SECRETARY.seed, facing: f >= 204 && f < 248 ? 1 : -1, expr: exprS, talk: talkS,
+    look: f >= 204 && f < 248 ? 0.9 : -0.8,
+    breath: is.breath, tilt: is.tilt, headTilt: is.headTilt + (f >= 158 && f < 204 ? -4 : 0), blink: Math.max(is.blink, changeBlink(f, [62, 158, 204, 248])),
+    gesture: wag ? { name: "wag", k: wag, t, side: -1 } : chest ? { name: "chest", k: chest, side: -1 } : point ? { name: "point", k: point, side: -1 } : undefined,
+  }));
+
+  // ---------------- schemer: walks in, listens, replies, runs off ----------------
+  const ia = idle(t, SCHEMER.seed), talkA = talkShape(LINE_SCH, t);
+  if (f < 62) {
+    const gt = gait(walkIn, f, 0, 60, { stride: 0.8 });
+    place(g, walkIn(f)[0], gt.dir[0] < 0, (p) => bodySide(p, SCHEMER.outfit, { mode: gt.mode, feet: gt.feet, stride: 0.8, seed: SCHEMER.seed, expr: "neutral", blink: ia.blink }));
+  } else if (f < 250) {
+    const exprA: Expr = f < 96 ? "neutral" : f < 146 ? "smile" : f < 198 ? "smile" : "grin";
+    const offer = gestureK(f, 150, 194);
+    place(g, SCH_STOP[0], false, (p) => bodyFront(p, SCHEMER.outfit, {
+      mode: "stand", seed: SCHEMER.seed, facing: 1, expr: exprA, talk: talkA, look: f >= 200 && f < 246 ? 1 : 0.8,
+      breath: ia.breath, tilt: ia.tilt, headTilt: ia.headTilt, blink: Math.max(ia.blink, changeBlink(f, [96, 198])),
+      gesture: offer ? { name: "shrug", k: offer } : undefined,
     }));
   } else {
-    const gt = gait(runOff, f, 242, 288, { run: true, stride: 0.8 });
-    place(g, runOff(f)[0], gt.dir[0] < 0, (p) => bodySide(p, TEST_A, { mode: gt.mode, feet: gt.feet, stride: 0.8, seed: 3, expr: "nervous" }));
+    const gt = gait(runOff, f, 250, 296, { run: true, stride: 0.85 });
+    place(g, runOff(f)[0], gt.dir[0] < 0, (p) => bodySide(p, SCHEMER.outfit, { mode: gt.mode, feet: gt.feet, stride: 0.85, seed: SCHEMER.seed, expr: "grin" }));
   }
 
   // ---------------- the spoken word (so the lip movement can be judged without sound) + the section label ----------------
-  const word = [...LINE_A, ...LINE_B].find((w) => t >= w.s && t < w.e);
+  const word = [...LINE_SEC, ...LINE_SCH, ...LINE_SHOP].find((w) => t >= w.s && t < w.e);
   if (word) {
     g.font = "900 92px sans-serif"; g.textAlign = "center"; g.lineJoin = "round";
     g.lineWidth = 16; g.strokeStyle = "#000"; g.strokeText(word.w, W / 2, 1690);
@@ -92,6 +106,7 @@ export const drawActingTest = (g: G2, f: number, W: number, H: number) => {
   }
   const label = [...LABELS].reverse().find(([f0]) => f >= f0);
   g.textAlign = "left"; g.font = "700 34px sans-serif"; g.fillStyle = "#241726";
-  g.fillText("ACTING TEST (placeholder characters)", 40, 90);
-  if (label) { g.font = "500 32px sans-serif"; g.fillText(label[1], 40, 140); }
+  g.fillText("ACTING TEST: Golmaal Dham cast", 40, 90);
+  g.font = "500 28px sans-serif"; g.fillText("schemer  /  secretary  /  shopkeeper", 40, 132);
+  if (label) { g.font = "500 30px sans-serif"; g.fillText(label[1], 40, 180); }
 };
