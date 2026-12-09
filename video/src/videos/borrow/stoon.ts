@@ -81,16 +81,19 @@ export const rupee = (p: Pen, spin = 0) => {
   p.ell(150, 150, 96 * k, 96, "#d8dce2", 5);
   if (k > 0.6) txt(p, "1", 150, 158, 130, "#5a5f68", { maxW: 170 * k });
 };
-/** the shop's cash box (galla): a battered steel box, open; empty = 1 shows the bare bottom, 400 x 300 */
+/** the shop's cash box (galla): a small red tin box with a yellow rim and a hasp, lid flipped open toward the back so
+ *  the inside shows (coins, or the bare bottom when empty = 1), seen from the front and a little above; 400 x 300 */
 export const cashBox = (p: Pen, open = 1, empty = 0) => {
   p.ol = 10;
-  const lid = rad(-110 * open);
-  const hx = 60, hy = 120, L = 280;
-  p.poly([[hx, hy], [hx + L * Math.cos(lid), hy + L * Math.sin(lid)], [hx + L * Math.cos(lid) + 40 * Math.sin(-lid), hy + L * Math.sin(lid) - 40 * Math.cos(-lid)], [hx + 40 * Math.sin(-lid), hy - 40 * Math.cos(-lid)]], "#8a8f96", 9);
-  p.poly([[40, 120], [360, 120], [350, 280], [50, 280]], "#a8adb4", 10);
-  p.poly([[62, 132], [338, 132], [330, 170], [70, 170]], empty > 0.5 ? "#4a4f56" : "#6a5a3a", 6);
-  if (empty < 0.5) for (let i = 0; i < 9; i++) p.ell(90 + i * 28, 150, 16, 8, "#c9ced6", 3);
-  p.ell(200, 220, 26, 18, "#5a5f68", 5);
+  const lidH = 70 * open;
+  p.poly([[90, 110], [310, 110], [330, 110 - lidH], [70, 110 - lidH]], "#a8232c", 9);           // the open lid behind
+  p.poly([[96, 108], [304, 108], [318, 116 - lidH * 0.85], [82, 116 - lidH * 0.85]], "#7a1a22", 0);
+  p.poly([[70, 110], [330, 110], [345, 150], [55, 150]], empty > 0.5 ? "#3a2a2a" : "#5a4630", 9); // the inside (top face)
+  if (empty < 0.5) for (let i = 0; i < 14; i++) p.ell(95 + (i % 7) * 34, 124 + Math.floor(i / 7) * 14, 15, 7, i % 3 ? "#d8dce2" : "#e8c45a", 3);
+  p.poly([[55, 150], [345, 150], [335, 275], [65, 275]], "#d23a3a", 10);                         // the front
+  p.band([[58, 160], [342, 160]], "#f2c84a", 10, 3);                                             // the rim
+  p.poly([[180, 165], [220, 165], [220, 215], [180, 215]], "#f2c84a", 6);                         // the hasp
+  p.ell(200, 228, 16, 16, "#c9ced6", 5);                                                         // a little padlock ring
 };
 /** a red plastic chair (the kind every colony has), 3/4 view, 300 x 400; v tints it */
 export const plasticChair = (p: Pen, v = 0) => {

@@ -325,7 +325,7 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
       stand(out, cam, LALA, K, { expr: kExpr, facing: toH, look: 0.8 * toH, talk: line === 3 ? talkOf(S.MERA) : null, gesture: kGest, tilt: line === 3 && f < F.galla ? 2.5 * Math.sin(t * 38) : 0 }, { noShadow: true });
       const khc = hcOf(K, S.HY_LEAN);
       // the cash box on the counter (L3), clutched at his chest (L4)
-      if (line === 3) near(out, cam, [K[0], 0.98 + 0.012 * Math.sin(t * 40), K[2]], 0.02, 0, "cashboxHeld", 400, 300, 0.4, 0.3, (p) => cashBox(p, 1, 1));
+      if (line === 3) near(out, cam, [K[0], 0.98 + 0.012 * Math.sin(t * 40), K[2]], 0.02, 0, "cashboxHeld2", 400, 300, 0.34, 0.26, (p) => cashBox(p, 1, 1));
       else card(out, `cashbox${f >= S.SPIT + 10 ? 1 : 0}`, 400, 300, [L.SHOP.counterX - 0.35, 0.99, K[2] - 0.35], 0.42, 0.32, (p) => cashBox(p, 1, f >= S.SPIT + 10 ? 1 : 0));
       if (line === 2 && f >= S.FLICK && f < S.COIN_LAND + 30) {
         const u = clamp01((f - S.FLICK) / (S.COIN_LAND - S.FLICK)), a: V3 = [H[0] - 0.3, 1.35, H[2]], b: V3 = [L.SHOP.counterX - 0.35, 1.0, K[2] - 0.35];

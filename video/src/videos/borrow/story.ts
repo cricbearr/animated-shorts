@@ -35,7 +35,7 @@ export const CHAIR_HERO: V3 = [-5.2, 0, -6.55], CHAIR_AUNTY: V3 = [-5.2, 0, -8.5
 export const NAIL_DOORS = [-8.4, -5.2, -1.8, 1.8, 8.4];                 // L6: ground-floor back doors that get a notice
 export const SEC_NAIL: V3 = [-1.15, 0, -8.35];               // beside the door, so the notice shows                             // hammering the notice onto the door at x -1.8
 export const SEC_SHOUT: V3 = [-0.4, 0, -5.4];
-export const STAIR_HERO: V3 = [5.0, 0, 4.6], STAIR_TAKER: V3 = [3.9, 0, 4.9];   // L8: hands his scooter over near the stair foot
+export const STAIR_HERO: V3 = [4.6, 0, 5.2], STAIR_TAKER: V3 = [5.5, 0, 3.6];   // L8: hands his scooter over near the stair foot (side by side for the lens)
 export const KID: V3 = [3.2, 0, -5.2], BALLOON_HERO: V3 = [4.3, 0, -4.6]; // L9: one balloon for the kid
 export const DUEL_HERO: V3 = [-0.34, 0, 0.6], DUEL_SEC: V3 = [0.34, 0, 0.6]; // L10-L11: nose to nose, mid-courtyard
 export const GATE_OUT: V3 = [0, 0, L.YARD.z1 + 6.5];
@@ -177,7 +177,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.lo2 - 2, dur: 16, box: bx([HERO_GAL[0], G1 + 0.6, HERO_GAL[2] + 0.4], 3.2, 3.0, 2.0), az: -24, lens: LENS.wide, fill: 0.7, rise: -1.6, lift: 0.06, rate: 0.004, blur: 3, note: "neighbours peek over the railings" },
     // L8 his rusty scooter to a neighbour at the stair foot; twelve scooters come honking up the stairs (KC pillion)
     { f: cut(7), box: bx(pair(STAIR_HERO, STAIR_TAKER), 2.2, 1.9, 1.0), az: -58, lens: LENS.normal, rise: -0.3, lift: 0.06, rate: 0.005, orbit: -6, blur: 6, note: "he wheels his rusty scooter over" },
-    { f: SCOOT0 - 8, dur: 20, box: bx([(L.STAIR.x0 + L.STAIR.x1) / 2, L.FL * 0.55, (L.STAIR.z0 + L.STAIR.z1) / 2], 1.6, 4.4, 6.2), az: -84, lens: LENS.wide, fill: 0.72, fillH: 0.72, rise: -1.2, lift: 0.04, rate: 0.003, orbit: -6, blur: 2, note: "twelve scooters honk up the stairs" },
+    { f: SCOOT0 - 8, dur: 20, box: bx([(L.STAIR.x0 + L.STAIR.x1) / 2, L.FL * 0.55, (L.STAIR.z0 + L.STAIR.z1) / 2], 1.6, 4.4, 6.2), az: -84, lens: LENS.wide, fill: 0.72, fillH: 0.72, rise: -0.35, lift: 0.04, rate: 0.003, orbit: -6, blur: 2, note: "twelve scooters honk up the stairs" },
     { f: KC0 - 4, dur: 14, box: bx([(L.STAIR.x0 + L.STAIR.x1) / 2, L.stairY(4.6) + 1.0, 4.6], 1.4, 1.6, 1.4), az: -78, lens: LENS.normal, rise: -0.1, rate: 0.004, blur: 6, note: "scooters on the stairs (KC rides pillion)" },
     { f: F.stairs - 4, dur: 14, box: bx([(L.STAIR.x0 + L.STAIR.x1) / 2 - 0.3, L.FL + 0.8, L.STAIR.z1 + 0.4], 2.2, 1.9, 1.4), az: -60, lens: LENS.normal, rise: -0.3, rate: 0.004, p0: F.stairs + 4, punch: 0.008, blur: 6, note: "scooters spill onto the gallery" },
   ],
@@ -201,7 +201,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: cut(11), box: bx([0, 3.7, L.YARD.z0 + 0.6], 7.4, 7.6, 1.0), az: 2, lens: LENS.wide, fill: 0.74, fillH: 0.74, rise: -2.9, lift: 0.02, rate: 0.003, blur: 0, note: "wide from the courtyard: every door bursts open, the pair in front" },
     { f: F.once - 16, dur: 22, box: bx([-9.6, 3.6, -1.5], 1.2, 7.0, 8.0), az: 90, lens: LENS.wide, fill: 0.74, rise: -2.6, lift: 0.0, rate: 0.003, blur: 0, note: "the left wing: heads in every doorway, the secretary grinning" },
     // L13 two hundred neighbours come running; he goes white
-    { f: cut(12), box: bx([0, 1.1, 0.0], 5.2, 2.2, 5.0), az: 35, lens: LENS.wide, fill: 0.8, rise: 2.4, lift: 0.05, rate: 0.004, blur: 0, note: "the crowd pours out of every door, down the stairs" },
+    { f: cut(12), box: bx([0, 1.1, -0.4], 4.4, 2.2, 4.4), az: -30, lens: LENS.wide, fill: 0.8, rise: 2.4, lift: 0.05, rate: 0.004, blur: 0, note: "the crowd pours out of every door, down the stairs" },
     { f: F.running - 4, dur: 14, box: headB(DUEL_HERO), az: 8, lens: LENS.portrait, rate: 0.0015, p0: F.return, punch: 0.008, blur: 12, note: "schemer CU: shock, sweat" },
   ],
   6: [
@@ -209,8 +209,8 @@ export const SETUPS: Record<number, Setup[]> = {
     // ahead of him (board in frame <= 1 s), then rides along the chase in the street; the biggest motion is the last 3 s
     { f: A(6), box: (f) => body(runAt(f), 1.2, 2.3), az: 0, lens: LENS.normal, rise: -0.5, lift: 0.06, rate: 0.0, blur: 4, note: "he sprints at the camera, the society behind him" },
     { f: F.gate - 8, dur: 12, box: bx([0, 2.6, L.YARD.z1 + 0.1], 6.2, 5.0, 1.0), az: 0, lens: LENS.wide, fill: 0.72, fillH: 0.72, rise: -1.2, lift: 0.0, rate: 0.003, blur: 0, note: "out under the gate board" },
-    { f: F.gate + 16, dur: 16, box: (f) => bx([runAt(f)[0] - 1.2, 1.2, runAt(f)[2]], 3.6, 2.3, 2.0), az: 112, lens: LENS.wide, fill: 0.8, rise: -0.45, lift: 0.08, rate: 0.0, blur: 0, note: "the chase coming at the lens along the street" },
-    { f: F.all15 - 18, dur: 20, box: (f) => bx([runAt(f)[0] - 2.0, 1.25, runAt(f)[2] + 0.2], 4.6, 2.5, 2.4), az: 118, lens: LENS.wide, fill: 0.84, rise: -0.35, lift: 0.06, rate: 0.0, blur: 0, note: "the whole society chasing him, dust" },
+    { f: F.gate + 16, dur: 16, box: (f) => bx([runAt(f)[0] - 1.2, 1.2, runAt(f)[2]], 3.0, 2.3, 2.0), az: 100, lens: LENS.wide, fill: 0.8, rise: -0.55, lift: 0.08, rate: 0.0, blur: 0, note: "the chase coming at the lens along the street" },
+    { f: F.all15 - 18, dur: 20, box: (f) => bx([runAt(f)[0] - 2.0, 1.25, runAt(f)[2] + 0.2], 3.6, 2.4, 2.4), az: 100, lens: LENS.wide, fill: 0.84, rise: -0.55, lift: 0.06, rate: 0.0, blur: 0, note: "the whole society chasing him, dust" },
   ],
   7: [
     { f: TOTAL + 50, box: bx([HERO_GAL[0] + 0.4, G1 + 1.0, HERO_GAL[2]], 1.8, 1.7, 0.6), az: 22, lens: LENS.normal, rise: 0.1, lift: 0.08, rate: 0, blur: 9, note: "cover: the sack slams into the schemer" },

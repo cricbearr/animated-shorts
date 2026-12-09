@@ -163,3 +163,12 @@ Draft 1 motion_check: near-static 12 %, median change 17, 16 cuts (PASS); one fr
   coming at a low lens along the street, 36 runners, the lime lawn replaced with paving.
 - **Gate board on screen:** 0.93 s (was ~4 s). Checks: tsc clean, framing_check 0 FAIL / 12 WARN, sight-line check (now
   also near-lens geometry and the board time): the only hit left is the kirana counter in front of the shopkeeper shots.
+
+## Draft 3 (owner check of draft 2, 2026-12-09)
+Draft 2 motion_check: near-static 15 %, median change 15, 15 cuts, no frozen run: PASS.
+- The scooter handover: the uncle stands beside him (not in front); the stairs shot's lens raised (no bright empty floor).
+- The crowd shot from the front-left corner (the tea stall awning was a blob at the lens; the gate pillar was in the way).
+- The ending: a lower, closer lens straight down the street ahead of the runners (no white pavement in the lower half,
+  the board out of frame).
+- The cash box redrawn as a red tin galla with a yellow rim and a hasp (the grey box read as a laptop).
+- Checks: framing_check 0 FAIL / 12 WARN; sight-line check: only the kirana counter in front of the shopkeeper; gate board 0.97 s.
