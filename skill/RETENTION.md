@@ -296,6 +296,27 @@ lines were "spoken" through a frozen grin.
   beat later, a weight shift, a small hand fidget. Two characters in a shot never share a frequency or phase.
 - **Soft things stay soft:** cloth and props bend with the body (`video/src/shared/cloth.ts`), never flat "cardboard".
 
+**How: the shared character rig (`video/src/shared/actor/`, built 2026-12-09).** New shorts import their cast drawing
+from here; they do not copy `toon.ts` from an older short.
+- `toon.ts` draws the characters (`bodyFront`, `bodySide`). New options: `talk` (mouth shape, the expression keeps its
+  eyes and brows), `gesture` (front: point, palm, up, wag, hips, facepalm, cross, count, chest, shrug, wave; side: point,
+  palm, up, wag; blended by `k`), `mode: "rise"` with `pose` 0–1 (seated → standing, feet stay on the floor; run it
+  backwards to sit down), `mode: "run"`, `feet` (planted footsteps), `breath`.
+- `acting.ts` does the timing, as pure functions of the frame:
+  - `gait(posAt, f, f0, f1)`: footsteps planted on fixed spots along the path, so a foot on the ground never slides,
+    whatever the speed curve; the move starts and ends with the feet together; walk or run is chosen by peak speed.
+    Side view: `bodySide(p, o, { mode: g.mode, feet: g.feet })`. Toward or away from the camera:
+    `bodyFront(p, o, { mode: "march", phase: g.phase, amp: g.amp })`. Use the same `posAt` to place the card.
+  - `talkShape(words, t)`: lip-sync for one quoted line from its words.json entries (Roman-script Hindi works).
+  - `gestureK(f, f0, f1)`: anticipation, overshoot, settle, hold, ease out. Start it 6 frames before the stressed word.
+  - `idle(t, seed)`: breathing, weight shift, lagging head and blinks, different for every seed.
+  - `riseK(f, f0)`, `changeBlink(f, [frames])`: pose in-between progress; a blink across each expression change.
+- **Check before any shot work:** `ActingTest` (`video/src/videos/actingtest/`, a flat 2D clip that renders in seconds)
+  shows every rule once, and `video/scripts/actor_sheet.ts` draws a pose sheet. After changing the rig or designing a
+  new cast member, the owner renders `ActingTest` and approves it.
+- **Limits:** front and side views only (a turn is a flip, so hide it in a cut or a fast move); lying → sitting is
+  still a card roll in the cast code; a dress has no rise pose yet.
+
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a black outline, centred at 64 % of the height, hard swaps on each word (`video/src/shared/Captions.tsx`).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.

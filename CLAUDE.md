@@ -26,6 +26,8 @@ Hinglish as a test (English narration, Hindi only in the characters' quoted taun
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default
 face with real expressions, hand gestures on every quoted line, layered idle instead of the toy-like sway.
+The rig that does this is `video/src/shared/actor/` (`toon.ts` drawing, `acting.ts` timing): every new short imports its
+cast from there. `ActingTest` is its test clip; the owner renders it after any rig or cast change.
 
 ## The owner's ground rules
 - Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Alex** ("Alex - Upbeat, Energetic and Clear",
@@ -100,10 +102,14 @@ video/                 Remotion project (three.js)
   src/shared/          Captions.tsx (burned-in word captions, Montserrat from public/fonts/, OFL),
                        framing.ts (LENS presets, fitShot, judge: vertical-frame framing math),
                        mascot.ts (KC mascot: drawMascot poses/expressions, palette)
+                       actor/ (shared character rig, RETENTION.md 4d: toon.ts = drawing with talk mouths, gestures,
+                       sit-to-stand, run; acting.ts = planted footsteps, lip-sync, gesture easing, idle)
+  src/videos/actingtest/  flat 2D test clip of the rig (composition `ActingTest`, placeholder characters)
   scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py,
                        pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts),
                        framing_check.mjs (subject-inside-frame gate, no rendering), mascot_sheet.ts (KC concept sheet),
-                       motion_check.py (draft mp4: near-static share, hard cuts, frozen runs)
+                       motion_check.py (draft mp4: near-static share, hard cuts, frozen runs),
+                       actor_sheet.ts (pose sheet of the shared rig, a design sheet like mascot_sheet.ts)
 audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py (-14 LUFS)
 tts/                   elevenlabs.py, words.mjs (word timings), tighten_gaps.py (cut pauses), transcribe.mjs, sarvam.py (retired)
 shorts/<name>/         per-short SCRIPT.md, voice/, audio/
