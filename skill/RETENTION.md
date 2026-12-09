@@ -314,6 +314,8 @@ from here; they do not copy `toon.ts` from an older short.
 - **Check before any shot work:** `ActingTest` (`video/src/videos/actingtest/`, a flat 2D clip that renders in seconds)
   shows every rule once, and `video/scripts/actor_sheet.ts` draws a pose sheet. After changing the rig or designing a
   new cast member, the owner renders `ActingTest` and approves it.
+  **Approved by the owner on 2026-12-09** (first render, placeholder characters): the rig is the standard from the
+  next short on.
 - **Limits:** front and side views only (a turn is a flip, so hide it in a cut or a fast move); lying → sitting is
   still a card roll in the cast code; a dress has no rise pose yet.
 
