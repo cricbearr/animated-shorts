@@ -4,8 +4,8 @@
 # birds, distant traffic and horns, neighbours' chatter, a pressure-cooker whistle; the cup sliding out, the door burst,
 # the sack thump and sugar hiss, the bulb ding, the coin flick and the coin rain, chairs clacking up the stack, the
 # hammer THOK and the notices, scooter engines and horns up the stairs, the balloon cloud, the tank's creak and the water
-# spill, the purple steam, the slap, every door banging open, the crowd and two hundred pairs of running feet).
-# No synthesized laughing (owner's note on the socks short).
+# spill, the purple steam, the slap, every door banging open, and two hundred pairs of running feet (no crowd voices)).
+# No synthesized laughing (owner's note on the socks short) and no crowd voices at the end (owner's note on draft 1).
 # All times come from audio/beats.json (../beats.py) and audio/cuts.json (camera cuts, `node cuts.mjs`).
 # LOOP: the video ends right after "rule."; the last bar is a pickup that lands on the downbeat hit at frame 0, and the
 # courtyard bed at the end uses the same seeds as at the start.
@@ -130,8 +130,8 @@ Dd = lambda a, b: fr(b - a) + 0.5
 bed(courtyard(Dd(0, SHOT[2]), 61), 0, SHOT[2], -22, 0.0, 0.05, "courtyard: birds, far traffic, neighbours chatting")
 bed(courtyard(Dd(SHOT[2], SHOT[3]), 62, 0.5), SHOT[2], SHOT[3], -23, 0.05, 0.05, "the shop (quieter)")
 bed(courtyard(Dd(SHOT[3], SHOT[5]), 63), SHOT[3], SHOT[5], -22, 0.05, 0.05)
-bed(courtyard(Dd(SHOT[5], SHOT[6]), 64, 0.6), SHOT[5], SHOT[6], -22, 0.05, 0.05)
-bed(courtyard(Dd(SHOT[6], TOTAL), 61), SHOT[6], TOTAL, -21, 0.05, 0.0, "the street (same bed seed as frame 0)")
+bed(courtyard(Dd(SHOT[5], SHOT[6]), 64, 0.3), SHOT[5], SHOT[6], -22, 0.05, 0.05)
+bed(courtyard(Dd(SHOT[6], TOTAL), 61, 0.0), SHOT[6], TOTAL, -21, 0.05, 0.0, "the street: no chatter (same traffic + birds seed as frame 0)")
 put(cooker(rng(70), 1.4), fr(SEG[4]) + 0.6, -27, 0.5, "a pressure cooker whistles somewhere upstairs")
 put(horn(rng(71), 330, 0.3, 2), fr(SEG[9]) + 1.0, -30, -0.6, "a far horn on the road")
 for c in CUTS: put(whoosh(0.35, rng(c), 0.2, 400, 2200), fr(c) - 0.17, -22, 0.25 * ((c % 3) - 1))
@@ -193,19 +193,18 @@ put(st(whoosh(0.25, rng(281), 0.1, 800, 3500)), fr(GRAB) - 0.05, -14, 0, "grabs 
 put(timpani(m2f(29), 0.9, R, 1.4), fr(F["bahar"]), -12, 0, "BAHAR! (timpani)")
 # L11 the slap
 put(slide_whistle(R, 300, 600, 0.6), fr(LEAN), -22, 0, "he leans in")
+put(glock(m2f(100), 0.45, R, 0.6), fr(LEAN) + 0.15, -17, 0.2, "ting: the wink")
 put(slap(rng(290)), fr(SLAP), -6, 0, "SLAP")
 put(glock(m2f(103), 0.5, R, 1.0), fr(SLAP) + 0.25, -18, 0.2, "stars")
 # L12 every door bangs open (a ripple)
 for i in range(24): put(door_bang(rng(300 + i), 0.9), fr(DOORS0) + 0.02 * i + 0.4 * (i / 24) ** 1.5, -14, -0.8 + (i % 8) * 0.22, "every door bangs open" if i == 0 else None)
 put(cymbal(0.6, R, 1.8, 0.8), fr(F["once"]), -16, 0)
 # L13 two hundred neighbours come running
-put(st(babble(3.2, rng(330), 160, 1.0, rate=5.0, active=0.9)), fr(CROWD0), -11, 0, "the crowd shouts")
 put(st(run_steps(rng(331), 3.0, 9.0)), fr(CROWD0) + 0.2, -14, 0, "running feet")
 # L14-L15 the sprint, the gate, the chase
 put(st(run_steps(rng(340), fr(TOTAL - RUN0), 6.5, 0.6)), fr(RUN0), -12, -0.1, "his sprint")
 put(clink(rng(341), 900, 0.4, 0.5) * 0.9 + 0.5 * np.pad(thud(rng(342), 80, 1.2), (0, ns(0.4) - ns(0.3))), fr(F["gate"]), -10, 0, "the iron gate clangs")
 put(st(run_steps(rng(343), fr(TOTAL - RUN0) - 0.5, 14.0, 0.5)), fr(RUN0) + 0.5, -11, 0.1, "the whole society runs after him")
-put(st(babble(fr(TOTAL - RUN0), rng(344), 150, 1.0, rate=5.5, active=0.95)), fr(RUN0) + 0.4, -12, 0, "two hundred voices")
 put(st(whoosh(1.5, rng(345), 0.9, 200, 1500, tail=0.2)), fr(F["all15"]) - 1.4, -18, 0, "dust rushing past")
 
 # ---------------------------------------------------------------- music (112 bpm): bouncy D major / creeping B minor / chase

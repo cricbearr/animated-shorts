@@ -52,15 +52,14 @@ The mix ends right after "rule." (no tail); the last bar's pickup lands on the f
 -  36.28 s (f1089): grabs the collar
 -  39.17 s (f1175): BAHAR! (timpani)
 -  40.87 s (f1226): he leans in
+-  41.02 s (f1230): ting: the wink
 -  42.97 s (f1289): SLAP
 -  43.22 s (f1296): stars
 -  44.20 s (f1326): chase to the loop
 -  44.93 s (f1348): every door bangs open
--  46.77 s (f1403): the crowd shouts
 -  46.97 s (f1409): running feet
 -  49.80 s (f1494): his sprint
--  49.97 s (f1499): the street (same bed seed as frame 0)
--  50.20 s (f1506): two hundred voices
+-  49.97 s (f1499): the street: no chatter (same traffic + birds seed as frame 0)
 -  50.30 s (f1509): the whole society runs after him
 -  50.97 s (f1529): the iron gate clangs
 -  51.93 s (f1558): dust rushing past

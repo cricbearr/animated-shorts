@@ -33,11 +33,11 @@ export const SEC_YARD: V3 = [-0.6, 0, -4.6];                            // L2: b
 export const SHOP_HERO = L.CUSTOMER_AT, SHOP_LALA = L.SHOPKEEPER_AT;    // L3-L4
 export const CHAIR_HERO: V3 = [-5.2, 0, -6.55], CHAIR_AUNTY: V3 = [-5.2, 0, -8.55]; // L5: hands one chair to the aunty at her door
 export const NAIL_DOORS = [-8.4, -5.2, -1.8, 1.8, 8.4];                 // L6: ground-floor back doors that get a notice
-export const SEC_NAIL: V3 = [-1.8, 0, -8.2];                             // hammering the notice onto the door at x -1.8
+export const SEC_NAIL: V3 = [-1.15, 0, -8.35];               // beside the door, so the notice shows                             // hammering the notice onto the door at x -1.8
 export const SEC_SHOUT: V3 = [-0.4, 0, -5.4];
-export const STAIR_HERO: V3 = [6.9, 0, 8.05], STAIR_TAKER: V3 = [5.6, 0, 8.25]; // L8: hands his scooter over at the stair foot
+export const STAIR_HERO: V3 = [5.0, 0, 4.6], STAIR_TAKER: V3 = [3.9, 0, 4.9];   // L8: hands his scooter over near the stair foot
 export const KID: V3 = [3.2, 0, -5.2], BALLOON_HERO: V3 = [4.3, 0, -4.6]; // L9: one balloon for the kid
-export const DUEL_HERO: V3 = [-0.55, 0, 0.6], DUEL_SEC: V3 = [0.55, 0, 0.6]; // L10-L11: face to face, mid-courtyard
+export const DUEL_HERO: V3 = [-0.34, 0, 0.6], DUEL_SEC: V3 = [0.34, 0, 0.6]; // L10-L11: nose to nose, mid-courtyard
 export const GATE_OUT: V3 = [0, 0, L.YARD.z1 + 6.5];
 
 // ---------------- shots (place / light blocks) ----------------
@@ -142,22 +142,22 @@ export const SETUPS: Record<number, Setup[]> = {
   1: [
     // L1 frame 1: the schemer at his door, the steel cup of sugar already sliding out to the right; a hand takes it;
     // the next door bursts and a giant sugar sack slams into him (he lands sitting on it, grinning)
-    { f: 0, box: bx([HERO_GAL[0] + 0.25, G1 + 1.15, HERO_GAL[2]], 1.35, 1.55, 0.5), az: 18, lens: LENS.normal, rise: 0.35, lift: 0.1, rate: 0.004, orbit: 5, blur: 12, note: "frame 1: the cup of sugar goes out of his door" },
+    { f: 0, box: bx([HERO_GAL[0] + 0.3, G1 + 1.22, HERO_GAL[2]], 1.05, 1.15, 0.4), az: 16, lens: LENS.portrait, fill: 0.78, fillH: 0.66, rise: 0.25, lift: 0.12, rate: 0.004, orbit: 5, blur: 12, note: "frame 1: the cup of sugar goes out of his door" },
     { f: SACK0 - 4, dur: 14, box: bx([HERO_GAL[0] + 0.5, G1 + 0.95, HERO_GAL[2]], 1.9, 1.7, 0.6), az: 24, lens: LENS.normal, rise: 0.4, lift: 0.08, rate: 0.004, p0: SACK_HIT, punch: 0.012, blur: 9, note: "the sack slams into him" },
-    { f: SACK_HIT + 8, dur: 18, box: headB([HERO_GAL[0] - 0.1, G1 - 0.5, HERO_GAL[2] + 0.1]), az: 12, lens: LENS.portrait, rise: 0.3, rate: 0.004, blur: 13, note: "sitting on the sack, grinning" },
+    { f: SACK_HIT + 8, dur: 18, box: bx([HERO_GAL[0] - 0.05, G1 + 1.2, HERO_GAL[2] + 0.1], 0.8, 1.05, 0.4), az: 78, lens: LENS.portrait, rise: 0.15, lift: 0.1, rate: 0.003, blur: 12, note: "sitting on the sack, grinning (from along the gallery)" },
     // L2 "the schemer upstairs just found the loophole" (bulb), crane down past the railing to the secretary below
-    { f: F.schemer2 - 10, dur: 18, box: headB([HERO_GAL[0] - 0.1, G1 - 0.5, HERO_GAL[2] + 0.1]), az: -16, lens: LENS.portrait, rise: 0.3, rate: 0.004, p0: BULB, punch: 0.01, blur: 13, note: "schemer CU: the light bulb" },
-    { f: F.secretary2 - 22, dur: 26, box: bx([SEC_YARD[0], 1.25, SEC_YARD[2]], 1.0, 1.45, 0.4), az: 160, lens: LENS.normal, rise: 0.9, lift: 0.1, rate: 0.004, blur: 8, note: "crane down: the secretary below, glaring up" },
-    { f: F.found2 - 10, dur: 14, box: headB(SEC_YARD), az: 170, lens: LENS.portrait, rise: 0.25, rate: 0.004, p0: F.him2, punch: 0.01, blur: 13, note: "secretary CU: found him" },
+    { f: F.schemer2 - 10, dur: 18, box: bx([HERO_GAL[0] - 0.05, G1 + 1.35, HERO_GAL[2] + 0.1], 0.75, 1.25, 0.4), az: 64, lens: LENS.portrait, rise: 0.1, lift: 0.06, rate: 0.003, p0: BULB, punch: 0.005, blur: 12, note: "schemer CU: the light bulb" },
+    { f: F.secretary2 - 22, dur: 26, box: bx([SEC_YARD[0], 1.25, SEC_YARD[2]], 1.0, 1.45, 0.4), az: 176, lens: LENS.normal, rise: 3.0, lift: 0.1, rate: 0.004, blur: 8, note: "crane down: from the gallery onto the secretary below, glaring up" },
+    { f: F.found2 - 10, dur: 14, box: headB(SEC_YARD), az: 178, lens: LENS.portrait, rise: 1.5, rate: 0.004, p0: F.him2, punch: 0.01, blur: 13, note: "secretary CU: found him" },
   ],
   2: [
     // L3 at the kirana counter: one rupee flicked over; the cash box spits a hundred coins that rain on his head
     { f: A(2), box: bx(pair(SHOP_HERO, SHOP_LALA), 3.0, 2.0, 1.0), az: 64, lens: LENS.wide, fill: 0.76, rise: -0.35, lift: 0.08, rate: 0.005, orbit: 6, blur: 3, note: "the shop: schemer at the counter, the shopkeeper behind it" },
-    { f: FLICK - 8, dur: 14, box: bx([L.SHOP.counterX - 0.6, 1.25, 3.0], 1.0, 0.75, 0.4), az: 30, lens: LENS.portrait, rise: 0.2, lift: 0.05, rate: 0.004, orbit: 8, blur: 12, note: "the coin spins onto the counter" },
+    { f: FLICK - 8, dur: 14, box: bx([(SHOP_HERO[0] + L.SHOP.counterX) / 2 - 0.2, 1.15, 2.85], 1.3, 0.8, 0.5), az: 22, lens: LENS.portrait, rise: 0.15, lift: 0.05, rate: 0.004, orbit: 8, blur: 10, note: "the coin spins onto the counter" },
     { f: SPIT - 6, dur: 14, box: headB(SHOP_LALA, 0, HY_LEAN), az: 80, lens: LENS.portrait, rate: 0.004, p0: SPIT + 4, punch: 0.01, blur: 12, note: "shopkeeper CU: the cash box spits coins" },
     { f: F.rain - 12, dur: 16, box: bx([SHOP_HERO[0], 1.6, SHOP_HERO[2]], 1.2, 2.4, 0.5), az: 36, lens: LENS.normal, rise: -0.6, lift: 0.04, rate: 0.004, p0: F.head, punch: 0.008, blur: 6, note: "a hundred rupees rain on his head" },
     // L4 "Mera galla khaali!" clutching the empty cash box; CREDIT sign behind
-    { f: cut(3) - 4, dur: 16, box: bx([SHOP_LALA[0], 1.15, SHOP_LALA[2]], 0.95, 1.2, 0.4), az: 74, lens: LENS.normal, rise: 0.2, rate: 0.0015, orbit: -6, blur: 9, note: "shopkeeper MS: clutches the cash box" },
+    { f: cut(3) - 4, dur: 16, box: bx([SHOP_LALA[0], 1.05, SHOP_LALA[2]], 0.95, 1.05, 0.4), az: 70, lens: LENS.normal, fill: 0.52, fillH: 0.5, rise: 0.3, lift: 0.12, rate: 0.0022, orbit: 12, blur: 9, note: "shopkeeper MS: clutches the cash box" },
     { f: F.mera - 10, dur: 14, box: headB(SHOP_LALA, 0, HY_LEAN), az: 66, lens: LENS.portrait, rate: 0.004, p0: F.khaali, punch: 0.01, roll: 0.04, blur: 13, note: "shopkeeper CU: Mera galla khaali!" },
   ],
   3: [
@@ -166,8 +166,9 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: CHAIR_FLY - 6, dur: 20, box: (f) => bx([L.STACK[0], G1 + 0.4 + 0.03 * stackN(f), L.STACK[2]], 1.6, 1.6 + 0.06 * stackN(f), 0.8), az: 22, lens: LENS.normal, rise: -1.0, lift: 0.04, rate: 0.003, blur: 4, note: "forty chairs stack up his balcony" },
     { f: F.balcony - 14, dur: 18, box: bx([L.STACK[0] + 0.6, G1 + 1.5, L.STACK[2] + 0.2], 2.2, 3.4, 0.8), az: 14, lens: LENS.normal, rise: 0.5, rate: 0.004, p0: F.balcony, punch: 0.007, blur: 5, note: "the tower of chairs on his balcony" },
     // L6 the secretary nails a notice to every door; "Lending band! Bilkul band!"
-    { f: cut(5), box: waist(SEC_NAIL), az: 26, lens: LENS.normal, rise: -0.25, rate: 0.005, orbit: 8, blur: 9, note: "secretary hammering a notice onto a door" },
-    { f: F.notice - 4, dur: 22, box: bx([0, 1.4, L.YARD.z0 + 0.1], 9.0, 2.4, 0.4), az: 8, lens: LENS.wide, fill: 0.82, rise: -0.6, lift: 0.08, rate: 0.004, blur: 0, note: "notices pop onto the doors, one after another" },
+    { f: cut(5), box: waist(SEC_NAIL), az: -12, lens: LENS.normal, rise: -0.25, rate: 0.005, orbit: 8, blur: 9, note: "secretary hammering a notice onto a door" },
+    { f: F.notice - 4, dur: 18, box: bx([-1.8, 1.5, L.YARD.z0 + 0.1], 1.0, 1.1, 0.3), az: -14, lens: LENS.portrait, rise: 0.0, lift: 0.06, rate: 0.004, blur: 6, note: "a notice: NO LENDING" },
+    { f: F.door6 - 8, dur: 16, box: bx([0.8, 1.5, L.YARD.z0 + 0.1], 3.6, 1.6, 0.4), az: 10, lens: LENS.normal, rise: -0.2, lift: 0.08, rate: 0.004, blur: 3, note: "the notices along the doors" },
     { f: F.lending - 14, dur: 14, box: headB(SEC_SHOUT), az: 20, lens: LENS.portrait, rate: 0.004, p0: F.band1, punch: 0.01, blur: 13, note: "secretary CU: Lending band!" },
     { f: F.bilkul - 6, dur: 14, box: waist(SEC_SHOUT), az: 30, lens: LENS.normal, rise: -0.15, rate: 0.004, p0: F.band2, punch: 0.01, roll: -0.04, blur: 9, note: "secretary MS: Bilkul band! (finger wag)" },
     // L7 the schemer just lends louder: on his gallery, the chair tower behind him, "Le lo, sab le lo!"
@@ -175,7 +176,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.le1 - 10, dur: 14, box: headB(HERO_GAL), az: -10, lens: LENS.portrait, rise: 0.25, rate: 0.004, p0: F.sab, punch: 0.01, blur: 13, note: "schemer CU: Le lo, sab le lo!" },
     { f: F.lo2 - 2, dur: 16, box: bx([HERO_GAL[0], G1 + 0.6, HERO_GAL[2] + 0.4], 3.2, 3.0, 2.0), az: -24, lens: LENS.wide, fill: 0.7, rise: -1.6, lift: 0.06, rate: 0.004, blur: 3, note: "neighbours peek over the railings" },
     // L8 his rusty scooter to a neighbour at the stair foot; twelve scooters come honking up the stairs (KC pillion)
-    { f: cut(7), box: bx(pair(STAIR_HERO, STAIR_TAKER), 2.4, 1.9, 1.2), az: -88, lens: LENS.normal, rise: -0.5, lift: 0.06, rate: 0.005, blur: 6, note: "he wheels his rusty scooter over" },
+    { f: cut(7), box: bx(pair(STAIR_HERO, STAIR_TAKER), 2.2, 1.9, 1.0), az: -58, lens: LENS.normal, rise: -0.3, lift: 0.06, rate: 0.005, orbit: -6, blur: 6, note: "he wheels his rusty scooter over" },
     { f: SCOOT0 - 8, dur: 20, box: bx([(L.STAIR.x0 + L.STAIR.x1) / 2, L.FL * 0.55, (L.STAIR.z0 + L.STAIR.z1) / 2], 1.6, 4.4, 6.2), az: -84, lens: LENS.wide, fill: 0.72, fillH: 0.72, rise: -1.2, lift: 0.04, rate: 0.003, orbit: -6, blur: 2, note: "twelve scooters honk up the stairs" },
     { f: KC0 - 4, dur: 14, box: bx([(L.STAIR.x0 + L.STAIR.x1) / 2, L.stairY(4.6) + 1.0, 4.6], 1.4, 1.6, 1.4), az: -78, lens: LENS.normal, rise: -0.1, rate: 0.004, blur: 6, note: "scooters on the stairs (KC rides pillion)" },
     { f: F.stairs - 4, dur: 14, box: bx([(L.STAIR.x0 + L.STAIR.x1) / 2 - 0.3, L.FL + 0.8, L.STAIR.z1 + 0.4], 2.2, 1.9, 1.4), az: -60, lens: LENS.normal, rise: -0.3, rate: 0.004, p0: F.stairs + 4, punch: 0.008, blur: 6, note: "scooters spill onto the gallery" },
@@ -189,27 +190,27 @@ export const SETUPS: Record<number, Setup[]> = {
   5: [
     // L10 the secretary goes purple and grabs him by the collar: "Ek aur udhaar, aur tum bahar!" (points at the gate)
     { f: A(5), box: headB(DUEL_SEC), az: 30, lens: LENS.portrait, rate: 0.004, p0: PURPLE + 2, punch: 0.01, blur: 13, note: "secretary CU goes purple, steam" },
-    { f: GRAB - 8, dur: 14, box: bx([0, 1.25, DUEL_HERO[2]], 1.9, 1.5, 0.6), az: 6, lens: LENS.normal, fill: 0.55, rise: -0.1, rate: 0.004, p0: GRAB + 2, punch: 0.01, blur: 9, note: "two-shot: grabs him by the collar" },
+    { f: GRAB - 8, dur: 14, box: bx([0, 1.32, DUEL_HERO[2]], 1.35, 1.05, 0.5), az: 6, lens: LENS.normal, fill: 0.62, rise: 0.0, rate: 0.004, p0: GRAB + 2, punch: 0.009, blur: 10, note: "two-shot: grabs him by the collar" },
     { f: F.ek - 8, dur: 14, box: headB(DUEL_SEC), az: 36, lens: LENS.portrait, rate: 0.004, p0: F.udhaar, punch: 0.009, blur: 13, note: "secretary CU: Ek aur udhaar" },
     { f: F.tum - 10, dur: 14, box: bx([DUEL_SEC[0] + 0.25, 1.3, DUEL_SEC[2]], 1.4, 1.4, 0.5), az: 24, lens: LENS.normal, rise: -0.1, rate: 0.004, p0: F.bahar, punch: 0.01, roll: 0.04, blur: 9, note: "aur tum bahar! (points at the gate)" },
     // L11 he smiles, leans in, and lends the secretary one slap
     { f: cut(10), box: headB(DUEL_HERO), az: -30, lens: LENS.portrait, rate: 0.004, p0: F.smiles + 4, punch: 0.008, blur: 13, note: "schemer CU: a slow smile" },
-    { f: LEAN - 6, dur: 14, box: bx([0, 1.3, DUEL_HERO[2]], 1.7, 1.3, 0.6), az: -8, lens: LENS.normal, rise: 0, rate: 0.004, blur: 10, note: "he leans in" },
-    { f: SLAP - 10, dur: 14, box: bx([0.2, 1.35, DUEL_HERO[2]], 1.5, 1.1, 0.6), az: 4, lens: LENS.normal, rate: 0.004, p0: SLAP, punch: 0.014, blur: 10, note: "SLAP: one cartoon tap, stars" },
+    { f: LEAN - 6, dur: 14, box: bx([0, 1.34, DUEL_HERO[2]], 1.3, 1.0, 0.5), az: -8, lens: LENS.normal, fill: 0.62, rise: 0, rate: 0.004, blur: 10, note: "he leans in, a wink" },
+    { f: SLAP - 10, dur: 14, box: bx([0.12, 1.36, DUEL_HERO[2]], 1.2, 0.95, 0.5), az: 4, lens: LENS.normal, fill: 0.62, rate: 0.004, p0: SLAP, punch: 0.012, blur: 10, note: "SLAP: one cartoon tap, the secretary stunned" },
     // L12 every door in the society bursts open at once (pull back to the wide, low, tilted up at the galleries)
-    { f: cut(11), box: bx([0, 3.6, L.YARD.z0 + 0.6], 12.0, 7.6, 1.0), az: 0, lens: LENS.wide, fill: 0.72, fillH: 0.72, rise: -3.0, lift: 0.02, rate: 0.003, blur: 0, note: "wide: every door bursts open" },
-    { f: F.once - 16, dur: 22, box: bx([-9.6, 3.6, -1.5], 1.2, 7.0, 8.0), az: 90, lens: LENS.wide, fill: 0.74, rise: -2.6, lift: 0.0, rate: 0.003, blur: 0, note: "the left wing: heads in every doorway" },
+    { f: cut(11), box: bx([0, 3.7, L.YARD.z0 + 0.6], 7.4, 7.6, 1.0), az: 2, lens: LENS.wide, fill: 0.74, fillH: 0.74, rise: -2.9, lift: 0.02, rate: 0.003, blur: 0, note: "wide from the courtyard: every door bursts open, the pair in front" },
+    { f: F.once - 16, dur: 22, box: bx([-9.6, 3.6, -1.5], 1.2, 7.0, 8.0), az: 90, lens: LENS.wide, fill: 0.74, rise: -2.6, lift: 0.0, rate: 0.003, blur: 0, note: "the left wing: heads in every doorway, the secretary grinning" },
     // L13 two hundred neighbours come running; he goes white
-    { f: cut(12), box: bx([0, 1.2, -3.0], 9.0, 2.6, 8.0), az: 10, lens: LENS.wide, fill: 0.72, rise: 1.2, lift: 0.05, rate: 0.004, blur: 0, note: "the crowd pours out of every door, down the stairs" },
+    { f: cut(12), box: bx([0, 1.1, 0.0], 5.2, 2.2, 5.0), az: 35, lens: LENS.wide, fill: 0.8, rise: 2.4, lift: 0.05, rate: 0.004, blur: 0, note: "the crowd pours out of every door, down the stairs" },
     { f: F.running - 4, dur: 14, box: headB(DUEL_HERO), az: 8, lens: LENS.portrait, rate: 0.0015, p0: F.return, punch: 0.008, blur: 12, note: "schemer CU: shock, sweat" },
   ],
   6: [
     // L14-L15 he sprints out through the gate with the whole society behind him: the camera backs out through the gate
     // ahead of him (board in frame <= 1 s), then rides along the chase in the street; the biggest motion is the last 3 s
     { f: A(6), box: (f) => body(runAt(f), 1.2, 2.3), az: 0, lens: LENS.normal, rise: -0.5, lift: 0.06, rate: 0.0, blur: 4, note: "he sprints at the camera, the society behind him" },
-    { f: F.gate - 12, dur: 14, box: bx([0, 2.6, L.YARD.z1 + 0.1], 6.2, 5.0, 1.0), az: 0, lens: LENS.wide, fill: 0.72, fillH: 0.72, rise: -1.2, lift: 0.0, rate: 0.003, blur: 0, note: "out under the gate board" },
-    { f: F.gate + 16, dur: 16, box: (f) => bx([runAt(f)[0] - 2.0, 1.2, runAt(f)[2] - 0.6], 6.0, 2.6, 3.0), az: 4, lens: LENS.wide, fill: 0.8, rise: -0.4, lift: 0.06, rate: 0.0, blur: 0, note: "the chase in the street, side-on" },
-    { f: F.all15 - 18, dur: 20, box: (f) => bx([runAt(f)[0] - 2.6, 1.3, runAt(f)[2] - 1.0], 6.5, 3.0, 3.0), az: 24, lens: LENS.wide, fill: 0.84, rise: 0.6, lift: 0.04, rate: 0.0, blur: 0, note: "the whole society chasing him, dust" },
+    { f: F.gate - 8, dur: 12, box: bx([0, 2.6, L.YARD.z1 + 0.1], 6.2, 5.0, 1.0), az: 0, lens: LENS.wide, fill: 0.72, fillH: 0.72, rise: -1.2, lift: 0.0, rate: 0.003, blur: 0, note: "out under the gate board" },
+    { f: F.gate + 16, dur: 16, box: (f) => bx([runAt(f)[0] - 1.2, 1.2, runAt(f)[2]], 3.6, 2.3, 2.0), az: 112, lens: LENS.wide, fill: 0.8, rise: -0.45, lift: 0.08, rate: 0.0, blur: 0, note: "the chase coming at the lens along the street" },
+    { f: F.all15 - 18, dur: 20, box: (f) => bx([runAt(f)[0] - 2.0, 1.25, runAt(f)[2] + 0.2], 4.6, 2.5, 2.4), az: 118, lens: LENS.wide, fill: 0.84, rise: -0.35, lift: 0.06, rate: 0.0, blur: 0, note: "the whole society chasing him, dust" },
   ],
   7: [
     { f: TOTAL + 50, box: bx([HERO_GAL[0] + 0.4, G1 + 1.0, HERO_GAL[2]], 1.8, 1.7, 0.6), az: 22, lens: LENS.normal, rise: 0.1, lift: 0.08, rate: 0, blur: 9, note: "cover: the sack slams into the schemer" },

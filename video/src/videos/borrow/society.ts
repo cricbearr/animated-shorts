@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { V, lam, Batch, boxGeo, quad, prop, flatHouse } from "./build";
-import { ctex, grassHD } from "./paint";
+import { ctex } from "./paint";
 import { plasterWall, pavingRelief, brickRelief, metalPlate, woodPanel, asphaltRelief, surf, surfRep, Surface } from "../../shared/surface";
 import { NOINK } from "./ink";
 import { Pen, INK } from "./toon";
@@ -184,7 +184,7 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
     // back gallery
     bevel(b, x0, y - L.SLAB, z0, x1, y, L.GAL_Z, slabM, 0.03);
     bevel(b, x0, y, L.GAL_Z - 0.12, x1, y + 0.32, L.GAL_Z, slabM, 0.02);                 // low parapet
-    bevel(b, x0, y + 0.92, L.GAL_Z - 0.1, x1, y + 0.98, L.GAL_Z + 0.01, rail, 0.015);   // top rail
+    bevel(fine, x0, y + 0.92, L.GAL_Z - 0.1, x1, y + 0.98, L.GAL_Z + 0.01, rail, 0.015);   // top rail
     for (let x = x0 + 0.2; x < x1; x += 0.22) fine.add(barGeo, rail, new THREE.Matrix4().makeTranslation(x, y + 0.62, L.GAL_Z - 0.05));
     // left + right galleries
     for (const s of [-1, 1]) {
@@ -195,7 +195,7 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
       const segs: [number, number][] = s > 0 && k === 1 ? [[L.GAL_Z, L.STAIR.z1 - 0.1], [L.STAIR.z1 + 1.3, z1 - 0.4]] : [[L.GAL_Z, z1 - 0.4]];
       for (const [za, zb] of segs) {
         bevel(b, xr0, y, za, xr1, y + 0.32, zb, slabM, 0.02);
-        bevel(b, xr0 + (s < 0 ? -0.01 : 0.02), y + 0.92, za, xr1 + (s < 0 ? 0.01 : 0), y + 0.98, zb, rail, 0.015);
+        bevel(fine, xr0 + (s < 0 ? -0.01 : 0.02), y + 0.92, za, xr1 + (s < 0 ? 0.01 : 0), y + 0.98, zb, rail, 0.015);
         for (let z = za + 0.15; z < zb; z += 0.22) fine.add(barGeo, rail, new THREE.Matrix4().makeTranslation(xin + s * -0.05, y + 0.62, z));
       }
       // end wall of the wing gallery at the front
@@ -251,7 +251,7 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
       for (let x = xa + 0.25; x < xb - 0.3; x += 0.55 + 0.1 * (ci % 3)) {
         const h = 0.45 + 0.35 * ((ci * 7) % 5) / 5, w = 0.32 + 0.12 * (ci % 2);
         const cm = new THREE.MeshLambertMaterial({ color: cloths[ci++ % cloths.length], side: THREE.DoubleSide });
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), cm); m.position.set(x, y - h / 2 - 0.01, L.GAL_Z - 0.2); m.castShadow = true; R.add(m);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), cm); m.position.set(x, y - h / 2 - 0.01, L.GAL_Z - 0.2); m.castShadow = true; m.layers.set(NOINK); R.add(m);
       }
     }
   }
@@ -265,14 +265,14 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
     walls.add(quad(V(x0, 0, sz1), V(xi, 0, sz1), V(xi, sh, sz1), V(x0, sh, sz1), sd / 2, sh / 2), inner);
     walls.add(quad(V(xi, sh, sz1), V(x0, sh, sz1), V(x0, sh, sz0), V(xi, sh, sz0)), col("socShopCeil", "#d8ccb0"));
     const wood = sm("socCounterM", woodPanel("socCounter", "#9a6a42", { panels: 3 }));
-    bevel(b, x0 - 0.15, 0, sz0 + 0.25, L.SHOP.counterX, 1.0, sz1 - 0.25, wood, 0.03);                                       // counter
-    bevel(b, x0 - 0.2, 1.0, sz0 + 0.2, L.SHOP.counterX + 0.05, 1.06, sz1 - 0.2, col("socCounterTop", "#e8dcc0"), 0.015);
+    bevel(b, x0 - 0.15, 0, sz0 + 0.25, L.SHOP.counterX, 0.82, sz1 - 0.25, wood, 0.03);                                       // counter
+    bevel(b, x0 - 0.2, 0.82, sz0 + 0.2, L.SHOP.counterX + 0.05, 0.88, sz1 - 0.2, col("socCounterTop", "#e8dcc0"), 0.015);
     // glass jars on the counter (sweets, biscuits), a weighing scale
     const jarCols = ["#e2453c", "#f6d24a", "#f08a2c", "#6ab04c", "#c25a7a"];
     for (let k = 0; k < 5; k++) {
       const z = sz0 + 0.55 + k * 0.32;
-      b.add(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 12), col("socJar" + k, jarCols[k]), new THREE.Matrix4().makeTranslation(x0 + 0.2, 1.18, z));
-      b.add(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 12), col("socJarLid", "#e8e2d4"), new THREE.Matrix4().makeTranslation(x0 + 0.2, 1.33, z));
+      b.add(new THREE.CylinderGeometry(0.1, 0.1, 0.24, 12), col("socJar" + k, jarCols[k]), new THREE.Matrix4().makeTranslation(x0 + 0.2, 1.0, z));
+      b.add(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 12), col("socJarLid", "#e8e2d4"), new THREE.Matrix4().makeTranslation(x0 + 0.2, 1.15, z));
     }
     // shelves on the back wall with boxes and packets
     for (let k = 0; k < 4; k++) {
@@ -315,7 +315,7 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
     for (let i = 0; i < n; i++) {
       const za = S.z0 - i * run, y = (i + 1) * rise;
       bevel(b, S.x0, 0, za - run, S.x1, y, za, stepM, 0.015);
-      bevel(b, S.x0 - 0.02, y - 0.03, za - run - 0.02, S.x1 + 0.02, y + 0.01, za - run + 0.06, col("socNosing", "#8e3b3a"), 0.008);
+      bevel(fine, S.x0 - 0.02, y - 0.03, za - run - 0.02, S.x1 + 0.02, y + 0.01, za - run + 0.06, col("socNosing", "#8e3b3a"), 0.008);
     }
     const hr0 = V(S.x0 + 0.05, 0.95, S.z0), hr1 = V(S.x0 + 0.05, L.FL + 0.95, S.z1);
     const len = hr0.distanceTo(hr1), mid = hr0.clone().add(hr1).multiplyScalar(0.5);
@@ -339,9 +339,9 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
   }
 
   // ---- courtyard dressing: a neem tree in a round planter, parked bicycles, a water pipe, potted plants ----
-  b.add(new THREE.CylinderGeometry(1.15, 1.25, 0.5, 20).translate(-3.8, 0.25, 6.4), sm("socPlanterM", brickRelief("socPlanter", ["#b8644f", "#a8583f", "#c87a5a"])));
-  prop(b, {}, "tree_oak", -3.8, 0.5, 6.4, 6.2);
-  for (const [x, z] of [[-9.6, -6.6], [9.5, -6.4], [-4.8, -7.9], [6.2, -7.9]] as const) {
+  b.add(new THREE.CylinderGeometry(1.15, 1.25, 0.5, 20).translate(-5.6, 0.25, 2.2), sm("socPlanterM", brickRelief("socPlanter", ["#b8644f", "#a8583f", "#c87a5a"])));
+  prop(b, {}, "tree_oak", -5.6, 0.5, 2.2, 6.2);
+  for (const [x, z] of [[-9.6, -6.6], [9.5, -6.4], [-7.3, -7.9], [6.2, -7.9]] as const) {
     b.add(new THREE.CylinderGeometry(0.28, 0.2, 0.42, 14).translate(x, 0.21, z), col("socBigPot", "#c8643f"));
     prop(b, {}, "plant_bushDetailed", x, 0.42, z, 0.85);
   }
@@ -369,7 +369,7 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
     const g = new THREE.Group(), gb = new Batch(), w = (L.GATE.x1 - L.GATE.x0) / 2, iron = sm("socGateM", metalPlate("socGate", "#2f4a5a"));
     bevel(gb, 0, 0.1, -0.03, w * sx, 0.18, 0.03, iron, 0.01); bevel(gb, 0, 1.75, -0.03, w * sx, 1.83, 0.03, iron, 0.01);
     for (let k = 0; k <= 8; k++) gb.add(new THREE.CylinderGeometry(0.02, 0.02, 1.8, 6), iron, new THREE.Matrix4().makeTranslation((k / 8) * w * sx, 0.95, 0));
-    gb.build(g); g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.matrixAutoUpdate = true; });
+    gb.build(g); g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.matrixAutoUpdate = true; m.layers.set(NOINK); } });
     g.position.set(sx < 0 ? L.GATE.x0 : L.GATE.x1, 0, z1 + 0.05); g.rotation.y = sx * -1.25;
     R.add(g); return g;
   };
@@ -397,7 +397,7 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
     const road = sm("socRoadM", asphaltRelief("socAsphalt"));
     b.add(floorQ(-60, 60, L.STREET.z0, L.STREET.z1, 0.0, 30, 2), road);
     b.add(floorQ(-60, 60, z1 + 0.3, L.STREET.z0, 0.01, 30, 1), sm("socFootM", PAVING(), 1, 1));
-    b.add(floorQ(-60, 60, L.STREET.z1, L.STREET.z1 + 40, 0.01, 30, 10), lam("socLawn", () => ({ map: grassHD() })));
+    b.add(floorQ(-60, 60, L.STREET.z1, L.STREET.z1 + 40, 0.01, 30, 10), sm("socPlazaM", pavingRelief("socPlaza", ["#c9b9a0", "#bba98e", "#d3c4ab", "#b09c80"], { cols: 5, rows: 5 })));
     for (let x = -36; x <= 36; x += 9) flatHouse(b, x, L.STREET.z1 + 12, Math.PI, 8.2, 6, 7 + ((x + 36) % 3) * 2.2, Math.abs(x / 9) | 0, 1, false);
     // skyline: taller flats beyond the society on three sides
     for (let i = 0; i < 9; i++) flatHouse(b, -32 + i * 8, z0 - D - 14, 0, 7.4, 6, 12 + (i % 3) * 4, i + 3, 1, false);
@@ -407,7 +407,8 @@ export const buildSociety = (R: THREE.Object3D): SocietySet => {
     for (let x = -20; x <= 20; x += 10) fine.add(new THREE.CylinderGeometry(0.06, 0.08, 4.4, 10), post, new THREE.Matrix4().makeTranslation(x + 4, 2.2, L.STREET.z1 + 0.6));
   }
 
-  walls.build(R, true); b.build(R, true); fine.build(R, true);
+  walls.build(R, true); b.build(R, true);
+  const fineG = new THREE.Group(); fine.build(fineG, true); fineG.traverse((o) => o.layers.set(NOINK)); R.add(fineG);
   return { doors, tank, gateL, gateR, board };
 };
 const GATE_L = () => L.GATE.x0 - 0.45, GATE_R = () => L.GATE.x1 + 0.45;

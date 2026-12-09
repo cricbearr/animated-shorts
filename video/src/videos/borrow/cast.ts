@@ -277,10 +277,10 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
         const out1 = clamp01((f - S.CUP0 + 8) / 22), gone = clamp01((f - S.TAKE) / 10);
         stand(out, cam, HERO, P, { expr: f < S.SACK0 ? "smile" : "shock", facing: 1, look: 0.9, gesture: { name: "palm", k: f < S.TAKE + 4 ? 1 : 1 - clamp01((f - S.TAKE - 4) / 8), side: 1 } });
         const cx = P[0] + 0.42 + 0.5 * out1 + 1.6 * gone;
-        card(out, "cup", 300, 220, [cx, P[1] + 1.22, P[2] + 0.18], 0.24, 0.18, sugarCup);
+        card(out, "cup", 300, 220, [cx, P[1] + 1.22, P[2] + 0.18], 0.32, 0.24, sugarCup);
         if (f >= S.TAKE - 8) {
           const reach = clamp01((f - S.TAKE + 8) / 8) - gone;
-          fixedCard(out, "arm", 400, 160, [cx + 0.22 + 0.4 * (1 - reach), P[1] + 1.22, P[2] + 0.2], 0.62, 0.25, (p) => reachArm(p), 0);
+          fixedCard(out, "arm", 400, 160, [cx + 0.26 + 0.4 * (1 - reach), P[1] + 1.22, P[2] + 0.2], 0.72, 0.29, (p) => reachArm(p), 0);
         }
         if (f >= S.SACK0) {
           const u = clamp01((f - S.SACK0) / (S.SACK_HIT - S.SACK0)), from: V3 = [S.NEXT_GAL[0], P[1] + 1.1, P[2] + 0.1], to: V3 = [P[0] + 0.35, P[1] + 0.85, P[2] + 0.25];
@@ -321,25 +321,25 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
       stand(out, cam, HERO, H, { expr: f < S.SPIT ? "smile" : line === 3 ? "grin" : "laugh", facing: toK, look: 0.8 * toK,
         gesture: line === 2 ? (f < S.SPIT ? gest(f, S.FLICK + 4, S.COIN_LAND, "point", toK) : gest(f, S.SPIT + 8, F.head + 30, "up")) : undefined });
       const kExpr: Expr = line === 3 ? "pained" : f < S.SPIT ? "smile" : "shock";
-      const kGest = line === 3 ? gest(f, F.galla, F.khaali + 22, "facepalm", toH === 1 ? -1 : 1) ?? gest(f, F.clutches, F.cash + 14, "cross") : undefined;
-      stand(out, cam, LALA, K, { expr: kExpr, facing: toH, look: 0.8 * toH, talk: line === 3 ? talkOf(S.MERA) : null, gesture: kGest }, { noShadow: true });
+      const kGest = line === 3 ? gest(f, F.galla, F.khaali + 22, "facepalm", toH === 1 ? -1 : 1) ?? (f < F.galla - 6 ? { name: "cross" as const, k: 1 } : undefined) : undefined;
+      stand(out, cam, LALA, K, { expr: kExpr, facing: toH, look: 0.8 * toH, talk: line === 3 ? talkOf(S.MERA) : null, gesture: kGest, tilt: line === 3 && f < F.galla ? 2.5 * Math.sin(t * 38) : 0 }, { noShadow: true });
       const khc = hcOf(K, S.HY_LEAN);
       // the cash box on the counter (L3), clutched at his chest (L4)
-      const boxAt: V3 = line === 3 ? [K[0] + 0.12, 1.05, K[2]] : [L.SHOP.counterX - 0.35, 1.15, K[2] - 0.35];
-      card(out, `cashbox${line === 3 || f >= S.SPIT + 10 ? 1 : 0}`, 400, 300, boxAt, 0.42, 0.32, (p) => cashBox(p, 1, line === 3 || f >= S.SPIT + 10 ? 1 : 0));
+      if (line === 3) near(out, cam, [K[0], 0.98 + 0.012 * Math.sin(t * 40), K[2]], 0.02, 0, "cashboxHeld", 400, 300, 0.4, 0.3, (p) => cashBox(p, 1, 1));
+      else card(out, `cashbox${f >= S.SPIT + 10 ? 1 : 0}`, 400, 300, [L.SHOP.counterX - 0.35, 0.99, K[2] - 0.35], 0.42, 0.32, (p) => cashBox(p, 1, f >= S.SPIT + 10 ? 1 : 0));
       if (line === 2 && f >= S.FLICK && f < S.COIN_LAND + 30) {
-        const u = clamp01((f - S.FLICK) / (S.COIN_LAND - S.FLICK)), a: V3 = [H[0] - 0.3, 1.35, H[2]], b: V3 = [L.SHOP.counterX - 0.35, 1.2, K[2] - 0.35];
-        card(out, `rupee${q((t * 12) % 6.28, 8)}`, 300, 300, [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + 0.45 * Math.sin(u * Math.PI), a[2] + (b[2] - a[2]) * u], 0.1, 0.1, (p) => rupee(p, q((t * 12) % 6.28, 8)));
+        const u = clamp01((f - S.FLICK) / (S.COIN_LAND - S.FLICK)), a: V3 = [H[0] - 0.3, 1.35, H[2]], b: V3 = [L.SHOP.counterX - 0.35, 1.0, K[2] - 0.35];
+        card(out, `rupee${q((t * 12) % 6.28, 8)}`, 300, 300, [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + 0.45 * Math.sin(u * Math.PI), a[2] + (b[2] - a[2]) * u], 0.2, 0.2, (p) => rupee(p, q((t * 12) % 6.28, 8)));
       }
       if (raining || (line === 3 && f < S.SEG[3] + 20)) {
         // a hundred coins: up out of the box, then raining down round his head, bouncing on the floor
-        burst(out, f, S.SPIT, [L.SHOP.counterX - 0.35, 1.3, K[2] - 0.35], 0.9);
+        burst(out, f, S.SPIT, [L.SHOP.counterX - 0.35, 1.1, K[2] - 0.35], 0.9);
         for (let i = 0; i < 100; i++) {
           const ti = (f - S.SPIT) / FPS - 0.012 * i;
           if (ti < 0) continue;
           const ang = hh(i, 1) * Math.PI * 2, r = 0.15 + 0.55 * hh(i, 2), fall = 2.6 + 1.2 * hh(i, 3);
           let y = 3.3 - 0.5 * 9.8 * Math.max(0, ti - 0.25) ** 2 + (ti < 0.25 ? -2.2 + 8.8 * ti : 0);
-          if (ti < 0.25) y = 1.3 + 8.0 * ti;
+          if (ti < 0.25) y = 1.1 + 8.0 * ti;
           const x = (ti < 0.25 ? L.SHOP.counterX - 0.35 + (H[0] - L.SHOP.counterX + 0.35) * ti * 4 : H[0] + r * Math.cos(ang)), z = ti < 0.25 ? K[2] - 0.35 : H[2] + r * Math.sin(ang);
           const yy = Math.max(0.03 + 0.06 * Math.abs(Math.sin(ti * 9 + i)) * Math.max(0, 1 - (ti - fall * 0.4)), y);
           const spin = q((ti * 14 + i) % 6.28, 8);
@@ -458,23 +458,31 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
       // L13 two hundred neighbours come running at him
       const H = S.DUEL_HERO, Sx = S.DUEL_SEC, toS = sideOf(H, Sx), toH = sideOf(Sx, H);
       const purp = line === 9 && f >= S.PURPLE, grab = line === 9 && f >= S.GRAB, slapped = f >= S.SLAP;
-      const hExpr: Expr = line === 9 ? (grab ? "nervous" : "neutral") : line === 10 ? (f < S.LEAN ? "smile" : f < S.SLAP ? "smile" : "grin") : line === 11 ? "shock" : "shock";
-      const lean = line === 10 && f >= S.LEAN ? Math.min(1, (f - S.LEAN) / 8) * 9 * toS : 0;
-      stand(out, cam, HERO, [H[0], grab ? 0.05 : 0, H[2]], { expr: hExpr, facing: toS, look: line >= 11 ? 0 : 0.8 * toS, tilt: lean,
-        gesture: line === 10 ? gest(f, S.SLAP, S.SLAP + 14, "palm", toS) : line === 12 ? gest(f, F.running, F.return + 30, "up") : undefined });
-      const sWho = purp || (line === 9 && f >= S.PURPLE) ? SEC_PURPLE : SEC;
-      const sExpr: Expr = line === 9 ? "stern" : line === 10 ? (slapped ? "dazed" : "stern") : line === 11 ? "dazed" : "pained";
-      stand(out, cam, sWho, Sx, { expr: sExpr, facing: toH, look: 0.8 * toH, talk: line === 9 ? talkOf(S.EKAUR) : null, headTilt: slapped && line === 10 ? 10 * toH : 0,
-        gesture: line === 9 ? (gest(f, F.bahar, F.bahar + 30, "point", toH === 1 ? -1 : 1) ?? (grab ? { name: "palm", k: Math.min(1.1, (f - S.GRAB) / 5), side: toH } : undefined)) : line === 12 ? gest(f, F.running, F.return + 30, "point", toH) : undefined });
+      // L11 is a cheeky joke, not anger: a sly smirk on "smiles", a wink as he leans in, a light tap that lands on the
+      // cheek, then a grin. The secretary is stunned, and as the doors start to burst (L12) a slow evil grin spreads:
+      // he has just borrowed a slap, and in this society it goes back multiplied.
+      const hExpr: Expr = line === 9 ? (grab ? "nervous" : "neutral") : line === 10 ? (f < F.smiles - 2 ? "neutral" : f < S.LEAN ? "sly" : f < S.SLAP + 2 ? "wink" : "grin") : line === 11 ? (f < F.bursts ? "smile" : "nervous") : "shock";
+      const lean = line === 10 && f >= S.LEAN ? Math.min(1, (f - S.LEAN) / 8) * 11 * toS - (f >= S.SLAP + 4 ? Math.min(1, (f - S.SLAP - 4) / 8) * 6 * toS : 0) : 0;
+      stand(out, cam, HERO, [H[0], grab ? 0.05 : 0, H[2]], { expr: hExpr, facing: toS, look: line >= 12 ? 0 : 0.8 * toS, tilt: lean, headTilt: line === 10 && f >= S.LEAN && f < S.SLAP ? 5 * toS : 0,
+        gesture: line === 10 ? (f >= S.SLAP - 6 ? { name: "palm", k: gestureK(f, S.SLAP - 6, S.SLAP + 8, 6), side: toS } : undefined) : line === 12 ? gest(f, F.running, F.return + 30, "up") : undefined });
+      const sWho = line === 9 && f >= S.PURPLE ? SEC_PURPLE : SEC;
+      const evil: Expr = line === 11 ? (f < F.door12 ? "shock" : f < F.bursts ? "smile" : "grin") : "grin";
+      const sExpr: Expr = line === 9 ? "stern" : line === 10 ? (f < S.SLAP ? "stern" : "shock") : evil;
+      const hit = line === 10 && f >= S.SLAP ? Math.exp(-(f - S.SLAP) / 6) : 0;
+      stand(out, cam, sWho, Sx, { expr: sExpr, facing: toH, look: 0.8 * toH, talk: line === 9 ? talkOf(S.EKAUR) : null, headTilt: 14 * hit * toH, tilt: 4 * hit * toH,
+        gesture: line === 9 ? (gest(f, F.bahar, F.bahar + 30, "point", toH === 1 ? -1 : 1) ?? (grab ? { name: "palm", k: Math.min(1.1, (f - S.GRAB) / 5), side: toH } : undefined))
+          : line === 10 && f >= S.SLAP + 6 ? gest(f, S.SLAP + 12, S.SLAP + 40, "chest", toH) : line === 12 ? gest(f, F.running, F.return + 30, "point", toH) : undefined });
       const shc = hcOf(Sx), hhc = hcOf(H);
       if (purp) { emo(out, cam, shc, "steam", t); emo(out, cam, shc, "anger", t + 0.2); }
       if (grab) emo(out, cam, hhc, "sweat", t);
       if (line === 10 && f >= S.SLAP) {
-        burst(out, f, S.SLAP, [(H[0] + Sx[0]) / 2 + 0.12 * toS, 1.45, H[2] + 0.2], 1.0, "#fff3b0", 9);
-        word(out, cam, shc, 0.15 * toH, 0.55, f, S.SLAP, "SLAP!", 0.7, 26);
-        emo(out, cam, shc, "stars", t);
+        burst(out, f, S.SLAP, [(H[0] + Sx[0]) / 2 + 0.1 * toS, 1.45, H[2] + 0.2], 0.8, "#fff3b0", 8);
+        word(out, cam, shc, 0.15 * toH, 0.55, f, S.SLAP, "SLAP!", 0.62, 24);
+        if (f < S.SLAP + 22) emo(out, cam, shc, "shock", t, 0.7);
       }
-      if (line === 10 && f >= F.smiles && f < S.SLAP) emo(out, cam, hhc, "sparkle", t);
+      if (line >= 10 && line <= 12 && f >= S.SLAP) near(out, cam, shc, -0.13 * toH, -0.04, "cheek", 200, 200, 0.12, 0.1, (p) => { p.ell(100, 100, 80, 60, "rgba(230,80,80,0.75)", 0); });
+      if (line === 10 && f >= F.smiles && f < S.SLAP + 20) emo(out, cam, hhc, "sparkle", t);
+      if (line === 11 && f >= F.bursts) emo(out, cam, shc, "sparkle", t + 0.4);
       if (line >= 11) {
         // heads in every open doorway (shock), then (L13) the ground floor, the stairs and the gallery-folk run at him
         L.ALL_DOORS.forEach((d, i) => {
@@ -511,11 +519,11 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
       const P = S.runAt(f);
       emo(out, cam, hcOf(P), "sweat", t);
       puff(out, [P[0], 0, P[2] - 0.5], t * 2.3);
-      for (let i = 0; i < 26; i++) {
-        const lag = 18 + (i % 9) * 5 + (i >> 3) * 4, side = ((i % 5) - 2) * 0.55 + 0.25 * Math.sin(i);
+      for (let i = 0; i < 36; i++) {
+        const lag = 14 + (i % 9) * 4 + (i >> 3) * 3, side = ((i % 5) - 2) * 0.5 + 0.25 * Math.sin(i);
         const at = (ff: number): V3 => { const p = S.runAt(ff - lag); return [p[0] + side, 0, p[2] - 0.2 * (i % 3)]; };
         const who = i === 0 ? SEC : i === 1 ? LALA : i === 2 ? AUNT : i === 3 ? UNC : NB(i + 5);
-        mover(out, cam, who, at, f, S.RUN0 + lag, S.TOTAL + 30 + lag, i < 4 ? "stern" : i % 2 ? "stern" : "shock", { run: true, stride: 0.9 });
+        mover(out, cam, who, at, f, S.RUN0 + lag, S.TOTAL + 30 + lag, i === 0 ? "grin" : i % 2 ? "stern" : "shock", { run: true, stride: 0.9 });
         if (i % 4 === 0) puff(out, [at(f)[0], 0, at(f)[2] - 0.4], t * 2 + i * 0.37, 0.8);
       }
       break;

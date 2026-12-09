@@ -142,3 +142,24 @@ synthesized laughing.
 - [x] §4d: walks and runs on gait() (planted feet); the sit/fall changes go through the rig's fall drawing; lip-sync on
       every quoted line; neutral default face; a gesture on every quoted line; layered idle, no card sway.
 - [x] Safety (§7) ticked above.
+
+## Draft 2 (owner review of draft 1, 2026-12-09)
+Draft 1 motion_check: near-static 12 %, median change 17, 16 cuts (PASS); one frozen run 12.75-14.0 s (FAIL).
+- **Sound:** no crowd voices at the end (the L13 shout and the chase voices are gone, the ending street bed has no
+  chatter, the L10-L13 bed's chatter is down); running feet, the gate clang and the music stay. A ting on the wink.
+- **The slap is a cheeky joke:** new rig expressions `sly` (half-lidded, one brow up, smirk) and `wink`. He smirks on
+  "smiles", winks and leans in on "leans", the tap lands on the cheek (they stand 0.68 m apart now, palm to cheek), then he
+  grins. The secretary is stunned (eyes pop, head knocked aside, a red cheek mark), then on "Then every door..." a slow
+  evil grin spreads (sparkle): he has borrowed a slap, and it goes back multiplied. He leads the chase grinning.
+- **Fewer moving black lines:** railing bars and top rails, window grills, the stair handrail, posts and nosing, clothes
+  lines and clothes, pipes and the gate bars are on the NOINK layer (no world ink); big shapes keep their outlines.
+- **Reframes:** frame 1 close (his face and the cup big); sitting on the sack and the bulb seen along the gallery (no
+  railing across him, head not cut); the crane ends on the gallery looking down at the secretary (his CU from above, no
+  gate behind him); a bigger coin; the counter lowered to 0.88 m and the shopkeeper's MS from above it, the cash box held
+  in front of him, trembling, with a slow orbit (the frozen run); the aunty's bush moved; the notice CU (readable), then a
+  glide along the doors; the scooter handover moved clear of the tea stall; the tree moved out of the stair camera's path
+  (the orange blur at 29 s); a tight collar two-shot; every door bursting from inside the courtyard with the pair in
+  front (no empty road); the crowd shot from inside the gate (no flying through the pillar); the ending: the chase
+  coming at a low lens along the street, 36 runners, the lime lawn replaced with paving.
+- **Gate board on screen:** 0.93 s (was ~4 s). Checks: tsc clean, framing_check 0 FAIL / 12 WARN, sight-line check (now
+  also near-lens geometry and the board time): the only hit left is the kirana counter in front of the shopkeeper shots.
