@@ -324,3 +324,78 @@ export const metalPlate = (key: string, base: string, o: { size?: number } = {})
     speckle(hg, cg, r, S, S, 3000, "rgba(20,20,30,0.08)", "rgba(255,255,255,0.06)", 8, 2);
   });
 };
+
+/** fresh snow (2026-12-10, coldphone short): soft drifts (broad height swells), blue-grey hollows, bright crests,
+ *  sparkle and a few footprints; tile it every ~3-4 m */
+export const snowRelief = (key: string, o: { size?: number; prints?: boolean } = {}) => {
+  const S = o.size ?? 1024;
+  return make(key, S, S, 1.6, 0.9, (hg, cg, r) => {
+    cg.fillStyle = "#eef3fa"; cg.fillRect(0, 0, S, S);
+    // drifts: broad swells in the height field, cool hollows / warm crests in colour
+    for (let i = 0; i < 38; i++) {
+      const x = r() * S, y = r() * S, rr = S * (0.06 + r() * 0.16), up = r() < 0.55;
+      for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+        const gh = hg.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rr);
+        gh.addColorStop(0, up ? "rgba(255,255,255,0.22)" : "rgba(0,0,0,0.2)"); gh.addColorStop(1, "rgba(0,0,0,0)");
+        hg.fillStyle = gh; hg.fillRect(x + ox - rr, y + oy - rr, 2 * rr, 2 * rr);
+      }
+    }
+    blotches(cg, r, S, S, 26, "rgba(150,175,215,0.22)", S * 0.05, S * 0.15);
+    blotches(cg, r, S, S, 18, "rgba(255,255,255,0.55)", S * 0.04, S * 0.12);
+    // wind ripples
+    for (let i = 0; i < 40; i++) {
+      const x = r() * S, y = r() * S, l = S * (0.04 + r() * 0.08);
+      cg.strokeStyle = "rgba(160,185,220,0.35)"; cg.lineWidth = 2; hg.strokeStyle = grey(110); hg.lineWidth = 3;
+      for (const g of [cg, hg]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - l * 0.12, x + l, y); g.stroke(); }
+    }
+    if (o.prints !== false) for (let i = 0; i < 6; i++) { // a short trail of boot prints
+      let x = r() * S, y = r() * S; const a = r() * Math.PI * 2;
+      for (let k = 0; k < 5; k++) {
+        const px = x + (k % 2 ? 1 : -1) * 14 * Math.cos(a + Math.PI / 2), py = y + (k % 2 ? 1 : -1) * 14 * Math.sin(a + Math.PI / 2);
+        cg.fillStyle = "rgba(140,165,205,0.45)"; hg.fillStyle = grey(70);
+        for (const g of [cg, hg]) { g.save(); g.translate(px, py); g.rotate(a); g.beginPath(); g.ellipse(0, 0, 16, 8, 0, 0, 7); g.fill(); g.restore(); }
+        x += 46 * Math.cos(a); y += 46 * Math.sin(a);
+      }
+    }
+    speckle(hg, cg, r, S, S, 9000, "rgba(120,145,190,0.10)", "rgba(255,255,255,0.9)", 10, 2);
+  });
+};
+
+/** frozen lake ice: deep teal-blue with milky frost streaks, white crack lines, skate scratches, wind-blown snow patches */
+export const iceRelief = (key: string, o: { size?: number } = {}) => {
+  const S = o.size ?? 2048;
+  return make(key, S, S, 1.4, 0.8, (hg, cg, r) => {
+    cg.fillStyle = "#86bfd8"; cg.fillRect(0, 0, S, S);
+    blotches(cg, r, S, S, 30, "rgba(40,110,150,0.25)", S * 0.05, S * 0.2);
+    blotches(cg, r, S, S, 24, "rgba(235,248,255,0.35)", S * 0.04, S * 0.14);
+    // frost streaks (milky bands)
+    for (let i = 0; i < 26; i++) {
+      const y = r() * S, x = r() * S, l = S * (0.15 + r() * 0.3);
+      cg.strokeStyle = "rgba(240,250,255,0.28)"; cg.lineWidth = 6 + r() * 14;
+      cg.beginPath(); cg.moveTo(x, y); cg.lineTo(x + l, y + (r() - 0.5) * 60); cg.stroke();
+    }
+    // cracks: white, branching, recessed
+    for (let i = 0; i < 14; i++) {
+      let x = r() * S, y = r() * S;
+      cg.strokeStyle = "rgba(255,255,255,0.85)"; cg.lineWidth = 2.5; hg.strokeStyle = grey(70); hg.lineWidth = 3;
+      for (const g of [cg, hg]) { g.beginPath(); g.moveTo(x, y); }
+      for (let k = 0; k < 9; k++) { x += (r() - 0.5) * 140; y += (r() - 0.5) * 140; cg.lineTo(x, y); hg.lineTo(x, y); }
+      cg.stroke(); hg.stroke();
+    }
+    // skate scratches: long thin arcs
+    for (let i = 0; i < 30; i++) {
+      const x = r() * S, y = r() * S, rr = S * (0.1 + r() * 0.3), a0 = r() * 6.28;
+      cg.strokeStyle = "rgba(255,255,255,0.4)"; cg.lineWidth = 1.5;
+      cg.beginPath(); cg.arc(x, y, rr, a0, a0 + 0.5 + r() * 0.8); cg.stroke();
+    }
+    // snow patches drifted onto the ice
+    for (let i = 0; i < 10; i++) {
+      const x = r() * S, y = r() * S, rr = S * (0.02 + r() * 0.05);
+      const gc = cg.createRadialGradient(x, y, 0, x, y, rr); gc.addColorStop(0, "rgba(248,252,255,0.95)"); gc.addColorStop(1, "rgba(248,252,255,0)");
+      cg.fillStyle = gc; cg.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+      const gh = hg.createRadialGradient(x, y, 0, x, y, rr); gh.addColorStop(0, "rgba(255,255,255,0.3)"); gh.addColorStop(1, "rgba(255,255,255,0)");
+      hg.fillStyle = gh; hg.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+    }
+    speckle(hg, cg, r, S, S, 6000, "rgba(30,80,110,0.10)", "rgba(255,255,255,0.35)", 8, 2);
+  });
+};

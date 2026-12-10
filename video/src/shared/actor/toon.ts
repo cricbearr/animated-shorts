@@ -587,7 +587,11 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | "plate" | "tankard" | "ledger" | "coins" | "book" | ["hammer" | "stamp", number];
+export type Prop = null | "icecream" | "shako" | "plate" | "tankard" | "ledger" | "coins" | "book" | "phone" | ["hammer" | "stamp", number];
+/** what a held phone shows (prop "phone", 2026-12-10, coldphone short): battery percent, black (dead), recording, a map */
+export type PhoneScreen = { mode: "on" | "dead" | "rec" | "map"; pct?: number; glow?: number };
+/** a phone hidden under the jacket (k 0..1 = how far it is pushed in) or clamped in the armpit; glow = screen light leaking out */
+export type Stash = { at: "chest" | "pit"; k?: number; glow?: number; buzz?: number };
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -623,6 +627,88 @@ export type FrontOpts = {
   socks?: [number, number];
   /** both hands grip the cuff of this leg (-1 / 1), pulling the sock up */
   grab?: -1 | 1;
+  /** prop "phone": what its screen shows (default on, 100 %) */
+  screen?: PhoneScreen;
+  /** a phone under the jacket at the chest, or clamped in the right armpit (the right arm presses down on it) */
+  stash?: Stash;
+};
+
+/** the held phone (prop "phone"), upright in the hand, drawn in the body's rotation (p.rot) */
+const phoneDraw = (p: Pen, hx: number, hy: number, u: number, sc: PhoneScreen | undefined, tilt: number) => {
+  const w = 21 * u, h = 38 * u, cx = hx + 2 * u, cy = hy - 14 * u, mode = sc?.mode ?? "on";
+  const body = rotPts(rrect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, 4.5 * u), rad(tilt), hx, hy);
+  p.poly(body, "#2a2a34", 2.6 * u);
+  const scr = rotPts(rrect(cx - w / 2 + 2.6 * u, cy - h / 2 + 4 * u, cx + w / 2 - 2.6 * u, cy + h / 2 - 4 * u, 2 * u), rad(tilt), hx, hy);
+  const pct = sc?.pct ?? 100, low = pct <= 20;
+  p.poly(scr, mode === "dead" ? "#0e0f16" : mode === "rec" ? "#2c3a4a" : mode === "map" ? "#cfe3c2" : "#1f6fd0", 0);
+  const g = p.g, [X, Y] = p.P(cx, cy), A = (p.rot ? p.rot[0] : 0) + rad(tilt);
+  g.save(); g.translate(X, Y); g.rotate(A);
+  if (mode === "dead") { // a glare stripe on black glass
+    g.fillStyle = "rgba(255,255,255,0.16)"; g.beginPath(); g.moveTo(-w * 0.3, -h * 0.38); g.lineTo(-w * 0.05, -h * 0.38); g.lineTo(-w * 0.3, h * 0.1); g.closePath(); g.fill();
+  } else if (mode === "rec") { // a red REC dot + frame corners
+    g.fillStyle = "#ff3b3b"; g.beginPath(); g.arc(-w * 0.22, -h * 0.3, 2.6 * u, 0, 7); g.fill();
+    g.fillStyle = "#ffffff"; g.font = `bold ${6.2 * u}px sans-serif`; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText("REC", -w * 0.1, -h * 0.3);
+    g.strokeStyle = "#ffffff"; g.lineWidth = 1.2 * u;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(sx * w * 0.3, sy * h * 0.18); g.lineTo(sx * w * 0.3, sy * h * 0.3); g.lineTo(sx * w * 0.18, sy * h * 0.3); g.stroke(); }
+  } else if (mode === "map") { // a street map with a route and a little car
+    g.strokeStyle = "#ffffff"; g.lineWidth = 2.4 * u;
+    g.beginPath(); g.moveTo(-w * 0.4, h * 0.1); g.lineTo(w * 0.4, -h * 0.05); g.moveTo(-w * 0.05, -h * 0.4); g.lineTo(w * 0.08, h * 0.4); g.stroke();
+    g.strokeStyle = "#2f7ae0"; g.lineWidth = 1.8 * u; g.beginPath(); g.moveTo(-w * 0.3, h * 0.3); g.lineTo(-w * 0.02, h * 0.06); g.lineTo(w * 0.25, -h * 0.25); g.stroke();
+    g.fillStyle = "#e8423a"; g.fillRect(w * 0.18, -h * 0.31, 4.4 * u, 3 * u);
+  } else { // the battery icon and the percent, big
+    const bw = w * 0.52, bh = h * 0.2, by = -h * 0.12;
+    g.strokeStyle = "#ffffff"; g.lineWidth = 1.5 * u; g.strokeRect(-bw / 2, by - bh / 2, bw, bh);
+    g.fillStyle = "#ffffff"; g.fillRect(bw / 2, by - bh * 0.22, 1.6 * u, bh * 0.44);
+    g.fillStyle = low ? "#ff4a3a" : pct < 45 ? "#ffd34a" : "#5fe07a"; g.fillRect(-bw / 2 + 1.2 * u, by - bh / 2 + 1.2 * u, Math.max(0.8 * u, (bw - 2.4 * u) * pct / 100), bh - 2.4 * u);
+    g.fillStyle = "#ffffff"; g.font = `bold ${8.6 * u}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(`${Math.round(pct)}%`, 0, h * 0.14);
+  }
+  g.restore();
+  if (mode !== "dead" && (sc?.glow ?? 0) > 0) { // the screen lighting up: a soft halo
+    const k = sc!.glow!, r = 30 * u * (0.6 + 0.4 * k);
+    const gr = g.createRadialGradient(X, Y, 0, X, Y, r); gr.addColorStop(0, `rgba(190,230,255,${0.45 * k})`); gr.addColorStop(1, "rgba(190,230,255,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill();
+  }
+  p.dot(hx - 6 * u, hy - 4 * u, 5.5 * u); // thumb over the edge
+};
+/** the phone clamped in the armpit: drawn under the arms (the upper arm covers its middle), a corner sticking out above
+ *  and below the arm by the shoulder; dark, or lit with the screen glow leaking out; buzz = jitter + buzz marks */
+const pitPhone = (p: Pen, st: Stash, tcx: number, chin: number, Ta: number, HH: number, u: number) => {
+  const glow = clamp(st.glow ?? 0, 0, 1), bz = st.buzz ?? 0, g = p.g, jig = bz ? 1.6 * u * Math.sin(bz * 60) : 0;
+  const cx = tcx + 1.07 * Ta + jig, cy = chin + 0.22 * HH;
+  const ph = rotPts(rrect(cx - 10 * u, cy - 19 * u, cx + 10 * u, cy + 19 * u, 4 * u), rad(-30), cx, cy);
+  p.poly(ph, "#2a2a34", 2.4 * u);
+  const scr = rotPts(rrect(cx - 7.5 * u, cy - 15.5 * u, cx + 7.5 * u, cy + 15.5 * u, 2.5 * u), rad(-30), cx, cy);
+  p.poly(scr, glow > 0.05 ? mix("#1f6fd0", "#bfe6ff", 0.5 * glow) : "#0e0f16", 0);
+  if (glow > 0) {
+    const [X, Y] = p.P(cx, cy), r = 44 * u;
+    const gr = g.createRadialGradient(X, Y, 0, X, Y, r); gr.addColorStop(0, `rgba(170,225,255,${0.6 * glow})`); gr.addColorStop(1, "rgba(170,225,255,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill();
+  }
+  if (bz) for (const s of [-1, 1]) {
+    const bx = cx + s * 20 * u, by = cy - 14 * u, ph2 = Math.sin(bz * 40) * 2 * u;
+    p.stroke([[bx + s * ph2, by - 8 * u], [bx + s * (5 * u + ph2), by - 3 * u], [bx + s * ph2, by + 2 * u], [bx + s * (5 * u + ph2), by + 7 * u]], 2 * u, "#f6e05a");
+  }
+};
+/** a phone-shaped lump under the jacket at the chest, with leaking light */
+const stashDraw = (p: Pen, st: Stash, o: Outfit, tcx: number, chin: number, Ta: number, HH: number, u: number) => {
+  const k = clamp(st.k ?? 1, 0, 1), glow = clamp(st.glow ?? 0, 0, 1), bz = st.buzz ?? 0, g = p.g;
+  const jig = bz ? 1.6 * u * Math.sin(bz * 60) : 0;
+  if (st.at === "chest") {
+    const cx = tcx + 0.18 * Ta + jig, cy = chin + 0.42 * HH + (1 - k) * -0.22 * HH, w = 22 * u, h = 34 * u;
+    const lump = rotPts(rrect(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2, 7 * u), rad(-10), cx, cy);
+    p.poly(lump, mix(o.jacket, "#ffffff", 0.18), 1.8 * u);
+    p.stroke(rotPts([[cx - w * 0.3, cy + h * 0.18], [cx + w * 0.3, cy + h * 0.24]], rad(-10), cx, cy), 1.4 * u, mul(o.jacket, [0.7, 0.7, 0.78]));
+    if (glow > 0) {
+      const [X, Y] = p.P(cx, cy), r = 46 * u;
+      const gr = g.createRadialGradient(X, Y, 0, X, Y, r); gr.addColorStop(0, `rgba(170,225,255,${0.55 * glow})`); gr.addColorStop(1, "rgba(170,225,255,0)");
+      g.fillStyle = gr; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill();
+    }
+  }
+  if (bz) for (const s of [-1, 1]) { // buzz marks either side of the lump
+    const bx = tcx + 0.18 * Ta + s * 22 * u, by = chin + 0.42 * HH;
+    const ph2 = Math.sin(bz * 40) * 2 * u;
+    p.stroke([[bx + s * ph2, by - 8 * u], [bx + s * (5 * u + ph2), by - 3 * u], [bx + s * ph2, by + 2 * u], [bx + s * (5 * u + ph2), by + 7 * u]], 2 * u, "#f6e05a");
+  }
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -884,7 +970,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (hand === "head") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.25 * T.a + 16 * u, S[1] - 0.05 * HH], [300 + 1.02 * H.a, hc + 0.12 * H.b]], front: true });
-    } else if (prop === "icecream" || prop === "plate" || prop === "tankard" || prop === "ledger" || prop === "coins" || prop === "book") {
+    } else if (prop === "icecream" || prop === "plate" || prop === "tankard" || prop === "ledger" || prop === "coins" || prop === "book" || prop === "phone") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
     } else if (Array.isArray(prop)) {
@@ -893,6 +979,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const Hd = lerp2([tcx + 1.15 * T.a + 14 * u, S[1] - 0.55 * HH], [tcx + 1.45 * T.a + 22 * u, S[1] + 0.35 * HH], k);
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
+  }
+  if (opts.stash?.at === "pit") {
+    // the phone clamped in the right armpit: the right elbow presses in against the side, the forearm folds across the
+    // belly, and the left hand reaches over and squeezes the right elbow in (hugging the arm to the body)
+    const S = sh(1), E: P2 = [tcx + 1.22 * T.a, S[1] + 0.46 * HH];
+    arms[1] = { pts: [S, E, [tcx + 0.12 * T.a, chin + 0.66 * HH]], front: true };
+    arms[0] = { pts: [sh(-1), [tcx - 0.55 * T.a, S[1] + 0.52 * HH], [E[0] - 6 * u, E[1] + 2 * u]], front: true, hand: "palm" };
   }
   const propArm = arms[1];
   if (gesture) {
@@ -958,6 +1051,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.inkRing(tp, ow, thick);
     neckThings(p, o, tcx, chin, T.a, HH, u, false);
   }
+  if (opts.stash?.at === "pit" && !dress) pitPhone(p, opts.stash, tcx, chin, T.a, HH, u);
   // in front of the body: hands holding props
   for (const a of arms) if (a.front && !a.over) {
     drawArm(a);
@@ -1013,6 +1107,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
     }
   }
+  if (prop === "phone") { // in the gesturing hand when only the left arm gestures, else in the right hand
+    const left = !!gesture && (gesture.side ?? 1) < 0 && (gesture.k ?? 1) > 0 && ["palm", "point", "wag", "count", "chest", "facepalm"].includes(gesture.name);
+    const a = arms[left ? 0 : 1];
+    if (a) phoneDraw(p, a.pts[2][0], a.pts[2][1], u, opts.screen, left ? -4 : 4);
+  }
+  if (opts.stash?.at === "chest" && !dress) stashDraw(p, opts.stash, o, tcx, chin, T.a, HH, u);
   if (prop === "shako") { // carried by the left hand
     const [hx, hy] = arms[0].pts[2];
     p.poly([[hx - 14 * u, hy + 3 * u], [hx + 14 * u, hy + 3 * u], [hx + 16 * u, hy + 30 * u], [hx - 16 * u, hy + 30 * u]], "#3a3d47", 2.2 * u);

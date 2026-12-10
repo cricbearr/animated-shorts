@@ -1,0 +1,61 @@
+# Why Phones Die in the Cold - sound cues
+
+Length 51.800 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+The mix ends right after "shirt." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): music: downbeat hit + wintry music box
+-   0.00 s (f0): snowy street: wind, muffled traffic
+-   0.05 s (f2): teeth chatter (40 %)
+-   1.27 s (f38): phone powers down
+-   2.28 s (f68): jacket rustle: down his shirt
+-   2.93 s (f88): smug sparkle
+-   3.40 s (f102): sneaky caper: the friend mocks
+-   4.30 s (f129): icy crackle on -15
+-   4.40 s (f132): a gust
+-   5.03 s (f151): thought bubble pops up
+-   5.33 s (f160): the little car on the map
+-  12.40 s (f372): toy squeak: teddy bear
+-  13.80 s (f414): time passes: fast ticking
+-  13.87 s (f416): music box: two minutes later
+-  13.90 s (f417): snow settles on their heads
+-  15.37 s (f461): BZZZ: the shirt buzzes
+-  16.67 s (f500): power-up chime: 39 %
+-  18.10 s (f543): eye-roll slide whistle
+-  19.93 s (f598): a soft whoosh on every place change
+-  20.10 s (f603): frozen lake: open wind, far ice groans
+-  20.10 s (f603): sneaky: the lake, filming
+-  20.21 s (f606): boot steps crunching
+-  20.97 s (f629): KC skates past
+-  22.73 s (f682): phone dies again
+-  24.13 s (f724): jacket squish: armpit
+-  25.77 s (f773): record beep
+-  29.27 s (f878): BZZZ: the armpit buzzes
+-  30.40 s (f912): hit + bright bounce: 38 %
+-  30.40 s (f912): power-up chime: 38 %
+-  31.00 s (f930): DING
+-  31.63 s (f949): inside the phone: electronics hum
+-  31.63 s (f949): ions fizz through the gel
+-  31.63 s (f949): shimmer: inside the battery
+-  31.63 s (f949): warm pad: inside the battery
+-  36.00 s (f1080): cold glass tones: the gel freezes
+-  36.00 s (f1080): frost creeps in
+-  38.50 s (f1155): the needle drops
+-  40.33 s (f1210): error beep: 0 %
+-  41.10 s (f1233): hit: the charge never left
+-  41.10 s (f1233): sparkle chord: the charge never left
+-  42.37 s (f1271): cold: frozen honey
+-  42.37 s (f1271): kitchen: room tone, fridge hum
+-  42.42 s (f1272): freezer mist hiss
+-  43.43 s (f1303): the jar rattles (nothing comes out)
+-  44.90 s (f1347): glass tap: still full
+-  45.43 s (f1363): bright: body heat, it flows
+-  45.43 s (f1363): warm whoosh: body heat
+-  46.55 s (f1396): honey glugs out
+-  47.40 s (f1422): sneaky to the loop
+-  47.40 s (f1422): the street again (same bed as frame 0)
+-  49.13 s (f1474): his phone dies
+-  50.18 s (f1506): jacket rustle: down his own shirt
+-  50.47 s (f1514): the ride approaches
+-  50.90 s (f1527): pickup C-D-E + snare roll into the loop's downbeat
+-  50.95 s (f1528): skid on packed snow
+-  51.13 s (f1534): the snow wave
