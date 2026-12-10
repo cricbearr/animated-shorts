@@ -1,0 +1,51 @@
+# Lies Make Your Shadow Grow - sound cues
+
+Length 50.633 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+The mix ends right after "too." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): a soft whoosh on every cut
+-   0.00 s (f0): music: A-minor hit + eerie-fun pizzicato, music box
+-   0.00 s (f0): night stairwell: crickets, far traffic, the buzzing bulb
+-   0.00 s (f0): the giant shadow on frame 1 (low whoom)
+-   0.02 s (f1): dad's tired steps up the stairs
+-   2.60 s (f78): it swells on 'grow'
+-   3.77 s (f113): the tiny fib: a small stretch
+-   5.87 s (f176): the big one: the stairs swallowed (deep whoom)
+-   5.97 s (f179): the resident tiptoes
+-   7.67 s (f230): the uncle whistles innocently
+-   8.30 s (f249): day: birds, traffic, neighbours far off
+-   8.40 s (f252): brighter glock: the neighbours
+-  11.22 s (f336): her shadow lunges
+-  11.60 s (f348): knock: the pot leaves its bracket
+-  11.62 s (f349): the fall
+-  12.20 s (f366): CRASH: the pot smashes in the courtyard
+-  12.97 s (f389): zzzip: the landlord's tape
+-  14.80 s (f444): grounded (a ting)
+-  15.27 s (f458): zzzip: mom's tape
+-  16.07 s (f482): dad's steps, across the courtyard and up
+-  16.17 s (f485): the stairwell again (same seed as frame 0)
+-  16.27 s (f488): slow pad: dad on the stairs
+-  16.38 s (f492): KC peeks (ting)
+-  17.92 s (f538): the biggest shadow in the building
+-  19.90 s (f597): it climbs ahead of him
+-  21.25 s (f638): the door chain rattles
+-  23.63 s (f709): bus stop: kids chattering far off (no laughs)
+-  23.73 s (f712): ostinato: the bus stop
+-  24.97 s (f749): pointing
+-  25.77 s (f773): sweat drop (plink)
+-  27.60 s (f828): the flat: fridge hum, wall clock
+-  27.65 s (f830): the kid creeps in
+-  27.70 s (f831): hush: under the table
+-  28.40 s (f852): slides under the table
+-  31.90 s (f957): plates set down (the last one hollow)
+-  34.03 s (f1021): the empty plate (a soft note)
+-  34.60 s (f1038): tender F major music box
+-  38.42 s (f1153): the lamp creaks on its cord
+-  38.70 s (f1161): his shadow rises over the whole wall
+-  40.60 s (f1218): D minor: he never ate
+-  43.33 s (f1300): his spoonfuls onto their plates
+-  44.73 s (f1342): swell to the end
+-  45.37 s (f1361): the plate slides across
+-  48.40 s (f1452): the lamp swings again
+-  49.66 s (f1490): pickup G#-B-C + soft snare roll into the loop's downbeat
+-  49.67 s (f1490): his shadow grows too

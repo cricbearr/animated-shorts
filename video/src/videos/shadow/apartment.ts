@@ -40,18 +40,18 @@ export type AptSet = { lamp: THREE.Group; bulb: THREE.Mesh; plates: THREE.Group[
 
 export const buildApartment = (R: THREE.Object3D): AptSet => {
   const { ox, oz, w, d, h } = APT, x0 = ox - w / 2, x1 = ox + w / 2, z1 = oz + d;
-  const b = new Batch(), fine = new Batch();
+  const b = new Batch(), fine = new Batch(), shell = new Batch(); // the shell casts no shadows (the key comes in through the open side)
   const wallBack = sm("aptWallBack", plasterWall("aptWallBack", "#e9cf9e", { stripe: "#e2c48f", stripeW: 0.04 }), w / 2, h / 2);
   const wallSide = sm("aptWallSide", plasterWall("aptWallSide", "#dcc08f"), d / 2, h / 2);
   const floor = sm("aptFloor", planksRelief("aptFloor", ["#9a6a44", "#8e603c", "#a5734b", "#875a38"], { rows: 8 }), w / 2, d / 2);
   const trim = col("aptTrim", "#f4ead6"), wood = sm("aptWood", woodPanel("aptWood", "#8a5a36", { panels: 1 })), dark = col("aptDoorway", "#2a1e26");
   // floor, back wall, side walls (the kitchen doorway cut into the left wall), ceiling
-  b.add(quad(V(x0, 0, z1), V(x1, 0, z1), V(x1, 0, oz), V(x0, 0, oz), w / 2, d / 2), floor);
-  b.add(quad(V(x0, 0, oz), V(x1, 0, oz), V(x1, h, oz), V(x0, h, oz), w / 2, h / 2), wallBack);
-  const sideL = (za: number, zb: number, ya: number, yb: number) => b.add(quad(V(x0, ya, zb), V(x0, ya, za), V(x0, yb, za), V(x0, yb, zb), (zb - za) / 2, (yb - ya) / 2), wallSide);
+  shell.add(quad(V(x0, 0, z1), V(x1, 0, z1), V(x1, 0, oz), V(x0, 0, oz), w / 2, d / 2), floor);
+  shell.add(quad(V(x0, 0, oz), V(x1, 0, oz), V(x1, h, oz), V(x0, h, oz), w / 2, h / 2), wallBack);
+  const sideL = (za: number, zb: number, ya: number, yb: number) => shell.add(quad(V(x0, ya, zb), V(x0, ya, za), V(x0, yb, za), V(x0, yb, zb), (zb - za) / 2, (yb - ya) / 2), wallSide);
   sideL(oz, KITCHEN.z0, 0, h); sideL(KITCHEN.z1, z1, 0, h); sideL(KITCHEN.z0, KITCHEN.z1, KITCHEN.h, h);
-  b.add(quad(V(x1, 0, oz), V(x1, 0, z1), V(x1, h, z1), V(x1, h, oz), d / 2, h / 2), wallSide);
-  b.add(quad(V(x0, h, oz), V(x1, h, oz), V(x1, h, z1), V(x0, h, z1), w / 2, d / 2), col("aptCeiling", "#efe4cf"));
+  shell.add(quad(V(x1, 0, oz), V(x1, 0, z1), V(x1, h, z1), V(x1, h, oz), d / 2, h / 2), wallSide);
+  shell.add(quad(V(x0, h, oz), V(x1, h, oz), V(x1, h, z1), V(x0, h, z1), w / 2, d / 2), col("aptCeiling", "#efe4cf"));
   // the kitchen beyond the doorway: a dark-ish room with a fridge and a pot on a stove, lit warm
   const kd = new THREE.Mesh(new THREE.PlaneGeometry(KITCHEN.z1 - KITCHEN.z0, KITCHEN.h), dark);
   kd.position.set(x0 - 0.9, KITCHEN.h / 2, (KITCHEN.z0 + KITCHEN.z1) / 2); kd.rotation.y = Math.PI / 2; R.add(kd);
@@ -81,7 +81,7 @@ export const buildApartment = (R: THREE.Object3D): AptSet => {
   };
   chair(SEATS.dad[0], SEATS.dad[2] + 0.1, [0, -1]); chair(SEATS.mom[0] + 0.1, SEATS.mom[2], [-1, 0]);
   chair(SEATS.kid[0], SEATS.kid[2] - 0.1, [0, 1]); chair(SEATS.sister[0], SEATS.sister[2] - 0.1, [0, 1]);
-  b.build(R); fine.build(R);
+  b.build(R); fine.build(R); shell.build(R, false);
   // three plates (the third one stays empty), as groups so the story can slide them
   const plates: THREE.Group[] = [];
   const plateM = col("aptPlate", "#f6f2ea"), riceM = col("aptRice", "#fffaf0");

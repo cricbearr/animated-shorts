@@ -1,5 +1,5 @@
-// "Never Lend Anything in This Society": the first Golmaal Dham Society short (Lane B, RETENTION.md 1a): in this society
-// anything you borrow comes back multiplied. Flat characters (shared rig) in a 3D toon world.
+// "Lies Make Your Shadow Grow" (Lane B rule-world, RETENTION.md 1a as of 2026-12-10): in this building every lie makes
+// your shadow grow. Flat characters (shared rig) in a 3D toon world.
 // One three.js world (world.ts) posed per frame from the story timeline (story.ts). Post chain (look-match pass):
 //   InkPass (world ink lines, own pass) -> lens blur pre + main (thin-lens DOF per shot from dofAt) ->
 //   [bloom (emissive only) + NEUTRAL tone mapping + colour grade] (one merged EffectPass), MSAA 4.
@@ -44,7 +44,7 @@ const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
 const useKit = () => {
   const [kit, setKit] = useState<Kit | null>(null);
-  const [handle] = useState(() => delayRender("borrow kit"));
+  const [handle] = useState(() => delayRender("shadow kit"));
   useEffect(() => { loadKit().then((k) => { setKit(k); continueRender(handle); }); }, [handle]);
   return kit;
 };
@@ -112,11 +112,11 @@ export const ShadowShort: React.FC = () => {
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
   return (
-    <AbsoluteFill style={{ background: "#8fb4e0" }}>
+    <AbsoluteFill style={{ background: "#141a34" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       {/* burned-in word captions, always on top (skill/RETENTION.md); no fade at the end */}
-      <Captions words={WORDS} style={{ accent: ["multiplied", "athousand", "slap"] }} />
+      <Captions words={WORDS} style={{ accent: ["grow.", "biggest", "liar", "empty", "ate.", "too."].map((w) => w.replace(/[^a-z0-9']/g, "")) }} />
     </AbsoluteFill>
   );
 };
@@ -127,7 +127,7 @@ export const ShadowCover: React.FC = () => {
   const kit = useKit();
   if (!kit) return null;
   return (
-    <AbsoluteFill style={{ background: "#8fb4e0" }}>
+    <AbsoluteFill style={{ background: "#141a34" }}>
       <ShotView id={7} kit={kit} alpha={1} at={COVER_F} cInf={5} />
     </AbsoluteFill>
   );

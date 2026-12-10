@@ -4,12 +4,12 @@
   "this building", a visible-mark rule, a first-person underdog narrator, a family heart, an emotional twist.
 - **Rule:** In this building, every lie you tell makes your shadow grow.
 - **Length target:** about 50 s, about 190 words at 3.8 words/s (v1 has 194).
-- **Voice:** Alex (ElevenLabs), speed 1.12, stability 50 / similarity 75. Warm, quick storytelling; the last three
-  lines slower and softer only through the words, never with [pause].
+- **Voice:** the owner's take, ElevenLabs "KC Narrator" (stability 45 / similarity 75, v4, 2026-12-10), `voice/take.mp3`.
+  Gaps tightened to 0.28 s: 50.3 s of speech, 3.86 words/s, 0 gaps > 0.4 s (pace_check PASS).
 - **Title (= the rule):** "Lies Make Your Shadow Grow" (alt: "In This Building, Lies Grow Your Shadow")
 - **Frame 1 (§0):** night stairwell, one bulb. Dad climbs the stairs with grocery bags while his shadow, ten times too
   big, spills up the whole wall and over the ceiling; two neighbours freeze in their doorways, staring. Already moving.
-- **KC cameo (§4b):** peeks out of the building's mailbox wall while the kid walks past with his tiny shadow, winks: about 17 s, 1.2 s.
+- **KC cameo (§4b):** peeks out from behind the NO FIBBING ON THE STAIRS sign as dad walks in (L6), grins then winks: 16.2-17.4 s (1.13 s).
 - **Set:** the shared society set renamed "this building": no gate board in frame, English signs only, no ₹, no Hindi.
   New: one small apartment interior (dinner table, kitchen door, one hanging lamp) for lines 9–16.
 - **Loop:** the last line ("…my shadow grew too.") flows into line 1 ("In this building, every lie you tell…").
@@ -55,8 +55,8 @@
   - the dad's giant shadow sliding up the stairwell wall ahead of him
   - two neighbours whispering behind a door chain (two-shot)
   - the dad's tired smile with grocery bags
-- **L8:**
-  - school corridor, kids pointing and laughing
+- **L8:** (built at a SCHOOL BUS stop in the courtyard: the set has no school)
+  - kids in uniform pointing and laughing
   - the narrator's small face, sweat drop
   - his own tiny normal shadow
 - **L9–10:** apartment interior: the kid sliding under the table, eye-level CU between chair legs; mom setting three plates, the third empty.
@@ -66,3 +66,15 @@
   - the kid pushes his plate across
   - Dad looks up
   - the kid's shadow stretches up the wall next to Dad's, both shadows side by side, still growing as the video ends (no fade, loop)
+
+## Build notes (2026-12-10)
+- Places: night stairwell (L1-L3, L6-L7), back gallery 4B (L4, day), landlord's office door (L5, day), school-bus stop
+  (L8, day), the family flat at night (L9-L16). Signs (5): 4B door plate, SHADOW LIMIT 2 METRES, NO FIBBING ON THE STAIRS,
+  LANDLORD, SCHOOL BUS.
+- L4: the plant sits on a wall bracket (not the railing) so the wall shadow can knock it; it falls over the railing.
+- L14: dad spoons rice from the pot onto the sister's and the kid's plates while the sister looks away.
+- Emotion FX: shock, sweat, sparkle, anger, question, tears (x2), whistle face. Captions accent: grow, biggest, liar,
+  empty, ate, too.
+- QA (no render): pace_check PASS; framing_check 0 FAIL (11 WARN, wide shadow boxes); stage() run over every frame and
+  every card drawn headless without errors; hard cuts 12 in 50.6 s; mix -14.2 LUFS, -1.2 dBTP.
+  motion_check.py: pending on the owner's draft render.

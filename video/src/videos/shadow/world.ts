@@ -1,4 +1,5 @@
-// "Lies Make Your Shadow Grow" (copied from the borrow short; story wiring follows the voice take) as one three.js scene: the Golmaal Dham Society set (society.ts, layout.ts)
+// "Lies Make Your Shadow Grow" as one three.js scene: the shared Lane B building set in building mode (society.ts, layout.ts)
+// plus the family flat (apartment.ts),
 // under a day sky with 3-tone clouds, the sun from the side or behind the subject (frozen per shot, camera-relative,
 // RETENTION.md 4c). update(id, f, camera) poses the camera, the doors (they burst open in L12, the next door in L1),
 // the water tank (lifted by balloons in L9) and the cast (cast.ts).
@@ -92,7 +93,7 @@ export class World {
   update(id: number, f0: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
     const s: ShotDef = SHOTS[id - 1], Lp = LIGHTS[s.light];
     const c = camAt(id, f0);
-    const f = id === 7 ? S.SEG[6] + 2 : f0, t = f / FPS; // the cover is staged in L7 (the tower full, the tank on the roof, doors shut)
+    const f = id === 7 ? 40 : f0, t = f / FPS; // the cover is staged at frame 40 (dad on the stairs, the shadow up the wall)
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = 0.05; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
@@ -120,20 +121,21 @@ export class World {
 
     // ---- the set per frame ----
     const Z = this.set, line = S.lineAt(f);
-    // the next door bursts open as the sack comes out (L1); every door bursts open on "bursts" (L12) and stays open
+    // doors stand open where a neighbour looks out: the two right-wing doors in the stairwell (L1-L3, L6-L7: ajar on
+    // the chain), mom's door on the back gallery (L4; the 4B door stays shut, it carries the plate)
+    const stair = id === 1 || id === 4 || id === 7;
     setDoors(Z, (d) => {
-      if (line >= 11) { const u = (f - S.doorBurstAt(d.id)) / 5; return u <= 0 ? 0 : u < 1 ? 1.15 * S.easeOut(u) : 1 + 0.08 * Math.exp(-(u - 1) * 2) * Math.sin((u - 1) * 9); }
-      if (line <= 1 && d.id.side === L.NEXT_DOOR.side && d.id.floor === L.NEXT_DOOR.floor && d.id.at === L.NEXT_DOOR.at) { const u = (f - S.SACK0 + 2) / 4; return u <= 0 ? 0 : Math.min(1, u) * (line === 0 ? 1 : 0.85); }
+      if (stair && d.id.side === "right" && d.id.at === -2.2 && (d.id.floor === 1 || (d.id.floor === 2 && id !== 4))) return id === 4 ? 0.55 : 1;
+      if (id === 2 && d.id.side === "back" && d.id.floor === 1 && d.id.at === -5.2) return 1;
       return 0;
     });
-    // the water tank: on its platform until the balloons lift it (L9); gone from the roof afterwards (a gap where it stood)
-    const ly = line === 8 ? S.liftY(f) : line > 8 ? 60 : 0;
-    Z.tank.position.set(L.TANK.x + 0.15 * Math.sin(t * 2) * Math.min(1, ly), L.TANK.base + ly, L.TANK.z);
-    Z.tank.rotation.z = Math.min(1, ly / 2) * 0.12 * Math.sin(t * 1.7);
-    Z.tank.visible = ly < 40;
-    // the gate leaves bang wider as the chase pours out (L14)
-    const bang = line >= 13 ? S.easeOut((f - S.F.gate + 6) / 6) : 0;
-    Z.gateL.rotation.y = -1.25 - 0.25 * bang; Z.gateR.rotation.y = 1.25 + 0.25 * bang;
+    Z.tank.position.set(L.TANK.x, L.TANK.base, L.TANK.z); Z.tank.rotation.z = 0; Z.tank.visible = true;
+    Z.gateL.rotation.y = -1.25; Z.gateR.rotation.y = 1.25;
+    // the flat: the hanging lamp swings (L12, L16), the plates land and slide (plateAt)
+    const A = this.apt, sw = S.lampSwing(f);
+    A.lamp.rotation.z = sw;
+    A.plates.forEach((g, i) => { const p = S.plateAt(i, f); g.visible = !!p; if (p) g.position.set(...p); });
+    void t;
 
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
