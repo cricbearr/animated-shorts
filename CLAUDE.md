@@ -120,4 +120,4 @@ skill/                 RETENTION.md (mandatory rules), ANALYTICS.md (results log
 ## Published so far
 Numbers and lessons for every short are in `skill/ANALYTICS.md`: aliens, cows, wombat, beer flood, pistol shrimp
 (before RETENTION.md), then Lal Bihari (`mritak`), rat tails (`rattails`), the emu war (`emuwar`) and the Eiffel Tower
-(`eiffel`, 2026-12-07; numbers still to be logged).
+(`eiffel`, 2026-12-07) and socks (`socks`, 2026-12-08: the first breakout, 29K views in 48 h, 78 % stayed, US > India).

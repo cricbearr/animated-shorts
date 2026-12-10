@@ -18,8 +18,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | Rat tails, "Why Hanoi's Rats Lost Their Tails?" (`rattails`) | 2026-12-05 | 3: ridiculous official | 1:02 | 1.5K | 52.5 % | — | Starts ~120 %, ~70 % by 12 s, ~60 % mid, ends ~47 % | 12 | 0 | Rat / tails | — | Worst swipe: rats are off-putting (now banned in the first 3 s) |
 | Emu war, "The War Australia Lost to Birds" (`emuwar`) | 2026-12-06 | 4: real start, fake end | 0:58 | 1.56K (48 h) | 57.4 % | — | Starts ~128 %, ~75 % by 12 s, slides to ~49 % mid, ends ~33 % | 12 | +3 | "Twenty thousand birds once beat an army with machine guns." | narrator-emu reveal (pre-KC) | Shorts feed 1.5K, search 18; same ~1.5K plateau; curve keeps sliding (the fake escalation lost people), 7.8 h watch time |
 | Eiffel Tower, "The Man Who Sold the Eiffel Tower" (`eiffel`) | 2026-12-07 | 1: beats the system | 0:49 | 1.36K (48 h) | **68.0 %** | Starts ~133 %, ~83 % by 12 s, ~60 % mid, ends ~34 % | 9 | +1 | "He sold the Eiffel Tower, and the buyer was too embarrassed to tell anyone." | KC sip, 15.7–16.9 s | Best opening so far, the first short under §0 rules + KC; built-in loop. Shorts feed 1.2K, search 51, 7.1 h watch time; still the ~1.3–1.6K plateau |
+| Socks, "Why Winter Mornings Feel So Cold" (`socks`) | 2026-12-08 | 2: everyday thing (hero vs doubter) | 0:52 | **28.98K (48 h)** | **78.1 %** | Starts ~170 %, ~100 % by 12 s, ~90 % mid, ends ~75 % (almost flat) | 425 | +4 | "He pulls on thick wool socks to make his body colder." (hero yanking on socks, roommate under blankets, frost) | KC peek from the laundry basket, 14.9–16.1 s | **First breakout.** Alex voice, Look v2 + motion rules. ~1.5K in the first hours, then pushed in waves; Shorts feed 27.9K; 218.8 h watch time. Geography US 36 %, India 28 %, UK 3 %; viewers male, 25–34. Subs low (+4): no reason to subscribe yet |
 
-## Takeaways so far (updated 2026-12-09)
+## Takeaways so far (updated 2026-12-10)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
 - **Every short plateaus at about 1.3–1.5K:** YouTube's test audience. Breaking out needs about 70 %+ stayed to watch.
 - **The best opening is a human paradox** ("his own funeral"); the worst is an off-putting creature (rats).
@@ -28,3 +29,16 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 - **Eiffel Tower (2026-12-09): the §0 rules work on the opening.** It got 68 % stayed (best yet, up from 52–66 %) and ~83 % still watching at 12 s (best yet). It still plateaued at about 1.36K, though, and the curve slid to ~34 % by the end. Next target: hold the middle (16–40 s). Use a fresh beat or reveal every ~6–8 s, and stop the slow decline after the setup.
 - **Small-sample caution (12-08b):** a new channel's view counts say little about an idea (in the 800-Shorts study the same idea got 357K on one channel and under 2K on another). Judge a short by stayed %, avg % viewed and the curve, and never retire a lane or type on one short. The verdicts above rest on four shorts at ~1.5K.
 - **Freshness (12-08b):** Eiffel, emu war, wombat cubes and rat tails were all topics people had already heard; the study names the Eiffel story as a flop on two other channels (4K, 24K). Topics now pass the freshness check in RETENTION.md §1.
+- **Socks broke the plateau (2026-12-10):** 28.98K views in 48 h, about 20x every earlier short.
+  - It got 78 % stayed (first time over the 70 % goal) and a nearly flat curve: about 100 % at 12 s and about 75 % at the end, against about 34–46 % before.
+  - YouTube passed it to bigger test audiences in waves after the usual ~1.5K start.
+  - **What was different:**
+    - a universal everyday topic everyone has lived (cold feet, socks)
+    - timed to the season (December winter)
+    - an instant paradox hook ("socks to get colder")
+    - the payoff only at the end
+    - the new voice (Alex), Look v2 and motion rules
+- **The audience is global when the topic is universal:** US 36 % > India 28 % > UK 3 %, men 25–34.
+  - Indian-only settings or Hinglish may narrow the reach. Judge the Lane B test against this number.
+- **Subscriber conversion is the next gap:** +4 subs on 29K views. Viewers enjoyed the short but saw no reason to follow the channel. Consider a recognisable series feel: same voice, same look, KC.
+
