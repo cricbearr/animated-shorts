@@ -1,4 +1,4 @@
-// Acting test for the shared character rig (src/shared/actor) with the Golmaal Dham cast (src/shared/society/cast.ts):
+// Acting test for the shared character rig (src/shared/actor) with three placeholder characters (./testcast.ts):
 // a flat 2D clip, no three.js, so it renders in seconds. It shows every rule of RETENTION.md 4d once, played by the
 // real cast: the schemer's distance-locked walk that settles into a stand, layered idle on all three, the secretary's
 // seated -> standing in-between, his quoted line with lip-sync and a finger wag, the schemer's reply with open palms
@@ -6,7 +6,7 @@
 // drawActingTest() is a pure function of the frame, so a sheet script can draw the same frames.
 import { Pen, bodyFront, bodySide, Expr, UNITS_PER_M } from "../../shared/actor/toon";
 import { Word, V3, talkShape, gestureK, gait, moveAt, idle, riseK, changeBlink } from "../../shared/actor/acting";
-import { SCHEMER, SECRETARY, SHOPKEEPER } from "../../shared/society/cast";
+import { SCHEMER, SECRETARY, SHOPKEEPER } from "./testcast";
 
 export const ACTINGTEST_FRAMES = 310;
 const FPS = 30;
@@ -106,7 +106,7 @@ export const drawActingTest = (g: G2, f: number, W: number, H: number) => {
   }
   const label = [...LABELS].reverse().find(([f0]) => f >= f0);
   g.textAlign = "left"; g.font = "700 34px sans-serif"; g.fillStyle = "#241726";
-  g.fillText("ACTING TEST: Golmaal Dham cast", 40, 90);
+  g.fillText("ACTING TEST: placeholder cast", 40, 90);
   g.font = "500 28px sans-serif"; g.fillText("schemer  /  secretary  /  shopkeeper", 40, 132);
   if (label) { g.font = "500 30px sans-serif"; g.fillText(label[1], 40, 180); }
 };

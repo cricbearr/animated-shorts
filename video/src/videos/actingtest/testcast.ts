@@ -1,10 +1,10 @@
-// Golmaal Dham Society: the recurring Lane B cast (RETENTION.md 1a), drawn with the shared rig (../actor/toon.ts).
+// Placeholder characters for the rig test clip (ActingTest): three sample outfits, nothing reused in shorts.
 // Original designs from stock types of colony life. Names are for the code only and are never spoken.
 // Each member keeps one strong colour, one silhouette and one catchphrase, so a cold viewer reads them at a glance:
 //   schemer   = tall + quiff, loud teal half-shirt with yellow flowers, pen behind the ear   ("Le lo, sab le lo!")
 //   secretary = round + bald with a comb-over, maroon vest over a cream kurta, whistle, rule book ("Lending band! Bilkul band!")
 //   shopkeeper = lean + droopy moustache, round specs, banian, checked gamchha, blue check lungi ("Mera galla khaali!")
-import { Outfit } from "../actor/toon";
+import { Outfit } from "../../shared/actor/toon";
 
 export type CastMember = { outfit: Outfit; seed: number; catchphrase: string };
 

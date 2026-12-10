@@ -17,20 +17,17 @@ steps vs 11 %, 38 hard cuts vs 12, flat-fill sets, sun behind the camera). New r
 (§0 line 1, §2, §3, §4, §4c, §8) and the surface recipe is "Look v2: textured surfaces" in SKILL.md. Every draft must
 pass `python3 video/scripts/motion_check.py <draft.mp4>` (the owner runs it on his render, or attaches the draft).
 
-**2026-12-08 topic plan (marked (12-08b) in RETENTION.md §1, new §1a):** two lanes only, replacing the five-type
-rotation. Lane A: a real person beats the system. Lane B: the strange-rule society ("In this society, every…"), one
-reusable Indian housing-society set (Golmaal Dham Society: name only on the gate board, never spoken) and a recurring
-original cast. Never open on the gate; a short may end at it when the story calls for it. The next three shorts are Lane B, the first two in
-Hinglish as a test (English narration, Hindi only in the characters' quoted taunts). Every topic passes the freshness check, the "seen it, used it, lived it" test and the calendar check.
-**2026-12-10 update to Lane B (RETENTION.md §1a top, `skill/RULE_WORLD.md`):** borrow (Hinglish test 1) stalled at 1.2K
-(62.7 % stayed), so Lane B is now English only, "this building" (no gate board, no Hindi, no ₹), a visible-mark rule
-with real stakes, a first-person underdog narrator, a family heart and an emotional twist; title = the rule. Next: `shadow`.
+**2026-12-10 direction: one kind of short only (RETENTION.md §1).** The everyday-paradox story in the socks format:
+an everyday thing everyone has lived, a hero doing something that sounds backwards, a doubter, and the real reason at
+the end. English, universal (audience US > India). The two-lane plan (loopholes plus a strange-rule society, Hinglish
+test, rule-world) is dropped; `borrow` stays only as a published short and `shadow` was parked (it's in git history).
+Characters and sets are new for every short, built on the shared rig; there's no recurring cast.
 
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default
 face with real expressions, hand gestures on every quoted line, layered idle instead of the toy-like sway.
-The rig that does this is `video/src/shared/actor/` (`toon.ts` drawing, `acting.ts` timing): every new short imports its
-cast from there. `ActingTest` is its test clip; the owner renders it after any rig or cast change.
+The rig that does this is `video/src/shared/actor/` (`toon.ts` drawing, `acting.ts` timing): every new short draws its
+own characters with it. `ActingTest` is its test clip; the owner renders it after any rig or cast change.
 
 ## The owner's ground rules
 - Faceless. Narration is **ElevenLabs** (Sarvam is retired), voice **Alex** ("Alex - Upbeat, Energetic and Clear",
@@ -40,18 +37,16 @@ cast from there. `ActingTest` is its test clip; the owner renders it after any r
   [sarcastic]); no [pause], no whole-line [whispers], no "..." between sentences (they caused our 17–25 gaps per short).
   The account is on the free plan, which blocks library voices over the API: Claude writes the tagged lines, the owner
   generates the take on elevenlabs.io and attaches it; Claude builds voice.wav and runs `tts/words.mjs` (Whisper) for
-  word times, then hand-checks (Whisper can skip stretches and whispered lines). English by default; Hinglish for the Lane B
-  language test (RETENTION.md §1a).
+  word times, then hand-checks (Whisper can skip stretches and whispered lines). English only.
 - Claude never renders (not even test stills): it hands the owner the draft and final render commands for his Mac.
 - Claude writes the script, code and sound. The owner renders on his Mac, reviews and approves.
 - Stories, characters and voice are always our own. `skill/references/` is style study only: never upload, copy or name that channel.
-  The Lane B cast comes from stock types of colony life: never a recognisable version of a TV show's character, never a re-told episode.
 - Content: real facts, invented characters around a real mechanism, or pure brain-rot fiction are all allowed, as long as
   they cannot cause trouble for the channel (RETENTION.md §7: no fiction passed off as news about real people/events,
   no fake quotes from real people, no harmful misinformation, family-safe, original assets only). Real facts stay
   sourced at the top of each `SCRIPT.md`; every fact line is marked REAL / INVENTED CHARACTER / FICTION.
 - Captions are always on (one word at a time, `video/src/shared/Captions.tsx`).
-- Every short stands alone: no continuing plot. Lane B shorts share one society and a recurring cast (RETENTION.md §1a).
+- Every short stands alone, with its own characters and places: no continuing plot, no recurring cast.
   The mascot **KC** (`skill/MASCOT.md`, original design, `video/src/shared/mascot.ts`)
   makes one cameo per short: never in the first 3 s, ≤1.5 s on screen. Never draw or borrow from Krrish or any film character.
 - The first second decides everything (RETENTION.md §0, from our analytics): frame 1 shows a face plus the strangest
@@ -107,7 +102,7 @@ video/                 Remotion project (three.js)
                        mascot.ts (KC mascot: drawMascot poses/expressions, palette)
                        actor/ (shared character rig, RETENTION.md 4d: toon.ts = drawing with talk mouths, gestures,
                        sit-to-stand, run; acting.ts = planted footsteps, lip-sync, gesture easing, idle)
-  src/videos/actingtest/  flat 2D test clip of the rig (composition `ActingTest`, placeholder characters)
+  src/videos/actingtest/  flat 2D test clip of the rig (composition `ActingTest`, placeholder characters in testcast.ts)
   scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py,
                        pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts),
                        framing_check.mjs (subject-inside-frame gate, no rendering), mascot_sheet.ts (KC concept sheet),
@@ -123,4 +118,5 @@ skill/                 RETENTION.md (mandatory rules), ANALYTICS.md (results log
 ## Published so far
 Numbers and lessons for every short are in `skill/ANALYTICS.md`: aliens, cows, wombat, beer flood, pistol shrimp
 (before RETENTION.md), then Lal Bihari (`mritak`), rat tails (`rattails`), the emu war (`emuwar`) and the Eiffel Tower
-(`eiffel`, 2026-12-07) and socks (`socks`, 2026-12-08: the first breakout, 29K views in 48 h, 78 % stayed, US > India).
+(`eiffel`, 2026-12-07) socks (`socks`, 2026-12-08: the first breakout, 29K views in 48 h, 78 % stayed, US > India) and borrow
+(`borrow`, 2026-12-09: 1.2K, 62.7 % stayed).

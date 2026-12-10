@@ -1,5 +1,5 @@
 // The cast of "Never Lend Anything in This Society" as lit flat cards drawn with the shared rig (RETENTION.md 4d): the
-// schemer, the secretary, the shopkeeper (src/shared/society/cast.ts), the neighbours (the aunty, the uncle, the kid, the
+// schemer, the secretary, the shopkeeper (./society_cast.ts), the neighbours (the aunty, the uncle, the kid, the
 // crowd), and once the mascot KC. Every standing card gets a layered idle (breathing, weight shift, lagging head,
 // blinks; never a whole-card sway), quoted lines move the mouth (talkShape from the words) with a gesture eased onto
 // the stressed word, walks and runs are locked to the distance (gait), and a sit <-> stand change goes through the
@@ -9,7 +9,7 @@ import { Pen, bodyFront, bodySide, fxBurst, fxShadow, fxContact, fxStars, fxPuff
 import { fxSweat, fxShock, fxSparkle, fxAnger, fxSteam, fxBulb, fxWord } from "./ftoon";
 import { sugarCup, sugarSack, sugarSpray, reachArm, rupee, cashBox, plasticChair, notice, scooter, balloon, balloonCloud, waterSpill, neighbour, AUNTY, UNCLE, KIDDO, purple } from "./stoon";
 import { talkShape, gestureK, gait, idle, Word } from "../../shared/actor/acting";
-import { SCHEMER, SECRETARY, SHOPKEEPER } from "../../shared/society/cast";
+import { SCHEMER, SECRETARY, SHOPKEEPER } from "./society_cast";
 import { drawMascot, MascotOpts } from "../../shared/mascot";
 import * as S from "./story";
 import { FPS, V3, F, clamp01 } from "./story";

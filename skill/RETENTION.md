@@ -57,99 +57,39 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
   They can appear later in the story, never in the first 3 s or as the topic's face.
 - **Length 45–50 s** (about 170–190 words). The ending must loop back into line 1.
 
-## 1. Topic
-- **Best topics:** a clever or strange action whose reason is a real mechanism (physics, psychology, law, money, a loophole), shown as a story. Examples from the top 10:
-  - an earthquake detector jar
-  - expansion gaps in rails
-  - storm oil on waves
-  - a non-circular roller-coaster loop
-  - target fixation
-  - Japan's "do nothing" rooms
-  - the pachinko prize-window loophole
-- **Weaker topics:** "weird animal fact" and "disaster happened" make poor stories unless they are reframed around a person with a goal.
-- **(12-08b) Two lanes only.** This replaces the five-type rotation of 2026-12-06 (owner's decision after a creator's
-  study of ~800 Shorts on 17 channels). Rotating types gives YouTube no clear signal of who the channel is for, so the
-  channel keeps one promise, *a strange 50-second story with a twist*, in two lanes:
-  - **Lane A: a real person beats the system** with a trick or a loophole (Lal Bihari, our best opening).
-  - **Lane B: the strange-rule society** (§1a): invented stories in one Indian housing society with a recurring cast.
-  - **The next three shorts are Lane B.** Then compare stayed %, average % viewed and end-of-curve retention (not
-    views) against Lane A in ANALYTICS.md, and commit to the winner. The old types 2–5 are parked.
-- **(12-08b) Freshness check, before any script:** search YouTube Shorts for the topic. If other channels have already
-  made it, or it is a fact most people have heard, drop it: viewers swipe what they already know. Our Eiffel Tower,
-  emu war, wombat cubes and rat tails topics were all well-worn (the study names the Eiffel story itself: two channels,
-  4K and 24K views). Lane B stories are invented, so check only that the rule isn't another channel's.
-- **(12-08b) Seen it, used it, lived it:** the topic or the rule must touch something the viewer has personally seen,
-  used or lived (queues, bargaining, landlords, exams, phones, water, society meetings). In the study, the hidden reason
-  behind everyday things, loophole stories, ordinary life in the past and one-strange-rule worlds kept winning.
-- **(12-08b) Timing:** when pitching, check the calendar. If a festival, season, exam period, big match or launch is
-  1–2 weeks away, prefer a topic tied to it and publish about 5 days before (the study's 6.8M-view short was a Black
-  Friday topic posted five days ahead; the same topic later got ~20K).
-- **Avoid:** topics whose face is off-putting (§0), and topics that are mostly a science explanation.
-- **Allowed:** real facts, invented characters around a real mechanism, and pure "brain rot" fiction (absurd made-up stories). Stay inside the channel-safety rules in section 7.
-- **Test before writing:** can the hook be one sentence where someone does something that sounds stupid or impossible? If not, pick another topic.
+## 1. Topic: one direction (2026-12-10)
+**The channel makes one kind of short: the everyday-paradox story (the socks format).** Socks got 78 % stayed and 29K
+views in 48 h, against about 1.2–1.5K for every other style (`skill/ANALYTICS.md`). The two-lane plan (real-person
+loopholes plus a strange-rule society with a recurring cast) was dropped on 2026-12-10: the society test stalled at
+1.2K, and the rule-world draft (`shadow`) was parked.
 
-## 1a. Lane B: the strange-rule society (added 2026-12-08)
-**Update 2026-12-10 (overrides the lines below where they differ):** the borrow test got 62.7 % stayed and went flat at 1.2K. Our audience is US 36 % > India 28 % (socks). The rule-world study (`skill/RULE_WORLD.md`) found what five 4–12M hits share. Lane B now follows that recipe:
-- **English only, universal setting.**
-  - The voice says "this building" or "this town", never "this society". The Hinglish test ends after one short.
-  - The set is reused without the gate board in frame, with English signs only and no ₹ or local words.
-  - Characters wear neutral, everyday clothes.
-- **The rule is a visible mark or presence** (a shadow, a number, a colour, a creature), shown in frame 1. **Real stakes come in the next 3 s,** with one vivid example (fear, loss or shame). Never a rule that sounds like good news.
-- **The world lives around the rule:** 3–4 quick examples of daily life bending to it, one shot each.
-- **A first-person underdog narrator** ("me", the exception or the one mocked), instead of the third-person schemer.
-- **The heart is family or love; the ending is an emotional or eerie twist** that turns the rule around (no slapstick chase). It still loops into line 1.
-- **Title = the rule** (for example "Lies Make Your Shadow Grow").
-- **Length:** test A about 50 s. If it passes 70 % stayed, test B runs the same recipe at about 90 s (the hits run 41–159 s).
-- **The recurring cast becomes optional:** the narrator's family and neighbours come first. The secretary and the schemer can stay in the background.
+**The promise:** why an everyday thing works the way it does, told as a 45–50 s story. A hero does something that
+sounds backwards, a doubter mocks him, and the real reason lands at the end.
 
-A world with one strange rule, set in everyday Indian colony life. Structure: rule, what it does to people, twist.
-- **The world:** one Indian housing society, **Golmaal Dham Society** (owner's pick), built once as one
-  continuous space (§4) and reused in every Lane B short: courtyard, ring of balconies, gate, tea stall, kirana shop,
-  secretary's office. Build it as a shared set with the first Lane B short, at Look v2 quality (§4c).
-- **The name is never spoken.** It lives on a curved board over the gate ("GOLMAAL DHAM SOCIETY", unlit sign
-  material); the voice only says "this society".
-- **Line 1 is the rule:** "In this society, every…". The rule is **visible in frame 1**, before the words land (§0).
-  One rule per short. **Never open on the gate:** §0 stands (a face plus the strangest image, already moving).
-- **Ending at the gate, board in frame, only when the story calls for it** (owner's decision, 2026-12-08): not
-  every short. When used, it is where the payoff lands, not an end card: the last beat spills out through the gate or
-  the camera pulls back through it while the payoff is still happening, so §4's last-frame rules hold (biggest motion
-  in the last 3 s, still moving, no fade, loop into line 1). The gate view takes ≤ 1 s. In the other shorts the board
-  shows up in the background at some point.
-- **Recurring cast, original designs and names** (stock types of colony life; two carry each short, §2):
-  - the rule-loving society secretary (the usual doubter)
-  - the jugaadu schemer who hunts loopholes (the usual hero)
-  - the kanjoos shopkeeper
-  - the balcony gossip aunty
-  - the retired know-it-all uncle
-  - the kids' gang, smarter than the adults
-- **Our own, always:** never a recognisable version of any TV show's character (face, costume, name, catchphrase),
-  and never a re-told episode. Everyday colony situations belong to nobody and are free to use: festival fund
-  collection, water shortage, the guest who won't leave, missing society money, a cricket ball through a window, a new
-  neighbour.
-- **Every short still stands alone:** a cold viewer from the feed needs no earlier short. No "part 2", no callbacks
-  the story depends on.
-- **Recipe (mapped onto §2):** rule shown (hook) → the schemer finds a loophole (stakes) → the secretary tries to stop
-  him, or abuses the rule too (doubter + escalation, each beat bigger and crazier) → the turn → **the rule bites back**
-  (the twist replaces the mechanism reveal; no analogy scene) → loop into line 1.
-- **Rule bank (starting ideas):**
-  - Every lie makes your moustache grow.
-  - Gossip appears as text floating over your head.
-  - Anything borrowed comes back multiplied (one cup of sugar returns as a sack).
-  - "Just five minutes" always takes exactly five hours.
-  - Water only flows when nobody is looking at the tap.
-  - Every time you bargain, the price drops, and so does the product.
-  - Whoever arrives last to the meeting becomes secretary.
-  - Wedding guests multiply every time you count them.
-- **Language test:** the first two Lane B shorts are in **Hinglish** (the owner's Studio shows more than 50 % of
-  viewers in India). Our Hinglish means: **the narration stays English; Hindi appears only in the characters' quoted
-  taunts** (§2's two quoted lines), 2–5 words each, in Roman script in the captions. Each cast member gets their own
-  original taunt that can recur as a catchphrase; never a TV show's catchphrase, never abuse. Pattern:
-  `…and screams, [shouting] "Arre o jhoothe! Teri mooch toh gate tak pahunch gayi!"`
-  The owner tested this line on 2026-12-08 with the Alex voice and found the read good for Hinglish. Still to settle on the first short:
-  whether `tts/words.mjs` times the Hindi words correctly (hand-fix). Log the language in ANALYTICS.md and compare with
-  the English shorts.
-- **KC stays a cameo** (§4b), not a resident.
-- SCRIPT.md marks every line FICTION (§7).
+**Topic test (all must pass before a script):**
+- **Lived it:** everyone has seen, used or felt it (cold feet, a hot car, ice in drinks, phone batteries, queues,
+  traffic, sleep, food, money). No obscure history or niche science.
+- **A real mechanism with a surprising answer:** physics, the body, chemistry, psychology or money. It must be true and
+  sourced (§7), and the answer must flip what people assume.
+- **A backwards hook:** one sentence where a person does the thing that seems wrong ("He pulls on thick wool socks to
+  make his body colder.").
+- **Fresh:** search YouTube Shorts first. If it's a fact most people already know, or other channels have it, drop it.
+- **Timely:** check the calendar. Prefer the season or an event 1–2 weeks away (socks went out in December), and
+  publish a few days ahead.
+- **Universal:** English, no country-only references. Our audience is US 36 % > India 28 % (socks).
+- **Avoid:** topics whose face is off-putting (§0), and topics that are only a science lecture with no person in them.
+
+**Story shape:** follow §2. In short:
+- the hero doing the backwards thing in frame 1
+- a doubter (roommate, sibling, parent, friend) who laughs or argues, with two quoted lines
+- the hero's result getting stronger in 3–4 beats
+- the reason in the last 10–15 s, through one everyday analogy
+- the doubter's comeuppance, looping back to line 1
+
+**Characters and sets are new for every short.**
+- Draw each short's people with the shared rig (`video/src/shared/actor/`: `toon.ts` drawing, `acting.ts` timing), sized to that script: outfits, hair, builds.
+- There's no recurring cast and no shared set. The only recurring character is the KC cameo (§4b).
+- Build each short's places (a bedroom, a kitchen, a street) at Look v2 quality (§4c).
 
 ## 2. Script formula: the mystery action (45–50 s, about 3.8 words/s, 170–190 words)
 | Time | Beat | What it does |
@@ -254,7 +194,7 @@ A world with one strange rule, set in everyday Indian colony life. Structure: ru
 - **Declare one subject box per camera setup** in `SUBJECTS` (story.ts; see the bridge template), then run `node video/scripts/framing_check.mjs <name>`. It reads the camera math only, so no rendering is needed. It must have **0 FAIL** (subject cut by an edge) before the draft. Fix any WARN (subject in the outer 10 %) unless the shot is a deliberate push-in.
 
 ## 4b. Mascot cameo (KC, `skill/MASCOT.md`)
-- Every short stands alone (Lane B shorts share a society and cast, §1a, but no plot carries over). The mascot KC appears **once per short as a cameo**: a hidden
+- Every short stands alone, with its own characters and places. The mascot KC appears **once per short as a cameo**: a hidden
   Easter egg (peeking from a crate or window, in a crowd, on a poster), a witness who reacts, or the guy who gets
   blamed. He never narrates or explains, and nobody needs to know him to follow the story.
 - **Never in the first 3 s, and never the subject of frame 1** (§0). The best spots are mid-story (15–35 s) or in the

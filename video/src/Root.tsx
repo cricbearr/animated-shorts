@@ -11,7 +11,6 @@ import { EmuWarShort, EMUWAR_FRAMES, EmuWarCover } from "./videos/emuwar/EmuWar"
 import { EiffelShort, EIFFEL_FRAMES, EiffelCover } from "./videos/eiffel/Eiffel";
 import { SocksShort, SOCKS_FRAMES, SocksCover } from "./videos/socks/Socks";
 import { BorrowShort, BORROW_FRAMES, BorrowCover } from "./videos/borrow/Borrow";
-import { ShadowShort, SHADOW_FRAMES, ShadowCover } from "./videos/shadow/Shadow";
 import { ActingTest, ACTINGTEST_FRAMES } from "./videos/actingtest/ActingTest";
 
 // One <Composition> per short. Copy src/videos/bridge to src/videos/<name> and register it here.
@@ -33,8 +32,6 @@ export const Root: React.FC = () => (
     <Still id="SocksCover" component={SocksCover} width={1080} height={1920} />
     <Composition id="BorrowShort" component={BorrowShort} durationInFrames={BORROW_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="BorrowCover" component={BorrowCover} width={1080} height={1920} />
-    <Composition id="ShadowShort" component={ShadowShort} durationInFrames={SHADOW_FRAMES} fps={30} width={1080} height={1920} />
-    <Still id="ShadowCover" component={ShadowCover} width={1080} height={1920} />
     {/* acting test for the shared character rig (src/shared/actor), flat 2D, no voice */}
     <Composition id="ActingTest" component={ActingTest} durationInFrames={ACTINGTEST_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="MritakCover" component={MritakCover} width={1080} height={1920} />

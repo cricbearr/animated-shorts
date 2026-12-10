@@ -42,4 +42,7 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 - **The audience is global when the topic is universal:** US 36 % > India 28 % > UK 3 %, men 25–34.
   - Indian-only settings or Hinglish may narrow the reach. Judge the Lane B test against this number.
 - **Subscriber conversion is the next gap:** +4 subs on 29K views. Viewers enjoyed the short but saw no reason to follow the channel. Consider a recognisable series feel: same voice, same look, KC.
+- **2026-12-10, one direction:** the channel now makes only the socks format (RETENTION.md §1): an everyday paradox, a hero and a doubter, the reason at the end.
+  - The two-lane plan is dropped: borrow got 1.2K, and the rule-world draft (`shadow`) failed review and motion_check, so it was parked.
+  - Characters and sets are new each short, on the shared rig.
 

@@ -25,7 +25,7 @@ export type Outfit = {
   build?: Build; bun?: string;
   /** knitted wool socks drawn ON the legs (striped tube along the shin + a soft sock foot) */
   sock?: { col: string; stripe: string; cuff: string };
-  // ---- Golmaal Dham cast parts (2026-12-09); hats "quiff" (swept-up front) and "bald" (side tufts + comb-over) ----
+  // ---- extra costume parts (2026-12-09); hats "quiff" (swept-up front) and "bald" (side tufts + comb-over) ----
   /** a pattern printed on the shirt / kurta */
   print?: { col: string; kind: "flowers" | "dots" | "check" };
   /** sleeveless vest (bandi) over the shirt: two front panels */
@@ -670,7 +670,7 @@ const sockOn = (p: Pen, leg: P2[], heel: P2, toe: P2, k: number, s: NonNullable<
   return c0;
 };
 
-// ---------------- costume parts (Golmaal Dham cast) ----------------
+// ---------------- costume parts ----------------
 /** an arm stroke: sleeve colour, or bare skin with a half sleeve over the upper arm */
 const armPaint = (p: Pen, c: P2[], w: number, sleeveCol: string, o: Outfit, skin: string) => {
   if (!o.sleeve) { p.stroke(c, w, sleeveCol); return; }
@@ -975,7 +975,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.poly([[hx, hy - 14 * u], [hx + 36 * u, hy - 20 * u], [hx + 36 * u, hy + 2 * u], [hx, hy + 8 * u]], "#efe4c8", 2.2 * u);
       for (let k = 0; k < 3; k++) { p.stroke([[hx - 34 * u, hy - 12 * u + k * 6 * u], [hx - 6 * u, hy - 8 * u + k * 6 * u]], 1.2 * u, "#8a7d6a"); p.stroke([[hx + 6 * u, hy - 8 * u + k * 6 * u], [hx + 30 * u, hy - 12 * u + k * 6 * u]], 1.2 * u, "#8a7d6a"); }
       p.dot(hx, hy, 5.5 * u);
-    } else if (prop === "book") { // the society rule book, clutched to the chest: thick cover, page edges, a label
+    } else if (prop === "book") { // a rule book, clutched to the chest: thick cover, page edges, a label
       const B = rotPts(rrect(hx - 30 * u, hy - 44 * u, hx + 8 * u, hy + 6 * u, 3 * u), rad(-8), hx, hy);
       p.poly(rotPts([[hx - 26 * u, hy - 42 * u], [hx + 12 * u, hy - 42 * u], [hx + 12 * u, hy + 8 * u], [hx - 26 * u, hy + 8 * u]], rad(-8), hx, hy), "#f3ead2", 2 * u);
       p.poly(B, "#2f4f86", 2.4 * u);
