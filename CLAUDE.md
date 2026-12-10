@@ -22,6 +22,9 @@ rotation. Lane A: a real person beats the system. Lane B: the strange-rule socie
 reusable Indian housing-society set (Golmaal Dham Society: name only on the gate board, never spoken) and a recurring
 original cast. Never open on the gate; a short may end at it when the story calls for it. The next three shorts are Lane B, the first two in
 Hinglish as a test (English narration, Hindi only in the characters' quoted taunts). Every topic passes the freshness check, the "seen it, used it, lived it" test and the calendar check.
+**2026-12-10 update to Lane B (RETENTION.md §1a top, `skill/RULE_WORLD.md`):** borrow (Hinglish test 1) stalled at 1.2K
+(62.7 % stayed), so Lane B is now English only, "this building" (no gate board, no Hindi, no ₹), a visible-mark rule
+with real stakes, a first-person underdog narrator, a family heart and an emotional twist; title = the rule. Next: `shadow`.
 
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default

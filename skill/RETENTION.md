@@ -89,6 +89,19 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
 - **Test before writing:** can the hook be one sentence where someone does something that sounds stupid or impossible? If not, pick another topic.
 
 ## 1a. Lane B: the strange-rule society (added 2026-12-08)
+**Update 2026-12-10 (overrides the lines below where they differ):** the borrow test got 62.7 % stayed and went flat at 1.2K. Our audience is US 36 % > India 28 % (socks). The rule-world study (`skill/RULE_WORLD.md`) found what five 4–12M hits share. Lane B now follows that recipe:
+- **English only, universal setting.**
+  - The voice says "this building" or "this town", never "this society". The Hinglish test ends after one short.
+  - The set is reused without the gate board in frame, with English signs only and no ₹ or local words.
+  - Characters wear neutral, everyday clothes.
+- **The rule is a visible mark or presence** (a shadow, a number, a colour, a creature), shown in frame 1. **Real stakes come in the next 3 s,** with one vivid example (fear, loss or shame). Never a rule that sounds like good news.
+- **The world lives around the rule:** 3–4 quick examples of daily life bending to it, one shot each.
+- **A first-person underdog narrator** ("me", the exception or the one mocked), instead of the third-person schemer.
+- **The heart is family or love; the ending is an emotional or eerie twist** that turns the rule around (no slapstick chase). It still loops into line 1.
+- **Title = the rule** (for example "Lies Make Your Shadow Grow").
+- **Length:** test A about 50 s. If it passes 70 % stayed, test B runs the same recipe at about 90 s (the hits run 41–159 s).
+- **The recurring cast becomes optional:** the narrator's family and neighbours come first. The secretary and the schemer can stay in the background.
+
 A world with one strange rule, set in everyday Indian colony life. Structure: rule, what it does to people, twist.
 - **The world:** one Indian housing society, **Golmaal Dham Society** (owner's pick), built once as one
   continuous space (§4) and reused in every Lane B short: courtyard, ring of balconies, gate, tea stall, kirana shop,
