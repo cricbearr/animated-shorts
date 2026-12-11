@@ -426,12 +426,12 @@ const stageCover = (out: Stage, cam: CamInfo, t: number) => {
   const babyHead: V3 = [S.BABY_B[0], S.BABY_B[1] + S.HC_BABY_SIT, S.BABY_B[2]], gh = hcOf(S.GP_B, GP_W, true);
   // the baby: laughing, arms up, peas flying off her tray, hearts
   stand(out, cam, BABY_W, S.BABY_B, { mode: "sit", expr: "laugh", gesture: { name: "up", k: 0.85, t }, look: 0.2 }, { noShadow: true });
-  card(out, "coverPeasBaby", 400, 400, [babyHead[0] + 0.03, babyHead[1] - 0.14, babyHead[2] + 0.22], 0.4, 0.4, (p) => peas(p, 0.45, 12));
-  emo(out, cam, babyHead, "hearts", 0.35, 1.15);
+  card(out, "coverPeasBaby", 400, 400, [babyHead[0] + 0.05, babyHead[1] - 0.3, babyHead[2] + 0.26], 0.42, 0.42, (p) => peas(p, 0.62, 12));
+  near(out, cam, babyHead, 0.2, 0.2, "coverHearts", 300, 300, 0.36, 0.36, (p) => fxHearts(p, 0.3));
   // Grandpa: the same peas on the table, blushing, eyes down, a sigh drifting over him
   seated(out, cam, GP_RED, S.GP_B, { expr: "pained", headTilt: -7, look: -0.5, gesture: { name: "palm", k: 0.5, side: 1, t } });
   card(out, "coverPeasGp", 400, 400, [S.GP_B[0] + 0.12, 0.88, S.GP_B[2] + 0.62], 0.32, 0.32, (p) => peas(p, 0.7, 9));
-  emo(out, cam, gh, "sigh", 0.35, 1.3);
+  near(out, cam, gh, -0.3, -0.06, "coverSigh", 300, 240, 0.5, 0.4, (p) => fxSigh(p, 0.22), true);
   emo(out, cam, gh, "sweat", 0.4, 1.1);
 };
 

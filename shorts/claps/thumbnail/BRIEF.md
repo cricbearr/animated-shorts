@@ -24,3 +24,11 @@
 - **Plate:** `ClapsCover` still (story.ts SETUPS[6], cast.ts stageCover). Faces land at ~y 890-930 of 1920, the text at
   y 324-696, nothing critical in the bottom 20 %. Text: `python3 make_cover.py <plate.png>`.
 - **To check on the real plate:** Grandpa's blush and the sigh puff at mobile size (180 x 320); the hearts vs the peas.
+
+## v1 review (owner's plate, 2026-12-11)
+COLD READ: a laughing baby and a wincing, blushing Grandpa at the dinner table + "SAME MESS?" / tension: same table,
+opposite moods / stakes: weak. GATES: all pass. DIAGNOSTIC: M1 2 M2 2 M3 2 M4 2 | E1 2 E2 2 E3 2 E4 2 | D1 3 D2 2 D3 3 D4 1 = 25/36.
+WEAKEST: the bottom ~40 % was empty floor and table legs (characters too small at mobile size); the heart sat behind
+"MESS?", away from the baby; the baby's peas read as eating, not dropping; Grandpa's sigh was barely visible.
+v2: tighter framing (faces at ~y 1020-1050, the table and tray fill the lower half), hearts beside the baby's head, her
+peas falling past the tray, a bigger sigh puff on Grandpa's far side.
