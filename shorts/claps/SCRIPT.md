@@ -120,6 +120,11 @@ Draft 1 motion_check: near-static 14 %, median change 16, 6 cuts (PASS); 1 froze
   circled baby CU orbits and the baby bounces (the frozen run); the dinner wides look along the table from the right
   (room widened so the camera stays inside).
 
+## Draft 2 review (2026-12-11)
+Draft 2 motion_check: PASS (near-static 13 %, median change 15, 6 cuts, no frozen run). Grandpa blushes / stays unsmiling
+until the brother joins in; teacup, mirror, portraits and payoff blocking read correctly. One tweak after it: the two dinner
+wides drop the camera to table height (less empty floor in the lower half).
+
 ## QA (RETENTION.md §8) for draft 1
 - [x] pace_check PASS: 50.5 s, 3.51 w/s, 0 gaps > 0.4 s.
 - [x] Frame 1: the kid's face + Grandpa mid-step on the walker + the baby, already moving; line 1 is the strange action only;

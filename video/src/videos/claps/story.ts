@@ -186,12 +186,12 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   2: [
     // L5 dinner: the table; the baby drops her peas; "aww!"
-    { f: A(2), box: TABLE_B, az: 40, lens: LENS.wide, fill: 0.8, rise: 0.25, lift: 0.08, rate: 0.003, orbit: 6, blur: 4, note: "dinner: the family round the table" },
+    { f: A(2), box: TABLE_B, az: 40, lens: LENS.wide, fill: 0.8, rise: -0.1, lift: 0.08, rate: 0.003, orbit: 6, blur: 4, note: "dinner: the family round the table" },
     { f: F.baby5 - 12, dur: 22, box: bx([BABY_B[0], BABY_B[1] + HC_BABY_SIT - 0.1, BABY_B[2]], 0.75, 0.85, 0.4), az: -10, lens: LENS.portrait, rate: 0.004, p0: PEAS5, punch: 0.01, blur: 12, note: "baby CU: drops her mashed peas" },
     { f: F.everyone - 12, dur: 24, box: bx([(MOM_B[0] + DAD_B[0]) / 2, HCS.mom - 0.2, MOM_B[2]], 1.45, 0.95, 0.6), az: 4, lens: LENS.normal, fill: 0.66, rise: 0.1, rate: 0.003, p0: F.aww, punch: 0.006, blur: 6, note: "everyone: aww! (hearts)" },
     // L6 Grandpa drops his peas: the whole table sighs
     { f: SEG[5] - 8, dur: 22, box: bx([GP_B[0], 0.95, GP_B[2] + 0.2], 0.78, 0.92, 0.4), az: 2, lens: LENS.portrait, rate: 0.004, p0: PEAS6, punch: 0.006, blur: 12, note: "Grandpa CU: drops his peas" },
-    { f: F.whole6 - 12, dur: 24, box: TABLE_B, az: 48, lens: LENS.wide, fill: 0.74, rise: 0.25, lift: 0.08, rate: 0.003, orbit: -6, p0: F.sighs6, punch: 0.005, blur: 4, note: "the whole table sighs" },
+    { f: F.whole6 - 12, dur: 24, box: TABLE_B, az: 48, lens: LENS.wide, fill: 0.74, rise: -0.1, lift: 0.08, rate: 0.003, orbit: -6, p0: F.sighs6, punch: 0.005, blur: 4, note: "the whole table sighs" },
     // L7 the baby dozes off; out come the phones
     { f: SEG[6] - 8, dur: 22, box: bx([BABY_B[0], BABY_B[1] + HC_BABY_SIT - 0.08, BABY_B[2]], 0.75, 0.85, 0.4), az: -12, lens: LENS.portrait, rate: 0.004, orbit: -6, blur: 12, note: "baby dozes off in her high chair" },
     { f: PHONES0 - 8, dur: 22, box: bx([299.5, 0.95, -1.2], 1.5, 1.2, 1.9), az: 10, lens: LENS.normal, fill: 0.7, rise: 0.1, rate: 0.004, p0: F.phones, punch: 0.009, blur: 6, note: "out come the phones (flashes)" },
