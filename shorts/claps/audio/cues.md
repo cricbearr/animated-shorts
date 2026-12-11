@@ -1,0 +1,61 @@
+# Why Babies Get Claps, Grandpas Get Sighs - sound cues
+
+Length 50.800 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+The mix ends right after "too." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): living room: fire crackle, room tone, wind outside
+-   0.00 s (f0): music: downbeat hit + bright music box
+-   0.00 s (f0): the kid's claps
+-   0.20 s (f6): Mom and Dad clapping (soft, far)
+-   1.18 s (f36): walker taps
+-   1.23 s (f37): step count dings 1-2-3
+-   3.10 s (f93): sparkle: like a baby's first walk
+-   4.40 s (f132): tree lights twinkle
+-   7.38 s (f222): facepalm slap
+-   8.27 s (f248): sardonic pluck: the brother
+-   9.56 s (f287): a soft whoosh on every cut / place change
+-  10.17 s (f305): deflating sigh (slide whistle)
+-  11.20 s (f336): teacup rattles on the saucer
+-  11.70 s (f351): tea sloshes out
+-  12.60 s (f378): dining room: room tone, cutlery clinks
+-  12.60 s (f378): warm glock: dinner
+-  13.88 s (f416): peas patter on the tray
+-  15.70 s (f471): the 'aww' harp
+-  17.05 s (f511): peas patter on the table
+-  18.70 s (f561): the whole table sighs (deflating whistle)
+-  19.50 s (f585): lullaby: dozing
+-  19.80 s (f594): lullaby ping: the baby dozes
+-  21.73 s (f652): camera shutters
+-  22.60 s (f678): lullaby ping: Grandpa dozes
+-  23.12 s (f694): KC peeks out (tiny pop)
+-  24.43 s (f733): eye-roll slide whistle
+-  26.70 s (f801): bright bounce: claps louder
+-  26.95 s (f808): chair creak: the kid jumps up
+-  27.30 s (f819): claps
+-  27.90 s (f837): claps, louder and faster
+-  28.87 s (f866): sparkle chord: Grandpa beams
+-  30.47 s (f914): pops on the circled features
+-  32.53 s (f976): inside the head: a soft hum
+-  32.53 s (f976): wonder pad: the reward centre
+-  32.67 s (f980): rising shimmer: the reward centre lights up
+-  34.47 s (f1034): the cookie pops out
+-  34.93 s (f1048): cookie crunch
+-  36.07 s (f1082): cold glass: it dims, the mirror
+-  36.07 s (f1082): the glow dims (falling tone)
+-  36.60 s (f1098): hallway: room tone, a ticking clock
+-  36.67 s (f1100): fast clock ticks
+-  36.67 s (f1100): time-warp swell: the reflection ages
+-  38.47 s (f1154): steps back
+-  39.80 s (f1194): glides along the photo wall
+-  40.03 s (f1201): tender music box: the photos
+-  43.80 s (f1314): the drawer slides out
+-  44.27 s (f1328): paper rustle: the old photo
+-  47.03 s (f1411): hit + bright bounce to the loop
+-  47.77 s (f1433): the living room again (same bed as frame 0)
+-  47.93 s (f1438): the family claps
+-  48.70 s (f1461): armchair creak: Grandpa stands
+-  49.13 s (f1474): walker tap
+-  49.50 s (f1485): the brother claps too
+-  49.77 s (f1493): confetti popper
+-  49.87 s (f1496): confetti flutter
+-  49.90 s (f1497): pickup G-A-B + snare roll into the loop's downbeat

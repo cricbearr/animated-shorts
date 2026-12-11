@@ -18,7 +18,7 @@ const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin hea
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
-export type Build = "adult" | "stout" | "kid" | "tall" | "lean";
+export type Build = "adult" | "stout" | "kid" | "tall" | "lean" | "baby";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
@@ -262,7 +262,9 @@ type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "lau
 export type TalkShape = "shut" | "small" | "wide" | "round" | "teeth";
 const TALK: Record<TalkShape, MouthK> = { shut: "dash", small: "talkS", wide: "talkW", round: "talkO", teeth: "talkE" };
 /** arm gestures (front view). Two-handed: up, hips, cross, shrug. The rest use one arm (`side`, default screen-right). */
-export type Gesture = "point" | "palm" | "up" | "wag" | "hips" | "facepalm" | "cross" | "count" | "chest" | "shrug" | "wave";
+export type Gesture = "point" | "palm" | "up" | "wag" | "hips" | "facepalm" | "cross" | "count" | "chest" | "shrug" | "wave"
+  /** 2026-12-11: clap = both palms meet in front of the chest, about 3 claps a second (t); grip = both hands low and forward on walker handles */
+  | "clap" | "grip";
 /** k: 0 = arm hanging, 1 = gesture reached (may overshoot a little, see acting.gestureK); t: seconds, for wag / wave */
 export type GestureOpt = { name: Gesture; k?: number; side?: -1 | 1; t?: number };
 export type SideGesture = "point" | "palm" | "up" | "wag";
@@ -587,7 +589,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | "plate" | "tankard" | "ledger" | "coins" | "book" | "phone" | ["hammer" | "stamp", number];
+export type Prop = null | "icecream" | "shako" | "plate" | "tankard" | "ledger" | "coins" | "book" | "phone" | "teacup" | "walker" | ["hammer" | "stamp", number];
 /** what a held phone shows (prop "phone", 2026-12-10, coldphone short): battery percent, black (dead), recording, a map */
 export type PhoneScreen = { mode: "on" | "dead" | "rec" | "map"; pct?: number; glow?: number };
 /** a phone hidden under the jacket (k 0..1 = how far it is pushed in) or clamped in the armpit; glow = screen light leaking out */
@@ -599,6 +601,8 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   kid: { a: 112, torso: 0.85, legs: 1.0, tw: 0.72 },
   tall: { a: 110, torso: 1.12, legs: 1.62, tw: 0.7 },
   lean: { a: 112, torso: 1.06, legs: 1.36, tw: 0.64 },
+  // a toddler (2026-12-11, claps short): big head on a short round body and stubby legs (Lorenz's baby schema)
+  baby: { a: 124, torso: 0.62, legs: 0.56, tw: 0.9 },
 };
 const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald"];
 const hasBrim = (o: Outfit) => !!o.hat && !NO_BRIM.includes(o.hat);
@@ -940,6 +944,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       case "count": return [{ side: s, e: [X(s, 1.1, 6), S[1] + 0.4 * HH], h: [tcx + s * 0.55 * T.a, S[1] + 0.02 * HH], layer: "front", hand: "finger", dir: [0, -1] }];
       case "chest": return [{ side: s, e: [X(s, 1.15, 8), S[1] + 0.4 * HH], h: [tcx + s * 0.15 * T.a, S[1] + 0.22 * HH], layer: "front", hand: "palm" }];
       case "shrug": return both((side, Q) => ({ e: [X(side, 1.18, 8), Q[1] + 0.34 * HH], h: [X(side, 1.4, 24), Q[1] + 0.02 * HH], layer: "back", hand: "palm" }));
+      case "clap": { const o = 0.5 + 0.5 * Math.cos(two * 3 * gt), gap = (2 + 20 * o) * u;
+        return both((side, Q) => ({ e: [X(side, 1.12, 6), Q[1] + 0.38 * HH], h: [tcx + side * gap, Q[1] + 0.1 * HH - 3 * u * o], layer: "front", hand: "palm" })); }
+      case "grip": return both((side, Q) => ({ e: [X(side, 1.2, 10), Q[1] + 0.42 * HH], h: [X(side, 1.0, 9), torsoBot + 0.02 * HH], layer: "front", hand: "dot" }));
       default: { const w = Math.sin(two * 2.6 * gt); return [{ side: s, e: [X(s, 1.1, 10) + 3 * u * w, S[1] - 0.22 * HH], h: [X(s, 1.18, 16) + 12 * u * w, S[1] - 0.6 * HH], layer: "back", hand: "palm" }]; }
     }
   };
@@ -970,7 +977,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (hand === "head") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.25 * T.a + 16 * u, S[1] - 0.05 * HH], [300 + 1.02 * H.a, hc + 0.12 * H.b]], front: true });
-    } else if (prop === "icecream" || prop === "plate" || prop === "tankard" || prop === "ledger" || prop === "coins" || prop === "book" || prop === "phone") {
+    } else if (prop === "icecream" || prop === "plate" || prop === "tankard" || prop === "ledger" || prop === "coins" || prop === "book" || prop === "phone" || prop === "teacup") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
     } else if (Array.isArray(prop)) {
@@ -988,7 +995,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     arms[0] = { pts: [sh(-1), [tcx - 0.55 * T.a, S[1] + 0.52 * HH], [E[0] - 6 * u, E[1] + 2 * u]], front: true, hand: "palm" };
   }
   const propArm = arms[1];
-  if (gesture) {
+  const gesture2 = gesture ?? (prop === "walker" && mode !== "sit" && mode !== "fall" ? { name: "grip" as Gesture, k: 1 } : undefined);
+  if (gesture2) {
+    const gesture = gesture2;
     const gk = gesture.k ?? 1;
     for (const g of gestureArms(gesture.name, gesture.side ?? 1, gesture.t ?? 0)) {
       const i = g.side < 0 ? 0 : 1, from = arms[i] ? arms[i].pts : hang(g.side, 0);
@@ -996,6 +1005,22 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         over: g.layer === "over" && gk > 0.6, hand: gk > 0.6 ? g.hand : "dot", dir: g.dir };
     }
   }
+  /** the walking frame (prop "walker", 2026-12-11): in front of the legs, posts from the hand grips down to the floor,
+   *  a front cross bar at knee height, rubber feet; the hands are drawn over the grips */
+  const walkerDraw = () => {
+    const al = "#c9ced6", gripC = "#3a3d47";
+    const hs = [arms[0], arms[1]].map((a, i) => a ? a.pts[2] : ([tcx + (i ? 1 : -1) * T.a, torsoBot] as P2));
+    const posts = hs.map((h, i) => { const sd = i ? 1 : -1; return [[h[0] + sd * 2 * u, h[1] + 2 * u], [h[0] + sd * 9 * u, sole - 6 * u]] as [P2, P2]; });
+    const kneeY = (torsoBot + sole) / 2 + 0.1 * HH;
+    const at = (q: [P2, P2], y: number): P2 => { const t = (y - q[0][1]) / Math.max(1, q[1][1] - q[0][1]); return [q[0][0] + (q[1][0] - q[0][0]) * t, y]; };
+    p.band([at(posts[0], kneeY), at(posts[1], kneeY)], al, 4.2 * u, 1.6 * u, "round");
+    p.band([at(posts[0], kneeY + 0.32 * HH), at(posts[1], kneeY + 0.32 * HH)], al, 3.4 * u, 1.4 * u, "round");
+    for (const q of posts) {
+      p.band(q, al, 4.6 * u, 1.6 * u, "round");
+      p.ell(q[1][0], q[1][1] + 1.5 * u, 6 * u, 3.4 * u, gripC, 1.4 * u);
+      p.band([[q[0][0] - 6 * u, q[0][1] - 1 * u], [q[0][0] + 6 * u, q[0][1] - 1 * u]], gripC, 6 * u, 1.6 * u, "round");
+    }
+  };
   const drawArm = (a: Arm) => {
     armPaint(p, curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol, o, skin);
     const [hx, hy] = a.pts[2];
@@ -1052,6 +1077,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     neckThings(p, o, tcx, chin, T.a, HH, u, false);
   }
   if (opts.stash?.at === "pit" && !dress) pitPhone(p, opts.stash, tcx, chin, T.a, HH, u);
+  if (prop === "walker") walkerDraw();
   // in front of the body: hands holding props
   for (const a of arms) if (a.front && !a.over) {
     drawArm(a);
@@ -1086,6 +1112,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.ell(hx - 6 * u, hy - 6 * u, 32 * u, 6 * u, "#aeb4bd", 0);
       for (let k = 0; k < 4; k++) p.ell(hx - 6 * u, hy - 9 * u - k * 4 * u, 26 * u, 6 * u, k % 2 ? "#e2b26a" : "#d9a35a", 1.6 * u);
       p.dot(hx - 14 * u, hy - 22 * u, 2.2 * u, "#8a5a2a"); p.dot(hx + 4 * u, hy - 21 * u, 2 * u, "#8a5a2a");
+      p.dot(hx, hy, 5.5 * u);
+    } else if (prop === "teacup") { // a teacup on its saucer, steam curl above it
+      p.ell(hx - 4 * u, hy - 2 * u, 18 * u, 4.5 * u, "#f4f1ea", 2 * u);
+      p.poly([[hx - 15 * u, hy - 22 * u], [hx + 7 * u, hy - 22 * u], [hx + 4 * u, hy - 5 * u], [hx - 12 * u, hy - 5 * u]], "#f4f1ea", 2.2 * u);
+      p.ell(hx - 4 * u, hy - 22 * u, 11 * u, 3 * u, "#9a5a2a", 1.6 * u);
+      p.arc(hx + 8 * u, hy - 15 * u, 5 * u, 5 * u, -90, 90, 2.4 * u, INK);
+      p.stroke([[hx - 4 * u, hy - 28 * u], [hx - 1 * u, hy - 34 * u], [hx - 5 * u, hy - 40 * u]], 1.6 * u, "rgba(255,255,255,0.8)");
       p.dot(hx, hy, 5.5 * u);
     } else if (prop === "icecream") {
       p.poly([[hx - 8 * u, hy - 12 * u], [hx + 8 * u, hy - 12 * u], [hx, hy + 7 * u]], "#e0a35a", 1.8 * u);
