@@ -32,3 +32,9 @@ WEAKEST: the bottom ~40 % was empty floor and table legs (characters too small a
 "MESS?", away from the baby; the baby's peas read as eating, not dropping; Grandpa's sigh was barely visible.
 v2: tighter framing (faces at ~y 1020-1050, the table and tray fill the lower half), hearts beside the baby's head, her
 peas falling past the tray, a bigger sigh puff on Grandpa's far side.
+
+## v2 review (2026-12-11)
+GATES pass. DIAGNOSTIC: M1 3 M2 2 M3 3 M4 2 | E1 2 E2 2 E3 2 E4 3 | D1 3 D2 2 D3 3 D4 2 = 29/36.
+WEAKEST: the pair sat at the frame edges: the baby's face under the Shorts right-side buttons, the top heart cut off,
+Grandpa's sigh cut at the left edge. v3: camera from 20° (heads at x ≈ ±0.38 instead of ±0.6), the sigh drifts from
+Grandpa toward the baby (between them), the hearts above-left of the baby's head.

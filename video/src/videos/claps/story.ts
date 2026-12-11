@@ -237,7 +237,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.brother15 - 10, dur: 16, box: bx([-1.75, 0.95, -1.1], 1.6, 1.65, 0.8), az: 12, lens: LENS.normal, fill: 0.66, rise: -0.15, lift: 0.08, rate: 0.005, orbit: 10, blur: 5, note: "the brother cheers too: confetti" },
   ],
   6: [
-    { f: TOTAL + 50, box: bx([(GP_B[0] + BABY_B[0]) / 2 + 0.07, 0.98, -1.7], 1.0, 0.7, 0.9), az: 6, lens: LENS.normal, fill: 0.9, rise: 0.05, lift: -0.16, rate: 0, blur: 9, note: "cover: Grandpa and the baby, same mess, opposite reactions" },
+    { f: TOTAL + 50, box: bx([(GP_B[0] + BABY_B[0]) / 2 + 0.07, 0.98, -1.7], 1.0, 0.7, 0.9), az: 20, lens: LENS.normal, fill: 0.9, rise: 0.05, lift: -0.16, rate: 0, blur: 9, note: "cover: Grandpa and the baby, same mess, opposite reactions" },
   ],
 };
 
