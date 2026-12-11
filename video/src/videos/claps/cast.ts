@@ -244,6 +244,7 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
   const cover = id === 6, f = cover ? S.COVER_STAGE : f0, t = f / FPS, line = S.lineAt(f), place = S.placeOf(id);
   SUN = cam.sun.clone().normalize(); TNOW = t; CAM = cam;
   if (place === "A") { if (id === 5) stagePayoff(out, cam, f, t); else stageLiving(out, cam, f, t, line); }
+  else if (cover) stageCover(out, cam, t);
   else if (place === "B") stageDinner(out, cam, f, t, line);
   else if (place === "C") stageBrain(out, cam, f, t);
   else stageHall(out, cam, f, t, line);
@@ -418,6 +419,20 @@ const stageDinner = (out: Stage, cam: CamInfo, f: number, t: number, line: numbe
     word(out, cam, kh, 0.35, 0.3, f, S.F.claps, "CLAP!", 0.42, 18);
     word(out, cam, kh, -0.35, 0.4, f, S.F.louder, "CLAP!!", 0.5, 22);
   } else seated(out, cam, KID_W, S.KID_B, { expr: line === 4 && aww ? "laugh" : line === 5 && sighs ? "neutral" : "smile", look: line === 5 ? 0.5 : 0.7 });
+};
+
+// ---------------- the cover still: same mess, opposite reactions ----------------
+const stageCover = (out: Stage, cam: CamInfo, t: number) => {
+  const babyHead: V3 = [S.BABY_B[0], S.BABY_B[1] + S.HC_BABY_SIT, S.BABY_B[2]], gh = hcOf(S.GP_B, GP_W, true);
+  // the baby: laughing, arms up, peas flying off her tray, hearts
+  stand(out, cam, BABY_W, S.BABY_B, { mode: "sit", expr: "laugh", gesture: { name: "up", k: 0.85, t }, look: 0.2 }, { noShadow: true });
+  card(out, "coverPeasBaby", 400, 400, [babyHead[0] + 0.03, babyHead[1] - 0.14, babyHead[2] + 0.22], 0.4, 0.4, (p) => peas(p, 0.45, 12));
+  emo(out, cam, babyHead, "hearts", 0.35, 1.15);
+  // Grandpa: the same peas on the table, blushing, eyes down, a sigh drifting over him
+  seated(out, cam, GP_RED, S.GP_B, { expr: "pained", headTilt: -7, look: -0.5, gesture: { name: "palm", k: 0.5, side: 1, t } });
+  card(out, "coverPeasGp", 400, 400, [S.GP_B[0] + 0.12, 0.88, S.GP_B[2] + 0.62], 0.32, 0.32, (p) => peas(p, 0.7, 9));
+  emo(out, cam, gh, "sigh", 0.35, 1.3);
+  emo(out, cam, gh, "sweat", 0.4, 1.1);
 };
 
 // ---------------- C: the brain cutaway (L11b-L12a) ----------------

@@ -121,7 +121,7 @@ export const SHOTS: ShotDef[] = [
 ];
 export const XFADE: Record<number, number> = { 2: 10, 3: 10, 4: 10, 5: 10 };
 export const FLASH_AT = -100;
-export const placeOf = (id: number): "A" | "B" | "C" | "D" => (id === 1 || id === 5 || id === 6 ? "A" : id === 2 ? "B" : id === 3 ? "C" : "D");
+export const placeOf = (id: number): "A" | "B" | "C" | "D" => (id === 1 || id === 5 ? "A" : id === 2 || id === 6 ? "B" : id === 3 ? "C" : "D");
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
@@ -135,8 +135,9 @@ export const A = (i: number) => SHOTS[i - 1].a;
 export const B = (i: number) => SHOTS[i - 1].b;
 export const lightAt = (id: number, _f: number): Light => SHOTS[id - 1].light;
 export const COVER_F = TOTAL + 100;
-/** the story frame the cover still is staged at (L1: Grandpa mid-step, the kid clapping, the baby beside him) */
-export const COVER_STAGE = F.wobbly + 4;
+/** the cover still (thumbnail skill, concept "Same mess"): Grandpa and the baby side by side at dinner, both dropping
+ *  their peas; hearts over the baby, a sigh over Grandpa (staged in cast.ts stageCover) */
+export const COVER_STAGE = F.peas6 + 6;
 
 // ---------------- camera ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
@@ -236,7 +237,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.brother15 - 10, dur: 16, box: bx([-1.75, 0.95, -1.1], 1.6, 1.65, 0.8), az: 12, lens: LENS.normal, fill: 0.66, rise: -0.15, lift: 0.08, rate: 0.005, orbit: 10, blur: 5, note: "the brother cheers too: confetti" },
   ],
   6: [
-    { f: TOTAL + 50, box: bx([(GP_W0[0] + GP_W1[0]) / 2 - 0.3, 0.82, (GP_W0[2] + GP_W1[2]) / 2], 1.35, 1.55, 0.6), az: 10, lens: LENS.normal, fill: 0.74, rise: -0.25, lift: 0.1, rate: 0, blur: 6, note: "cover: kid cheering Grandpa's steps" },
+    { f: TOTAL + 50, box: bx([(GP_B[0] + BABY_B[0]) / 2, 0.92, -1.75], 1.15, 0.9, 0.9), az: 6, lens: LENS.normal, fill: 0.84, rise: 0.05, lift: -0.06, rate: 0, blur: 9, note: "cover: Grandpa and the baby, same mess, opposite reactions" },
   ],
 };
 
