@@ -23,6 +23,8 @@ export const BRO_OLD: Outfit = { ...BRO, hat: "bald", hair: "#dedad4", moustache
 /** Grandpa: cream shirt, brown knit vest, grey trousers, bald with white side tufts, white moustache, round glasses */
 export const GRANDPA: Outfit = { jacket: "#efe4cc", pants: "#5f6270", boots: "#5a3b2a", hat: "bald", hair: "#eeeae2", moustache: "#eeeae2", glasses: true, vest: "#9a6a42", skin: "#f2c6a0", buttons: "#efe4cc", build: "stout" };
 /** Grandpa ~40 years ago (the old photo): dark hair and moustache, no glasses */
+/** Grandpa blushing (embarrassed: cheered like a baby, sighed at) */
+export const GRANDPA_RED: Outfit = { ...GRANDPA, skin: mix("#f2c6a0", "#ec7f72", 0.45) };
 export const GRANDPA_YOUNG: Outfit = { ...GRANDPA, hat: "hair", hair: "#3a2418", moustache: "#3a2418", glasses: false, skin: "#f0c8a4" };
 /** the baby sister: a pink onesie, bald with big cheeks (the "baby" build) */
 export const BABY: Outfit = { jacket: "#f4a6c0", pants: "#f4a6c0", boots: "#fbe3ec", hat: null, skin: "#ffd9bd", noButtons: true, print: { col: "#fbe3ec", kind: "dots" }, build: "baby" };
@@ -194,7 +196,7 @@ export const mirrorFace = (p: Pen, k: number, t: number, light: number, presence
   const draw = (o: Outfit, a: number, expr: FrontOpts["expr"]) => {
     if (a * presence <= 0.01) return;
     g.save(); g.globalAlpha = a * presence; g.translate(500, 0); g.scale(-1, 1); // a mirror flips him
-    g.translate(250 - 300 * 1.25, 690 - 975 * 1.25); g.scale(1.25, 1.25);
+    g.translate(250 - 300 * 1.3, 270 - 360 * 1.3); g.scale(1.3, 1.3); // his head centre (design y ~360) near the top third
     bodyFront(p, o, { mode: "stand", expr, light, seed: 41, breath: Math.sin(t * 2.4) * 0.5 });
     g.restore();
   };
@@ -210,10 +212,11 @@ export const photoFrame = (p: Pen, who: Portrait, light: number) => {
   rect(p, 6, 6, 294, 374, "#8a5a36", 8);
   rect(p, 30, 30, 270, 350, ["#f6e0c4", "#d8e8f4", "#e4f0d8", "#f0dce4", "#efe4cc"][["baby", "kid", "teen", "dad", "grandpa"].indexOf(who)], 5);
   const o = who === "baby" ? BABY : who === "kid" ? KID : who === "teen" ? BRO : who === "dad" ? DAD : GRANDPA;
-  const sc = who === "baby" ? 0.95 : 0.72, base = who === "baby" ? 640 : 760;
+  // head centre in design units (sole 975) per build, so every portrait is head and shoulders
+  const hcY = { baby: 584, kid: 480, teen: 360, dad: 310, grandpa: 316 }[who], sc = who === "baby" ? 0.7 : 0.72;
   p.clip([[30, 30], [270, 30], [270, 350], [30, 350]], () => {
-    g.save(); g.translate(150 - 300 * sc, 340 - base * sc); g.scale(sc, sc);
-    bodyFront(p, o, { mode: "stand", expr: who === "baby" ? "laugh" : "smile", light, seed: 7 + who.length });
+    g.save(); g.translate(150 - 300 * sc, 150 - hcY * sc); g.scale(sc, sc);
+    bodyFront(p, o, { mode: "stand", expr: who === "baby" ? "laugh" : who === "grandpa" ? "neutral" : "smile", light, seed: 7 + who.length });
     g.restore();
   });
 };

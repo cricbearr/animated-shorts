@@ -227,7 +227,6 @@ const buildLiving = (R: THREE.Object3D) => {
   b.add(floorQ(-1.6, 1.6, -1.9, 0.4, 0.012, 1, 1), sm("clRug", rugRelief("clRugR", "#b8423a", "#2f4a7a", "#f2d48a"), 1, 1));
   [["#d8423a", 0.9, 0.15], ["#2f7ad8", 1.05, 0.25], ["#e8c45a", 0.97, 0.2], ["#6ab04c", -1.25, -0.1], ["#b067d8", -1.1, 0.05]].forEach(([c, x, z], i) =>
     bevel(b, (x as number) - 0.05, 0.012 + (i === 2 ? 0.1 : 0), (z as number) - 0.05, (x as number) + 0.05, 0.112 + (i === 2 ? 0.1 : 0), (z as number) + 0.05, col("block" + c, c as string), 0.012));
-  b.add(new THREE.SphereGeometry(0.09, 14, 10).translate(-0.3, 0.1, 0.55), col("ball", "#e8c45a"));
   stringLights(R, b, [Rm.x0 + 0.1, 2.56, Rm.z0 + 0.06], [Rm.x1 - 0.1, 2.56, Rm.z0 + 0.06], 34, 0.08);
   // a plant by the window, wall frames
   prop(b, {}, "plant_bushDetailed", -2.05, 0, Rm.z0 + 0.4, 0.95);

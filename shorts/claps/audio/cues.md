@@ -33,7 +33,8 @@ The mix ends right after "too." (no tail); the last bar's pickup lands on the fr
 -  26.95 s (f808): chair creak: the kid jumps up
 -  27.30 s (f819): claps
 -  27.90 s (f837): claps, louder and faster
--  28.87 s (f866): sparkle chord: Grandpa beams
+-  28.57 s (f857): startled boing: Grandpa wakes up
+-  28.97 s (f869): embarrassed little whistle
 -  30.47 s (f914): pops on the circled features
 -  32.53 s (f976): inside the head: a soft hum
 -  32.53 s (f976): wonder pad: the reward centre
@@ -55,6 +56,7 @@ The mix ends right after "too." (no tail); the last bar's pickup lands on the fr
 -  47.93 s (f1438): the family claps
 -  48.70 s (f1461): armchair creak: Grandpa stands
 -  49.13 s (f1474): walker tap
+-  49.40 s (f1482): sparkle chord: Grandpa's first smile
 -  49.50 s (f1485): the brother claps too
 -  49.77 s (f1493): confetti popper
 -  49.87 s (f1496): confetti flutter

@@ -319,7 +319,8 @@ put(whoosh(0.25, rng(170), 0.15, 800, 3500), fr(F["wake"]) - 0.1, -19, -0.2)
 put(creak(0.35, rng(180), 120, 200, scale=0.6) * 0.4, fr(KIDUP0) + 0.05, -18, -0.3, "chair creak: the kid jumps up")
 put(claps(rng(181), fr(F["louder"] - F["claps"]), 3.6, 1), fr(F["claps"]), -11, -0.3, "claps")
 put(claps(rng(182), fr(SEG[10] - F["louder"]), 5.0, 1), fr(F["louder"]), -9, -0.3, "claps, louder and faster")
-for k, n in enumerate([84, 88, 91, 96]): put(glock(m2f(n), 0.45, R, 1.1), fr(F["beams"]) + 0.05 * k, -14, 0.2 * (k - 1.5), "sparkle chord: Grandpa beams" if k == 0 else None)
+put(boing(rng(183), 240, 0.35), fr(F["grandpa10"]) + 0.1, -15, 0.2, "startled boing: Grandpa wakes up")
+put(slide_whistle(R, 600, 900, 0.3) * 0.6, fr(F["beams"]) + 0.1, -20, 0.2, "embarrassed little whistle")
 # L11 big head / huge eyes / chubby cheeks: a pop on each circle; the reward centre lights up; the cookie
 for k, b in enumerate(["big11", "huge", "chubby"]): put(pop(R), fr(F[b]), -16, 0.2 * (k - 1), "pops on the circled features" if k == 0 else None)
 for k, n in enumerate([72, 76, 79, 84, 88, 91]): put(glock(m2f(n), 0.35, R, 1.2), fr(F["light"]) + 0.07 * k, -15, 0.2 * (k - 2.5), "rising shimmer: the reward centre lights up" if k == 0 else None)
@@ -339,6 +340,7 @@ put(paper(rng(231), 0.5), fr(LIFT0) + 0.1, -14, -0.1, "paper rustle: the old pho
 # L15 the chair creaks as Grandpa stands; the confetti popper; everyone claps
 put(creak(0.6, rng(240), 90, 150, scale=0.8) * 0.5, fr(RISE0) + 0.1, -16, -0.3, "armchair creak: Grandpa stands")
 put(tap(rng(241)), fr(RISE1), -13, -0.3, "walker tap")
+for k, n in enumerate([84, 88, 91, 96]): put(glock(m2f(n), 0.45, R, 1.1), fr(F["brother15"]) - 0.1 + 0.05 * k, -15, 0.2 * (k - 1.5), "sparkle chord: Grandpa's first smile" if k == 0 else None)
 put(claps(rng(242), DUR - fr(F["now"]), 3.0, 3), fr(F["now"]), -14, 0.2, "the family claps")
 put(claps(rng(243), DUR - fr(F["brother15"]), 4.0, 2), fr(F["brother15"]), -11, -0.1, "the brother claps too")
 put(popper(rng(244)), fr(POP15), -8, 0.0, "confetti popper")
@@ -391,7 +393,6 @@ section(fr(SEG[2]), fr(SHOT[2]), SNEAK, mel=True, vel=0.75, mel_fn="pluck")     
 section(fr(SHOT[2]), fr(SEG[6]), COSY, mel=True, vel=0.8, mel_fn="glock")                         # dinner: aww / sigh
 section(fr(SEG[6]), fr(SEG[9]), COSY, bass=False, brushes=False, mel=True, vel=0.6, mel_fn="musicbox")   # the lullaby: dozing
 section(fr(SEG[9]), fr(SHOT[3]), BRIGHT, mel=True, vel=0.85, mel_fn="glock")                      # claps louder, Grandpa beams, baby features
-hit(fr(F["beams"]), (60, 64, 67, 72), 36, 0.5)
 mput(pad([m2f(n) for n in (53, 60, 65, 69, 72)], fr(F["opposite"]) - fr(SHOT[3]) + 0.3, 0.3, MR, 0.3, 0.4, warm=1800), fr(SHOT[3]))   # wonder: the reward centre
 section(fr(SHOT[3]), fr(F["opposite"]), COSY, bass=False, chords=False, brushes=False, mel=True, vel=0.65, mel_fn="glock")
 cold(fr(F["opposite"]), fr(SEG[12]), 0.9)                                                         # it dims; the mirror ages him

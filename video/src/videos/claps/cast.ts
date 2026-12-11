@@ -9,7 +9,7 @@
 import * as THREE from "three";
 import { Pen, bodyFront, fxBurst, fxShadow, fxContact, Outfit, Expr, FrontOpts, Gesture } from "./toon";
 import { fxSweat, fxShock, fxSparkle, fxAnger, fxQuestion, fxWord } from "./ftoon";
-import { KID, BRO, GRANDPA, BABY, MOM, DAD, peas, teaSplash, fxHearts, fxSigh, fxZzz, fxCircle, fxFlash, confetti, cookie, brainCut, mirrorFace, photoFrame, oldPhoto } from "./stoon";
+import { KID, BRO, GRANDPA, GRANDPA_RED, BABY, MOM, DAD, peas, teaSplash, fxHearts, fxSigh, fxZzz, fxCircle, fxFlash, confetti, cookie, brainCut, mirrorFace, photoFrame, oldPhoto } from "./stoon";
 import { talkShape, gestureK, gait, idle, Word } from "../../shared/actor/acting";
 import { drawMascot, MascotOpts } from "../../shared/mascot";
 import * as S from "./story";
@@ -147,6 +147,8 @@ type Who = { seed: number; o: Outfit; okey: string; hy: number; hs: number; sc: 
 const KID_W: Who = { seed: 13, o: KID, okey: "kid", hy: S.HC.kid, hs: S.HCS.kid, sc: S.SC.kid };
 const BRO_W: Who = { seed: 29, o: BRO, okey: "bro", hy: S.HC.bro, hs: S.HCS.bro, sc: S.SC.bro };
 const GP_W: Who = { seed: 47, o: GRANDPA, okey: "gp", hy: S.HC.gp, hs: S.HCS.gp, sc: S.SC.gp };
+/** Grandpa blushing: same card, pink cheeks (embarrassed). No smile on Grandpa until the kids cheer him at the end. */
+const GP_RED: Who = { ...GP_W, o: GRANDPA_RED, okey: "gpRed" };
 const BABY_W: Who = { seed: 61, o: BABY, okey: "baby", hy: S.HC.baby, hs: S.HC_BABY_SIT, sc: S.SC.baby };
 const MOM_W: Who = { seed: 71, o: MOM, okey: "mom", hy: S.HC.mom, hs: S.HCS.mom, sc: S.SC.mom };
 const DAD_W: Who = { seed: 83, o: DAD, okey: "dad", hy: S.HC.dad, hs: S.HCS.dad, sc: S.SC.dad };
@@ -257,10 +259,11 @@ const stageLiving = (out: Stage, cam: CamInfo, f: number, t: number, line: numbe
   if (line <= 2) {
     // ---- Grandpa: three wobbly steps on the walker, grinning; the baby wobbling beside him ----
     const gp = S.gpWalk(f), wob = 2.4 * Math.sin(t * 9);
-    mover(out, cam, GP_W, S.gpWalk, f, S.WALK0, S.WALK1, { expr: f < S.WALK1 ? "grin" : "smile", prop: "walker", tilt: f < S.WALK1 ? wob : 0, look: 0.5 }, 0.5);
+    // embarrassed: being cheered like a baby (blushing, eyes away from the kid, head down a little, a sweat drop)
+    mover(out, cam, GP_RED, S.gpWalk, f, S.WALK0, S.WALK1, { expr: line === 2 ? "pained" : "nervous", prop: "walker", tilt: f < S.WALK1 ? wob : 0, headTilt: -5, look: -0.6 }, 0.5);
     const gh = hcOf(gp, GP_W);
     S.STEP_POPS.forEach((p0, i) => word(out, cam, gh, 0.32, 0.32, f, p0, `${i + 1}!`, 0.4, 16));
-    if (f >= S.F.walk && f < S.F.walk + 26) emo(out, cam, gh, "sparkle", t);
+    if (f >= S.F.wobbly) emo(out, cam, gh, "sweat", t);
     const bp = mover(out, cam, BABY_W, S.bbWalk, f, S.WALK0 + 4, S.WALK1 + 8, { expr: "laugh", gesture: { name: "up", k: 0.55, t }, tilt: 5 * Math.sin(t * 8 + 1) }, 0.45);
     if (f >= S.F.babys1 - 4 && f < S.F.walk + 20) emo(out, cam, hcOf(bp, BABY_W), "hearts", t, 0.8);
     // ---- the kid: cheering, clapping, little hops ----
@@ -285,9 +288,10 @@ const stageLiving = (out: Stage, cam: CamInfo, f: number, t: number, line: numbe
   }
   // ---- L4 (later): Grandpa in the armchair with his tea, it spills; the brother sighs (twice) ----
   const spill = f >= S.SPILL, shake = f >= S.SPILL - 14 && f < S.SPILL + 6 ? 3 * Math.sin(t * 50) : 0;
-  seated(out, cam, GP_W, S.GP_SEAT, { expr: !spill ? "smile" : f < S.SPILL + 14 ? "shock" : "nervous", prop: "teacup", tilt: shake * 0.4, look: 0.3 });
+  // the cup trembles, the tea spills: shock, then embarrassed (blushing, eyes down at the mess)
+  seated(out, cam, spill && f >= S.SPILL + 8 ? GP_RED : GP_W, S.GP_SEAT, { expr: !spill ? (f >= S.SPILL - 14 ? "nervous" : "neutral") : f < S.SPILL + 8 ? "shock" : "pained", prop: "teacup", tilt: shake * 0.4, headTilt: spill && f >= S.SPILL + 8 ? -6 : 0, look: spill ? -0.5 : 0.3 });
   const gsh = hcOf(S.GP_SEAT, GP_W, true);
-  if (spill && f < S.SPILL + 26) card(out, `tea${q((f - S.SPILL) / 26, 26)}`, 400, 400, [S.GP_SEAT[0] + 0.16, gsh[1] - 0.48, S.GP_SEAT[2] + 0.16], 0.42, 0.42, (p) => teaSplash(p, q((f - S.SPILL) / 26, 26)), 0, true);
+  if (spill && f < S.SPILL + 26) card(out, `tea${q((f - S.SPILL) / 26, 26)}`, 400, 400, [S.GP_SEAT[0] + 0.14, gsh[1] - 0.42, S.GP_SEAT[2] + 0.18], 0.46, 0.46, (p) => teaSplash(p, q((f - S.SPILL) / 26, 26)), 0, true);
   if (spill && f >= S.SPILL + 10) emo(out, cam, gsh, "sweat", t);
   const B4 = S.BRO_A4, bh4 = hcOf(B4, BRO_W, true), toGp = sideOf(B4, S.GP_SEAT);
   const sigh1 = f >= S.F.sighs4 - 4 && f < S.F.sighs4 + 24, sigh2 = f >= S.F.tea + 2;
@@ -302,11 +306,14 @@ const stagePayoff = (out: Stage, cam: CamInfo, f: number, t: number) => {
   seated(out, cam, DAD_W, S.DAD_A, { expr: f >= S.RISE1 ? "laugh" : "smile", gesture: f >= S.RISE1 ? clap(1, 1.0) : undefined, look: -0.3 });
   // Grandpa: up out of the armchair onto his walker (rise in-betweens), then a proud grin
   const rk = clamp01((f - S.RISE0) / (S.RISE1 - S.RISE0));
-  const gfo: FrontOpts = { expr: rk < 0.3 ? "smile" : rk < 1 ? "stern" : "grin", prop: "walker", look: 0.3 };
-  if (rk < 1) seated(out, cam, GP_W, S.GP_SEAT, gfo, rk);
-  else stand(out, cam, GP_W, S.GP_SEAT, gfo);
+  // the first smile on Grandpa: only once both kids are cheering him (the brother joins in)
+  const happy = f >= S.F.brother15 - 4;
+  const gfo: FrontOpts = { expr: rk <= 0 ? "neutral" : rk < 1 ? "stern" : happy ? "grin" : "nervous", prop: "walker", look: happy ? 0.5 : -0.3 };
+  const gw = rk >= 1 && !happy ? GP_RED : GP_W;
+  if (rk < 1) seated(out, cam, gw, S.GP_SEAT, gfo, rk);
+  else stand(out, cam, gw, S.GP_SEAT, gfo);
   const gh = hcOf(S.GP_SEAT, GP_W, rk < 0.5);
-  if (f >= S.RISE1) emo(out, cam, gh, "sparkle", t);
+  if (happy) emo(out, cam, gh, "sparkle", t);
   // the brother beside him: watching, then he cheers too (claps, hops)
   const B = S.BRO_A15, toGp = sideOf(B, S.GP_SEAT);
   stand(out, cam, BRO_W, [B[0], B[1] + (cheer ? hop(t, 1.2) : 0), B[2]], { expr: cheer ? "laugh" : f >= S.RISE1 ? "smile" : "neutral", gesture: cheer ? clap(1, 1.2) : { name: "cross", k: 1, t }, look: 0.7 * toGp });
@@ -332,7 +339,8 @@ const stageDinner = (out: Stage, cam: CamInfo, f: number, t: number, line: numbe
   const babyAsleep = line === 6 || (line >= 7 && line <= 9 && f < S.F.so10 + 40);
   const bfo: FrontOpts = { mode: "sit", expr: line === 4 ? (f >= S.PEAS5 ? "laugh" : "grin") : babyAsleep ? "relief" : "laugh",
     blink: babyAsleep && f >= S.F.dozes7 ? 1 : 0, headTilt: babyAsleep && f >= S.F.dozes7 ? 14 : 0,
-    gesture: line === 4 && f < S.PEAS5 + 6 ? { name: "up", k: 0.8, t } : line === 10 ? { name: "up", k: 0.5, t } : undefined, look: line === 10 ? 0 : -0.3 };
+    gesture: line === 4 && f < S.PEAS5 + 6 ? { name: "up", k: 0.8, t } : line === 10 ? { name: "up", k: 0.55 + 0.35 * Math.abs(Math.sin(t * 5)), t } : undefined, look: line === 10 ? 0 : -0.3,
+    tilt: line === 10 ? 4 * Math.sin(t * 6) : 0 };
   stand(out, cam, BABY_W, S.BABY_B, bfo, { noShadow: true });
   if (line === 4 && f >= S.PEAS5 && f < S.PEAS5 + 24) card(out, `peas5${q((f - S.PEAS5) / 24, 24)}`, 400, 400, [babyHead[0] + 0.04, babyHead[1] - 0.12, babyHead[2] + 0.22], 0.36, 0.36, (p) => peas(p, q((f - S.PEAS5) / 24, 24), 10));
   if (babyAsleep && f >= S.F.dozes7) emo(out, cam, babyHead, "zzz", t, 0.7);
@@ -360,18 +368,27 @@ const stageDinner = (out: Stage, cam: CamInfo, f: number, t: number, line: numbe
   parent(MOM_W, S.MOM_B, mh, 1, 0); parent(DAD_W, S.DAD_B, dh, -1, 1);
   if (aww) word(out, cam, mh, 0.45, 0.35, f, S.F.aww - 2, "AWW!", 0.5, 26);
   // ---- Grandpa ----
-  let gfo: FrontOpts = { expr: "smile", look: 0.3 };
+  let gfo: FrontOpts = { expr: "neutral", look: 0.3 };
+  let gw = GP_W;
   const asleep = (line === 7 && f >= S.F.dozes8) || line === 8 || (line === 9 && f < S.F.grandpa10 + 4);
-  if (line === 4) gfo = aww ? { expr: "smile_closed", look: toBaby(S.GP_B), headTilt: -6 } : { expr: "smile", look: toBaby(S.GP_B) };
-  else if (line === 5) gfo = f < S.PEAS6 ? { expr: "smile", gesture: { name: "palm", k: 0.9, side: 1, t } } : { expr: f < S.PEAS6 + 18 ? "shock" : "nervous", gesture: { name: "palm", k: Math.max(0, 0.9 - (f - S.PEAS6) / 12), side: 1, t } };
-  else if (asleep) gfo = { expr: "relief", blink: 1, headTilt: 16 + 2 * Math.sin(t * 2) };
-  else if (line === 9) gfo = { expr: f >= S.F.beams ? "grin" : "shock", look: 0.6 * sideOf(S.GP_B, S.KID_B) };
-  else if (line === 6) gfo = { expr: "smile_closed", look: toBaby(S.GP_B) };
-  seated(out, cam, GP_W, S.GP_B, gfo);
-  if (line === 5 && f >= S.PEAS6 && f < S.PEAS6 + 24) card(out, `peas6${q((f - S.PEAS6) / 24, 24)}`, 400, 400, [S.GP_B[0] + 0.24, gh[1] - 0.42, S.GP_B[2] + 0.42], 0.34, 0.34, (p) => peas(p, q((f - S.PEAS6) / 24, 24), 9));
-  if (line === 5 && f >= S.PEAS6 + 14) emo(out, cam, gh, "sweat", t);
+  if (line === 4) gfo = { expr: "neutral", look: toBaby(S.GP_B) };
+  else if (line === 5) {
+    // the peas slip off his spoon: shock, then embarrassed under the table's sighs (blushing, eyes down)
+    gfo = f < S.PEAS6 ? { expr: "neutral", gesture: { name: "palm", k: 0.9, side: 1, t } } : { expr: f < S.PEAS6 + 12 ? "shock" : "pained", headTilt: f >= S.PEAS6 + 12 ? -7 : 0, look: -0.4, gesture: { name: "palm", k: Math.max(0, 0.9 - (f - S.PEAS6) / 12), side: 1, t } };
+    if (f >= S.PEAS6 + 12) gw = GP_RED;
+  }
+  else if (asleep) gfo = { expr: "neutral", blink: 1, headTilt: 16 + 2 * Math.sin(t * 2) };
+  else if (line === 9) {
+    // woken by the clapping: a start, then embarrassed to be cheered at the table (no smile yet)
+    gfo = { expr: f < S.F.beams ? "shock" : "nervous", headTilt: f >= S.F.beams ? -5 : 0, look: f < S.F.beams ? 0.6 * sideOf(S.GP_B, S.KID_B) : -0.4 };
+    if (f >= S.F.beams) gw = GP_RED;
+  }
+  else if (line === 6) gfo = { expr: "neutral", look: toBaby(S.GP_B) };
+  seated(out, cam, gw, S.GP_B, gfo);
+  if (line === 5 && f >= S.PEAS6 && f < S.PEAS6 + 24) card(out, `peas6${q((f - S.PEAS6) / 24, 24)}`, 400, 400, [S.GP_B[0] + 0.12, 0.88, S.GP_B[2] + 0.62], 0.3, 0.3, (p) => peas(p, q((f - S.PEAS6) / 24, 24), 9));
+  if (line === 5 && f >= S.PEAS6 + 10) emo(out, cam, gh, "sweat", t);
   if (asleep) emo(out, cam, gh, "zzz", t + 0.3, 0.9);
-  if (line === 9 && f >= S.F.beams) emo(out, cam, gh, "sparkle", t);
+  if (line === 9 && f >= S.F.beams) emo(out, cam, gh, "sweat", t);
   // ---- KC peeks out from behind the curtain while Grandpa dozes (one cameo, 1.3 s) ----
   if (f >= S.KC0 && f < S.KC1) { const u = (f - S.KC0) / (S.KC1 - S.KC0); kc(out, cam, S.KC_B, { pose: "peek", expr: u < 0.55 ? "grin" : "wink" }, 0.5); }
   // ---- the brother (front right) ----

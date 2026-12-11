@@ -106,6 +106,20 @@ synthesized hand claps, walker taps, step dings, tea slosh, peas patter, the "aw
 voice sighs or laughs), shutters, eye-roll whistle, cookie pop + crunch, time-warp swell, drawer, paper, chair creaks,
 confetti popper + flutter.
 
+## Draft 2 (owner review of draft 1, 2026-12-11)
+Draft 1 motion_check: near-static 14 %, median change 16, 6 cuts (PASS); 1 frozen run 30.0-31.5 s (the circled baby CU).
+- Grandpa (owner): no smile until both kids cheer him at the end. Now embarrassed whenever he is cheered or sighed at: L1-L2
+  blushing (`GRANDPA_RED`), eyes away, head down, sweat; L4 tea: nervous -> shock -> blushing; L6 peas: shock -> blushing,
+  eyes down; dozing with a flat mouth; L10 woken by the claps: a start, then blushing (no beam; the line's "beams" is not
+  acted out on the owner's call); L15 neutral -> effort standing -> blushing -> his first grin when the brother joins in.
+  Sound follows: the "beams" sparkle chord became a startled boing; the sparkle chord moved to his first smile.
+- Review fixes: the teacup is now visible while seated (rig: a held prop stays in the right hand in rise mode, additive);
+  tea splash and Grandpa's peas moved into frame; the hallway mirror and the photo-wall portraits frame head and shoulders
+  (heads were cut off); Grandpa's portraits are neutral; the blurry ball in the foreground of frame 1 is gone; the payoff
+  baby moved so Grandpa is clear; the glide past the brother's blurred face before Grandpa wakes is now a hard cut; the
+  circled baby CU orbits and the baby bounces (the frozen run); the dinner wides look along the table from the right
+  (room widened so the camera stays inside).
+
 ## QA (RETENTION.md §8) for draft 1
 - [x] pace_check PASS: 50.5 s, 3.51 w/s, 0 gaps > 0.4 s.
 - [x] Frame 1: the kid's face + Grandpa mid-step on the walker + the baby, already moving; line 1 is the strange action only;

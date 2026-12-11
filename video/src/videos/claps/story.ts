@@ -57,11 +57,11 @@ export const BRO_A4: V3 = [0.58, 0, -2.25];
 export const SPILL = F.spills + 2;
 /** L15 the payoff: Grandpa stands up out of the armchair onto his walker; confetti */
 export const RISE0 = F.stands - 6, RISE1 = RISE0 + 16;
-export const BRO_A15: V3 = [-1.6, 0, -1.1], KID_A15: V3 = [-1.05, 0, -0.7], BABY_A15: V3 = [-2.05, 0, -0.75];
+export const BRO_A15: V3 = [-1.6, 0, -1.15], KID_A15: V3 = [-0.9, 0, -0.95], BABY_A15: V3 = [-1.3, 0, -0.5];
 export const POP15 = F.cheers15 - 2;
 
 // ---------------- B: the dining room (x ~ 300) ----------------
-export const ROOM_B = { x0: 296, x1: 304, z0: -3.2, z1: 4.0, h: 2.7 };
+export const ROOM_B = { x0: 296, x1: 306, z0: -3.2, z1: 4.0, h: 2.7 };
 export const TABLE = { x0: 298.8, x1: 301.2, z0: -1.75, z1: -0.85, top: 0.76 };
 export const MOM_B: V3 = [299.2, 0, -2.15], DAD_B: V3 = [299.95, 0, -2.15], GP_B: V3 = [300.75, 0, -2.15];
 export const HCHAIR: V3 = [301.72, 0, -1.3];      // the high chair at the table's right end
@@ -167,7 +167,7 @@ const waist = (p: V3, hy: number, s = 1): Box => bx([p[0], p[1] + hy - 0.32 * s,
 
 /** the L1 trio: Grandpa on his walker, the baby beside him, the kid clapping */
 const trio = (f: number): Box => { const g = gpWalk(f); return bx([g[0] - 0.2, 0.82, g[2]], 1.3, 1.5, 0.6); };
-const TABLE_B = bx([300.1, 1.0, -1.45], 3.9, 1.5, 1.6);
+const TABLE_B = bx([300.45, 1.0, -1.75], 2.9, 1.2, 1.3);
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
@@ -182,16 +182,16 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: SEG[2] - 6, dur: 18, box: headB(BRO_A, HC.bro), az: -8, lens: LENS.portrait, rate: 0.004, p0: F.embarrassing, punch: 0.009, blur: 12, note: "brother CU: Stop it! That's embarrassing!" },
     // L4 (hard cut, later that evening) the brother sighs; Grandpa spills his tea; the brother sighs again
     { f: SEG[3] - 3, box: waist(BRO_A4, HCS.bro), az: 10, lens: LENS.normal, rise: -0.3, rate: 0.004, orbit: 6, blur: 9, note: "the brother on the sofa arm, a big sigh" },
-    { f: F.grandpa4 - 12, dur: 22, box: bx([GP_SEAT[0] + 0.12, HCS.gp - 0.3, GP_SEAT[2]], 0.95, 1.1, 0.5), az: 8, lens: LENS.normal, rise: -0.15, rate: 0.004, p0: SPILL, punch: 0.01, blur: 10, note: "Grandpa's teacup trembles; the tea spills" },
+    { f: F.grandpa4 - 12, dur: 22, box: bx([GP_SEAT[0] + 0.1, HCS.gp - 0.38, GP_SEAT[2]], 1.0, 1.15, 0.5), az: 8, lens: LENS.normal, rise: -0.15, rate: 0.003, p0: SPILL, punch: 0.005, blur: 10, note: "Grandpa's teacup trembles; the tea spills" },
   ],
   2: [
     // L5 dinner: the table; the baby drops her peas; "aww!"
-    { f: A(2), box: TABLE_B, az: 22, lens: LENS.wide, fill: 0.8, rise: 0.35, lift: 0.08, rate: 0.003, orbit: 6, blur: 4, note: "dinner: the family round the table" },
+    { f: A(2), box: TABLE_B, az: 40, lens: LENS.wide, fill: 0.8, rise: 0.25, lift: 0.08, rate: 0.003, orbit: 6, blur: 4, note: "dinner: the family round the table" },
     { f: F.baby5 - 12, dur: 22, box: bx([BABY_B[0], BABY_B[1] + HC_BABY_SIT - 0.1, BABY_B[2]], 0.75, 0.85, 0.4), az: -10, lens: LENS.portrait, rate: 0.004, p0: PEAS5, punch: 0.01, blur: 12, note: "baby CU: drops her mashed peas" },
     { f: F.everyone - 12, dur: 24, box: bx([(MOM_B[0] + DAD_B[0]) / 2, HCS.mom - 0.2, MOM_B[2]], 1.45, 0.95, 0.6), az: 4, lens: LENS.normal, fill: 0.66, rise: 0.1, rate: 0.003, p0: F.aww, punch: 0.006, blur: 6, note: "everyone: aww! (hearts)" },
     // L6 Grandpa drops his peas: the whole table sighs
-    { f: SEG[5] - 8, dur: 22, box: headB(GP_B, HCS.gp, 1.15), az: 2, lens: LENS.portrait, rate: 0.004, p0: PEAS6, punch: 0.01, blur: 12, note: "Grandpa CU: drops his peas" },
-    { f: F.whole6 - 12, dur: 24, box: TABLE_B, az: 28, lens: LENS.wide, fill: 0.66, rise: 0.3, lift: 0.08, rate: 0.003, orbit: -6, p0: F.sighs6, punch: 0.005, blur: 4, note: "the whole table sighs" },
+    { f: SEG[5] - 8, dur: 22, box: bx([GP_B[0], 0.95, GP_B[2] + 0.2], 0.78, 0.92, 0.4), az: 2, lens: LENS.portrait, rate: 0.004, p0: PEAS6, punch: 0.006, blur: 12, note: "Grandpa CU: drops his peas" },
+    { f: F.whole6 - 12, dur: 24, box: TABLE_B, az: 48, lens: LENS.wide, fill: 0.74, rise: 0.25, lift: 0.08, rate: 0.003, orbit: -6, p0: F.sighs6, punch: 0.005, blur: 4, note: "the whole table sighs" },
     // L7 the baby dozes off; out come the phones
     { f: SEG[6] - 8, dur: 22, box: bx([BABY_B[0], BABY_B[1] + HC_BABY_SIT - 0.08, BABY_B[2]], 0.75, 0.85, 0.4), az: -12, lens: LENS.portrait, rate: 0.004, orbit: -6, blur: 12, note: "baby dozes off in her high chair" },
     { f: PHONES0 - 8, dur: 22, box: bx([299.5, 0.95, -1.2], 1.5, 1.2, 1.9), az: 10, lens: LENS.normal, fill: 0.7, rise: 0.1, rate: 0.004, p0: F.phones, punch: 0.009, blur: 6, note: "out come the phones (flashes)" },
@@ -202,9 +202,9 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: SEG[8] - 6, dur: 14, box: waist(BRO_B, HCS.bro), az: 20, lens: LENS.normal, fill: 0.62, rise: -0.1, rate: 0.006, orbit: 6, blur: 8, note: "Somebody wake him up (points at Grandpa)" },
     // L10 the kid stands on his chair clapping; Grandpa beams
     { f: SEG[9] - 4, dur: 22, box: bx([KID_B[0], HC.kid - 0.35, KID_B[2]], 0.95, 1.25, 0.4), az: -16, lens: LENS.normal, rise: -0.1, rate: 0.004, p0: F.louder, punch: 0.009, blur: 9, note: "the kid jumps up, clapping louder" },
-    { f: F.grandpa10 - 10, dur: 22, box: headB(GP_B, HCS.gp, 1.15), az: 4, lens: LENS.portrait, rate: 0.004, p0: F.beams, punch: 0.01, blur: 13, note: "Grandpa wakes up beaming" },
+    { f: F.grandpa10 - 6, box: headB(GP_B, HCS.gp, 1.15), az: 4, lens: LENS.portrait, rate: 0.004, p0: F.beams, punch: 0.01, blur: 13, note: "Grandpa wakes up beaming" },
     // L11a the baby: big head, huge eyes, chubby cheeks (circled)
-    { f: SEG[10] - 6, dur: 22, box: bx([BABY_B[0], BABY_B[1] + HC_BABY_SIT - 0.02, BABY_B[2]], 0.6, 0.62, 0.3), az: -6, lens: LENS.portrait, fill: 0.5, rate: 0.0025, p0: F.huge, punch: 0.004, blur: 14, note: "baby CU: big head, huge eyes, chubby cheeks" },
+    { f: SEG[10] - 6, dur: 22, box: bx([BABY_B[0], BABY_B[1] + HC_BABY_SIT - 0.02, BABY_B[2]], 0.6, 0.62, 0.3), az: -6, lens: LENS.portrait, fill: 0.5, rate: 0.0035, p0: F.huge, punch: 0.004, orbit: 14, roll: 0.02, blur: 14, note: "baby CU: big head, huge eyes, chubby cheeks" },
   ],
   3: [
     // L11b the reward centre lights up; a free treat (the cookie); L12a old age: it dims

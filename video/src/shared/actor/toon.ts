@@ -963,6 +963,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   else if (mode === "rise") for (const side of [-1, 1]) {
     const S = sh(side), pk = 1 - sstep(rk / 0.6), hg = hang(side, 0);
     arms.push({ pts: [S, lerp2(hg[1], [X(side, 1.2, 10), S[1] + 0.42 * HH], pk), lerp2(hg[2], [X(side, 1.25, 13), torsoBot + 0.03 * HH], pk)], front: false });
+    // 2026-12-11: a held prop (teacup, phone, ...) stays in the right hand while seated / rising
+    if (side === 1 && (prop === "teacup" || prop === "phone" || prop === "book" || prop === "plate" || prop === "tankard"))
+      arms[1] = { pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true };
   } else if (hand === "shrug") for (const side of [-1, 1]) {
     const S = sh(side);
     arms.push({ pts: [S, [tcx + side * (1.18 * T.a + 8 * u), S[1] + 0.34 * HH], [tcx + side * (1.4 * T.a + 24 * u), S[1] + 0.02 * HH]], front: false });
