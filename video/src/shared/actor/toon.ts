@@ -904,12 +904,13 @@ const drawSticks = (p: Pen, kind: "stick" | "fan" | "cut", k: number, hl: P2 | u
     stickDraw(p, [hr[0] + 2 * u, hr[1] + down], [hr[0] - 2 * u, hr[1] - up], W, u, 1);
     p.dot(hr[0], hr[1], 6 * u);
   } else if (kind === "fan" && hl && hr) {
-    // closed (k 0) the tied bundle leans up over the right shoulder; open (k 1) a fan of ten behind the head
-    const cx = (hl[0] + hr[0]) / 2, cy = (hl[1] + hr[1]) / 2, len = 330 * u, lean = 52 * (1 - k);
+    // closed (k 0) the tied bundle leans up over the right shoulder; open (k 1) a fan of ten rising from the hands at the
+    // right shoulder, spread from near-vertical to 75 deg right of it, all of it clear of the head
+    const cx = (hl[0] + hr[0]) / 2, cy = (hl[1] + hr[1]) / 2, len = 330 * u, lean = 52 * (1 - k) + 50 * k;
     for (let i = 0; i < 10; i++) {
-      const s2 = i / 9 - 0.5, ang = rad(-90 + lean + 82 * s2 * k), off = (1 - k) * s2 * 9 * W;
+      const s2 = i / 9 - 0.5, ang = rad(-90 + lean + 70 * s2 * k), off = (1 - k) * s2 * 9 * W;
       const dx = Math.cos(ang), dy = Math.sin(ang), x0 = cx - dy * off, y0 = cy + dx * off;
-      stickDraw(p, [x0 - dx * len * 0.3, y0 - dy * len * 0.3], [x0 + dx * len * 0.7, y0 + dy * len * 0.7], W, u, i + 2);
+      stickDraw(p, [x0 - dx * len * (0.3 - 0.12 * k), y0 - dy * len * (0.3 - 0.12 * k)], [x0 + dx * len * (0.7 + 0.12 * k), y0 + dy * len * (0.7 + 0.12 * k)], W, u, i + 2);
     }
     if (k < 0.5) { // the red cord round the bundle
       const half = 5 * W * (1 - k) + 2 * u, a = rad(-90 + lean), dx = Math.cos(a), dy = Math.sin(a), mx = cx + dx * 70 * u, my = cy + dy * 70 * u;
@@ -1098,10 +1099,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const S = sh(1);
       arms[1] = { pts: [S, [tcx + 1.1 * T.a + 6 * u, S[1] + 0.42 * HH], [tcx + 0.62 * T.a, S[1] + 0.38 * HH]], front: true };
     } else if (stickProp[0] === "fan") {
-      for (const side of [-1, 1] as const) {
-        const S = sh(side);
-        arms[side < 0 ? 0 : 1] = { pts: [S, [tcx + side * (1.12 * T.a + 6 * u), S[1] + 0.36 * HH], [tcx + side * 0.16 * T.a, S[1] + 0.3 * HH - 2 * u * side]], front: true };
-      }
+      // 2026-12-12: k 0 = the bundle at the chest; opening, both hands rise to the right shoulder so the fan spreads
+      // up and out beside the head (it used to fan from the chest, through the neck)
+      const S1 = sh(1), S0 = sh(-1);
+      const grip = lerp2([tcx + 0.05 * T.a, S1[1] + 0.3 * HH], [tcx + 1.32 * T.a + 8 * u, S1[1] - 0.02 * HH], k);
+      arms[1] = { pts: [S1, lerp2([tcx + 1.12 * T.a + 6 * u, S1[1] + 0.36 * HH], [tcx + 1.55 * T.a + 16 * u, S1[1] + 0.3 * HH], k), [grip[0] + 4 * u, grip[1] + 6 * u]], front: true };
+      arms[0] = { pts: [S0, lerp2([tcx - 1.12 * T.a - 6 * u, S0[1] + 0.36 * HH], [tcx - 0.2 * T.a, S1[1] + 0.42 * HH], k), [grip[0] - 6 * u, grip[1] + 14 * u]], front: true };
     } else {
       const S0 = sh(-1), S1 = sh(1), kx = k < 0.7 ? 0.5 + 0.08 * Math.sin(k * Math.PI * 9) : 0.5;
       arms[0] = { pts: [S0, [tcx - 1.12 * T.a - 6 * u, S0[1] + 0.38 * HH], [tcx - 0.55 * T.a, S0[1] + 0.36 * HH]], front: true };

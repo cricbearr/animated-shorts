@@ -14,7 +14,8 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { V, Kit, lam, Batch, boxGeo, quad, prop } from "./build";
 import { ctex } from "./paint";
-import { planksRelief, plasterWall, woodPanel, rugRelief, quiltRelief, brickRelief, pavingRelief, surf, surfRep, Surface } from "../../shared/surface";
+import { planksRelief, plasterWall, woodPanel, rugRelief, quiltRelief, brickRelief, pavingRelief, marbleRelief, persianRug, ashlarRelief, surf, surfRep, Surface } from "../../shared/surface";
+import { petals, diya, blindArch, dadoPanels, coffer, Motes, Smoke } from "./detail";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -148,27 +149,30 @@ const shell = (R: THREE.Object3D, b: Batch, key: string, Rm: { x0: number; x1: n
 };
 
 // ---------------- A: the throne hall ----------------
-export type Hall = { lid: THREE.Group; ring: THREE.Group; sticks: THREE.Mesh[]; shaftsDay: THREE.Object3D[]; shaftsDawn: THREE.Object3D[]; rack: THREE.Group };
+export type Hall = { lid: THREE.Group; ring: THREE.Group; sticks: THREE.Mesh[]; shaftsDay: THREE.Object3D[]; shaftsDawn: THREE.Object3D[]; rack: THREE.Group; smoke: Smoke; motes: Motes; flames: THREE.Object3D[] };
 const stickGeo = (() => { const g = new THREE.CylinderGeometry(0.019, 0.022, 1, 10); g.translate(0, 0.5, 0); return g; })();
 const barkMat = () => lam("bark", () => surf(surfRep(planksRelief("bark", ["#9a6a3e", "#8a5a34", "#a8784a"], { size: 512, rows: 3 }), 0.25, 2), {}));
 const buildHall = (R: THREE.Object3D): Hall => {
   const b = new Batch(), H = S.HALL;
-  const marble = pavingRelief("stFloorA", ["#f4ede0", "#ece2d0", "#f8f2e6", "#e6dccb"], { cols: 4, rows: 4 });
-  const sandstone = brickRelief("stWallA", ["#c8704a", "#bc6440", "#d07a52", "#b85e3c"], { mortar: "#e0a07a" });
+  // (12-12 detail pass) veined marble with inlaid stars, big ashlar blocks instead of brick-sized courses
+  const marble = marbleRelief("stMarbleA", "#f4efe6", "#8a8a9a", "#2f6a5a", { tiles: 4 });
+  const sandstone = ashlarRelief("stAshlarA", ["#c8704a", "#bc6440", "#d07a52", "#b85e3c"], { cols: 2, rows: 3, mortar: "#e6b08a" });
   shell(R, b, "A", H, marble, sandstone, plasterWall("stDadoA", "#f2ead8", { stripe: "#e8dcc4", stripeW: 64, motif: "#d4a85a" }),
     { door: { x: 0, w: 2.6, h: 3.4 }, doorView: dayView, WT: 1.1 });
   // inlaid border bands in the marble (dark green + gold), the carpet runner to the dais
   const inlay = col("inlayG", "#2f6a5a"), gold = col("gold", "#d8b04a");
   for (const z of [-4.8, 5.6]) box(b, H.x0 + 0.4, 0.003, z - 0.05, H.x1 - 0.4, 0.008, z + 0.05, inlay);
   for (const x of [H.x0 + 0.4, H.x1 - 0.4]) box(b, x - 0.05, 0.003, -4.8, x + 0.05, 0.008, 5.6, inlay);
-  b.add(floorQ(-1.05, 1.05, -0.6, 5.9, 0.012, 1, 3), sm("stRunner", rugRelief("stRunnerR", "#9a2a32", "#2f3f6a", "#e8c45a"), 1, 1));
+  // the runner: ONE hand-knotted carpet (medallion, floral field, borders, fringe), with a little thickness
+  b.add(floorQ(-1.05, 1.05, -0.6, 5.9, 0.016, 1, 1), lam("stRunnerP", () => surf(persianRug("stRunnerP", { field: "#8a1e2a", medal: "#e8c45a", border: "#1d2c58", accent: "#e8dcc4", ink: "#2a1418" }, { w: 1024, h: 3072 }))));
+  for (const x of [-1.05, 1.05]) box(b, x - 0.004, 0, -0.6, x + 0.004, 0.016, 5.9, col("rugEdge", "#2a1418"));
   // the dais: marble platform, two steps, gold edge
   const D = S.DAIS, mWhite = sm("stDais", plasterWall("stDaisP", "#f4ede0", { motif: "#d8c8a8" }), 1, 1);
   bevel(b, D.x0, 0, D.z0, D.x1, D.top, D.z1, mWhite, 0.02);
   bevel(b, D.x0 + 0.4, 0, D.z1, D.x1 - 0.4, D.top * 0.66, D.z1 + 0.3, mWhite, 0.02);
   bevel(b, D.x0 + 0.6, 0, D.z1 + 0.3, D.x1 - 0.6, D.top * 0.33, D.z1 + 0.6, mWhite, 0.02);
   box(b, D.x0, D.top - 0.04, D.z1 - 0.02, D.x1, D.top - 0.01, D.z1 + 0.005, gold);
-  b.add(floorQ(D.x0 + 0.1, D.x1 - 0.1, D.z0 + 0.1, D.z1 - 0.1, D.top + 0.004, 1, 1), sm("stDaisRug", rugRelief("stDaisRugR", "#2f3f6a", "#9a2a32", "#e8c45a"), 1, 1));
+  b.add(floorQ(D.x0 + 0.1, D.x1 - 0.1, D.z0 + 0.1, D.z1 - 0.1, D.top + 0.004, 1, 1), lam("stDaisRugP", () => surf(persianRug("stDaisRugP", { field: "#1d2c58", medal: "#c8323a", border: "#8a1e2a", accent: "#e8c45a", ink: "#120c18" }, { w: 2048, h: 1024 }))));
   // the painted niche behind the throne
   sign(R, null, "throneNiche", 1024, 1400, throneNiche, [0, 2.6, H.z0 + 0.04], 2.9, 3.96, 0, false);
   bevel(b, -1.62, 0.45, H.z0, -1.42, 4.6, H.z0 + 0.14, col("nicheFrame", "#f2ead8"), 0.03);
@@ -299,12 +303,40 @@ const buildHall = (R: THREE.Object3D): Hall => {
     const cap = new THREE.Mesh(new THREE.CircleGeometry(0.019, 10).rotateX(-Math.PI / 2).translate(0, 1.0005, 0), col("stickEnd", "#e6c48e")); m.add(cap);
     R.add(m); sticks.push(m);
   }
+  // ---- (12-12 detail pass) ----
+  // a coffered painted ceiling with sandstone beams (the low cameras see it)
+  const cm = new THREE.MeshLambertMaterial({ map: (() => { const t = coffer().clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((H.x1 - H.x0) / 2.4, (H.z1 - H.z0) / 2.4); t.needsUpdate = true; return t; })() });
+  const ceil2 = new THREE.Mesh(new THREE.PlaneGeometry(H.x1 - H.x0, H.z1 - H.z0).rotateX(Math.PI / 2), cm); ceil2.position.set(0, H.h - 0.012, (H.z0 + H.z1) / 2); R.add(ceil2);
+  for (let z = H.z0 + 1.2; z < H.z1; z += 2.4) bevel(b, H.x0, H.h - 0.28, z - 0.14, H.x1, H.h - 0.01, z + 0.14, sm("stBeamC", sandstone, 4, 0.25), 0.02);
+  // carved marble panels along the side walls' dado, blind arches (marble frames, carved sandstone inside)
+  for (const sx of [-1, 1]) {
+    dadoPanels(b, { at: [sx * (H.x1 - 0.005), 0, (H.z0 + H.z1) / 2], n: [-sx, 0, 0] }, H.z1 - H.z0 - 0.4, 1.1, 10);
+    for (const az of [-4.6, -1.45, 1.55, 4.5]) blindArch(b, { at: [sx * (H.x1 - 0.005), 0, az], n: [-sx, 0, 0] }, 1.1, 1.25, 1.35, 0.65);
+  }
+  for (const ax of [-5.2, -3.4, 3.4, 5.2]) blindArch(b, { at: [ax, 0, H.z0 + 0.005], n: [0, 0, 1] }, 1.25, 1.25, 1.45, 0.7);
+  for (const ax of [-4.9, -3.0, 3.0, 4.9]) blindArch(b, { at: [ax, 0, H.z1 - 0.005], n: [0, 0, -1] }, 1.15, 1.25, 1.35, 0.65);
+  for (const sx of [-1, 1]) dadoPanels(b, { at: [sx * 4.05, 0, H.z1 - 0.005], n: [0, 0, -1] }, 4.6, 1.1, 3);
+  // floor lamps lining the runner and the dais front; rose petals over the floor; brass urns at the pillars
+  const flames: THREE.Object3D[] = [];
+  for (let z = -0.25; z < 5.6; z += 1.15) for (const x of [-1.32, 1.32]) flames.push(...diya(R, b, x, 0, z, x > 0 ? Math.PI : 0, 0.55));
+  for (let x = -1.8; x <= 1.81; x += 0.6) flames.push(...diya(R, b, x, 0, D.z1 + 0.8, -Math.PI / 2, 0.45));
+  petals(b, -3.2, 3.2, -4.3, 5.7, 0.016, 900, 3, (x, z) => Math.abs(x) > 3.55 && Math.abs(z - 1.6) < 0.4);
+  petals(b, D.x0 + 0.2, D.x1 - 0.2, D.z0 + 0.2, D.z1 - 0.2, D.top + 0.005, 120, 9);
+  for (const px of [-3.9, 3.9]) for (const pz of [-4.4, -1.4, 1.6, 4.4]) pot(b, px - Math.sign(px) * 0.55, 0, pz + 0.45, 0.6, "#c9a24a");
+  // an incense burner on the dais (its smoke curls up through the light), a brass tray of fruit by the throne
+  const ib: V3 = [-1.65, D.top, -5.35];
+  b.add(lathe([[0, 0], [0.12, 0], [0.04, 0.05], [0.03, 0.55], [0.1, 0.62], [0.12, 0.7], [0, 0.7]], 14).translate(ib[0], ib[1], ib[2]), gold);
+  b.add(new THREE.CylinderGeometry(0.22, 0.2, 0.03, 20).translate(1.2, D.top + 0.02, -4.75), gold);
+  for (let k = 0; k < 7; k++) b.add(new THREE.SphereGeometry(0.05 + 0.015 * (k % 3), 10, 8).translate(1.2 + 0.1 * Math.cos(k), D.top + 0.08 + 0.03 * (k % 2), -4.75 + 0.1 * Math.sin(k)), col("fruit" + (k % 3), ["#e8a030", "#c8323a", "#6ab04c"][k % 3]));
   b.build(R, true);
-  return { lid, ring, sticks, shaftsDay, shaftsDawn, rack: rackG };
+  const smoke = new Smoke(R, [ib[0], ib[1] + 0.74, ib[2]]);
+  // dust motes hanging in the sun shafts (day and dawn)
+  const motes = new Motes(R, [-3.0, 0.1, 3.0].map((jz) => [3.6, 6.2, 0.15, 2.6, jz - 0.5, jz + 1.2]), 70, new THREE.Color(1.0, 0.9, 0.7), 0.022);
+  return { lid, ring, sticks, shaftsDay, shaftsDawn, rack: rackG, smoke, motes, flames };
 };
 
 // ---------------- B: the servants' quarters at night ----------------
-export type Quarters = { candle: THREE.Group; flame: THREE.Object3D[]; pillow: THREE.Object3D };
+export type Quarters = { candle: THREE.Group; flame: THREE.Object3D[]; pillow: THREE.Object3D; motes: Motes };
 const buildQuarters = (R: THREE.Object3D): Quarters => {
   const b = new Batch(), Q = S.QROOM;
   shell(R, b, "B", Q, pavingRelief("stFloorB", ["#b8704a", "#a8643f", "#c47a52", "#9a5a38"], { cols: 6, rows: 6 }),
@@ -358,8 +390,35 @@ const buildQuarters = (R: THREE.Object3D): Quarters => {
   bevel(b, 297.0, 1.7, Q.z0, 299.0, 1.76, Q.z0 + 0.05, col("pegRail", "#6a4228"), 0.01);
   [["#d89a3a", 297.4], ["#9ab0c8", 298.0], ["#e8dcc4", 298.6]].forEach(([c, x]) => bevel(b, (x as number) - 0.17, 1.0, Q.z0 + 0.03, (x as number) + 0.17, 1.7, Q.z0 + 0.12, col("cloth" + c, c as string), 0.08));
   lampPool(R, 301.7, Q.z0 + 1.6, 1.6, new THREE.Color(0.1, 0.14, 0.3));
+  // ---- (12-12 detail pass) ----
+  // rafters under the ceiling, a shelf of brass pots and folded cloth, a hanging lantern, a charpai leaning on the wall,
+  // sandals by the mats, a brass lota by each pillow, moonlight falling through the window bars onto the floor
+  for (let z = Q.z0 + 0.3; z < Q.z1; z += 0.55) bevel(b, Q.x0, Q.h - 0.14, z - 0.05, Q.x1, Q.h - 0.01, z + 0.05, postM, 0.01);
+  const shelfB = sm("stShelfB", woodPanel("stShelfBW", "#6a4228", { panels: 2 }), 1, 1);
+  for (const sy of [1.05, 1.55]) bevel(b, 302.9, sy, Q.z0, 304.9, sy + 0.04, Q.z0 + 0.3, shelfB, 0.01);
+  for (let k = 0; k < 7; k++) {
+    const x = 303.05 + 0.27 * k, sy = k < 4 ? 1.09 : 1.59;
+    if (k % 3 === 2) bevel(b, x - 0.1, sy, Q.z0 + 0.05, x + 0.1, sy + 0.12, Q.z0 + 0.25, col("folded" + k, ["#c8643f", "#4a6a9a", "#e8dcc4"][k % 3]), 0.03);
+    else pot(b, x, sy, Q.z0 + 0.15, 0.42, k % 2 ? "#c9a24a" : "#b8643f");
+  }
+  b.add(new THREE.CylinderGeometry(0.005, 0.005, 0.6, 4).translate(300.6, Q.h - 0.3, 1.6), col("chainB", "#3a3020"));
+  b.add(lathe([[0, 0], [0.09, 0.03], [0.11, 0.15], [0.08, 0.28], [0, 0.32]], 8).translate(300.6, Q.h - 0.92, 1.6), col("lanternB", "#8a6a3a"));
+  const ll = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), glowMat(new THREE.Color(1.6, 1.0, 0.4))); ll.position.set(300.6, Q.h - 0.78, 1.6); ll.layers.set(NOINK); R.add(ll);
+  sprite(R, [300.6, Q.h - 0.78, 1.6], 0.9, new THREE.Color(0.9, 0.55, 0.25), 0.55);
+  const cot = new THREE.Group(), cb = new Batch(), cw = col("cotWood", "#7a4a2a");
+  for (const x of [-0.42, 0.42]) cb.add(new THREE.BoxGeometry(0.06, 1.9, 0.06).translate(x, 0.95, 0), cw);
+  for (const y of [0.05, 1.85]) cb.add(new THREE.BoxGeometry(0.9, 0.06, 0.06).translate(0, y, 0), cw);
+  for (let k = 0; k < 14; k++) cb.add(new THREE.CylinderGeometry(0.008, 0.008, 1.8, 4).rotateZ(k % 2 ? 0.4 : -0.4).translate(-0.3 + 0.045 * k, 0.95, 0.01), col("cotRope", "#d8c49a"));
+  cb.build(cot); cot.position.set(Q.x1 - 0.25, 0, 1.2); cot.rotation.set(0, -Math.PI / 2, -0.18); R.add(cot);
+  for (let i = 0; i < 10; i++) {
+    const [mx, , mz] = S.MAT(i);
+    for (const d of [-0.07, 0.07]) bevel(b, mx + S.MAT_LEN / 2 + 0.1, 0, mz + d - 0.035, mx + S.MAT_LEN / 2 + 0.33, 0.035, mz + d + 0.035, col("sandal", "#5a3420"), 0.012);
+    b.add(lathe([[0, 0], [0.05, 0.01], [0.07, 0.06], [0.04, 0.1], [0.035, 0.13], [0.045, 0.14], [0, 0.14]], 12).translate(mx - S.MAT_LEN / 2 - 0.12, 0, mz + 0.28), col("lota", "#c9a24a"));
+  }
   b.build(R, true);
-  return { candle, flame: [fl, flameGlow, pool], pillow };
+  shaft(R, [301.7, 1.8, Q.z0 + 0.05], [301.3, 0.02, -0.4], 1.0, new THREE.Color(0.55, 0.68, 1.0), 0.32);
+  const motesB = new Motes(R, [[300.9, 302.4, 0.2, 1.9, -2.5, -0.3]], 90, new THREE.Color(0.7, 0.8, 1.0), 0.02);
+  return { candle, flame: [fl, flameGlow, pool], pillow, motes: motesB };
 };
 const shadeHex = (c: string, k: number) => { const n = parseInt(c.slice(1), 16); const ch = (v: number) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, "0"); return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`; };
 
@@ -453,6 +512,9 @@ export class World {
     const day = id === 1, dawn = id === 3 || id === 4, H = this.hall;
     for (const o of H.shaftsDay) o.visible = day;
     for (const o of H.shaftsDawn) o.visible = dawn;
+    // (12-12) live atmosphere: incense smoke, dust motes in the light shafts
+    H.smoke.update(f); H.motes.update(f); this.q.motes.update(f);
+    H.motes.pts.visible = day || dawn;
     // the rack stands in the hall from L6 on (Birbal brings it with the sticks)
     H.rack.visible = dawn || (day && f >= S.SEG[5] - 12);
     // the chest lid flung open (L3)

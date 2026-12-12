@@ -139,3 +139,21 @@ bouncing on marble. No synthesized laughs, snores or crowd voices.
 - [x] ≥4 FX, 3 sign setups; 4 places/times (2 sets): below the 5+ target, the story is one palace over one night.
 - [x] Captions generated; -14 LUFS.
 - [x] Safety (§7) ticked above.
+
+## Draft 2 (owner review of draft 1, 2026-12-12)
+Owner: the fanned sticks went through Birbal's neck at the start; wants better animation detailing, starting with this
+video, using the reference's railroad short for comparison: the characters are improved, the surroundings need detail.
+Frame study (one frame per second, the reference's 65 s): findings and rules are RETENTION.md §4e.
+- **The fan:** opening, both hands rise to the right shoulder and the ten sticks spread up and out beside the head
+  (shared rig `["fan", k]`); the closed bundle is unchanged.
+- **Low cameras:** every medium and wide shot of standing people now shoots from <= 0.62 m and tilts up (setupCam).
+- **The hall:** veined marble floor with inlaid stars (`marbleRelief`), big ashlar sandstone blocks instead of brick-sized
+  courses (`ashlarRelief`), ONE hand-knotted runner carpet with medallion, borders and fringe (`persianRug`) and a matching
+  dais carpet, carved marble dado panels along the walls, 16 blind arches (marble frames, carved sandstone reliefs) on
+  every wall, a painted coffered ceiling with beams, 19 clay floor lamps lining the runner and the dais (flame, glow,
+  light pool), ~1,000 rose petals over the floor and the dais, brass urns at the pillars, an incense burner whose smoke
+  curls up through the light, a brass tray of fruit, dust motes in the sun shafts.
+- **The quarters:** rafters, a shelf of brass pots and folded cloth, a hanging lantern, a charpai leaning on the wall,
+  sandals by every mat, a brass lota by every pillow, a moonlight shaft through the window bars with dust motes; the
+  night wide (27 s) is now a low glide past the sleepers instead of an empty high frame.
+- framing_check 0 FAIL; headless check 0 errors.

@@ -399,3 +399,129 @@ export const iceRelief = (key: string, o: { size?: number } = {}) => {
     speckle(hg, cg, r, S, S, 6000, "rgba(30,80,110,0.10)", "rgba(255,255,255,0.35)", 8, 2);
   });
 };
+
+// ---------------- added 2026-12-12 (sticks short, the reference detail study: RETENTION.md §4e) ----------------
+/** polished marble tiles: soft veins that wander across each tile, per-tile tone, thin dark joints, an inlaid star of a
+ *  second stone at every 4-tile crossing (pietra dura); tiles = tiles across the texture */
+export const marbleRelief = (key: string, base: string, vein: string, inlay: string, o: { size?: number; tiles?: number } = {}) => {
+  const S = o.size ?? 2048, n = o.tiles ?? 4;
+  return make(key, S, S, 2.2, 0.7, (hg, cg, r) => {
+    const t = S / n, gap = Math.max(4, Math.round(S / 380));
+    cg.fillStyle = "#8a8070"; cg.fillRect(0, 0, S, S);
+    hg.fillStyle = grey(50); hg.fillRect(0, 0, S, S);
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = i * t, y = j * t;
+      piece(hg, cg, x + gap / 2, y + gap / 2, t - gap, t - gap, jitter(r, base, 0.035), 200, Math.round(gap * 1.4), 0.16, 0.12);
+      cg.save(); cg.beginPath(); cg.rect(x + gap / 2, y + gap / 2, t - gap, t - gap); cg.clip();
+      for (let v = 0; v < 5; v++) { // veins: long wandering strokes, a soft halo + a sharp core
+        let px = x + r() * t, py = y + r() * t, a = r() * Math.PI * 2;
+        const pts: [number, number][] = [];
+        for (let k = 0; k < 40; k++) { a += (r() - 0.5) * 0.6; px += Math.cos(a) * t * 0.04; py += Math.sin(a) * t * 0.04; pts.push([px, py]); }
+        for (const [w, al] of [[t * 0.03, 0.06], [t * 0.008, 0.28], [t * 0.003, 0.45]] as const) {
+          cg.strokeStyle = vein; cg.globalAlpha = al * (0.5 + r() * 0.5); cg.lineWidth = w; cg.lineCap = "round";
+          cg.beginPath(); pts.forEach(([qx, qy], k) => (k ? cg.lineTo(qx, qy) : cg.moveTo(qx, qy))); cg.stroke();
+        }
+        cg.globalAlpha = 1;
+      }
+      cg.restore();
+    }
+    // an inlaid eight-point star of the second stone at the tile crossings (every second one)
+    for (let j = 0; j <= n; j += 2) for (let i = 0; i <= n; i += 2) {
+      const cx = (i * t) % S, cy = (j * t) % S, R1 = t * 0.22, R2 = t * 0.09;
+      for (const [ox, oy] of [[0, 0], [S, 0], [0, S], [S, S]]) {
+        const pts: [number, number][] = [];
+        for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + Math.PI / 8, rr = k % 2 ? R2 : R1; pts.push([cx - ox + rr * Math.cos(a), cy - oy + rr * Math.sin(a)]); }
+        for (const [g2, fill] of [[hg, grey(170)], [cg, inlay]] as const) { g2.fillStyle = fill; g2.beginPath(); pts.forEach(([qx, qy], k) => (k ? g2.lineTo(qx, qy) : g2.moveTo(qx, qy))); g2.closePath(); g2.fill(); }
+        cg.strokeStyle = "rgba(40,30,20,0.6)"; cg.lineWidth = gap * 0.6; cg.beginPath(); pts.forEach(([qx, qy], k) => (k ? cg.lineTo(qx, qy) : cg.moveTo(qx, qy))); cg.closePath(); cg.stroke();
+      }
+    }
+    speckle(hg, cg, r, S, S, 16000, "rgba(60,50,40,0.06)", "rgba(255,255,250,0.10)", 8, 2);
+    // polish: a few soft bright streaks (the sheen reads as a reflective floor)
+    blotches(cg, r, S, S, 10, "rgba(255,255,255,0.10)", S * 0.04, S * 0.12);
+  });
+};
+
+/** a hand-knotted carpet with a medallion, a floral field, three borders and pile relief; the texture is ONE carpet
+ *  (map it once, not tiled); w x h canvas px */
+export const persianRug = (key: string, pal: { field: string; medal: string; border: string; accent: string; ink: string }, o: { w?: number; h?: number } = {}) => {
+  const W = o.w ?? 1024, H = o.h ?? 2048;
+  return make(key, W, H, 1.4, 0.7, (hg, cg, r) => {
+    const fillE = (cx: number, cy: number, rx: number, ry: number, col: string, rot = 0) => { cg.fillStyle = col; cg.beginPath(); cg.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2); cg.fill(); };
+    cg.fillStyle = pal.border; cg.fillRect(0, 0, W, H);
+    const b = W * 0.11;
+    // borders: outer guard, main border with a running vine, inner guard
+    cg.fillStyle = pal.ink; cg.fillRect(b * 0.12, b * 0.12, W - b * 0.24, H - b * 0.24);
+    cg.fillStyle = pal.border; cg.fillRect(b * 0.2, b * 0.2, W - b * 0.4, H - b * 0.4);
+    for (let s = 0; s < 2 * (W + H); s += b * 0.55) { // the vine: rosettes along the main border
+      const p = s < W ? [s, b * 0.55] : s < W + H ? [W - b * 0.55, s - W] : s < 2 * W + H ? [W - (s - W - H), H - b * 0.55] : [b * 0.55, H - (s - 2 * W - H)];
+      for (let k = 0; k < 6; k++) fillE(p[0] + Math.cos(k * 1.05) * b * 0.13, p[1] + Math.sin(k * 1.05) * b * 0.13, b * 0.07, b * 0.05, pal.accent, k * 1.05);
+      fillE(p[0], p[1], b * 0.06, b * 0.06, pal.medal);
+    }
+    cg.fillStyle = pal.ink; cg.fillRect(b * 0.92, b * 0.92, W - b * 1.84, H - b * 1.84);
+    cg.fillStyle = pal.field; cg.fillRect(b, b, W - 2 * b, H - 2 * b);
+    // the field: a lattice of small flowers and leaves
+    for (let y = b * 1.3; y < H - b * 1.2; y += W * 0.075) for (let x = b * 1.3 + ((y / (W * 0.075)) % 2) * W * 0.04; x < W - b * 1.2; x += W * 0.08) {
+      fillE(x, y, W * 0.012, W * 0.02, pal.accent, 0.6); fillE(x, y, W * 0.012, W * 0.02, pal.accent, -0.6);
+      fillE(x, y, W * 0.008, W * 0.008, pal.medal);
+    }
+    // the medallion: a lobed lozenge with pendants, a centre rosette; corner quarter-medallions
+    const cx = W / 2, cy = H / 2;
+    const lobed = (rx: number, ry: number, col: string) => {
+      cg.fillStyle = col; cg.beginPath();
+      for (let k = 0; k <= 64; k++) { const a = (k / 64) * Math.PI * 2, lob = 1 + 0.07 * Math.cos(a * 16); const x = cx + Math.cos(a) * rx * lob, y = cy + Math.sin(a) * ry * lob * (1 - 0.25 * Math.cos(a) ** 2); k ? cg.lineTo(x, y) : cg.moveTo(x, y); }
+      cg.closePath(); cg.fill();
+    };
+    lobed(W * 0.3, H * 0.2, pal.ink); lobed(W * 0.28, H * 0.185, pal.medal); lobed(W * 0.18, H * 0.11, pal.border); lobed(W * 0.1, H * 0.06, pal.accent);
+    for (const s of [-1, 1]) { fillE(cx, cy + s * H * 0.235, W * 0.06, H * 0.03, pal.medal); fillE(cx, cy + s * H * 0.235, W * 0.03, H * 0.015, pal.accent); }
+    for (let k = 0; k < 8; k++) fillE(cx + Math.cos(k * 0.785) * W * 0.05, cy + Math.sin(k * 0.785) * W * 0.05, W * 0.03, W * 0.015, pal.medal, k * 0.785);
+    for (const [qx, qy] of [[b, b], [W - b, b], [b, H - b], [W - b, H - b]]) { cg.save(); cg.beginPath(); cg.rect(b, b, W - 2 * b, H - 2 * b); cg.clip(); fillE(qx, qy, W * 0.16, W * 0.16, pal.medal); fillE(qx, qy, W * 0.1, W * 0.1, pal.border); cg.restore(); }
+    // pile: fine knots in the height map, a soft wear patch, the fringe at both ends
+    for (let y = 0; y < H; y += 4) for (let x = (y / 4) % 2 ? 0 : 3; x < W; x += 6) { hg.fillStyle = "rgba(255,255,255,0.09)"; hg.fillRect(x, y, 3, 3); }
+    blotches(cg, r, W, H, 6, "rgba(255,240,210,0.07)", W * 0.1, W * 0.3);
+    for (let x = 0; x < W; x += 9) { cg.fillStyle = "rgba(242,232,210,0.95)"; cg.fillRect(x, 0, 4, b * 0.12); cg.fillRect(x, H - b * 0.12, 4, b * 0.12); }
+    speckle(hg, cg, r, W, H, 9000, "rgba(30,20,20,0.10)", "rgba(255,250,240,0.06)", 10, 2);
+  });
+};
+
+/** dressed stone in large ashlar blocks (palace walls, plinths): per-block tone, tooling marks, chipped arrises,
+ *  recessed light mortar; cols x rows blocks per texture */
+export const ashlarRelief = (key: string, pal: string[], o: { size?: number; cols?: number; rows?: number; mortar?: string } = {}) => {
+  const S = o.size ?? 1024, cols = o.cols ?? 2, rows = o.rows ?? 4;
+  return make(key, S, S, 2.4, 1.0, (hg, cg, r) => {
+    cg.fillStyle = o.mortar ?? "#d8b090"; cg.fillRect(0, 0, S, S);
+    hg.fillStyle = grey(50); hg.fillRect(0, 0, S, S);
+    const cw = S / cols, rh = S / rows, gap = 8;
+    for (let j = 0; j < rows; j++) for (let i = -1; i <= cols; i++) {
+      const x = i * cw + (j % 2 ? cw / 2 : 0), y = j * rh, col = jitter(r, pal[Math.floor(r() * pal.length)], 0.08);
+      piece(hg, cg, x + gap / 2, y + gap / 2, cw - gap, rh - gap, col, 200 + r() * 30, 10, 0.24, 0.24);
+      for (let k = 0; k < 26; k++) { // tooling: short diagonal chisel strokes
+        const tx = x + gap + r() * (cw - 2 * gap), ty = y + gap + r() * (rh - 2 * gap);
+        cg.strokeStyle = r() < 0.5 ? "rgba(255,240,220,0.10)" : "rgba(60,30,20,0.10)"; cg.lineWidth = 2;
+        cg.beginPath(); cg.moveTo(tx, ty); cg.lineTo(tx + 14, ty + 9); cg.stroke();
+      }
+      if (r() < 0.35) { cg.fillStyle = o.mortar ?? "#d8b090"; cg.beginPath(); cg.moveTo(x + cw - gap, y + gap); cg.lineTo(x + cw - gap - 20, y + gap); cg.lineTo(x + cw - gap, y + gap + 16); cg.fill(); }
+    }
+    speckle(hg, cg, r, S, S, 14000, "rgba(60,20,10,0.12)", "rgba(255,235,215,0.08)", 14, 2);
+    blotches(cg, r, S, S, 12, "rgba(90,40,20,0.10)", S * 0.03, S * 0.1);
+  });
+};
+
+/** a carved floral relief panel (blind-arch fill, plinth friezes): a vase of stylised flowers with leaves in raised
+ *  relief on a flat ground; one panel per texture */
+export const carvedPanel = (key: string, ground: string, raised: string, o: { w?: number; h?: number } = {}) => {
+  const W = o.w ?? 512, H = o.h ?? 768;
+  return make(key, W, H, 3.0, 1.0, (hg, cg, r) => {
+    cg.fillStyle = ground; cg.fillRect(0, 0, W, H);
+    const up = (draw: (g: Ctx) => void) => { for (const [g2, f] of [[hg, grey(205)], [cg, raised]] as const) { g2.fillStyle = f; g2.beginPath(); draw(g2); g2.fill(); } };
+    const cx = W / 2;
+    up((g) => { g.moveTo(cx - W * 0.16, H * 0.92); g.quadraticCurveTo(cx - W * 0.22, H * 0.78, cx - W * 0.08, H * 0.72); g.lineTo(cx + W * 0.08, H * 0.72); g.quadraticCurveTo(cx + W * 0.22, H * 0.78, cx + W * 0.16, H * 0.92); g.closePath(); });
+    for (let k = 0; k < 7; k++) { // stems curling out of the vase, a flower on each, leaves along them
+      const a = -Math.PI / 2 + (k - 3) * 0.32, L = H * (0.42 + 0.12 * Math.cos((k - 3) * 0.5));
+      const ex = cx + Math.cos(a) * L * 0.75, ey = H * 0.72 + Math.sin(a) * L;
+      cg.strokeStyle = raised; hg.strokeStyle = grey(190); for (const g2 of [hg, cg]) { g2.lineWidth = W * 0.018; g2.beginPath(); g2.moveTo(cx, H * 0.72); g2.quadraticCurveTo(cx + (ex - cx) * 0.2, (H * 0.72 + ey) / 2, ex, ey); g2.stroke(); }
+      for (let p = 0; p < 6; p++) up((g) => g.ellipse(ex + Math.cos(p * 1.05) * W * 0.04, ey + Math.sin(p * 1.05) * W * 0.04, W * 0.035, W * 0.02, p * 1.05, 0, Math.PI * 2));
+      for (let l = 1; l < 3; l++) { const lx = cx + (ex - cx) * l / 3, ly = H * 0.72 + (ey - H * 0.72) * l / 3; up((g) => g.ellipse(lx + W * 0.03, ly, W * 0.035, W * 0.014, 0.5 + k * 0.2, 0, Math.PI * 2)); }
+    }
+    speckle(hg, cg, r, W, H, 3000, "rgba(40,20,20,0.10)", "rgba(255,245,230,0.08)", 10, 2);
+  });
+};

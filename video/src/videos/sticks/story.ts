@@ -138,6 +138,8 @@ export type Setup = {
   f: number; box: Box | ((f: number) => Box); az: number; lens: number;
   rise?: number; fill?: number; fillH?: number; lift?: number; rate?: number; p0?: number; punch?: number; roll?: number; orbit?: number;
   dur?: number; blur?: number; note?: string;
+  /** opt out of the low-camera rule (a deliberate high angle) */
+  keepHeight?: boolean;
 };
 const bx = (c: V3, w: number, h: number, d?: number): Box => ({ c, w, h, d });
 /** head + shoulders of a person whose head centre is at hy above p */
@@ -185,7 +187,7 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   2: [
     // L9 that night: nine asleep, one awake
-    { f: A(2), box: bx([301.7, 0.55, -0.6], 7.2, 1.5, 3.6), az: 0, lens: LENS.wide, fill: 0.82, fillH: 0.5, rise: 0.35, lift: 0.06, rate: 0.003, blur: 4, note: "the quarters at night: two rows of sleepers" },
+    { f: A(2), box: bx([300.6, 0.42, -0.3], 4.2, 1.1, 2.8), az: 18, lens: LENS.wide, fill: 0.86, fillH: 0.62, rise: 0.12, lift: 0.0, rate: 0.004, orbit: 8, blur: 5, note: "the quarters at night: rows of sleepers, the moonlight through the bars (low glide)" },
     { f: F.slept - 10, dur: 14, box: (f) => bx([lerp(MAT(5)[0] - 0.4, MAT(6)[0] + 0.4, (f - F.slept + 10) / 40), 0.42, MAT(5)[2]], 2.0, 0.85, 0.6), az: 14, lens: LENS.normal, fill: 0.72, rise: 0.4, rate: 0.002, blur: 7, note: "slept like babies (follow along the front row)" },
     { f: F.babies + 2, dur: 12, box: bx([THIEF_B[0] - 0.1, 0.62, THIEF_B[2]], 1.6, 1.25, 0.8), az: 6, lens: LENS.normal, fill: 0.7, rise: 0.1, rate: 0.004, blur: 8, note: "the front row: one sits up" },
     // L10 one didn't
@@ -229,7 +231,12 @@ const setupCam = (s: Setup, f: number, end: number): Cam => {
   let fc = fitCache.get(s);
   if (!fc) {
     const b0 = boxAt(s, s.f);
-    const r = fitShot(b0, dirOf(s.az), s.lens, { fillW: s.fill ?? 0.6, fillH: s.fillH ?? 0.58, lift: s.lift ?? 0.18, rise: s.rise ?? 0.25 * b0.h });
+    // (12-12, RETENTION.md §4e) low cameras: a medium or wide shot of standing people is taken from about knee height
+    // (<= 0.62 m) and tilts up, so the floor recedes into the bottom quarter, the dressed floor sits close to the lens,
+    // and walls / arches / ceiling fill the top; face close-ups keep their own height
+    let rise = s.rise ?? 0.25 * b0.h, lift = s.lift ?? 0.18;
+    if (!s.keepHeight && b0.h >= 0.95 && b0.c[1] > 0.7) { rise = Math.min(rise, 0.62 - b0.c[1]); lift = Math.min(lift, 0.06); }
+    const r = fitShot(b0, dirOf(s.az), s.lens, { fillW: s.fill ?? 0.6, fillH: s.fillH ?? 0.58, lift, rise });
     fc = { pos: r.pos, look: r.look, c0: b0.c };
     fitCache.set(s, fc);
   }

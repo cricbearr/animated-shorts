@@ -17,6 +17,12 @@ steps vs 11 %, 38 hard cuts vs 12, flat-fill sets, sun behind the camera). New r
 (§0 line 1, §2, §3, §4, §4c, §8) and the surface recipe is "Look v2: textured surfaces" in SKILL.md. Every draft must
 pass `python3 video/scripts/motion_check.py <draft.mp4>` (the owner runs it on his render, or attaches the draft).
 
+**2026-12-12 detail study (RETENTION.md §4e, the reference's railroad short frame by frame vs our sticks draft):** the
+reference's world carries the detail: low cameras over a ground full of real small geometry, architecture at its real
+scale, dressed ceilings, visible light and atmosphere. New painters in `shared/surface.ts` (`marbleRelief`, `persianRug`,
+`ashlarRelief`, `carvedPanel`) and set-dressing builders in `videos/sticks/detail.ts` (petals, floor lamps, blind arches,
+dado panels, coffered ceiling, dust motes, smoke); copy `detail.ts` into new shorts.
+
 **2026-12-10 direction: one kind of short only (RETENTION.md §1).** The everyday-paradox story in the socks format:
 an everyday thing everyone has lived, a hero doing something that sounds backwards, a doubter, and the real reason at
 the end. English, universal (audience US > India). The two-lane plan (loopholes plus a strange-rule society, Hinglish

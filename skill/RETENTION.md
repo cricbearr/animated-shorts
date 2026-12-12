@@ -272,6 +272,43 @@ from here; they do not copy `toon.ts` from an older short.
 - **Limits:** front and side views only (a turn is a flip, so hide it in a cut or a fast move); lying → sitting is
   still a card roll in the cast code; a dress has no rise pose yet.
 
+## 4e. Surroundings detail (added 2026-12-12, frame study of the reference's railroad short vs our sticks draft 1)
+The reference's railroad short (65 s) was stepped through one frame per second. Its characters are simpler than ours
+(round white heads); the WORLD carries the detail. What it does in almost every frame:
+- **Low cameras, ground in focus range:** most shots sit 0.3-1.0 m high, often just above the rails, tilted up. The
+  ground is only the bottom 15-30 % of the frame, and it is the most detailed thing in it: hundreds of separate ballast
+  stones in 5-6 colours, sleepers with grain, a rail with a specular line.
+- **Three layers behind the subject:** a textured near wall (canyon strata, carriage planks), mid structures (telegraph
+  poles, cranes, a bridge, a station front with dozens of windows and a clock tower), a far layer in haze (mesas, cloudy
+  sky). Never a bare wall.
+- **Interiors dressed up to the ceiling:** the railway car has a planked ceiling with beams, two hanging lamps with bloom,
+  red velvet booths, a table, windows with a view; the station has an iron-and-glass roof, bunting, brick arcades.
+- **Light you can see:** a sun disc with glare, rim light, lamp bloom, smoke plumes, sparks, long shadows, warm against cool.
+- **Hero props get macro inserts** at prop scale (the calipers on the rail gap) with the foreground stones thrown out of focus.
+- **Props are physical and readable:** a newspaper with an engraving, labelled crates, flags, umbrellas, deck chairs, each
+  shaded and casting a shadow. In-world text is big and part of the set (banners, carriage names), never floating.
+- **Speed:** fast fly-throughs and whip moves carry directional motion blur and streaked textures.
+
+**Our sticks draft 1 against it:** cameras at 1.2-1.6 m looking down left 30-40 % of many frames as flat floor and a big,
+low-detail rug tile; brick-sized courses made the palace read as a modern brick wall; ceilings were bare; the night wide
+(27 s) was an almost empty blue frame; the fanned sticks crossed Birbal's neck in frame 1.
+
+**Rules from now on:**
+- **Ground first.** Every floor within ~4 m of a lens carries small real geometry (stones, petals, leaves, straw, lamps,
+  debris, sandals) on top of a relief painter (`marbleRelief`, `ashlarRelief`, `pavingRelief`...). Carpets are single
+  designed carpets (`persianRug`, mapped once, with borders and fringe), never a repeated rug tile.
+- **Low cameras.** Medium and wide shots of standing people are taken from <= 0.62 m and tilt up; the sticks `story.ts`
+  `setupCam` enforces it (`keepHeight` opts a deliberate high angle out). Floor <= 25 % of the frame (§4).
+- **Architecture at its real scale:** big blocks, panels, frames, arches, niches, at least two relief elements on every
+  wall the camera sees (`detail.ts`: `blindArch`, `dadoPanels`). Every set gets a ceiling or sky treatment (beams,
+  coffers, rafters, clouds), because low cameras see it.
+- **Visible light and atmosphere in every place:** light shafts with dust motes (`Motes`), smoke or steam (`Smoke`), lamps
+  with a glow AND a light pool on the floor.
+- **Hero props get one macro insert** with shallow focus.
+- **Held props never cross a face or a neck:** check new props on a 2D cast sheet before shot work (the fan now opens at
+  the right shoulder).
+- Next to build: directional motion blur on whip moves and fly-throughs (not in the pipeline yet).
+
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a black outline, centred at 64 % of the height, hard swaps on each word (`video/src/shared/Captions.tsx`).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.
@@ -313,6 +350,8 @@ Quote the results in the hand-off message:
 - [ ] (12-08) Line 1 has no outcome; one hero + one doubter; mechanism only in the reveal; no explainer board; ≤ 5 sign
       setups; every sign number and word matches the voice.
 - [ ] (12-08) No frame with more than ~25 % plain floor or sky; CU heads ≥ 35 %, MS figures ≥ 60 % of the height.
+- [ ] (12-12) §4e: low cameras on medium/wide shots, real small geometry on every near floor, relief on every wall in
+      frame, a ceiling or sky treatment, visible light + atmosphere in every place, no held prop across a face or neck.
 - [ ] (12-08) §4c: no flat-fill surface near a lens, side or back sun with a cast shadow in every exterior, three depth
       layers, atmosphere in ≥ 3 shots; the last 3 s are the biggest motion.
 - [ ] (12-08) Whisper heard every name and number correctly (or the take was respelled and redone).
