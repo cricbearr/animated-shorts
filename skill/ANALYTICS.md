@@ -20,6 +20,7 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | Eiffel Tower, "The Man Who Sold the Eiffel Tower" (`eiffel`) | 2026-12-07 | 1: beats the system | 0:49 | 1.36K (48 h) | **68.0 %** | Starts ~133 %, ~83 % by 12 s, ~60 % mid, ends ~34 % | 9 | +1 | "He sold the Eiffel Tower, and the buyer was too embarrassed to tell anyone." | KC sip, 15.7–16.9 s | Best opening so far, the first short under §0 rules + KC; built-in loop. Shorts feed 1.2K, search 51, 7.1 h watch time; still the ~1.3–1.6K plateau |
 | Socks, "Why Winter Mornings Feel So Cold" (`socks`) | 2026-12-08 | 2: everyday thing (hero vs doubter) | 0:52 | **28.98K (48 h)** | **78.1 %** | Starts ~170 %, ~100 % by 12 s, ~90 % mid, ends ~75 % (almost flat) | 425 | +4 | "He pulls on thick wool socks to make his body colder." (hero yanking on socks, roommate under blankets, frost) | KC peek from the laundry basket, 14.9–16.1 s | **First breakout.** Alex voice, Look v2 + motion rules. ~1.5K in the first hours, then pushed in waves; Shorts feed 27.9K; 218.8 h watch time. Geography US 36 %, India 28 %, UK 3 %; viewers male, 25–34. Subs low (+4): no reason to subscribe yet |
 | Borrow, "Never Lend Anything in This Society" (`borrow`) | 2026-12-09 | Lane B test 1 (Hinglish taunts) | 0:56 | 1.2K (15 h, provisional) | 62.7 % | pending | 13 | 0 | "In this society, anything you borrow comes back multiplied." | — | Provisional: same ~1.2K first push as every short, then flat for 13 h (socks was pushed again about 6 h in at 78 %). Update at 48 h with retention and geography (India vs US) |
+| Cold phone, "Why Phones Die in the Cold" (`coldphone`) | 2026-12-10 | socks format (everyday paradox, hero vs doubter) | 0:51 | **14.12K (48 h)** | **77.7 %** | Starts ~165 %, ~110 % by 12 s, ~88 % mid, ends ~64 % | 141 | +8 | "His phone dies at forty percent, so he shoves it down his shirt." | KC skates past on the lake, 21.0–22.3 s | Second socks-format hit; a steady 48 h climb (not waves). Shorts feed 13.5K, search 344; 105.6 h watch time. Geography US 29 %, India 29 % |
 
 ## Takeaways so far (updated 2026-12-10)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
@@ -45,4 +46,8 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 - **2026-12-10, one direction:** the channel now makes only the socks format (RETENTION.md §1): an everyday paradox, a hero and a doubter, the reason at the end.
   - The two-lane plan is dropped: borrow got 1.2K, and the rule-world draft (`shadow`) failed review and motion_check, so it was parked.
   - Characters and sets are new each short, on the shared rig.
+- **The socks format repeats (cold phone, 2026-12-12):** 14.1K views in 48 h and 77.7 % stayed, almost exactly socks' 78 %. The curve starts at about 165 % (rewatches) and ends about 64 %.
+  - Two of two socks-format shorts cleared 70 % stayed and broke the ~1.5K plateau. The format is the driver, not luck.
+  - The audience is split evenly, US 29 % / India 29 %: universal everyday topics reach both.
+  - Socks got 2x the views. Possible reasons: a stronger image in the hook, a broader topic, or posting timing. Keep testing.
 
