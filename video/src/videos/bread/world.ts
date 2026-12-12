@@ -464,7 +464,7 @@ export class World {
 
     // ---- the kitchen's moving parts ----
     const kr = this.k, fo = S.freezerOpen(id, f), ro = S.fridgeOpen(id, f);
-    kr.freezer.rotation.y = -1.85 * fo; kr.fridge.rotation.y = 1.85 * ro;
+    kr.freezer.rotation.y = -S.FR_OPEN * fo; kr.fridge.rotation.y = S.FR_OPEN * ro;
     (kr.freezerGlow.material as THREE.SpriteMaterial).opacity = 0.7 * fo; kr.freezerGlow.visible = fo > 0.02;
     (kr.fridgeGlow.material as THREE.SpriteMaterial).opacity = 0.7 * ro; kr.fridgeGlow.visible = ro > 0.02;
     kr.hall.rotation.y = S.doorAngle(id, f);

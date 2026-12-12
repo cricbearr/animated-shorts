@@ -227,7 +227,7 @@ const word = (out: Stage, cam: CamInfo, at: V3, dx: number, dy: number, f: numbe
 const kc = (out: Stage, cam: CamInfo, p: V3, o: MascotOpts, scale: number) => {
   const d = cam.pos.distanceTo(tmp.set(p[0], p[1] + 1.0, p[2]));
   const [w, h, k] = tier(d / scale);
-  out.places.push({ key: `KC|${fkey(o)}`, x: p[0], y: p[1], z: p[2], draw: (pp) => drawMascot(pp.g, o), size: [w, h, k], scale, noShadow: true, yaw: 0 });
+  out.places.push({ key: `KC|${fkey(o)}`, x: p[0], y: p[1], z: p[2], draw: (pp) => drawMascot(pp.g, o), size: [w, h, k], scale, noShadow: true });
 };
 /** a loaf card (kind 5-8) */
 const loafAt = (out: Stage, at: V3, kind: number, w = 0.32, yaw?: number, rot = 0) => {
@@ -398,7 +398,7 @@ const stageDays = (out: Stage, cam: CamInfo, f: number, t: number, line: number)
   // KC peeks out of the bread box (one cameo, 1.3 s)
   if (f >= S.KC0 && f < S.KC1) {
     const u = (f - S.KC0) / (S.KC1 - S.KC0), up = Math.sin(Math.PI * Math.min(1, u * 1.0));
-    kc(out, cam, [BBx[0], BBx[1] - 0.3 + 0.22 * up, BBx[2] - 0.02], { pose: "peek", expr: u < 0.55 ? "grin" : "wink" }, 0.2);
+    kc(out, cam, [BBx[0], BBx[1] - 0.42 + 0.4 * up, BBx[2] - 0.02], { pose: "peek", expr: u < 0.55 ? "grin" : "wink" }, 0.28);
   }
   const toBoard = sideOf(S.HERO_C, S.BOARD);
   if (line === 8) {
@@ -434,7 +434,7 @@ const stageDays = (out: Stage, cam: CamInfo, f: number, t: number, line: number)
 /** L13b: the jelly in the fridge sloshes, then sets */
 const stageJelly = (out: Stage, f: number, t: number) => {
   const set = smooth((f - F.setting) / 18), wob = (1 - set) * (0.6 + 0.4 * Math.sin(t * 3)) + (f >= F.fridge13b ? 0.15 * Math.exp(-(f - F.fridge13b) / 6) : 0);
-  fixedCard(out, `jelly${q(t % 1, 15)}|${q(wob, 10)}|${q(set, 12)}`, 400, 340, S.JELLY, 0.26, 0.22, (p) => jelly(p, q(t % 1, 15), q(wob, 10), q(set, 12)), 0);
+  fixedCard(out, `jelly${q(t % 1, 15)}|${q(wob, 10)}|${q(set, 12)}`, 400, 340, [S.JELLY[0], S.JELLY[1] + 0.03, S.JELLY[2] + 0.06], 0.34, 0.29, (p) => jelly(p, q(t % 1, 15), q(wob, 10), q(set, 12)), 0);
   loafAt(out, S.LOAF_SPOT, 8, 0.2, 0);
 };
 
@@ -465,7 +465,7 @@ const stagePayoff = (out: Stage, cam: CamInfo, f: number, t: number) => {
   // the freezer flung open: a frost blast rolls out over both of them (the biggest motion, then loop)
   if (f >= S.ROOM0) {
     const u = (f - S.ROOM0) / 30;
-    if (u < 1) card(out, `frostBlast${q(u, 30)}`, 600, 600, [S.FREEZER_IN[0], 1.15, S.FR.z1 + 0.45], 2.4, 2.4, (p) => fxFrost(p, q(u, 30), 1), 0, true);
+    if (u < 1) { card(out, `frostBlast${q(u, 30)}`, 600, 600, [S.FREEZER_IN[0], 1.15, S.FR.z1 + 0.45], 3.0, 3.0, (p) => fxFrost(p, q(u, 30), 1), 0, true); card(out, `frostBlast2${q(u, 30)}`, 600, 600, [S.FREEZER_IN[0] + 0.3, 1.0, S.FR.z1 + 0.9], 2.2, 2.2, (p) => fxFrost(p, q(Math.min(1, u * 1.3), 30), 1), 0, true); }
     else { const v = q((t * 0.7) % 1, 15); card(out, `frostLoop${v}`, 600, 600, [S.FREEZER_IN[0], 1.25, S.FR.z1 + 0.15], 0.75, 0.75, (p) => fxFrost(p, v, 0.6), 0, true); }
     burst(out, f, S.ROOM0, [S.FREEZER_IN[0], 1.2, S.FR.z1 + 0.3], 1.6, "#e8f6ff", 10);
     word(out, cam, [S.FREEZER_IN[0], 1.5, S.FR.z1], 0, 0.2, f, S.ROOM0 + 2, "WHOOSH!", 0.6, 22);

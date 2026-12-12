@@ -117,3 +117,17 @@ CLONK!, BOING!, POP!, BONK!, WHOOSH!. The thermometer has no numbers (none are s
 - [ ] motion_check.py on the owner's draft render.
 - [x] ≥4 FX, ≥2 text gags, 5+ places; captions generated; -14 LUFS.
 - [x] Safety (§7) ticked above.
+
+## Draft 2 (owner review of draft 1, 2026-12-12)
+Draft 1 motion_check: PASS (near-static 6 %, median change 19, 13 cuts, no frozen run).
+- "genius" was clipped to "geniu": Whisper ended the word 0.3 s early, so the gap cut took the "-us". Word end fixed by
+  the signal (10.28 -> 10.58 s raw; also "bread?"), gaps re-tightened to 0.14 s (hook beat kept). pace_check PASS 51.8 s,
+  3.63 w/s. Beats, captions and the mix regenerated.
+- Frame 1: the open freezer door crossed the hero's face. The fridge-freezer doors now swing open wider (2.3 rad) and
+  the hero stands in front of the freezer's opening; the roommate stands clear of the fridge door; payoff hero moved left.
+- The two-shot "keeps food fresh" hid the roommate behind the fridge door: now shot from the right, roommate near.
+- L2 opened on a closed, empty fridge door for ~1 s: the fridge now opens on "You see" with the roommate in frame.
+- Cutaway: the oven / cold glow painted a rectangle outside the slice (now clipped to the slice).
+- KC was hidden inside the bread box: he now rises higher and bigger (scale 0.28).
+- Jelly too small to read: bigger card, tighter insert. Toast pop: the hero is now whole in the toaster shot (no body
+  cut at the frame edge). Frost blast at the end: bigger, two layers. Calendar -> CLONK glide shortened.

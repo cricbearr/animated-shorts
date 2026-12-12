@@ -281,8 +281,11 @@ export const breadCut = (p: Pen, t: number, s: CutState) => {
   const stale = s.drops > 0 && s.ice < 0.1;
   slice(p, 350, 540, 680, 900, stale ? 1 : s.ice > 0.3 ? 4 : 0, 0, 12);
   // oven glow: warm halo inside the crust
-  if (s.heat > 0) { const gr = g.createRadialGradient(350, 560, 150, 350, 560, 440); gr.addColorStop(0, "rgba(255,160,60,0)"); gr.addColorStop(1, `rgba(255,120,40,${(0.5 * s.heat).toFixed(2)})`); g.fillStyle = gr; g.fillRect(0, 0, 700, 1000); }
-  if (s.cold > 0) { const gr = g.createRadialGradient(350, 560, 150, 350, 560, 460); gr.addColorStop(0, "rgba(120,190,255,0)"); gr.addColorStop(1, `rgba(120,190,255,${(0.45 * s.cold).toFixed(2)})`); g.fillStyle = gr; g.fillRect(0, 0, 700, 1000); }
+  // oven glow / fridge cold, clipped to the slice (the card is transparent round it)
+  p.clip(sliceOutline(350, 540, 680, 900), () => {
+    if (s.heat > 0) { const gr = g.createRadialGradient(350, 560, 150, 350, 560, 440); gr.addColorStop(0, "rgba(255,160,60,0)"); gr.addColorStop(1, `rgba(255,120,40,${(0.5 * s.heat).toFixed(2)})`); g.fillStyle = gr; g.fillRect(0, 0, 700, 1000); }
+    if (s.cold > 0) { const gr = g.createRadialGradient(350, 560, 150, 350, 560, 460); gr.addColorStop(0, "rgba(120,190,255,0)"); gr.addColorStop(1, `rgba(120,190,255,${(0.45 * s.cold).toFixed(2)})`); g.fillStyle = gr; g.fillRect(0, 0, 700, 1000); }
+  });
   // thermometer on the right edge (no numbers: the red line drops from the oven to the freezer)
   const tx = 618, ty0 = 300, ty1 = 760;
   p.poly(rr(tx - 26, ty0 - 20, tx + 26, ty1 + 10, 26), "#f4f1ea", 8);
