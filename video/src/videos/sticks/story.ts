@@ -160,7 +160,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: SEG[1] - 6, dur: 22, box: bx([0.55, DAIS.top + 0.95, -5.5], 2.5, 2.1, 1.0), az: 6, lens: LENS.normal, fill: 0.74, rise: -0.35, rate: 0.003, orbit: -6, blur: 6, note: "the emperor on his throne, the ring on its cushion" },
     { f: F.gold - 6, dur: 12, box: bx([RING[0], RING[1] - 0.12, RING[2]], 0.5, 0.62, 0.3), az: -12, lens: LENS.tele, rate: 0.004, p0: F.vanished, punch: 0.01, blur: 12, note: "the gold ring... vanished (poof)" },
     { f: F.vanished + 8, box: headB(EMP, HCS_EMP, 1.05), az: 4, lens: LENS.portrait, rise: -0.15, rate: 0.004, p0: F.vanished + 10, punch: 0.008, blur: 12, note: "emperor CU: shock" },
-    { f: F.ten2 - 6, dur: 12, box: (f) => ROW(lerp(-1.4, 1.3, (f - F.ten2 + 6) / 54), 1.6, 1.3), az: 8, lens: LENS.normal, fill: 0.7, rise: -0.15, rate: 0.002, blur: 8, note: "ten servants swear they never touched it (follow along the row)" },
+    { f: F.ten2 - 6, box: (f) => ROW(lerp(-1.4, 1.3, (f - F.ten2 + 6) / 54), 1.6, 1.3), az: 8, lens: LENS.normal, fill: 0.7, rise: -0.15, rate: 0.002, blur: 8, note: "ten servants swear they never touched it (follow along the row)" },
     { f: F.never - 6, dur: 12, box: headB(T6, HC.thief), az: 6, lens: LENS.portrait, rate: 0.004, p0: F.touched, punch: 0.008, blur: 12, note: "the thief CU: never touched it (arms crossed, sweat)" },
     // L3 the guards search every room, every pocket, every shoe: SEARCHED stamps
     { f: SEG[2] - 3, box: bx([CHEST[0] + 0.45, 0.85, -2.45], 1.55, 1.75, 1.0), az: 68, lens: LENS.normal, fill: 0.7, fillH: 0.5, lift: 0.06, rise: -0.3, rate: 0.003, orbit: 6, p0: STAMP_CHEST, punch: 0.008, blur: 7, note: "the guard flings the chest open: SEARCHED" },
@@ -187,7 +187,7 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   2: [
     // L9 that night: nine asleep, one awake
-    { f: A(2), box: bx([THIEF_B[0] - 0.9, 0.48, -0.1], 2.4, 1.0, 2.4), az: 16, lens: LENS.normal, fill: 0.82, fillH: 0.6, rise: 0.15, lift: -0.04, rate: 0.004, orbit: 8, blur: 6, note: "the quarters at night: rows of sleepers, the moonlight through the bars (low glide)" },
+    { f: A(2), box: bx([THIEF_B[0] - 0.8, 0.48, -0.1], 2.0, 1.0, 2.0), az: 10, lens: LENS.normal, fill: 0.82, fillH: 0.6, rise: 0.15, lift: -0.04, rate: 0.004, orbit: 8, blur: 6, note: "the quarters at night: rows of sleepers, the moonlight through the bars (low glide)" },
     { f: F.slept - 10, dur: 14, box: (f) => bx([lerp(MAT(5)[0] - 0.4, MAT(6)[0] + 0.4, (f - F.slept + 10) / 40), 0.42, MAT(5)[2]], 2.0, 0.85, 0.6), az: 14, lens: LENS.normal, fill: 0.72, rise: 0.4, rate: 0.002, blur: 7, note: "slept like babies (follow along the front row)" },
     { f: F.babies + 2, dur: 12, box: bx([THIEF_B[0] - 0.1, 0.62, THIEF_B[2]], 1.6, 1.25, 0.8), az: 6, lens: LENS.normal, fill: 0.7, rise: 0.1, rate: 0.004, blur: 8, note: "the front row: one sits up" },
     // L10 one didn't
@@ -207,7 +207,7 @@ export const SETUPS: Record<number, Setup[]> = {
     // L13 at sunrise Birbal lines up all ten sticks (walks the rack, each drops into its slot)
     { f: A(3), box: bx([-0.3, 1.3, -2.8], 4.4, 2.6, 3.0), az: 18, lens: LENS.wide, fill: 0.86, rise: -0.5, lift: 0.08, rate: 0.003, orbit: 6, blur: 4, note: "the hall at sunrise: sun shafts, the row, the empty rack" },
     { f: F.birbal13 - 8, dur: 12, box: (f) => { const b = birRack(f); return bx([b[0] + 0.25, 0.95, -1.2], 1.55, 1.75, 0.8); }, az: 12, lens: LENS.normal, fill: 0.72, rise: -0.3, rate: 0.002, blur: 7, note: "Birbal walks the rack, the sticks drop in (follow)" },
-    { f: F.palace - 8, dur: 10, box: bx([1.0, 0.42, RACK.z], 2.6, 0.85, 0.5), az: 3, lens: LENS.normal, fill: 0.76, rise: -0.2, lift: -0.16, rate: 0.004, blur: 7, note: "on the palace floor (low)" },
+    { f: F.palace - 8, dur: 10, box: bx([1.0, 0.42, RACK.z], 2.6, 0.85, 0.5), az: -8, lens: LENS.normal, fill: 0.76, rise: -0.2, lift: -0.16, rate: 0.004, blur: 7, note: "on the palace floor (low)" },
     // L14 nine were the same (follow move along the tops) / L15 one was shorter
     { f: SEG[13] - 4, dur: 6, box: (f) => bx([lerp(-1.9, SLOT(THIEF_I)[0], (f - SEG[13] + 4) / 34), stickTop(0, true) - 0.04, RACK.z], 0.95, 0.45, 0.2), az: 10, lens: LENS.portrait, rise: 0.03, rate: 0.001, blur: 9, note: "nine the same (follow along the tops)" },
     { f: F.one15 - 2, dur: 8, box: bx([SLOT(THIEF_I)[0], stickTop(THIEF_I, true) + 0.02, RACK.z], 0.7, 0.42, 0.2), az: 4, lens: LENS.tele, rise: 0.04, rate: 0.004, p0: SHORT_HIT, punch: 0.012, blur: 12, note: "one was shorter (circle, !)" },

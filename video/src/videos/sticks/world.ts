@@ -15,7 +15,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import { V, Kit, lam, Batch, boxGeo, quad, prop } from "./build";
 import { ctex } from "./paint";
 import { planksRelief, plasterWall, woodPanel, rugRelief, quiltRelief, brickRelief, pavingRelief, marbleRelief, persianRug, ashlarRelief, surf, surfRep, Surface } from "../../shared/surface";
-import { petals, diya, blindArch, dadoPanels, coffer, Motes, Smoke } from "./detail";
+import { petals, standLamp, blindArch, dadoPanels, coffer, Motes, Smoke } from "./detail";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
@@ -321,8 +321,9 @@ const buildHall = (R: THREE.Object3D): Hall => {
   for (const sx of [-1, 1]) dadoPanels(b, { at: [sx * 4.05, 0, H.z1 - 0.005], n: [0, 0, -1] }, 4.6, 1.1, 3);
   // floor lamps lining the runner and the dais front; rose petals over the floor; brass urns at the pillars
   const flames: THREE.Object3D[] = [];
-  for (let z = 0.1; z < 5.6; z += 1.0) for (const x of [-1.2, 1.2]) flames.push(...diya(R, b, x, 0, z, x > 0 ? Math.PI : 0, 0.55));
-  for (let x = -1.8; x <= 1.81; x += 0.6) flames.push(...diya(R, b, x, 0, D.z1 + 0.8, -Math.PI / 2, 0.45));
+  // (draft 4) brass standing lamps along the carpet (beyond the row's lenses) and either side of the dais steps
+  for (const z of [3.2, 5.35]) for (const x of [-1.25, 1.25]) flames.push(...standLamp(R, b, x, 0, z));
+  for (const x of [-1.85, 1.85]) flames.push(...standLamp(R, b, x, 0, D.z1 + 0.35, 0.7));
   petals(b, -3.2, 3.2, -4.3, 5.7, 0.016, 900, 3, (x, z) => Math.abs(x) > 3.55 && Math.abs(z - 1.6) < 0.4);
   petals(b, D.x0 + 0.2, D.x1 - 0.2, D.z0 + 0.2, D.z1 - 0.2, D.top + 0.005, 120, 9);
   for (const px of [-3.9, 3.9]) for (const pz of [-4.4, -1.4, 1.6, 4.4]) pot(b, px - Math.sign(px) * 0.55, 0, pz + 0.45, 0.6, "#c9a24a");

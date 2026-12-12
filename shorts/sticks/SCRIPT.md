@@ -169,3 +169,11 @@ the night wide (27 s) was still mostly empty wall, and the low floor shot (40 s)
 - Near-field focus blur eased (LensBlur nearScale 1.2 -> 0.45, maxCoC 24 -> 18), so the dressed floor reads.
 - The night opener is a closer low glide over the thief and his neighbours; the palace-floor shot tilts up (lift -0.16).
 - framing_check 0 FAIL; headless check 0 errors.
+
+## Draft 4 (review of draft 3, 2026-12-12)
+Draft 3 motion_check: PASS (near-static 2 %, median change 30, 12 cuts, no frozen run). Two fixes:
+- ~6.5 s: the glide from the emperor CU to the row passed through the row (one face filled the frame): now a cut.
+- The low clay diyas near the lens read as dark fish silhouettes: replaced by brass standing lamps (`detail.ts`
+  `standLamp`: domed base, turned stem, a dish of five flames, glow, floor pool), along the carpet and either side of the
+  dais steps, placed out of the camera paths. The night opener is pulled off the front wall; the floor shot swings past
+  a lamp. framing_check 0 FAIL; headless check 0 errors.

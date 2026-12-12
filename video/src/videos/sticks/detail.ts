@@ -4,6 +4,8 @@
 // see (sun shafts, smoke, sparks). These builders give our palace the same density:
 //   petals     rose petals scattered over a floor area (real curved geometry, two reds and a pink)
 //   diya       a clay floor lamp with a live flame (glow + light pool)
+//   standLamp  a brass standing lamp (base, turned stem, dish) with a live flame: reads as a lamp from a low lens, where
+//              the floor diya's silhouette read as a dark fish (draft 3)
 //   blindArch  a cusped marble arch frame on a wall with a carved relief panel recessed inside it
 //   dadoPanels carved marble panels with frames along a wall's dado
 //   coffer     a painted coffered ceiling texture
@@ -170,3 +172,21 @@ export class Smoke {
     });
   }
 }
+
+/** a brass standing lamp: a domed base, a turned stem, a wide dish with five wick flames, glow and a floor pool */
+export const standLamp = (R: THREE.Object3D, b: Batch, x: number, y: number, z: number, h = 0.62) => {
+  const brass = col("brassLamp", "#d8b04a");
+  const prof: [number, number][] = [[0, 0], [0.13, 0], [0.13, 0.02], [0.08, 0.06], [0.03, 0.1], [0.022, 0.25], [0.04, 0.3], [0.02, 0.36], [0.022, h - 0.06], [0.05, h - 0.04], [0.12, h - 0.02], [0.13, h], [0, h]];
+  b.add(new THREE.LatheGeometry(prof.map(([px, py]) => new THREE.Vector2(px, py)), 16).translate(x, y, z), brass);
+  const out: THREE.Object3D[] = [];
+  for (let k = 0; k < 5; k++) {
+    const a = (k / 5) * Math.PI * 2, p = V(x + 0.1 * Math.cos(a), y + h + 0.02, z + 0.1 * Math.sin(a));
+    const fl = new THREE.Mesh(new THREE.ConeGeometry(0.011, 0.04, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.6, 0.55) }));
+    fl.position.copy(p); fl.layers.set(NOINK); R.add(fl); out.push(fl);
+  }
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1.0, 0.64, 0.28), transparent: true, opacity: 0.9, depthWrite: false, blending: THREE.AdditiveBlending }));
+  s.position.set(x, y + h + 0.04, z); s.scale.setScalar(0.6); s.layers.set(NOINK); R.add(s); out.push(s);
+  const pm = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTex(), color: new THREE.Color(0.34, 0.2, 0.07), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pm.position.set(x, y + 0.007, z); pm.layers.set(NOINK); R.add(pm);
+  return out;
+};
