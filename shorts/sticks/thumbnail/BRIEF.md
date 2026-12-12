@@ -48,3 +48,14 @@ v2 (cover-only, the video is untouched): tighter (head ~43-58 % of the height, t
 the cut further along (k 0.6), wood chips and speed ticks flying off the blade, a guilty side-glance at the sleeper on
 screen-right, a candle in a brass dish on the mat right beside him (warm key on his face and the knife, a floor pool),
 two sweat drops, Zzz over three sleepers.
+
+## v2 review (owner's plate, 2026-12-12)
+COLD READ: a nervous, sweating man in a turban with a stick and a small knife by a candle at night, sleepers behind +
+"WHY CUT IT?" / tension: better (the knife reads as a sliver) / stakes: medium. GATES: all pass (the cut is just
+readable at 180 x 320). DIAGNOSTIC: M1 2 M2 3 M3 2 M4 2 | E1 2 E2 2 E3 2 E4 3 | D1 2 D2 3 D3 2 D4 2 = 27/36.
+WEAKEST: the knife and chips tiny, the chips by his neck instead of at the blade; the candle wax rendered blue (lit by
+the night light) with a weak flame; "CUT IT?" touching the turban; one sweat drop sitting on the turban like a sticker;
+the eyes still straight ahead (the rig moves pupils only 3 u per unit of look).
+v3: look 2.8 + headTilt -7 (a hard side-glance), one bigger sweat drop beside the face, chips 40 % bigger spraying off
+the blade, a glint on the blade, self-lit warm wax with a hot core glow + a wide warm glow, the subject 2.5 % lower
+(lift -0.29), the text a size smaller and higher (176 px at y 236 / 420).

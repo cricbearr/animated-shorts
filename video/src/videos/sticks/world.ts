@@ -425,10 +425,11 @@ const buildQuarters = (R: THREE.Object3D): Quarters => {
   // the cover still only: a candle in a brass dish on the mat right beside the thief, lighting his face and the knife
   const coverCandle = new THREE.Group(), ccb = new Batch(), cc: V3 = [S.THIEF_B[0] + 0.36, 0.015, S.THIEF_B[2] + 0.3];
   ccb.add(new THREE.CylinderGeometry(0.07, 0.05, 0.02, 14).translate(cc[0], cc[1] + 0.01, cc[2]), col("candleDish", "#c9a24a"));
-  ccb.add(new THREE.CylinderGeometry(0.025, 0.028, 0.16, 12).translate(cc[0], cc[1] + 0.1, cc[2]), col("wax", "#f4ead2"));
+  ccb.add(new THREE.CylinderGeometry(0.025, 0.028, 0.16, 12).translate(cc[0], cc[1] + 0.1, cc[2]), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.86, 0.62) })); // self-lit warm wax (the night light turned it blue)
   ccb.build(coverCandle);
   const cfl = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.055, 6), glowMat(new THREE.Color(2.6, 1.7, 0.6))); cfl.position.set(cc[0], cc[1] + 0.21, cc[2]); cfl.layers.set(NOINK); coverCandle.add(cfl);
-  sprite(coverCandle, [cc[0], cc[1] + 0.23, cc[2] + 0.02], 1.5, new THREE.Color(1.0, 0.66, 0.3), 0.95);
+  sprite(coverCandle, [cc[0], cc[1] + 0.23, cc[2] + 0.02], 0.5, new THREE.Color(1.0, 0.85, 0.5), 1.0);
+  sprite(coverCandle, [cc[0], cc[1] + 0.23, cc[2] + 0.02], 1.9, new THREE.Color(1.0, 0.6, 0.25), 0.9);
   const cpool = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTex(), color: new THREE.Color(0.5, 0.3, 0.1), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
   cpool.position.set(cc[0] - 0.2, 0.03, cc[2] - 0.1); cpool.layers.set(NOINK); coverCandle.add(cpool);
   coverCandle.visible = false; R.add(coverCandle);

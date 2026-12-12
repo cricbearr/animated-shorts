@@ -396,9 +396,12 @@ const stageCover = (out: Stage, cam: CamInfo, f: number, t: number) => {
   }
   const T0 = S.THIEF_B, th: V3 = [T0[0], T0[1] + S.HC_THIEF_SIT, T0[2]];
   // guilty side-glance at the sleeper on screen-right, the knife deep in the cut
-  stand(out, cam, THIEF_W, T0, { mode: "sit", expr: "nervous", prop: ["cut", 0.6], look: 0.95, headTilt: -5 });
-  emo(out, cam, th, "sweat", 0.35); emo(out, cam, [th[0] - 0.3, th[1] + 0.05, th[2]], "sweat", 0.7, 0.9);
-  near(out, cam, [T0[0], 0.56, T0[2]], 0.16, 0.06, "coverChips", 300, 300, 0.3, 0.3, (p) => fxChips(p));
+  // v3: a hard side-glance (pupils pushed well over; the rig moves them 3 u per unit of look), one sweat drop beside the
+  // face (not on the turban), bigger chips spraying off the blade itself, a glint on the blade
+  stand(out, cam, THIEF_W, T0, { mode: "sit", expr: "nervous", prop: ["cut", 0.6], look: 2.8, headTilt: -7 });
+  emo(out, cam, th, "sweat", 0.35, 1.1);
+  near(out, cam, [T0[0], 0.5, T0[2]], 0.2, -0.03, "coverChips", 300, 300, 0.42, 0.42, (p) => fxChips(p));
+  emo(out, cam, [T0[0] + 0.13, 0.36, T0[2]], "sparkle", 0.2, 0.55);
   void f; void t;
 };
 

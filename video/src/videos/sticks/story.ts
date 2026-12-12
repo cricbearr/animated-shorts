@@ -221,7 +221,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.always - 2, dur: 10, box: bx([T6[0] + 0.25, 1.05, -2.0], 3.1, 2.1, 1.4), az: 6, lens: LENS.wide, fill: 0.7, rise: -0.3, lift: 0.08, rate: 0.004, orbit: 12, blur: 6, note: "the guards rush in, the turban flies, the ring drops (biggest motion)" },
   ],
   4: [
-    { f: TOTAL + 50, box: bx([THIEF_B[0] + 0.12, 0.58, THIEF_B[2]], 0.74, 0.74, 0.4), az: -10, lens: LENS.portrait, fill: 0.82, fillH: 0.4, rise: 0.12, lift: -0.24, rate: 0, blur: 9, keepHeight: true, note: "cover: the thief sawing his own stick by candlelight, sleepers behind" },
+    { f: TOTAL + 50, box: bx([THIEF_B[0] + 0.12, 0.58, THIEF_B[2]], 0.74, 0.74, 0.4), az: -10, lens: LENS.portrait, fill: 0.82, fillH: 0.4, rise: 0.12, lift: -0.29, rate: 0, blur: 9, keepHeight: true, note: "cover: the thief sawing his own stick by candlelight, sleepers behind" },
   ],
 };
 

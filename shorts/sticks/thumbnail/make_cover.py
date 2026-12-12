@@ -9,11 +9,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "..", "..", "video", "public", "fonts", "Montserrat-VF.ttf")
 src = sys.argv[1]; dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "cover.png")
 im = Image.open(src).convert("RGBA").resize((1080, 1920), Image.LANCZOS)
-font = ImageFont.truetype(FONT, 190)
+font = ImageFont.truetype(FONT, 176)
 try: font.set_variation_by_name("Black")
 except Exception: pass
 # two stacked lines in the upper band (clear of the top 12 % = 230 px and above the face at ~y 800)
-lines = [("WHY", (255, 255, 255), 250), ("CUT IT?", (255, 225, 74), 455)]   # "CUT IT?" in the caption accent yellow (the candle colour)
+lines = [("WHY", (255, 255, 255), 236), ("CUT IT?", (255, 225, 74), 420)]   # "CUT IT?" in the caption accent yellow (the candle colour)
 shadow = Image.new("RGBA", im.size, (0, 0, 0, 0)); sd = ImageDraw.Draw(shadow); d = ImageDraw.Draw(im)
 pos = []
 for t, col, y in lines:
