@@ -633,7 +633,11 @@ export type Prop = null | "icecream" | "shako" | "plate" | "tankard" | "ledger" 
    *  finger shorter); ["fan", k] ten sticks in both hands at the chest, k 0 = a tied bundle, 1 = fanned out;
    *  ["cut", k] a stick held across the chest in the left hand, a knife in the right: k 0..0.7 sawing, then the end
    *  piece drops off */
-  | ["stick" | "fan" | "cut", number];
+  | ["stick" | "fan" | "cut", number]
+  /** 2026-12-12 (bread short): ["bread", kind] held in the right hand like a plate: 0 soft slice, 1 stale slice,
+   *  2 stale slice snapped in half, 3 golden toast, 4 frozen slice, 5 loaf in a SOFTY bag, 6 bare stale "brick" loaf,
+   *  7 frozen loaf in a bag, 8 loaf in a CLOUD bag */
+  | ["bread", number];
 /** what a held phone shows (prop "phone", 2026-12-10, coldphone short): battery percent, black (dead), recording, a map */
 export type PhoneScreen = { mode: "on" | "dead" | "rec" | "map"; pct?: number; glow?: number };
 /** a phone hidden under the jacket (k 0..1 = how far it is pushed in) or clamped in the armpit; glow = screen light leaking out */
@@ -648,6 +652,7 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   // a toddler (2026-12-11, claps short): big head on a short round body and stubby legs (Lorenz's baby schema)
   baby: { a: 124, torso: 0.62, legs: 0.56, tw: 0.9 },
 };
+const isBread = (prop: Prop | undefined): prop is ["bread", number] => Array.isArray(prop) && prop[0] === "bread";
 const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald", "turban"];
 const hasBrim = (o: Outfit) => !!o.hat && !NO_BRIM.includes(o.hat);
 
@@ -679,6 +684,57 @@ export type FrontOpts = {
   screen?: PhoneScreen;
   /** a phone under the jacket at the chest, or clamped in the right armpit (the right arm presses down on it) */
   stash?: Stash;
+};
+
+/** a held bread prop (prop ["bread", kind], 2026-12-12 bread short), drawn above the hand in the body's rotation */
+const breadDraw = (p: Pen, hx: number, hy: number, u: number, kind: number, side: -1 | 1) => {
+  const k = Math.round(kind);
+  const sliceShape = (cx: number, cy: number, w: number, h: number, bite = 0): P2[] => {
+    // a sandwich-slice outline: square bottom, two rounded shoulders on top
+    const pts: P2[] = [], hw = w / 2, top = cy - h / 2, bot = cy + h / 2, sh = top + 0.34 * h;
+    pts.push([cx - hw * 0.86, bot], [cx + hw * 0.86 - bite * w * 0.4, bot]);
+    if (bite > 0) for (let i = 0; i <= 6; i++) pts.push([cx + hw * 0.86 - bite * w * 0.4 + (i % 2 ? 5 : -3) * u, bot - (i / 6) * (bot - sh)]);
+    else pts.push([cx + hw * 0.9, sh + 0.2 * h]);
+    for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI; pts.push([cx + hw * Math.cos(a) * (bite > 0 && i < 5 ? 0.6 : 1), sh - 0.34 * h * Math.sin(a) - 0.05 * h * Math.sin(2 * a)]); }
+    pts.push([cx - hw * 0.9, sh + 0.2 * h]);
+    return pts;
+  };
+  if (k <= 4) {
+    const w = 38 * u, h = 40 * u, cx = hx + side * 2 * u, cy = hy - 18 * u;
+    const crust = ["#c98a4a", "#9c7448", "#9c7448", "#a8602a", "#c9b8a0"][k], crumb = ["#f8e8c2", "#d9c9a0", "#d9c9a0", "#eab866", "#e4edf4"][k];
+    const outer = sliceShape(cx, cy, w, h, k === 2 ? 1 : 0), inner = sliceShape(cx, cy + 1.5 * u, w - 8 * u, h - 8 * u, k === 2 ? 1 : 0);
+    p.poly(outer, crust, 2.4 * u);
+    p.poly(inner, crumb, 0);
+    for (let i = 0; i < 9; i++) { const a = i * 2.39, r = (0.15 + 0.6 * ((i * 0.37) % 1)) * w * 0.3; p.dot(cx + r * Math.cos(a) - (k === 2 ? 5 * u : 0), cy + 3 * u + r * Math.sin(a) * 0.9, (1.1 + (i % 3) * 0.5) * u, k === 3 ? "#c98a3a" : "rgba(150,110,60,0.45)"); }
+    if (k === 1 || k === 2) { p.stroke([[cx - 9 * u, cy - 6 * u], [cx - 2 * u, cy + 2 * u], [cx - 6 * u, cy + 10 * u]], 1.4 * u, "#6a4a2a"); p.stroke([[cx + 6 * u, cy - 9 * u], [cx + 2 * u, cy + 1 * u]], 1.4 * u, "#6a4a2a"); }
+    if (k === 3) { p.stroke([[cx - 10 * u, cy - 2 * u], [cx + 10 * u, cy - 4 * u]], 1.6 * u, "rgba(160,90,30,0.6)"); p.stroke([[cx - 10 * u, cy + 6 * u], [cx + 10 * u, cy + 4 * u]], 1.6 * u, "rgba(160,90,30,0.6)"); }
+    if (k === 4) for (let i = 0; i < 7; i++) { const x = cx + (-14 + (i * 31) % 28) * u, y = cy + (-14 + (i * 17) % 26) * u; p.stroke([[x - 3 * u, y], [x + 3 * u, y]], 1.2 * u, "#ffffff"); p.stroke([[x, y - 3 * u], [x, y + 3 * u]], 1.2 * u, "#ffffff"); }
+    p.dot(hx, hy, 5.5 * u);
+    return;
+  }
+  // a loaf, side view (bread loaf with a domed top), held across the hand
+  const w = 66 * u, h = 34 * u, cx = hx + side * 6 * u, cy = hy - 14 * u, x0 = cx - w / 2, x1 = cx + w / 2, y1 = cy + h / 2, ys = cy - h * 0.1;
+  const loaf: P2[] = [[x0, y1], [x1, y1], [x1, ys]];
+  for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI; loaf.push([cx + (w / 2) * Math.cos(a), ys - h * 0.62 * Math.sin(a) - 1.5 * u * Math.sin(a * 6)]); }
+  const bag = k === 5 || k === 7 || k === 8, col = k === 6 ? "#9c7a52" : k === 7 ? "#d8c8a8" : "#d99a4a";
+  p.poly(loaf, col, 2.4 * u);
+  if (k === 6) { // stale: grey-brown, cracked like a brick
+    p.stroke([[x0 + 10 * u, ys - 4 * u], [x0 + 22 * u, y1 - 6 * u]], 1.6 * u, "#5a3e22"); p.stroke([[cx + 4 * u, ys - 12 * u], [cx + 10 * u, ys + 2 * u], [cx + 4 * u, y1 - 4 * u]], 1.6 * u, "#5a3e22");
+    p.stroke([[x1 - 12 * u, ys - 4 * u], [x1 - 18 * u, y1 - 8 * u]], 1.6 * u, "#5a3e22");
+  } else for (let i = 0; i < 3; i++) p.stroke([[x0 + (16 + i * 16) * u, ys - 10 * u], [x0 + (24 + i * 16) * u, ys - 2 * u]], 2.2 * u, "rgba(120,70,30,0.7)");
+  if (bag) {
+    // plastic bag: a pale film over the loaf, twisted tie at one end, a printed label
+    const film: P2[] = [[x0 - 4 * u, y1 + 2 * u], [x1 + 14 * u, y1], [x1 + 22 * u, cy - 4 * u], [x1 + 12 * u, ys - h * 0.66], [x0 - 4 * u, ys - h * 0.7]];
+    p.poly(film, k === 7 ? "rgba(235,245,255,0.55)" : "rgba(255,255,255,0.28)", 1.6 * u);
+    p.poly([[x1 + 14 * u, cy - 8 * u], [x1 + 26 * u, cy - 14 * u], [x1 + 26 * u, cy + 2 * u]], k === 5 ? "#e8423a" : "#2f6fd0", 1.4 * u);
+    const lab = k === 8 ? "#4a8ee0" : k === 7 ? "#e8eef6" : "#ffd34a";
+    p.poly([[cx - 18 * u, cy - 8 * u], [cx + 18 * u, cy - 8 * u], [cx + 18 * u, cy + 8 * u], [cx - 18 * u, cy + 8 * u]], lab, 1.4 * u);
+    const g = p.g, [X, Y] = p.P(cx, cy), A = p.rot ? p.rot[0] : 0;
+    g.save(); g.translate(X, Y); g.rotate(A); g.fillStyle = k === 8 ? "#ffffff" : "#c8323a"; g.font = `900 ${9 * u}px sans-serif`; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(k === 8 ? "CLOUD" : "SOFTY", 0, 0.5 * u); g.restore();
+    if (k === 7) for (let i = 0; i < 10; i++) { const x = x0 + ((i * 37) % 62) * u, y = ys - 14 * u + ((i * 13) % 30) * u; p.stroke([[x - 3 * u, y], [x + 3 * u, y]], 1.3 * u, "#ffffff"); p.stroke([[x, y - 3 * u], [x, y + 3 * u]], 1.3 * u, "#ffffff"); }
+  }
+  p.dot(hx, hy, 5.5 * u);
 };
 
 /** the held phone (prop "phone"), upright in the hand, drawn in the body's rotation (p.rot) */
@@ -1058,7 +1114,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const S = sh(side), pk = 1 - sstep(rk / 0.6), hg = hang(side, 0);
     arms.push({ pts: [S, lerp2(hg[1], [X(side, 1.2, 10), S[1] + 0.42 * HH], pk), lerp2(hg[2], [X(side, 1.25, 13), torsoBot + 0.03 * HH], pk)], front: false });
     // 2026-12-11: a held prop (teacup, phone, ...) stays in the right hand while seated / rising
-    if (side === 1 && (prop === "teacup" || prop === "phone" || prop === "book" || prop === "plate" || prop === "tankard"))
+    if (side === 1 && (prop === "teacup" || prop === "phone" || prop === "book" || prop === "plate" || prop === "tankard" || isBread(prop)))
       arms[1] = { pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true };
   } else if (hand === "shrug") for (const side of [-1, 1]) {
     const S = sh(side);
@@ -1074,7 +1130,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (hand === "head") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.25 * T.a + 16 * u, S[1] - 0.05 * HH], [300 + 1.02 * H.a, hc + 0.12 * H.b]], front: true });
-    } else if (prop === "icecream" || prop === "plate" || prop === "tankard" || prop === "ledger" || prop === "coins" || prop === "book" || prop === "phone" || prop === "teacup") {
+    } else if (prop === "icecream" || prop === "plate" || prop === "tankard" || prop === "ledger" || prop === "coins" || prop === "book" || prop === "phone" || prop === "teacup" || isBread(prop)) {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
     } else if (Array.isArray(prop)) {
@@ -1262,6 +1318,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const left = !!gesture && (gesture.side ?? 1) < 0 && (gesture.k ?? 1) > 0 && ["palm", "point", "wag", "count", "chest", "facepalm"].includes(gesture.name);
     const a = arms[left ? 0 : 1];
     if (a) phoneDraw(p, a.pts[2][0], a.pts[2][1], u, opts.screen, left ? -4 : 4);
+  }
+  if (isBread(prop)) { // in the left hand when the left arm presents it (palm / chest), else in the right hand
+    const left = !!gesture && (gesture.side ?? 1) < 0 && (gesture.k ?? 1) > 0 && ["palm", "chest"].includes(gesture.name);
+    const a = arms[left ? 0 : 1];
+    if (a) breadDraw(p, a.pts[2][0], a.pts[2][1], u, prop[1], left ? -1 : 1);
   }
   if (opts.stash?.at === "chest" && !dress) stashDraw(p, opts.stash, o, tcx, chin, T.a, HH, u);
   if (prop === "shako") { // carried by the left hand

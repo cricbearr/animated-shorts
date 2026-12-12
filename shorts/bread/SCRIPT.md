@@ -1,7 +1,12 @@
-# "Why He Freezes His Bread": script v1 (2026-12-12, awaiting the owner's take)
+# "Why He Freezes His Bread": script v1, draft 1 build (2026-12-12)
 
 - **Type (RETENTION.md §1):** socks format (everyday paradox, hero vs doubter).
-- **Length target:** 186 words, ~48-50 s at Alex speed 1.1-1.15.
+- **Length:** 52.07 s (speech 51.8 s), 188 words, 3.63 words/s.
+- **Voice take:** owner's Alex take at 1.10x (54.4 s raw, no speed change by us). Whisper heard every word; "goes" fixed
+  to "go" by hand. Gaps tightened to 0.16 s (0.28 s left it at 53.4 s), the beat after the hook ("soft.") kept at 0.3 s.
+  pace_check: PASS (51.8 s, 3.63 w/s, 0 gaps > 0.4 s).
+- **Captions:** `--fix "2,=two," --fix "3.=three."`; accents "solid", "brick", "golden", "to ice".
+- **Composition:** BreadShort (`video/src/videos/bread/`), cover still BreadCover.
 - **Title options:** "Why He Freezes His Bread" / "Why Bread Goes Stale Overnight"
 - **Frame 1:** the hero, grinning, slamming a loaf into a frosty freezer drawer; the loaf clunks like a rock; frost puffs out.
 - **KC cameo (plan):** peeks out of the bread bin on the counter while the roommate storms past, ~20-22 s, ≤1.5 s.
@@ -48,3 +53,67 @@
 ```
 He freezes his bread rock solid to keep it soft. You see, his roommate trusts the fridge with everything, and laughs at him. [laughs] "Frozen bread? The fridge keeps food fresh, genius!" So the roommate puts his new loaf in the fridge, next to the milk. Next morning, he grabs a slice, and it snaps like a cracker. [shouting] "Who sold me this brick?" So he storms back, buys a different brand, and fridges it again. Day two, it's hard as a roof tile, and he blames the baker. Meanwhile, the hero's few slices on the counter are still squishy on day three. Then the hero drops a frozen slice in the toaster, and out pops perfect golden toast. You see, stale bread isn't dry bread. Baking makes the starch soak up water and go soft, but cooling slowly locks it back into hard crystals. Fridge cold makes it lock up even faster, like jelly setting in the fridge. In the freezer, the water turns to ice, so the starch can't move at all. [laughs] So the roommate wedges his loaf under the door, and finally makes room in the freezer.
 ```
+
+## Build (draft 1)
+- **Places (5+):** the kitchen at three times (evening lamp light / next-morning sun shaft with dust motes / day two-three),
+  the inside of the fridge (jelly insert), the corner shop's bread aisle, the giant-slice cutaway (oven warmth, then the
+  freezer with frost over the board).
+- **Kitchen set (Look v2 + §4e):** tiled floor with a rug, crumbs, sneakers, a tote, a bin and a cat bowl; wainscot +
+  plaster walls with trim; a planked, beamed ceiling with a pendant lamp (glow + floor pool); counter with panelled
+  cabinets, a marble top, a blue tile backsplash, toaster, bread box (hinged lid), kettle, fruit bowl, knife block, plant,
+  mugs, crumbs; upper cabinets, spice shelf with jars, wall clock; the window (dusk / dawn / day views) with curtains;
+  the side-by-side fridge-freezer (both doors swing, painted insides, glass shelves, door bins, inside glow); the hallway
+  door (swings); coat hooks, a picture.
+- **Rig:** new held prop `["bread", kind]` in `shared/actor/toon.ts` (slices soft / stale / snapped / toast / frozen,
+  loaves SOFTY / brick / frozen / CLOUD). New cast on the shared rig: the hero (green tee, quiff), the roommate (tall,
+  rust hoodie, ginger hair).
+- **Camera:** 7 crossfades at place / time changes, no other hard cuts; everything else is glides, push-ins, punch-ins and
+  slow orbits; low cameras on medium shots (§4e). framing_check: 0 FAIL, 8 WARN (all slow push-ins at the end of holds).
+- **Sound:** `audio/make_audio.py` (cut list from `node audio/cuts.mjs`) -> mix.wav (52.067 s, -14.0 LUFS, -1.1 dBTP),
+  stems, cues.md.
+
+## Shot list (story.ts SETUPS)
+- L1 (evening): hero CU holding the frosty loaf up (frame 1, already moving), KNOCK! KNOCK! on "rock solid" -> pull
+  back as it slides into the freezer (sparkle on "soft").
+- L2: glide onto the fridge, crammed with everything (sneakers, a phone, a book, a sock...) -> the roommate laughs (HA!).
+- L3: roommate CU "Frozen bread?" (shrug) -> two-shot in depth "keeps food fresh" (palm at the fridge), "genius" (wag)
+  -> hero CU, unbothered.
+- L4: roommate shows off his SOFTY loaf -> tele insert: it slides onto the shelf next to the milk; door shuts.
+- L5 (morning, crossfade): yawning at the fridge -> CU: the slice won't bend, SNAP! crumbs fly.
+- L6: "Who sold me this brick?" (arms up, anger, steam).
+- L7 (shop, crossfade): storms down the bread aisle (walk cycle) -> grabs a CLOUD loaf -> (kitchen, day) into the
+  fridge, SLAM!
+- L8: calendar CU, the page tears to DAY 2 -> a roof tile pops up beside his slice, CLONK! (stars) -> he yells at the
+  CLOUD bag (anger, steam).
+- L9: the hero at his bread board (KC peeks from the bread box) -> towel off -> insert: he squishes a slice, BOING ->
+  calendar DAY 3.
+- L10: steps to the toaster, frozen slice in, lever down (heat waves) -> POP! golden toast flies up, caught -> hero CU
+  -> roommate's jaw drops.
+- L11 (cutaway, crossfade): the giant slice, the two tiny at its foot -> push into the lens: water drops locked in the
+  crystals.
+- L12: oven glow; granules soak up the drops and swell into soft strands -> cooling: thermometer drops, strands lock
+  into crystal bundles.
+- L13a: two lenses (bread board icon / fridge icon): the fridge one locks fast.
+- L13b (fridge insert): jelly sloshes, then sets.
+- L14 (cutaway, freezer): frost over everything; drops turn to ice cubes; strands frozen mid-wiggle; the tiny pair
+  shiver and stop.
+- L15 (kitchen): the brick loaf kicked under the door; the door swings onto it, BONK! (stars) -> he runs to the freezer
+  with a new loaf, flings it open: WHOOSH frost blast over both (biggest motion) -> loops to the hook.
+
+## Emotion FX (≥4)
+sparkle, q, shock, sweat, anger, steam, stars.
+
+## In-world text gags (≥2; 4 sign setups)
+"DAY 1 / 2 / 3" calendar, "FRESH BREAD" shop sign, SOFTY / CLOUD bag labels; word bursts KNOCK!, HA!, SNAP!, SLAM!,
+CLONK!, BOING!, POP!, BONK!, WHOOSH!. The thermometer has no numbers (none are spoken).
+
+## QA (RETENTION.md §8) for draft 1
+- [x] pace_check PASS: 51.8 s, 3.63 w/s, 0 gaps > 0.4 s.
+- [x] Frame 1: hero's face + the rock-solid frozen loaf, already moving; line 1 = the strange action only; first doubter
+      by ~4 s; nothing off-putting; the ending (his loaf into the freezer) loops into the hook.
+- [x] KC once, 24.5-25.9 s, 1.3 s.
+- [x] One hero + one doubter; 2 quoted lines with lip-sync and gestures; mechanism only in L11-L14; no explainer board.
+- [x] Hard cuts 0 (7 crossfades); framing_check 0 FAIL.
+- [ ] motion_check.py on the owner's draft render.
+- [x] ≥4 FX, ≥2 text gags, 5+ places; captions generated; -14 LUFS.
+- [x] Safety (§7) ticked above.

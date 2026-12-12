@@ -1,0 +1,71 @@
+# Why He Freezes His Bread - sound cues
+
+Length 52.067 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.1 dBTP.
+The mix ends right after "freezer." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): kitchen: room tone, fridge hum
+-   0.00 s (f0): music: downbeat hit + cosy music box
+-   0.00 s (f0): open freezer hiss
+-   1.23 s (f37): KNOCK (rock)
+-   1.63 s (f49): KNOCK (solid)
+-   2.07 s (f62): slides it into the freezer
+-   2.47 s (f74): smug sparkle
+-   3.05 s (f92): freezer door shuts
+-   3.20 s (f96): sneaky caper: the roommate and his fridge
+-   4.17 s (f125): fridge door unsticks
+-   4.78 s (f144): stuff shifts on the shelves
+-  10.67 s (f320): bag crinkle
+-  12.70 s (f381): loaf bumps the milk
+-  12.93 s (f388): a soft whoosh on every place change
+-  13.00 s (f390): fridge door shuts
+-  13.10 s (f393): morning birds outside
+-  14.62 s (f438): the slice resists
+-  14.97 s (f449): SNAP like a cracker
+-  14.97 s (f449): hit: SNAP
+-  17.20 s (f516): steam hiss
+-  17.73 s (f532): sneaky: storms to the shop
+-  17.73 s (f532): the shop: fluorescent buzz
+-  17.77 s (f533): stomping steps
+-  19.00 s (f570): grabs the CLOUD loaf
+-  19.80 s (f594): kitchen, day
+-  20.63 s (f619): SLAM
+-  21.07 s (f632): calendar page tears: DAY 2
+-  22.20 s (f666): roof tile pops up
+-  22.60 s (f678): CLONK
+-  23.53 s (f706): angry steam
+-  24.13 s (f724): music box: the hero's soft slices
+-  24.43 s (f733): bread-box lid creaks (KC)
+-  25.10 s (f753): tea towel off
+-  26.87 s (f806): BOING: still squishy
+-  27.60 s (f828): calendar page tears: DAY 3
+-  28.88 s (f866): slice drops into the slot
+-  30.13 s (f904): lever click
+-  30.23 s (f907): toaster ticking
+-  30.93 s (f928): POP
+-  30.93 s (f928): hit + bright bounce: golden toast
+-  30.98 s (f930): ding
+-  32.63 s (f979): the giant slice: oven warmth
+-  32.63 s (f979): warm pad: the oven
+-  33.13 s (f994): water drops still inside
+-  35.70 s (f1071): the starch soaks up water
+-  37.60 s (f1128): cold glass: cooling, the fridge
+-  38.47 s (f1154): crystals click into place
+-  40.70 s (f1221): fridge cold crackles in
+-  41.27 s (f1238): snap-snap: locks faster
+-  42.67 s (f1280): glock: jelly
+-  42.67 s (f1280): inside the fridge
+-  42.72 s (f1281): jelly wobble
+-  44.17 s (f1325): cold: the freezer
+-  44.17 s (f1325): the freezer: icy hiss
+-  44.27 s (f1328): frost spreads
+-  45.77 s (f1373): the water turns to ice
+-  46.80 s (f1404): tries to move: teeth chatter, then nothing
+-  47.70 s (f1431): sneaky to the loop
+-  47.70 s (f1431): the kitchen again (same bed as frame 0)
+-  49.33 s (f1480): kicks the loaf under the door
+-  50.03 s (f1501): BONK
+-  50.43 s (f1513): running steps
+-  51.03 s (f1531): WHOOSH: frost blast
+-  51.03 s (f1531): freezer flung open
+-  51.17 s (f1535): pickup C-D-E + snare roll into the loop's downbeat
+-  51.43 s (f1543): his loaf goes in
