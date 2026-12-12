@@ -340,7 +340,7 @@ const buildHall = (R: THREE.Object3D): Hall => {
 };
 
 // ---------------- B: the servants' quarters at night ----------------
-export type Quarters = { candle: THREE.Group; flame: THREE.Object3D[]; pillow: THREE.Object3D; motes: Motes };
+export type Quarters = { candle: THREE.Group; flame: THREE.Object3D[]; pillow: THREE.Object3D; motes: Motes; coverCandle: THREE.Group };
 const buildQuarters = (R: THREE.Object3D): Quarters => {
   const b = new Batch(), Q = S.QROOM;
   shell(R, b, "B", Q, pavingRelief("stFloorB", ["#b8704a", "#a8643f", "#c47a52", "#9a5a38"], { cols: 6, rows: 6 }),
@@ -422,7 +422,17 @@ const buildQuarters = (R: THREE.Object3D): Quarters => {
   b.build(R, true);
   shaft(R, [301.7, 1.8, Q.z0 + 0.05], [301.3, 0.02, -0.4], 1.0, new THREE.Color(0.55, 0.68, 1.0), 0.32);
   const motesB = new Motes(R, [[300.9, 302.4, 0.2, 1.9, -2.5, -0.3]], 90, new THREE.Color(0.7, 0.8, 1.0), 0.02);
-  return { candle, flame: [fl, flameGlow, pool], pillow, motes: motesB };
+  // the cover still only: a candle in a brass dish on the mat right beside the thief, lighting his face and the knife
+  const coverCandle = new THREE.Group(), ccb = new Batch(), cc: V3 = [S.THIEF_B[0] + 0.36, 0.015, S.THIEF_B[2] + 0.3];
+  ccb.add(new THREE.CylinderGeometry(0.07, 0.05, 0.02, 14).translate(cc[0], cc[1] + 0.01, cc[2]), col("candleDish", "#c9a24a"));
+  ccb.add(new THREE.CylinderGeometry(0.025, 0.028, 0.16, 12).translate(cc[0], cc[1] + 0.1, cc[2]), col("wax", "#f4ead2"));
+  ccb.build(coverCandle);
+  const cfl = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.055, 6), glowMat(new THREE.Color(2.6, 1.7, 0.6))); cfl.position.set(cc[0], cc[1] + 0.21, cc[2]); cfl.layers.set(NOINK); coverCandle.add(cfl);
+  sprite(coverCandle, [cc[0], cc[1] + 0.23, cc[2] + 0.02], 1.5, new THREE.Color(1.0, 0.66, 0.3), 0.95);
+  const cpool = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTex(), color: new THREE.Color(0.5, 0.3, 0.1), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  cpool.position.set(cc[0] - 0.2, 0.03, cc[2] - 0.1); cpool.layers.set(NOINK); coverCandle.add(cpool);
+  coverCandle.visible = false; R.add(coverCandle);
+  return { candle, flame: [fl, flameGlow, pool], pillow, motes: motesB, coverCandle };
 };
 const shadeHex = (c: string, k: number) => { const n = parseInt(c.slice(1), 16); const ch = (v: number) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, "0"); return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`; };
 
@@ -550,6 +560,7 @@ export class World {
     const Q = this.q, melt = S.smooth((fq - S.MELT0) / (S.MELT1 - S.MELT0));
     Q.candle.scale.set(1, 0.24 - 0.17 * melt, 1);
     const lit = fq < S.SNUFF;
+    Q.coverCandle.visible = id === 4;
     for (const o of Q.flame) o.visible = lit;
     Q.flame[1].position.y = 0.24 + (0.24 - 0.17 * melt) + 0.03;
     const lift = Math.sin(Math.PI * S.clamp01((fq - S.HIDE0) / (S.HIDE1 - S.HIDE0)));

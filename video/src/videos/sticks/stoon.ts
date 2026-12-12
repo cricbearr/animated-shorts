@@ -137,6 +137,16 @@ export const ring2D = (p: Pen, spin = 0) => {
   p.g.restore();
 };
 
+/** wood chips and curls flying off the knife blade (the cover's cut), 300 x 300: they spray up and to the right */
+export const fxChips = (p: Pen) => {
+  for (let i = 0; i < 9; i++) {
+    const a = rad(-80 + 70 * rnd(101, i)), d = 40 + 110 * rnd(103, i), x = 60 + Math.cos(a) * d * 1.3, y = 220 + Math.sin(a) * d;
+    if (i % 3 === 0) { p.arc(x, y, 14, 9, 30, 300, 8, "#e6c48e"); p.arc(x, y, 14, 9, 30, 300, 2.5, "#8a5a34"); }
+    else { const r = rad(rnd(107, i) * 180); p.poly([[x - 9 * Math.cos(r), y - 9 * Math.sin(r)], [x + 9 * Math.cos(r), y + 9 * Math.sin(r)], [x + 9 * Math.cos(r) + 3, y + 9 * Math.sin(r) + 4], [x - 9 * Math.cos(r) + 3, y - 9 * Math.sin(r) + 4]], "#e6c48e", 3); }
+  }
+  for (let i = 0; i < 4; i++) p.stroke([[40, 230 - 12 * i], [70 + 12 * i, 200 - 20 * i]], 4, "rgba(255,240,200,0.8)"); // speed ticks off the blade
+};
+
 // ---------------- signs and painted textures ----------------
 /** the little brass plaque at the ring's cushion: "ROYAL RING", 400 x 140 */
 export const ringPlaque = (p: Pen) => {

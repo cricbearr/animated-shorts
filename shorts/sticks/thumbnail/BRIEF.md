@@ -37,3 +37,14 @@
   Text: `python3 make_cover.py <plate.png>`.
 - **To check on the real plate:** the knife and stick read at 180 x 320; the face is the brightest area; the sleepers
   stay dark enough not to compete.
+
+## v1 review (owner's plate, 2026-12-12)
+COLD READ: a nervous man holding a stick at night, others asleep + "WHY CUT IT?" / tension: weak (the knife is ~3 px
+at 180 x 320) / stakes: weak. GATES: Accuracy ✓ · Technical ✓ · Readability ✗ (the knife is lost at 168 x 94) ·
+Style ✓ · Zones ✓. DIAGNOSTIC: M1 2 M2 2 M3 2 M4 2 | E1 2 E2 2 E3 2 E4 2 | D1 3 D2 3 D3 3 D4 1 = 26/36.
+WEAKEST: the thief small, the bottom 25 % empty floor tiles, the cut unreadable (tiny knife, no chips, the candle far off
+at the right edge), his eyes straight ahead instead of checking the sleepers.
+v2 (cover-only, the video is untouched): tighter (head ~43-58 % of the height, the stick and knife across the middle),
+the cut further along (k 0.6), wood chips and speed ticks flying off the blade, a guilty side-glance at the sleeper on
+screen-right, a candle in a brass dish on the mat right beside him (warm key on his face and the knife, a floor pool),
+two sweat drops, Zzz over three sleepers.

@@ -11,7 +11,7 @@ import * as THREE from "three";
 import { Pen, bodyFront, bodySide, fxBurst, fxShadow, fxContact, fxPuff, Outfit, Expr, FrontOpts, Gesture, Prop } from "./toon";
 void ({} as Prop | undefined);
 import { fxSweat, fxShock, fxSparkle, fxAnger, fxQuestion, fxWord, fxSteam } from "./ftoon";
-import { BIRBAL, EMPEROR, EMPEROR_RED, SERVANTS, THIEF_BARE, GUARD, fxZzz, fxCircle, fxStamp, shoe, pocketOut, growGhost, shavings, turbanFly } from "./stoon";
+import { BIRBAL, EMPEROR, EMPEROR_RED, SERVANTS, THIEF_BARE, GUARD, fxZzz, fxCircle, fxStamp, shoe, pocketOut, growGhost, shavings, turbanFly, fxChips } from "./stoon";
 import { talkShape, gestureK, gait, idle, Word } from "../../shared/actor/acting";
 import { drawMascot, MascotOpts } from "../../shared/mascot";
 import * as S from "./story";
@@ -258,7 +258,8 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const cover = id === 4, f = cover ? S.COVER_STAGE : f0, t = f / FPS, line = S.lineAt(f), place = S.placeOf(id);
   SUN = cam.sun.clone().normalize(); TNOW = t; CAM = cam;
-  if (place === "B") stageNight(out, cam, f, t, line);
+  if (cover) stageCover(out, cam, f, t);
+  else if (place === "B") stageNight(out, cam, f, t, line);
   else if (id === 1) stageDay(out, cam, f, t, line);
   else stageDawn(out, cam, f, t, line, cover);
   return out;
@@ -383,6 +384,22 @@ const stageDay = (out: Stage, cam: CamInfo, f: number, t: number, line: number) 
     }
     if (line === 7) emo(out, cam, headOf(B0, BIR_W), "sparkle", t);
   }
+};
+
+// ---------------- the cover still (thumbnail v2): the thief sawing his stick, glancing at the sleepers ----------------
+const stageCover = (out: Stage, cam: CamInfo, f: number, t: number) => {
+  for (let i = 0; i < 10; i++) {
+    if (i === S.THIEF_MAT) continue;
+    const j = i === 6 ? 7 : i, m = S.MAT(i), feet: V3 = [m[0] + S.MAT_LEN / 2 - 0.12, 0.015, m[2] - 0.02];
+    lying(out, cam, sv(j), feet, false, { mode: "stand" });
+    if (i === 8 || i === 6 || i === 2) emo(out, cam, [m[0] - 0.62, 0.42, m[2]], "zzz", 0.35 + i * 0.13, 0.75);
+  }
+  const T0 = S.THIEF_B, th: V3 = [T0[0], T0[1] + S.HC_THIEF_SIT, T0[2]];
+  // guilty side-glance at the sleeper on screen-right, the knife deep in the cut
+  stand(out, cam, THIEF_W, T0, { mode: "sit", expr: "nervous", prop: ["cut", 0.6], look: 0.95, headTilt: -5 });
+  emo(out, cam, th, "sweat", 0.35); emo(out, cam, [th[0] - 0.3, th[1] + 0.05, th[2]], "sweat", 0.7, 0.9);
+  near(out, cam, [T0[0], 0.56, T0[2]], 0.16, 0.06, "coverChips", 300, 300, 0.3, 0.3, (p) => fxChips(p));
+  void f; void t;
 };
 
 // ---------------- B: the servants' quarters at night (L9-L12) ----------------
