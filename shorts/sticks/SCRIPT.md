@@ -1,13 +1,13 @@
-# "The Stick That Caught a Thief": script v1 (awaiting the owner's voice take), 2026-12-12
+# "The Stick That Caught a Thief": script v2 (owner's hook; awaiting the owner's voice take), 2026-12-12
 
 - **Genre:** trickster loophole tale (Ricks-style): impossible action first, the system shown, one prop set up, the twist
   reverses it at the very end. Owner's call for this short (outside the RETENTION.md §1 everyday-paradox lane).
-- **Length target:** 42–45 s, 168 words, socks pace (~3.9 words/s, few pauses).
+- **Length target:** 42–45 s, 171 words, socks pace (~3.9 words/s, few pauses).
 - **Voice:** ElevenLabs Alex (Upbeat, Energetic and Clear), Eleven v3, speed 1.1–1.15 on elevenlabs.io; the owner generates the take.
 - **Title options:** "The Stick That Caught a Thief" / "He Caught a Thief With Sticks"
 - **Frame 1:** Birbal smirking, fanning out ten identical sticks toward camera, already moving; ten nervous servants in a row behind him.
 - **KC cameo:** peeks from behind a palace pillar at night (L9–L12 area, after 3 s, ≤1.5 s on screen). Exact frames set after the build.
-- **Loop:** "…a guilty man will always cut his." flows into line 1 ("He caught a thief using nothing but a bundle of sticks.").
+- **Loop:** "…a guilty man will always cut his." flows into line 1 ("He gave every servant the same stick, and told them the thief's would grow overnight.").
 - **Clarity watch:** "Birbal" (the one foreign name). If Whisper mishears it, respell "Beer-bal" in the paste and re-take.
 
 ## Facts and sources
@@ -23,11 +23,11 @@
 - [x] No stereotype jokes about a nationality, religion or caste; comedy is on the thief and the situation.
 
 ## Lines
-1. He caught a thief using nothing but a bundle of sticks.
+1. He gave every servant the same stick, and told them the thief's would grow overnight.
 2. You see, the emperor's gold ring had vanished, and ten servants swore they never touched it.
 3. The guards searched every room, every pocket, every shoe, and found nothing.
 4. [shouting] "Find my ring, or all ten of you are fired!"
-5. So Birbal walked in and handed each servant an identical stick.
+5. So Birbal walked in with a bundle of sticks.
 6. Same wood, same length, not a hair of difference.
 7. "By morning, the thief's stick will grow exactly one finger longer."
 8. The servants laughed, but nobody laughed too loud.
@@ -43,7 +43,7 @@
 
 ## ElevenLabs v3 paste (model Eleven v3, voice Alex; one block)
 ```
-He caught a thief using nothing but a bundle of sticks. You see, the emperor's gold ring had vanished, and ten servants swore they never touched it. The guards searched every room, every pocket, every shoe, and found nothing. [shouting] "Find my ring, or all ten of you are fired!" So Birbal walked in and handed each servant an identical stick. Same wood, same length, not a hair of difference. "By morning, the thief's stick will grow exactly one finger longer." The servants laughed, but nobody laughed too loud. That night, nine servants slept like babies. One didn't. He stared at his stick for hours, then grabbed a knife and cut off one finger's length, just to be safe. He hid the shavings under his pillow and smiled in the dark. At sunrise, Birbal lined up all ten sticks on the palace floor. Nine were the same. One was shorter. And the servant holding it was already sweating. "Sticks don't grow. But a guilty man will always cut his."
+He gave every servant the same stick, and told them the thief's would grow overnight. You see, the emperor's gold ring had vanished, and ten servants swore they never touched it. The guards searched every room, every pocket, every shoe, and found nothing. [shouting] "Find my ring, or all ten of you are fired!" So Birbal walked in with a bundle of sticks. Same wood, same length, not a hair of difference. "By morning, the thief's stick will grow exactly one finger longer." The servants laughed, but nobody laughed too loud. That night, nine servants slept like babies. One didn't. He stared at his stick for hours, then grabbed a knife and cut off one finger's length, just to be safe. He hid the shavings under his pillow and smiled in the dark. At sunrise, Birbal lined up all ten sticks on the palace floor. Nine were the same. One was shorter. And the servant holding it was already sweating. "Sticks don't grow. But a guilty man will always cut his."
 ```
 
 ## Visual plan (from the owner's notes)
