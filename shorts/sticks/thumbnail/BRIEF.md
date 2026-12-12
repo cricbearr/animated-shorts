@@ -59,3 +59,11 @@ the eyes still straight ahead (the rig moves pupils only 3 u per unit of look).
 v3: look 2.8 + headTilt -7 (a hard side-glance), one bigger sweat drop beside the face, chips 40 % bigger spraying off
 the blade, a glint on the blade, self-lit warm wax with a hot core glow + a wide warm glow, the subject 2.5 % lower
 (lift -0.29), the text a size smaller and higher (176 px at y 236 / 420).
+
+## v3 review (owner's plate, 2026-12-12): FINAL
+COLD READ: a nervous, sweating man secretly sawing a stick by a warm candle, sleepers behind + "WHY CUT IT?" / tension:
+the cut (glint, chips at the blade) / stakes: the sleepers who mustn't wake. GATES: all pass. DIAGNOSTIC:
+M1 2 M2 3 M3 3 M4 2 | E1 3 E2 2 E3 2 E4 3 | D1 3 D2 3 D3 3 D4 2 = 31/36 -> presented.
+Still weak: the knife is small at 180 x 320; the side-glance barely reads (the rig moves pupils 3 u per unit of look);
+the sweat drop floats a little far from the face. Files: cover_plate.png (owner's render), cover.png / cover.jpg (text
+composited here, make_cover.py).
