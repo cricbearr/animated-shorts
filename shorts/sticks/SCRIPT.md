@@ -177,3 +177,7 @@ Draft 3 motion_check: PASS (near-static 2 %, median change 30, 12 cuts, no froze
   `standLamp`: domed base, turned stem, a dish of five flames, glow, floor pool), along the carpet and either side of the
   dais steps, placed out of the camera paths. The night opener is pulled off the front wall; the floor shot swings past
   a lamp. framing_check 0 FAIL; headless check 0 errors.
+
+## Final (owner approved draft 4, 2026-12-12)
+- **Title:** The Stick That Caught a Thief
+- **Description:** A gold ring vanishes, ten servants swear they're innocent, and one bundle of sticks finds the thief. A traditional folk tale, retold. #shorts #folktale #animation
