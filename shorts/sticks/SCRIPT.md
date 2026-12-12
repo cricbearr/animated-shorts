@@ -2,7 +2,7 @@
 
 - **Genre:** trickster loophole tale (Ricks-style): impossible action first, the system shown, one prop set up, the twist
   reverses it at the very end. Owner's call for this short (outside the RETENTION.md §1 everyday-paradox lane).
-- **Length target:** 42–45 s, 171 words, socks pace (~3.9 words/s, few pauses).
+- **Length target:** 42–45 s, 170 words, socks pace (~3.9 words/s, few pauses).
 - **Voice:** ElevenLabs Alex (Upbeat, Energetic and Clear), Eleven v3, speed 1.1–1.15 on elevenlabs.io; the owner generates the take.
 - **Title options:** "The Stick That Caught a Thief" / "He Caught a Thief With Sticks"
 - **Frame 1:** Birbal smirking, fanning out ten identical sticks toward camera, already moving; ten nervous servants in a row behind him.
