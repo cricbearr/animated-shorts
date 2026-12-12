@@ -460,9 +460,12 @@ export const persianRug = (key: string, pal: { field: string; medal: string; bor
     cg.fillStyle = pal.ink; cg.fillRect(b * 0.92, b * 0.92, W - b * 1.84, H - b * 1.84);
     cg.fillStyle = pal.field; cg.fillRect(b, b, W - 2 * b, H - 2 * b);
     // the field: a lattice of small flowers and leaves
-    for (let y = b * 1.3; y < H - b * 1.2; y += W * 0.075) for (let x = b * 1.3 + ((y / (W * 0.075)) % 2) * W * 0.04; x < W - b * 1.2; x += W * 0.08) {
-      fillE(x, y, W * 0.012, W * 0.02, pal.accent, 0.6); fillE(x, y, W * 0.012, W * 0.02, pal.accent, -0.6);
-      fillE(x, y, W * 0.008, W * 0.008, pal.medal);
+    // (12-12 draft 3) a fine field: small sprigs on a tight offset lattice (the first, coarser one read as polka dots)
+    for (let y = b * 1.2; y < H - b * 1.1; y += W * 0.036) for (let x = b * 1.2 + (Math.round(y / (W * 0.036)) % 2) * W * 0.019; x < W - b * 1.1; x += W * 0.038) {
+      cg.globalAlpha = 0.75;
+      fillE(x, y, W * 0.005, W * 0.01, pal.accent, 0.6); fillE(x, y, W * 0.005, W * 0.01, pal.accent, -0.6);
+      fillE(x, y, W * 0.004, W * 0.004, pal.medal);
+      cg.globalAlpha = 1;
     }
     // the medallion: a lobed lozenge with pendants, a centre rosette; corner quarter-medallions
     const cx = W / 2, cy = H / 2;

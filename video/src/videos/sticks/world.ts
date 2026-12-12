@@ -164,8 +164,11 @@ const buildHall = (R: THREE.Object3D): Hall => {
   for (const z of [-4.8, 5.6]) box(b, H.x0 + 0.4, 0.003, z - 0.05, H.x1 - 0.4, 0.008, z + 0.05, inlay);
   for (const x of [H.x0 + 0.4, H.x1 - 0.4]) box(b, x - 0.05, 0.003, -4.8, x + 0.05, 0.008, 5.6, inlay);
   // the runner: ONE hand-knotted carpet (medallion, floral field, borders, fringe), with a little thickness
-  b.add(floorQ(-1.05, 1.05, -0.6, 5.9, 0.016, 1, 1), lam("stRunnerP", () => surf(persianRug("stRunnerP", { field: "#8a1e2a", medal: "#e8c45a", border: "#1d2c58", accent: "#e8dcc4", ink: "#2a1418" }, { w: 1024, h: 3072 }))));
-  for (const x of [-1.05, 1.05]) box(b, x - 0.004, 0, -0.6, x + 0.004, 0.016, 5.9, col("rugEdge", "#2a1418"));
+  // (draft 3) the runner starts at z 2.4: the lenses on the servants' row now look over marble, petals and lamps, not a
+  // metre of blurred carpet; a finer, deeper-toned pattern
+  b.add(floorQ(-0.95, 0.95, 2.4, 5.9, 0.016, 1, 1), lam("stRunnerP2", () => surf(persianRug("stRunnerP2", { field: "#6a1622", medal: "#c9a24a", border: "#16224a", accent: "#d8c8a8", ink: "#1e0e12" }, { w: 1024, h: 1888 }))));
+  for (const x of [-0.95, 0.95]) box(b, x - 0.004, 0, 2.4, x + 0.004, 0.016, 5.9, col("rugEdge", "#2a1418"));
+  box(b, -0.95, 0, 2.396, 0.95, 0.016, 2.404, col("rugEdge", "#2a1418"));
   // the dais: marble platform, two steps, gold edge
   const D = S.DAIS, mWhite = sm("stDais", plasterWall("stDaisP", "#f4ede0", { motif: "#d8c8a8" }), 1, 1);
   bevel(b, D.x0, 0, D.z0, D.x1, D.top, D.z1, mWhite, 0.02);
@@ -318,7 +321,7 @@ const buildHall = (R: THREE.Object3D): Hall => {
   for (const sx of [-1, 1]) dadoPanels(b, { at: [sx * 4.05, 0, H.z1 - 0.005], n: [0, 0, -1] }, 4.6, 1.1, 3);
   // floor lamps lining the runner and the dais front; rose petals over the floor; brass urns at the pillars
   const flames: THREE.Object3D[] = [];
-  for (let z = -0.25; z < 5.6; z += 1.15) for (const x of [-1.32, 1.32]) flames.push(...diya(R, b, x, 0, z, x > 0 ? Math.PI : 0, 0.55));
+  for (let z = 0.1; z < 5.6; z += 1.0) for (const x of [-1.2, 1.2]) flames.push(...diya(R, b, x, 0, z, x > 0 ? Math.PI : 0, 0.55));
   for (let x = -1.8; x <= 1.81; x += 0.6) flames.push(...diya(R, b, x, 0, D.z1 + 0.8, -Math.PI / 2, 0.45));
   petals(b, -3.2, 3.2, -4.3, 5.7, 0.016, 900, 3, (x, z) => Math.abs(x) > 3.55 && Math.abs(z - 1.6) < 0.4);
   petals(b, D.x0 + 0.2, D.x1 - 0.2, D.z0 + 0.2, D.z1 - 0.2, D.top + 0.005, 120, 9);

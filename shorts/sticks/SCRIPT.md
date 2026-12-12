@@ -157,3 +157,15 @@ Frame study (one frame per second, the reference's 65 s): findings and rules are
   sandals by every mat, a brass lota by every pillow, a moonlight shaft through the window bars with dust motes; the
   night wide (27 s) is now a low glide past the sleepers instead of an empty high frame.
 - framing_check 0 FAIL; headless check 0 errors.
+
+## Draft 3 (review of draft 2, 2026-12-12)
+Draft 2 motion_check: near-static 6 %, median change 29, no frozen run (PASS); hard cuts 25 in 49 s (FAIL: only 7 are
+real cuts, the rest were 6-12 frame glides read as cuts). Frames: walls, arches and ceiling now show; but the low lenses
+on the servants' row looked over a metre of blurred carpet with a pattern that read as polka dots (40 % of many frames),
+the night wide (27 s) was still mostly empty wall, and the low floor shot (40 s) was half blur.
+- Glides take at least 20 frames (setupCam run); SUBJECTS windows follow.
+- The runner now starts at z 2.4 (the row's lenses look over marble, petals and lamps); a finer, deeper-toned carpet
+  field (`persianRug`); the floor lamps moved in along it.
+- Near-field focus blur eased (LensBlur nearScale 1.2 -> 0.45, maxCoC 24 -> 18), so the dressed floor reads.
+- The night opener is a closer low glide over the thief and his neighbours; the palace-floor shot tilts up (lift -0.16).
+- framing_check 0 FAIL; headless check 0 errors.
