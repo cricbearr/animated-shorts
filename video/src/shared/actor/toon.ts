@@ -44,6 +44,9 @@ export type Outfit = {
   pen?: string;
   /** checked towel over the left shoulder */
   gamchha?: { col: string; check: string };
+  /** 2026-12-12 (sticks short): hat "turban" = a wrapped turban (pagri) over the crown; band = its lower roll,
+   *  jewel = a brooch at the front, plume = a feather rising from the brooch */
+  turban?: { col: string; band?: string; jewel?: string; plume?: string };
 };
 type P2 = [number, number];
 
@@ -577,6 +580,42 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.arc(cx, hc + 0.02 * HH, 0.53 * W, 0.53 * HH, 190, 350, 6 * u, mul(col, [0.86, 0.86, 0.9]));
     const cy = hc + H.b * 0.98;
     for (const sx of [-1, 1]) { p.stroke([[cx + sx * 12 * u, cy - 2 * u], [cx + sx * 13 * u, cy + 26 * u]], 2.6 * u, "#f4f1ea"); p.dot(cx + sx * 13 * u, cy + 27 * u, 2.6 * u, "#c9c2b0"); }
+  } else if (o.hat === "turban") {
+    // 2026-12-12 (sticks short): a wrapped turban: a full dome over the crown, diagonal wrap folds, a lower roll (band),
+    // an optional brooch + feather at the front. Side view: the dome sits back on the head.
+    const T = o.turban ?? { col: "#e8a03a" }, col = T.col, dk = mul(col, SH_CLOTH);
+    const yb = crown + 0.37 * HH, wb = 0.58 * W, top = crown - 0.17 * HH, ox = side ? -0.06 * W : 0;
+    const pts: P2[] = [];
+    for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push([cx + ox + wb * (2 * t - 1), yb + 3 * u * Math.sin(t * Math.PI)]); }
+    pts.reverse();
+    for (let i = 1; i < 18; i++) {
+      const a2 = Math.PI * (i / 18), bul = 1 + 0.05 * Math.sin(a2 * 3 + seed);
+      pts.push([cx + ox - Math.cos(a2) * wb * 1.04 * bul, yb - Math.sin(a2) ** 0.85 * (yb - top) * bul]);
+    }
+    const body = R(pts);
+    p.shadedFill(body, col, dk, light, wb, 0.35);
+    p.clip(body, () => {
+      for (let k = 0; k < 5; k++) { // the wraps: diagonal folds, alternating lean
+        const y0 = yb - (0.12 + 0.17 * k) * (yb - top), s2 = k % 2 ? 1 : -1;
+        p.stroke(R(curve([cx + ox - wb * 1.1, y0 + s2 * 10 * u], [cx + ox, y0 - 6 * u], [cx + ox + wb * 1.1, y0 - s2 * 10 * u], 10)), 2.2 * u, shade(col, 0.72));
+        p.stroke(R(curve([cx + ox - wb * 1.1, y0 + s2 * 10 * u - 4 * u], [cx + ox, y0 - 10 * u], [cx + ox + wb * 1.1, y0 - s2 * 10 * u - 4 * u], 10)), 1.4 * u, mix(col, "#ffffff", 0.35));
+      }
+      if (T.band) p.band(R([[cx + ox - wb * 1.1, yb - 0.05 * HH], [cx + ox + wb * 1.1, yb - 0.05 * HH]]), T.band, 0.09 * HH, 0.8 * u);
+    });
+    p.poly(body, null, ow);
+    if (T.plume) { // a feather curling up and back from the brooch
+      const fx0 = cx + ox + (side ? 0.3 * W : 0.06 * W), fy0 = yb - 0.32 * (yb - top);
+      const quill = R(curve([fx0, fy0], [fx0 + 0.16 * W, top - 0.04 * HH], [fx0 + 0.02 * W, top - 0.3 * HH], 12));
+      p.line(quill, T.plume, 7 * u);
+      p.stroke(quill, 1.2 * u, shade(T.plume, 0.7));
+    }
+    if (T.jewel) {
+      const [jx, jy] = R([[cx + ox + (side ? 0.36 * W : 0.04 * W), yb - 0.3 * (yb - top)]])[0];
+      p.ell(jx, jy, 8 * u, 9 * u, "#e8c45a", 2 * u);
+      p.ell(jx, jy, 4.5 * u, 5 * u, T.jewel, 1.2 * u);
+      p.dot(jx - 1.5 * u, jy - 2 * u, 1.3 * u, "#ffffff");
+      for (const dx of [-1, 1]) p.dot(jx + dx * 11 * u, jy + 4 * u, 2.4 * u, "#f4f1ea");
+    }
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
@@ -589,7 +628,12 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | "plate" | "tankard" | "ledger" | "coins" | "book" | "phone" | "teacup" | "walker" | ["hammer" | "stamp", number];
+export type Prop = null | "icecream" | "shako" | "plate" | "tankard" | "ledger" | "coins" | "book" | "phone" | "teacup" | "walker" | ["hammer" | "stamp", number]
+  /** 2026-12-12 (sticks short): ["stick", length 0..1] a stick held upright in the right hand (1 = full, 0.83 = cut one
+   *  finger shorter); ["fan", k] ten sticks in both hands at the chest, k 0 = a tied bundle, 1 = fanned out;
+   *  ["cut", k] a stick held across the chest in the left hand, a knife in the right: k 0..0.7 sawing, then the end
+   *  piece drops off */
+  | ["stick" | "fan" | "cut", number];
 /** what a held phone shows (prop "phone", 2026-12-10, coldphone short): battery percent, black (dead), recording, a map */
 export type PhoneScreen = { mode: "on" | "dead" | "rec" | "map"; pct?: number; glow?: number };
 /** a phone hidden under the jacket (k 0..1 = how far it is pushed in) or clamped in the armpit; glow = screen light leaking out */
@@ -604,7 +648,7 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   // a toddler (2026-12-11, claps short): big head on a short round body and stubby legs (Lorenz's baby schema)
   baby: { a: 124, torso: 0.62, legs: 0.56, tw: 0.9 },
 };
-const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald"];
+const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald", "turban"];
 const hasBrim = (o: Outfit) => !!o.hat && !NO_BRIM.includes(o.hat);
 
 export type FrontOpts = {
@@ -841,6 +885,55 @@ const faceThings = (p: Pen, o: Outfit, eyes: P2[], ear: P2, u: number, side: boo
   }
 };
 
+/** one stick (sticks short): a bark-brown rod from a to b with knots and pale cut ends; w in design units */
+export const stickDraw = (p: Pen, a: P2, b: P2, w: number, u: number, seed = 0) => {
+  p.band([a, b], "#9a6a3e", w, 1.6 * u, "round");
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[0] - a[0]) / L, ny = (b[1] - a[1]) / L;
+  p.stroke([[a[0] - ny * w * 0.22, a[1] + nx * w * 0.22], [b[0] - ny * w * 0.22, b[1] + nx * w * 0.22]], 1.4 * u, "#c4925a");
+  for (let k = 0; k < 2; k++) {
+    const t = 0.3 + 0.4 * rnd(seed + 3, k), x = a[0] + nx * L * t, y = a[1] + ny * L * t;
+    p.ell(x + ny * w * 0.2, y - nx * w * 0.2, w * 0.28, w * 0.2, "#6a4426", 0);
+  }
+  p.ell(b[0], b[1], w * 0.5, w * 0.5, "#e6c48e", 1.2 * u);
+};
+/** the stick props in the hands (sticks short): see Prop */
+const drawSticks = (p: Pen, kind: "stick" | "fan" | "cut", k: number, hl: P2 | undefined, hr: P2 | undefined, u: number) => {
+  const W = 7 * u;
+  if (kind === "stick" && hr) {
+    const len = 330 * u, up = len * (0.72 - (1 - k)) , down = len * 0.28; // a cut stick loses its top end
+    stickDraw(p, [hr[0] + 2 * u, hr[1] + down], [hr[0] - 2 * u, hr[1] - up], W, u, 1);
+    p.dot(hr[0], hr[1], 6 * u);
+  } else if (kind === "fan" && hl && hr) {
+    // closed (k 0) the tied bundle leans up over the right shoulder; open (k 1) a fan of ten behind the head
+    const cx = (hl[0] + hr[0]) / 2, cy = (hl[1] + hr[1]) / 2, len = 330 * u, lean = 52 * (1 - k);
+    for (let i = 0; i < 10; i++) {
+      const s2 = i / 9 - 0.5, ang = rad(-90 + lean + 82 * s2 * k), off = (1 - k) * s2 * 9 * W;
+      const dx = Math.cos(ang), dy = Math.sin(ang), x0 = cx - dy * off, y0 = cy + dx * off;
+      stickDraw(p, [x0 - dx * len * 0.3, y0 - dy * len * 0.3], [x0 + dx * len * 0.7, y0 + dy * len * 0.7], W, u, i + 2);
+    }
+    if (k < 0.5) { // the red cord round the bundle
+      const half = 5 * W * (1 - k) + 2 * u, a = rad(-90 + lean), dx = Math.cos(a), dy = Math.sin(a), mx = cx + dx * 70 * u, my = cy + dy * 70 * u;
+      p.band([[mx + dy * half, my - dx * half], [mx - dy * half, my + dx * half]], "#c8323a", 6 * u, 1.2 * u);
+    }
+    p.dot(hl[0], hl[1], 6 * u); p.dot(hr[0], hr[1], 6 * u);
+  } else if (kind === "cut" && hl && hr) {
+    const y = hl[1] - 6 * u, x0 = hl[0] - 70 * u, xc = hr[0] + 22 * u, x1 = hr[0] + 62 * u;
+    const drop = k < 0.7 ? 0 : (k - 0.7) / 0.3;
+    stickDraw(p, [x0, y + 3 * u], [drop > 0 ? xc : x1, y], W, u, 4);
+    if (drop > 0) { // the end piece falls away, turning
+      const fx = xc + 22 * u + 30 * u * drop, fy = y + 210 * u * drop * drop, ang = 1.4 * drop;
+      stickDraw(p, [fx - 18 * u * Math.cos(ang), fy - 18 * u * Math.sin(ang)], [fx + 18 * u * Math.cos(ang), fy + 18 * u * Math.sin(ang)], W, u, 5);
+    }
+    // the knife in the right hand: handle under the fist, the blade pressing down on the stick
+    const bob = k < 0.7 ? 5 * u * Math.sin(k * Math.PI * 18) : -8 * u;
+    p.band([[hr[0], hr[1] + 6 * u], [hr[0] + 10 * u, hr[1] - 14 * u]], "#5a3420", 9 * u, 1.4 * u, "round");
+    p.poly([[xc - 4 * u, y - 26 * u + bob], [xc + 6 * u, y - 26 * u + bob], [xc + 3 * u, y + 6 * u + bob], [xc - 2 * u, y + 2 * u + bob]], "#d4dae2", 1.8 * u);
+    p.stroke([[xc + 3 * u, y - 22 * u + bob], [xc + 1.5 * u, y + 2 * u + bob]], 1.2 * u, "#ffffff");
+    p.stroke([[hr[0] + 8 * u, hr[1] - 12 * u], [xc, y - 24 * u + bob]], 3 * u, "#5a3420");
+    p.dot(hl[0], hl[1], 6 * u); p.dot(hr[0], hr[1], 6 * u);
+  }
+};
+
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, hand,
     light = DEF_LIGHT, facing = 0, seed = 1, talk = null, gesture, breath = 0, amp = 1, pose = 0, seat = 0.52 } = opts;
@@ -997,6 +1090,24 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     arms[1] = { pts: [S, E, [tcx + 0.12 * T.a, chin + 0.66 * HH]], front: true };
     arms[0] = { pts: [sh(-1), [tcx - 0.55 * T.a, S[1] + 0.52 * HH], [E[0] - 6 * u, E[1] + 2 * u]], front: true, hand: "palm" };
   }
+  // 2026-12-12 (sticks short): the stick props place the hands themselves (any mode but a fall)
+  const stickProp = Array.isArray(prop) && (prop[0] === "stick" || prop[0] === "fan" || prop[0] === "cut") && mode !== "fall" ? prop : null;
+  if (stickProp) {
+    const k = clamp(stickProp[1], 0, 1);
+    if (stickProp[0] === "stick") {
+      const S = sh(1);
+      arms[1] = { pts: [S, [tcx + 1.1 * T.a + 6 * u, S[1] + 0.42 * HH], [tcx + 0.62 * T.a, S[1] + 0.38 * HH]], front: true };
+    } else if (stickProp[0] === "fan") {
+      for (const side of [-1, 1] as const) {
+        const S = sh(side);
+        arms[side < 0 ? 0 : 1] = { pts: [S, [tcx + side * (1.12 * T.a + 6 * u), S[1] + 0.36 * HH], [tcx + side * 0.16 * T.a, S[1] + 0.3 * HH - 2 * u * side]], front: true };
+      }
+    } else {
+      const S0 = sh(-1), S1 = sh(1), kx = k < 0.7 ? 0.5 + 0.08 * Math.sin(k * Math.PI * 9) : 0.5;
+      arms[0] = { pts: [S0, [tcx - 1.12 * T.a - 6 * u, S0[1] + 0.38 * HH], [tcx - 0.55 * T.a, S0[1] + 0.36 * HH]], front: true };
+      arms[1] = { pts: [S1, [tcx + 1.15 * T.a + 8 * u, S1[1] + 0.3 * HH], [tcx + kx * T.a, S1[1] + 0.26 * HH]], front: true };
+    }
+  }
   const propArm = arms[1];
   const gesture2 = gesture ?? (prop === "walker" && mode !== "sit" && mode !== "fall" ? { name: "grip" as Gesture, k: 1 } : undefined);
   if (gesture2) {
@@ -1134,7 +1245,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.ell(hx, sy - 22 * u, 9 * u, 8 * u, "#8a5a34", 2 * u);
         p.poly([[hx - 15 * u, sy + 8 * u], [hx + 15 * u, sy + 8 * u], [hx + 15 * u, sy + 16 * u], [hx - 15 * u, sy + 16 * u]], "#b8323a", 2.2 * u);
         p.dot(hx, sy, 5.5 * u);
-      } else {
+      } else if (prop[0] === "hammer") {
         const ang = rad(-70 + 105 * clamp(prop[1], 0, 1));
         const Rh = (pts: P2[]) => rotPts(pts, ang, hx, hy);
         p.band(Rh([[hx, hy + 12 * u], [hx, hy - 44 * u]]), "#8a5a34", 5 * u, 1.5 * u, "round");
@@ -1143,6 +1254,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
     }
   }
+  if (stickProp) drawSticks(p, stickProp[0], clamp(stickProp[1], 0, 1), arms[0]?.pts[2], arms[1]?.pts[2], u);
   if (prop === "phone") { // in the gesturing hand when only the left arm gestures, else in the right hand
     const left = !!gesture && (gesture.side ?? 1) < 0 && (gesture.k ?? 1) > 0 && ["palm", "point", "wag", "count", "chest", "facepalm"].includes(gesture.name);
     const a = arms[left ? 0 : 1];

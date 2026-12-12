@@ -14,6 +14,7 @@ import { BorrowShort, BORROW_FRAMES, BorrowCover } from "./videos/borrow/Borrow"
 import { ActingTest, ACTINGTEST_FRAMES } from "./videos/actingtest/ActingTest";
 import { ColdphoneShort, COLDPHONE_FRAMES, ColdphoneCover } from "./videos/coldphone/Coldphone";
 import { ClapsShort, CLAPS_FRAMES, ClapsCover } from "./videos/claps/Claps";
+import { SticksShort, STICKS_FRAMES, SticksCover } from "./videos/sticks/Sticks";
 
 // One <Composition> per short. Copy src/videos/bridge to src/videos/<name> and register it here.
 export const Root: React.FC = () => (
@@ -38,6 +39,8 @@ export const Root: React.FC = () => (
     <Still id="ColdphoneCover" component={ColdphoneCover} width={1080} height={1920} />
     <Composition id="ClapsShort" component={ClapsShort} durationInFrames={CLAPS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="ClapsCover" component={ClapsCover} width={1080} height={1920} />
+    <Composition id="SticksShort" component={SticksShort} durationInFrames={STICKS_FRAMES} fps={30} width={1080} height={1920} />
+    <Still id="SticksCover" component={SticksCover} width={1080} height={1920} />
     {/* acting test for the shared character rig (src/shared/actor), flat 2D, no voice */}
     <Composition id="ActingTest" component={ActingTest} durationInFrames={ACTINGTEST_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="MritakCover" component={MritakCover} width={1080} height={1920} />

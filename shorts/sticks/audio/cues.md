@@ -1,0 +1,62 @@
+# The Stick That Caught a Thief - sound cues
+
+Length 49.300 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+The mix ends 0.8 s after "his."; the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): music: downbeat hit + sly plucked motif over a drone and tabla
+-   0.00 s (f0): the ten sticks clack as Birbal fans them out
+-   0.00 s (f0): the throne hall by day: room tone, a breeze, far birds
+-   3.05 s (f92): shimmer: would grow overnight
+-   5.00 s (f150): ring glint
+-   5.73 s (f172): poof: the ring vanishes
+-   5.78 s (f174): falling sparkle
+-   5.80 s (f174): a soft whoosh on every cut / place change
+-   6.03 s (f181): shock: the emperor
+-   6.98 s (f210): the row shuffles (hands up)
+-   8.93 s (f268): bouncy search
+-   8.98 s (f270): chest lid creaks
+-   9.28 s (f278): lid bangs back
+-  10.05 s (f301): SEARCHED stamp thumps
+-  10.60 s (f318): pocket flaps out
+-  11.37 s (f341): the shoe lifted
+-  12.40 s (f372): found nothing: a falling tuba
+-  13.05 s (f392): the throne creaks: he rises
+-  14.07 s (f422): the row trembles
+-  14.90 s (f447): brass + timpani: FIRED
+-  14.90 s (f447): crash on FIRED
+-  15.43 s (f463): Birbal's footsteps on marble
+-  15.70 s (f471): the sly motif: Birbal
+-  16.73 s (f502): the bundle rattles
+-  17.88 s (f536): tocks along the rack
+-  19.97 s (f599): ding: not a hair of difference
+-  21.95 s (f658): magic rise: the stick will grow
+-  22.50 s (f675): pling: one finger
+-  24.97 s (f749): the music stops dead: nobody laughed too loud
+-  25.97 s (f779): sweat drip: the thief
+-  26.40 s (f792): hushed night: drone, glock
+-  26.40 s (f792): the quarters at night: crickets, room tone
+-  27.17 s (f815): a heartbeat under the night
+-  29.17 s (f875): sweat drip
+-  29.77 s (f893): time-lapse ticking: for hours
+-  31.57 s (f947): low tension pad: the knife
+-  31.77 s (f953): sawing the stick
+-  32.00 s (f960): the knife: shing
+-  33.03 s (f991): snap: the end piece breaks off
+-  33.31 s (f999): ...and drops on the mat
+-  34.93 s (f1048): pillow rustle: the shavings go under
+-  35.15 s (f1054): KC peeks out (tiny pop)
+-  37.07 s (f1112): the candle snuffed out
+-  37.60 s (f1128): sunrise: glock over the drone
+-  37.60 s (f1128): the hall at sunrise: birds (same bed as frame 0)
+-  37.90 s (f1137): Birbal's steps along the rack
+-  38.45 s (f1154): each stick drops into its slot
+-  41.07 s (f1232): a pluck per stick: nine the same
+-  42.57 s (f1277): STING: one was shorter
+-  42.57 s (f1277): sting + tension
+-  43.17 s (f1295): sweat drips, faster
+-  45.43 s (f1363): the punchline groove to the loop
+-  47.13 s (f1414): the guards' running feet
+-  48.12 s (f1444): whoosh: the turban flies off
+-  48.47 s (f1454): pickup A-C#-D + snare roll into the loop's downbeat
+-  48.47 s (f1454): sparkle: the ring
+-  48.52 s (f1456): the ring bounces on the marble
