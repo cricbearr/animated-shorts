@@ -513,7 +513,7 @@ export class World {
     scene.fog = this.fog; scene.background = null;
 
     // ---- the moving set pieces ----
-    const day = id === 1, dawn = id === 3 || id === 4, H = this.hall;
+    const day = id === 1, dawn = id === 3, H = this.hall;
     for (const o of H.shaftsDay) o.visible = day;
     for (const o of H.shaftsDawn) o.visible = dawn;
     // (12-12) live atmosphere: incense smoke, dust motes in the light shafts
@@ -540,18 +540,19 @@ export class World {
     H.sticks.forEach((m, i) => {
       let vis = false, drop = 0;
       if (day) vis = f >= S.SEG[5] - 12 && f < S.SEG[6] - 3;
-      else if (dawn) { const d0 = id === 4 ? -1e9 : S.dropF(i); vis = f >= d0; drop = Math.max(0, 1 - (f - d0) / 4); }
+      else if (dawn) { const d0 = S.dropF(i); vis = f >= d0; drop = Math.max(0, 1 - (f - d0) / 4); }
       m.visible = vis;
       const len = S.RACK.stick - (dawn && i === S.THIEF_I ? S.RACK.cut : 0);
       m.scale.set(1, len, 1); m.position.y = S.RACK.base + 0.35 * drop * drop;
     });
     // the candle burns down for hours, then goes out (L11-L12); the pillow lifts as the shavings go under it
-    const Q = this.q, melt = S.smooth((f - S.MELT0) / (S.MELT1 - S.MELT0));
+    const fq = id === 4 ? S.COVER_STAGE : f; // the cover still poses the quarters at its own story frame
+    const Q = this.q, melt = S.smooth((fq - S.MELT0) / (S.MELT1 - S.MELT0));
     Q.candle.scale.set(1, 0.24 - 0.17 * melt, 1);
-    const lit = f < S.SNUFF;
+    const lit = fq < S.SNUFF;
     for (const o of Q.flame) o.visible = lit;
     Q.flame[1].position.y = 0.24 + (0.24 - 0.17 * melt) + 0.03;
-    const lift = Math.sin(Math.PI * S.clamp01((f - S.HIDE0) / (S.HIDE1 - S.HIDE0)));
+    const lift = Math.sin(Math.PI * S.clamp01((fq - S.HIDE0) / (S.HIDE1 - S.HIDE0)));
     Q.pillow.position.y = 0.015 + 0.16 * lift; Q.pillow.rotation.z = -0.35 * lift;
 
     // ---- cast + effects ----

@@ -97,11 +97,11 @@ export const SHOTS: ShotDef[] = [
   { id: 1, a: 0, b: cut(8), light: "day", sunAz: 55, sunEl: 34 },          // L1-L8 the throne hall by day
   { id: 2, a: cut(8), b: cut(12), light: "night", sunAz: 50, sunEl: 30 },  // L9-L12 the servants' quarters at night
   { id: 3, a: cut(12), b: TOTAL, light: "golden", sunAz: 62, sunEl: 16 },  // L13-L17 the throne hall at sunrise
-  { id: 4, a: TOTAL + 50, b: TOTAL + 200, light: "golden", sunAz: 62, sunEl: 16 }, // Shorts cover still (never in the video)
+  { id: 4, a: TOTAL + 50, b: TOTAL + 200, light: "night", sunAz: 50, sunEl: 30 }, // Shorts cover still (never in the video): the night cut
 ];
 export const XFADE: Record<number, number> = { 2: 10, 3: 10 };
 export const FLASH_AT = -100;
-export const placeOf = (id: number): "A" | "B" => (id === 2 ? "B" : "A");
+export const placeOf = (id: number): "A" | "B" => (id === 2 || id === 4 ? "B" : "A");
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
@@ -115,8 +115,9 @@ export const A = (i: number) => SHOTS[i - 1].a;
 export const B = (i: number) => SHOTS[i - 1].b;
 export const lightAt = (id: number, _f: number): Light => SHOTS[id - 1].light;
 export const COVER_F = TOTAL + 100;
-/** the cover still: the rack at sunrise, nine sticks level and one short, the thief sweating behind it */
-export const COVER_STAGE = F.sweating + 10;
+/** the cover still (thumbnail skill, concept "Why cut it?"): the thief, wide awake by candlelight, sawing the end off
+ *  his own stick, the others asleep behind him (L11, the knife mid-stroke, before the piece drops) */
+export const COVER_STAGE = F.grabbed + 6 + 26;
 
 // ---------------- camera ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
@@ -220,7 +221,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.always - 2, dur: 10, box: bx([T6[0] + 0.25, 1.05, -2.0], 3.1, 2.1, 1.4), az: 6, lens: LENS.wide, fill: 0.7, rise: -0.3, lift: 0.08, rate: 0.004, orbit: 12, blur: 6, note: "the guards rush in, the turban flies, the ring drops (biggest motion)" },
   ],
   4: [
-    { f: TOTAL + 50, box: bx([T6[0], 0.95, -1.75], 1.25, 1.35, 0.7), az: 4, lens: LENS.portrait, fill: 0.86, rise: -0.15, lift: -0.08, rate: 0, blur: 9, note: "cover: one short stick, a sweating thief" },
+    { f: TOTAL + 50, box: bx([THIEF_B[0] + 0.18, 0.55, THIEF_B[2]], 0.95, 0.95, 0.5), az: -12, lens: LENS.portrait, fill: 0.7, fillH: 0.42, rise: 0.08, lift: -0.2, rate: 0, blur: 8, keepHeight: true, note: "cover: the thief sawing his own stick by candlelight, sleepers behind" },
   ],
 };
 
