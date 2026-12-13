@@ -68,7 +68,7 @@ export type FitOpts = {
   /** max share of the frame HEIGHT (default 0.7: room for headroom and the caption band) */
   fillH?: number;
   /** move the subject up the frame: 0 = centred, 0.25 = its centre sits a quarter-frame above the middle
-   *  (faces above the caption band at 58-70 % height). Default 0.18. */
+   *  (faces above the caption band at 64-76 % height). Default 0.18. */
   lift?: number;
   /** camera height above the box centre in metres (eye-level = 0.25 * h). Default 0.25 * h */
   rise?: number;

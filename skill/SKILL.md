@@ -72,11 +72,11 @@ User rules that apply (CLAUDE.md wins where they differ):
    - `toon.ts`: the Canvas2D `Pen` drawing API, 600x1000 design canvas, soles at y = 975, bean heads, stick limbs, plum variable-width outline, face library.
    - `cast.ts`: camera-facing billboards, crowds, effect cards, blinks, walk cycles. All billboards go on the `NOINK` layer.
    - `cardshade.ts`: cards lit by the scene light, no emissive.
-   - **Acting (RETENTION.md §4):** characters big (CU/MS most of the time, faces above the caption band at 58-70 %
-     height), a new expression and pose on every line, two-shots for confrontations, ≥4 different emotion FX cards
+   - **Acting (RETENTION.md §4):** characters big (CU/MS most of the time, faces above the caption band at 64-76 %
+     height), a new expression and pose on every line, two-shots for confrontations, at most 4 emotion FX moments and 1 comic word burst (RETENTION.md §4f; was ≥4 FX cards)
      (sweat drop, steam puffs, purple/red angry face, tears, shock lines, ?, sparkle, Zzz, dizzy stars).
-   - **World gags:** ≥2 in-world text signs/labels that tell the story or add a joke (unlit sign material), dense
-     set dressing and crowds in every place.
+   - **World gags:** ≥2 in-world text signs/labels that tell the story or add a joke (unlit sign material). Rooms get 5-8 bold,
+     readable props and clean floors (RETENTION.md §4f); dense dressing and crowds are for exteriors.
 7. **Post** (`Bridge.tsx` + `ink.ts` + `lensblur.ts` + `grade.ts`).
    - Composer order: ink → lens pre → lens main → bloom → NEUTRAL tone map → grade (MSAA 4).
    - Every pixel parameter scales with output height / 1920.
@@ -182,7 +182,7 @@ Build this once with the next short as `video/src/shared/surface.ts` (+ the help
   - Day median luma ~.57. Non-ink p5 ~.23 (no crushed blacks). Lit chroma C* p90 ~55. Day sky top ~#5e93d9, horizon 1.28x brighter.
   - Golden: peach horizon #ffd08a, violet-blue shadows (never brown), backlit sun.
 - **Depth:**
-  - DOF on about 1/3 of screen time (CU, MS, inserts), cInf 10-16 px at 1080, focus on the eyes. Establishing and wide shots stay sharp.
+  - DOF on single-face close-ups and macro inserts only, cInf 10-16 px at 1080, focus on the eyes. Medium, establishing and wide shots stay sharp, with no blurred foreground floor (RETENTION.md §4f, 2026-12-13; was "about 1/3 of screen time (CU, MS, inserts)").
   - Fog = horizon colour, 25→420 m day, 20→360 m golden.
   - Bloom only on HDR emissives: threshold 1.0.
 - **Camera:**

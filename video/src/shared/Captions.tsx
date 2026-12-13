@@ -1,5 +1,6 @@
 // Burned-in word captions (the reference format: one word at a time, white heavy sans, black outline, hard swap,
-// centred at ~64 % of the height, over the characters' lower body). Every short shows them.
+// centred at ~70 % of the height, below the characters' faces and chests). Every short shows them.
+// 2026-12-13 (RETENTION.md 4f / 5): y 0.64 -> 0.70 and stroke 12 -> 16, measured on the reference's burglar short.
 // Data: `video/src/videos/<name>/captions.ts`, generated from shorts/<name>/voice/words.json by
 //   python3 video/scripts/make_captions.py <name>
 // Font: Montserrat (OFL, video/public/fonts/), loaded once with delayRender so no frame renders with a fallback font.
@@ -31,7 +32,7 @@ export type CaptionStyle = {
   /** hide a word this long after it ends if the next word is late (s) */
   hold: number;
 };
-const DEFAULT: CaptionStyle = { y: 0.64, size: 92, stroke: 12, accent: [], hold: 0.35 };
+const DEFAULT: CaptionStyle = { y: 0.70, size: 92, stroke: 16, accent: [], hold: 0.35 };
 
 const clean = (t: string) => t.toLowerCase().replace(/[^a-z0-9']/g, "");
 

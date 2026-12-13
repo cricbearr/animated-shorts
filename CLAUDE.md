@@ -9,7 +9,8 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 
 **`skill/RETENTION.md` is mandatory for every short** (study of 2026-12-01: the reference's 10 most-viewed shorts vs our
 first 5, frame by frame + word-timed transcripts). It sets the topic test, the mystery-action script formula, voice
-pace, shot cadence, acting/FX, in-world sign gags, captions, title style, channel safety and the pre-draft QA list.
+pace, shot cadence, acting/FX, the clean bright look (§4f), in-world sign gags, captions, title style, channel safety and
+the pre-draft QA list.
 Order of authority: this file > RETENTION.md > SKILL.md.
 
 **2026-12-08 check (Eiffel vs the reference's railroad short):** our picture was static and flat (55 % near-static
@@ -22,6 +23,17 @@ reference's world carries the detail: low cameras over a ground full of real sma
 scale, dressed ceilings, visible light and atmosphere. New painters in `shared/surface.ts` (`marbleRelief`, `persianRug`,
 `ashlarRelief`, `carvedPanel`) and set-dressing builders in `videos/sticks/detail.ts` (petals, floor lamps, blind arches,
 dado panels, coffered ceiling, dust motes, smoke); copy `detail.ts` into new shorts.
+
+**2026-12-13 look check (RETENTION.md §4f, the reference's burglar short vs our sticks, claps and socks uploads and
+bread draft 1):** our frames were darker (brightness 92–108 vs 144), busier and hazier, with thin-lined props in the
+wall's own colour, small people over a lot of floor, many overlay symbols and captions across the bodies. More set
+detail was not the gap. Rules: `day` light by default and night only where the script says so; bold hero props
+(card-weight outline, a colour that contrasts with the wall, rounded shape, big in frame); 5–8 props per room and
+clean indoor floors; ≤ 2 people per shot; no setup over 5 s; ≤ 4 FX moments and ≤ 1 word burst; captions at 70 % with
+a heavier stroke (`Captions.tsx` default changed); the payoff on a medium or close shot. Every draft must also pass
+`python3 video/scripts/look_check.py <draft.mp4>` (brightness ≥ 130, dark samples ≤ 30 %). Where §4f disagrees with
+§4c, §4e or SKILL.md's look values, §4f wins. One reference short, and socks did well with the old look, so log the
+results in ANALYTICS.md.
 
 **2026-12-10 direction: one kind of short only (RETENTION.md §1).** The everyday-paradox story in the socks format:
 an everyday thing everyone has lived, a hero doing something that sounds backwards, a doubter, and the real reason at
@@ -113,6 +125,7 @@ video/                 Remotion project (three.js)
                        pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts),
                        framing_check.mjs (subject-inside-frame gate, no rendering), mascot_sheet.ts (KC concept sheet),
                        motion_check.py (draft mp4: near-static share, hard cuts, frozen runs),
+                       look_check.py (draft mp4: brightness and dark-sample gate, RETENTION.md 4f),
                        actor_sheet.ts (pose sheet of the shared rig, a design sheet like mascot_sheet.ts)
 audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py (-14 LUFS)
 tts/                   elevenlabs.py, words.mjs (word timings), tighten_gaps.py (cut pauses), transcribe.mjs, sarvam.py (retired)

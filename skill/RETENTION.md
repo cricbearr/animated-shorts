@@ -39,6 +39,41 @@ The Eiffel short was built under the rules above and still came out static and f
 | Auto-captions | Clean | "Poisson" heard three different ways; 7 [music] tags vs 3 |
 | Speech rate | 3.3 words/s | 3.4 words/s (the pace was not the gap) |
 
+## The 2026-12-13 check: the reference's burglar short vs our sticks, claps and socks uploads and bread draft 1
+The four uploads were sampled every 0.5 s (all frames read as sheets, plus 0.1 s bursts on three moments); bread
+draft 1 the same way. The burglar short is the closer match to our format than the railroad short of §4e: rooms in a
+house, two or three people. **One reference short only, and socks is our best short (78 % stayed) with the look
+measured here, so these are look-matching rules, not proven causes.** The rules are in §4f and marked **(12-13)**.
+
+| Measure | Reference (burglar, 58 s) | sticks (49 s) | claps (51 s) | socks (52 s) | bread draft 1 (52 s) |
+|---|---|---|---|---|---|
+| Mean brightness (0–255, `look_check.py`) | 144 | 108 | 92 | 94 | 124 (first 17 s: 102, the rest: 135) |
+| Dark samples (brightness < 110) | 20 %, only the scenes the story sets at night | not measured | not measured | not measured | 31 %; 88 % of the first 17 s (`night` preset on an evening kitchen) |
+| Mean saturation (0–1) | 0.45 | 0.53 | 0.60 | 0.64 | not measured |
+| Places and lighting states | about 10 (18–20 setups) | 4; the hall line-up returns 6 times, about half the runtime | one house at night, about 8 setups | one bedroom for 50 of 52 s | kitchen in 2 lights, shop, counter, cutaway, hallway |
+| People per shot | 1–2, centred and large | up to 10 in a row | 4–5 | 1–2 | 1–2 |
+| Longest single setup | about 5 s | – | – | – | 14 s (the slice cutaway, 33–47 s) |
+| Overlay symbols and comic word bursts | almost none: the emotion is pose and face | shock lines, sweat, yellow circles | hearts, "CLAP!", zzz | about 10 kinds | about 10 bursts (KNOCK!, SNAP!, CLONK!, BOING!, POP!, SLAM!, BONK!…) |
+| Captions | 70 % down, heavy black stroke, never coloured | 64 %, thinner stroke, across torsos and faces | same | same | same |
+| Finish | mostly sharp, glow only on lamps and windows | purple wash, vignette, bloom, blurred foreground floor | same | same | same in the first 17 s |
+| Last shot | medium, character large | wide | wide | wide | wide, people about 20 % of the height |
+
+**What the reference's rooms look like:**
+- Bright by default. Night is a clear blue and only where the story is at night; day ↔ night changes mark the beats
+  (one happens inside a shot, 24–25.5 s).
+- Simple rooms: big calm colour areas with soft texture (carpet pile, floorboards) and 5–8 props. Each prop is a chunky
+  rounded shape in one flat colour that contrasts with the wall behind it (a teal fridge on a yellow wall), with an
+  outline as heavy as the characters'.
+- The head is the lightest shape in the frame with the heaviest outline, so it reads at thumbnail size. (Their white
+  heads are their design: never copy them. We get the contrast with our own skin tones and wall colours.)
+- The picture is the thing the line names: a ruler on the floor, the fridge against the door, a peephole view, the bed
+  from above, dents in the carpet, the key.
+- Slow pushes and arcs that end on the subject; a few special lenses (fisheye peephole, top-down, floor-level macro).
+
+**Bread draft 1's fridge against the reference's:** ours was a tall flat blue-grey slab on a blue wall with thin lines,
+rivets and handle hairlines; theirs is rounded, teal on yellow, thick-outlined and big in frame. The gap was outline,
+colour contrast and shape, not the amount of detail (our frames are busier than theirs).
+
 ## 0. The first second (our analytics, 2026-12-06)
 Three shorts made under these rules: rat tails 52.5 % stayed / 47.5 % swiped, Lal Bihari 66 / 34, wombat 58 / 42.
 All three got ~1.3–1.5K views in the first hours, then went flat: YouTube tested them on a small audience and stopped.
@@ -152,9 +187,9 @@ sounds backwards, a doubter mocks him, and the real reason lands at the end.
   - The face changes on every line: smug, shocked, sweating, furious, crying-laughing, sly grin.
   - Pose changes with gestures: pointing, arms up, leaning in, grabbing a collar.
   - Two characters in one frame for confrontations, the doubter facing the hero.
-- **Emotion FX** (effect cards in cast.ts): sweat drop, steam puffs from the head, face turning purple or red with anger, tear streams, shock lines, question marks, sparkle on a grin, "Z z z" sleep, dizzy stars. At least 4 different FX per short.
+- **Emotion FX** (effect cards in cast.ts): sweat drop, steam puffs from the head, face turning purple or red with anger, tear streams, shock lines, question marks, sparkle on a grin, "Z z z" sleep, dizzy stars. **(12-13) At most 4 FX moments per short** (was "at least 4"), drawn on the character, and **at most 1 comic word burst** ("KNOCK!", "SLAM!"); see §4f. Pose, face and gesture carry the emotion (§4d).
 - **In-world text gags:** painted signs, labels and posters that tell the story or add a joke: "DAYS SINCE LAST CRASH 7" flipping to 0, "FIRST LINE IN GETS IT ALL!", a button labelled "FIRE EMPLOYEE", "TREE TOWING – CASH ONLY". At least 2 per short. Sign faces get an unlit material (SKILL.md readability traps). Text is short, in caps and English.
-- **Dense worlds:** crowds, market stalls, props and set dressing in every place. A place is never just a wall and a floor.
+- **Dressed worlds:** a place is never just a wall and a floor. **(12-13) For rooms this means 5–8 bold, readable props, not more objects** (§4f); crowds and market stalls are for exteriors, shown once as a short wide.
 - **(12-08) No empty lower half.** Plain floor, road or sky may fill at most ~25 % of a frame. `fitShot`'s lift pushes
   the subject up and leaves floor under it, so for every medium and wide shot: drop the camera to 0.3–1.2 m and tilt
   up, or put a recognisable foreground prop in the bottom third, or cover the ground with detail and a cast shadow (§4c).
@@ -163,7 +198,7 @@ sounds backwards, a doubter mocks him, and the real reason lands at the end.
 - **(12-08) Signs support the acting; they never replace it.** At most 5 sign setups per short, none the only subject
   for longer than 1.2 s, and no explainer board: a rule like "officials take bribes" is acted out (a hand under a desk,
   coins sliding). Numbers and words on a sign match the voice exactly ("7,000 tons" spoken means "7,000 TONS" painted).
-- **Many places:** 5–9 distinct places or times of day per short (palace, courtyard, hill at sunset, night walls, rubble at dawn…).
+- **Many places:** 5–9 distinct places or times of day per short (palace, courtyard, hill at sunset, night walls, rubble at dawn…). **(12-13) Angles of one room count as one place.** A one-room story gets its variety from at least 3 lighting states and at least 2 cutaways outside the room.
 - **Explanation shots:**
   - Cutaway or cross-section diagrams in the same toon style: inside the jar with pendulum and rods, the ground cut open with a glowing fault, rails expanding.
   - The analogy gets its own mini-scene (blowing on soup, a car on a bend), ≤ 3 s.
@@ -171,7 +206,8 @@ sounds backwards, a doubter mocks him, and the real reason lands at the end.
     a calendar page, an object that fits in May and not in July. If the cause can't be seen, pick another topic.
 - **Last frame:** the payoff image, still moving. No fade to black, no end card; the video ends 0.5–1 s after the last word. This replaces BLACK_A/BLACK_B fades.
 - **(12-08) The last 3 s hold the biggest motion of the short** (a crash, a chase, a crowd, a collapse) and then loop.
-  A character holding a sign is not a payoff image.
+  A character holding a sign is not a payoff image. **(12-13) The payoff lands on a medium or close shot** (figure ≥ 60 %
+  of the height); all three uploads and bread draft 1 ended on a wide with small people.
 
 ## 4a. Framing for a vertical frame (added 2026-12-04)
 **Problem:** our shots look cut off at the sides; the reference keeps every subject whole with background on both sides.
@@ -223,6 +259,7 @@ The full recipe is in SKILL.md ("Look v2: textured surfaces"). The rules every s
   wall) with haze, under a sky with 3-tone clouds.
 - **Atmosphere in at least 3 shots:** sun glare or a light shaft, dust, smoke, steam or sparks.
 - **One strong colour pair per place** (orange rock against blue sky, red seats against dark wood), saturated.
+  **(12-13) And bright:** the pair comes from the paint, not from a coloured light or grade over the whole frame (§4f).
 
 ## 4d. Character motion and acting (added 2026-12-08, the owner's review of the socks short)
 **What was wrong:** characters either stood in one place or slid across the frame; the walk cycle was used once in the
@@ -297,6 +334,8 @@ low-detail rug tile; brick-sized courses made the palace read as a modern brick 
 - **Ground first.** Every floor within ~4 m of a lens carries small real geometry (stones, petals, leaves, straw, lamps,
   debris, sandals) on top of a relief painter (`marbleRelief`, `ashlarRelief`, `pavingRelief`...). Carpets are single
   designed carpets (`persianRug`, mapped once, with borders and fringe), never a repeated rug tile.
+  **(12-13) Outdoor ground only.** Indoor floors follow §4f: soft texture, a calm pattern and a light pool, with no
+  scattered crumbs, petals or specks (in sticks and bread draft 1 they read as noise).
 - **Low cameras.** Medium and wide shots of standing people are taken from <= 0.62 m and tilt up; the sticks `story.ts`
   `setupCam` enforces it (`keepHeight` opts a deliberate high angle out). Floor <= 25 % of the frame (§4).
 - **Architecture at its real scale:** big blocks, panels, frames, arches, niches, at least two relief elements on every
@@ -309,11 +348,49 @@ low-detail rug tile; brick-sized courses made the palace read as a modern brick 
   the right shoulder).
 - Next to build: directional motion blur on whip moves and fly-throughs (not in the pipeline yet).
 
+## 4f. Clean, bright look (added 2026-12-13, the burglar-short check)
+Where this section disagrees with §4c, §4e or SKILL.md's look values, this section wins.
+- **Day is the default light.** Every scene uses the `day` preset (`lights.ts`) unless a line says night, evening or
+  dawn. Night scenes take ≤ 25 % of the runtime, and a night room is lamp-lit to a warm, readable level. No blue or
+  violet wash over day scenes: check the preset's `shade`/`lift` and the grade's `tintS`/`tintM` (`grade.ts`).
+  If the premise is a night story, light the room bright enough to pass the gate and move the doubt, the analogy or
+  the payoff to day where the script allows.
+  Gate: `python3 video/scripts/look_check.py <draft.mp4>` must PASS (mean brightness ≥ 130, dark samples ≤ 30 %).
+- **Light changes mark the beats:** at least 2 lighting states per short, each tied to a line ("that night", "by morning").
+- **Sharp, clean finish:** vignette strength ≤ 0.1 (`grade.ts` `vig`); bloom only on lamps and the sun; lens blur
+  (`dofAt`) only on single-face close-ups and macro inserts. Medium and wide shots are sharp edge to edge, and the
+  floor in front of a standing figure is never blurred.
+- **Hero props are bold.** A hero prop is anything a character touches or a line names (the fridge, the loaf, the heater).
+  - Chunky rounded silhouette; one flat body colour, one shade tone and one highlight. No rivets, panel lines or
+    hairline handles.
+  - Outline in the cards' ink colour (`INK`) and at the cards' weight. The world ink pass is about 5 px at 1080
+    (`ink.ts` `widthNear`), thinner than the characters' outline, so raise it for the prop or draw the prop with the card pen.
+  - Its colour differs from the wall behind it in hue and in brightness (teal on yellow, red on cream). Never
+    blue-grey on a blue wall. Judge it on a still in the scene's own light.
+  - It fills ≥ 30 % of the frame height on the line that names it.
+- **Rooms are simple.** 5–8 props per room, each readable on a 180 px-wide thumbnail of the frame. Walls and floors
+  carry soft texture in two close tones (§4c still applies: no flat fill). A floor pattern is large, regular and
+  two-colour (a checker is fine): no multi-colour patchwork, no specks, no hard shadow bands striping the floor.
+- **The head reads first.** Whatever the skin tone, the wall behind a head differs from the skin and the hair clearly
+  in brightness and hue (no tan head on an orange or brown wall, no dark hair on a dark wall). The card tint of the
+  scene's light (`charTint`) must not pull the face toward the wall colour.
+- **One or two people per shot.** A shot longer than 1.5 s holds at most 2 people. A crowd, a line-up or a family
+  table is shown once as a wide of ≤ 2 s; after that the story is told on one or two faces.
+- **Floor and figure size are checked on the draft sheets.** §4's "plain floor ≤ 25 %" and "figure ≥ 60 %" were broken
+  by many shots in all three uploads and in bread draft 1. `framing_check.mjs` only tests that the subject is inside the frame, so
+  read the 0.5 s sheets of the draft for wides with the people in the top third.
+- **No setup longer than 5 s.** A setup is one place with one subject, whatever the camera does. A cutaway diagram
+  gets ≤ 4 s per visit and ≤ 8 s in total, and the reveal uses at least 3 different pictures, with the hero or the
+  doubter back on screen between diagram visits (bread draft 1 held the slice cutaway for 14 s).
+- **Calm camera:** pushes and arcs that end on the subject. No foreground legs, table edges or furniture wiping
+  across the lens. Camera roll is an accent, not on every shot (the reference rolls in about half its shots).
+- **FX budget:** ≤ 4 FX moments, ≤ 1 comic word burst, none in the first 3 s unless it is the hook image (§4).
+
 ## 5. Captions (always on)
-- One word at a time, white Montserrat 800 with a black outline, centred at 64 % of the height, hard swaps on each word (`video/src/shared/Captions.tsx`).
+- One word at a time, white Montserrat 800 with a heavy black outline, hard swaps on each word (`video/src/shared/Captions.tsx`). **(12-13) Centred at 70 % of the height with a 16 px stroke** (was 64 % and 12 px: the word sat across torsos and faces, and the outline was thinner than the reference's).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.
-- Keep characters' faces above the caption band (about 58–70 % of the height). Frame faces in the upper half of the screen.
-- Accent colour (yellow) only for 0–3 key numbers or punch words: `<Captions words={WORDS} style={{ accent: ["39", "eight"] }} />`.
+- Keep characters' faces above the caption band (about 64–76 % of the height). Frame faces in the upper half of the screen.
+- **(12-13) Accent colour (yellow) on at most 1 punch word per short** (was 0–3; the reference never colours a word): `<Captions words={WORDS} style={{ accent: ["39"] }} />`.
 
 ## 6. Sound, title, packaging
 - **Mix:** −14 LUFS integrated, true peak ≤ −1 dBTP (`audio/mix.py` template). Music stays under the voice. Add a SFX on every impact, reveal and sign flip.
@@ -354,12 +431,19 @@ Quote the results in the hand-off message:
       frame, a ceiling or sky treatment, visible light + atmosphere in every place, no held prop across a face or neck.
 - [ ] (12-08) §4c: no flat-fill surface near a lens, side or back sun with a cast shadow in every exterior, three depth
       layers, atmosphere in ≥ 3 shots; the last 3 s are the biggest motion.
+- [ ] (12-13) §4f: `look_check.py` PASS on the draft render (brightness ≥ 130, dark ≤ 30 %, numbers quoted; every
+      dark window is a night scene in the script); `day` preset by default; vignette ≤ 0.1, no blur on mediums and wides.
+- [ ] (12-13) §4f: every hero prop has a card-weight outline, a colour that contrasts with its wall and ≥ 30 % of the
+      frame height on its line; 5–8 props per room; no specks or patchwork on indoor floors; heads clear of their wall.
+- [ ] (12-13) §4f: ≤ 2 people in any shot over 1.5 s; no setup > 5 s; a diagram ≤ 4 s per visit and ≤ 8 s in total;
+      the payoff on a medium or close shot; draft sheets read for floor-heavy wides.
 - [ ] (12-08) Whisper heard every name and number correctly (or the take was respelled and redone).
 - [ ] (12-08c) §4d: nobody glides (every move has a distance-locked cycle), no pose pops, lip movement on every quoted
       line, neutral default face, a gesture on every quoted line, no whole-card sway.
 - [ ] `framing_check.mjs` 0 FAIL: every setup has a SUBJECTS box, the subject is whole inside 80 % of the width, the lens is chosen by subject width (§4a).
-- [ ] ≥4 emotion FX, ≥2 in-world text gags, 5+ places.
-- [ ] Captions generated and spell-checked; faces clear of the caption band.
+- [ ] (12-13) ≤ 4 emotion FX moments and ≤ 1 comic word burst; ≥2 in-world text gags; 5+ places (angles of one room
+      count once; a one-room story has ≥ 3 lighting states and ≥ 2 cutaways).
+- [ ] Captions generated and spell-checked, at 70 % with ≤ 1 accent word (12-13); faces clear of the caption band.
 - [ ] −14 LUFS mix; title follows section 6; safety checklist in section 7 ticked in SCRIPT.md.
 
 ## 9. Results log (after every upload)
