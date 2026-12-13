@@ -117,7 +117,7 @@ export const BreadShort: React.FC = () => {
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       {/* burned-in word captions, always on top (skill/RETENTION.md); no fade at the end */}
-      <Captions words={WORDS} style={{ accent: ["solid", "brick", "golden", "toice"] }} />
+      <Captions words={WORDS} style={{ accent: ["brick"] }} />
     </AbsoluteFill>
   );
 };
@@ -129,7 +129,7 @@ export const BreadCover: React.FC = () => {
   if (!kit) return null;
   return (
     <AbsoluteFill style={{ background: "#2a2430" }}>
-      <ShotView id={9} kit={kit} alpha={1} at={COVER_F} cInf={5} />
+      <ShotView id={13} kit={kit} alpha={1} at={COVER_F} cInf={0} />
     </AbsoluteFill>
   );
 };

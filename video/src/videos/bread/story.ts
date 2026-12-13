@@ -78,22 +78,29 @@ export const ROOM_X: V3 = [-298.75, 0, 0.9];
 export type Light = "day" | "golden" | "night" | "cold";
 export type ShotDef = { id: number; a: number; b: number; light: Light; sunAz?: number; sunEl?: number };
 const cut = (i: number) => (i >= SEG.length ? TOTAL : SEG[i] - 3);
-export const SHOP0 = cut(6), SHOP1 = F.fridges - 8, JELLY0 = F.jelly - 4;
+export const SHOP0 = cut(6), SHOP1 = F.fridges - 8;
+/** the explanation (RETENTION.md 4f: a diagram visit <= 4 s, <= 8 s in total, a face back on screen between visits) */
+export const COOL0 = F.cooling - 3, LOCK0 = F.locks - 3, JELLY0 = F.jelly - 4, ICE0 = F.water14 + 8;
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: cut(4), light: "night", sunAz: 50, sunEl: 34 },          // L1-L4 the kitchen, evening (lamp light)
-  { id: 2, a: cut(4), b: SHOP0, light: "golden", sunAz: 40, sunEl: 12 },     // L5-L6 next morning (low sun through the window)
+  { id: 1, a: 0, b: cut(4), light: "day", sunAz: 50, sunEl: 34 },            // L1-L4 the kitchen
+  { id: 2, a: cut(4), b: SHOP0, light: "day", sunAz: 40, sunEl: 14 },        // L5-L6 next morning (low sun shaft through the window, dawn view)
   { id: 3, a: SHOP0, b: SHOP1, light: "day", sunAz: 55, sunEl: 34 },         // L7a the shop
-  { id: 4, a: SHOP1, b: cut(10), light: "day", sunAz: 50, sunEl: 32 },       // L7b-L10 the kitchen, day two / three
-  { id: 5, a: cut(10), b: JELLY0, light: "day", sunAz: 45, sunEl: 36 },      // L11-L13a the cutaway
-  { id: 6, a: JELLY0, b: cut(13), light: "day", sunAz: 50, sunEl: 32 },      // L13b the jelly in the fridge
-  { id: 7, a: cut(13), b: cut(14), light: "cold", sunAz: 45, sunEl: 36 },    // L14 the cutaway, freezer
-  { id: 8, a: cut(14), b: TOTAL, light: "day", sunAz: 50, sunEl: 32 },       // L15 the payoff, kitchen
-  { id: 9, a: TOTAL + 50, b: TOTAL + 200, light: "night", sunAz: 50, sunEl: 34 }, // Shorts cover still (never in the video)
+  { id: 4, a: SHOP1, b: cut(11), light: "day", sunAz: 50, sunEl: 32 },       // L7b-L11 the kitchen, day two / three
+  { id: 5, a: cut(11), b: COOL0, light: "day", sunAz: 45, sunEl: 36 },       // L12a diagram visit 1: baking soaks the starch soft
+  { id: 6, a: COOL0, b: LOCK0, light: "day", sunAz: 50, sunEl: 32 },         // L12b "but cooling slowly": his slice stops steaming
+  { id: 7, a: LOCK0, b: cut(12), light: "day", sunAz: 45, sunEl: 36 },       // L12c diagram visit 2: locks into crystals
+  { id: 8, a: cut(12), b: JELLY0, light: "day", sunAz: 50, sunEl: 32 },      // L13a the fridge cold turns his new loaf to brick
+  { id: 9, a: JELLY0, b: cut(13), light: "day", sunAz: 50, sunEl: 32 },      // L13b the jelly in the fridge
+  { id: 10, a: cut(13), b: ICE0, light: "day", sunAz: 50, sunEl: 32 },       // L14a "In the freezer": the hero opens it
+  { id: 11, a: ICE0, b: cut(14), light: "cold", sunAz: 45, sunEl: 36 },      // L14b diagram visit 3: ice, nothing moves
+  { id: 12, a: cut(14), b: TOTAL, light: "day", sunAz: 50, sunEl: 32 },      // L15 the payoff
+  { id: 13, a: TOTAL + 50, b: TOTAL + 200, light: "day", sunAz: 50, sunEl: 34 }, // Shorts cover still (never in the video)
 ];
-export const XFADE: Record<number, number> = { 2: 10, 3: 8, 4: 8, 5: 10, 6: 8, 7: 8, 8: 10 };
+export const COVER_ID = 13;
+export const XFADE: Record<number, number> = { 2: 10, 3: 8, 4: 8, 5: 8, 6: 6, 7: 6, 8: 8, 9: 8, 10: 8, 11: 8, 12: 10 };
 export const FLASH_AT = -100;
 /** which place a shot plays in */
-export const placeOf = (id: number): "K" | "S" | "C" => (id === 3 ? "S" : id === 5 || id === 7 ? "C" : "K");
+export const placeOf = (id: number): "K" | "S" | "C" => (id === 3 ? "S" : id === 5 || id === 7 || id === 11 ? "C" : "K");
 
 export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
 export const layersAt = (f: number): { id: number; alpha: number }[] => {
@@ -115,17 +122,19 @@ export const COVER_STAGE = F.solid + 2;
 export const KNOCK1 = F.rock + 2, KNOCK2 = F.solid + 4, IN0 = F.keep1 - 6, IN1 = F.soft1 + 4;
 /** the freezer door: open through L1, shut at the end of L1 (and open again at the payoff) */
 export const freezerOpen = (id: number, f: number) => {
-  if (id === 1 || id === 9) return f < IN1 + 6 ? 1 : 1 - smooth((f - IN1 - 6) / 10);
-  if (id === 8) return smooth((f - ROOM0 + 6) / 7);                                      // the payoff: flung open
+  if (id === 1 || id === COVER_ID) return f < IN1 + 6 ? 1 : 1 - smooth((f - IN1 - 6) / 10);
+  if (id === 10) return smooth((f - A(10) + 6) / 9);                                    // "In the freezer": he opens it
+  if (id === 12) return smooth((f - ROOM0 + 6) / 7);                                     // the payoff: flung open
   return 0;
 };
 /** the fridge door: opened in L2 (everything), open through L4 (the loaf in), shut at the end of L4; opened in the
  *  morning (L5), for the new loaf (L7b) and for the jelly (L13b) */
 export const fridgeOpen = (id: number, f: number) => {
-  if (id === 1 || id === 9) return f < SEG[1] - 2 ? 0 : f < F.milk + 4 ? smooth((f - SEG[1] + 2) / 9) : 1 - smooth((f - F.milk - 4) / 7);
+  if (id === 1 || id === COVER_ID) return f < SEG[1] - 2 ? 0 : f < F.milk + 4 ? smooth((f - SEG[1] + 2) / 9) : 1 - smooth((f - F.milk - 4) / 7);
   if (id === 2) return smooth((f - A(2) + 4) / 10);
   if (id === 4) return 1 - smooth((f - F.again + 6) / 6);
-  if (id === 6) return 1;
+  if (id === 8) return smooth((f - A(8) + 6) / 8);                                     // L13a he opens it again
+  if (id === 9) return 1;
   return 0;
 };
 /** L4: his new loaf slides onto the shelf next to the milk */
@@ -140,7 +149,7 @@ export const TAKE = F.buys + 2;
 export const SLAM = F.again + 2;
 /** L8: the calendar flips to 2 (and to 3 in L9); the roof tile pops beside the slice; he knocks it; he blames the baker */
 export const FLIP2 = F.two8 - 2, FLIP3 = F.three9 - 2;
-export const dayAt = (id: number, f: number) => (id <= 2 || id === 9 ? 1 : id === 3 ? 1 : f < FLIP2 ? 1 : f < FLIP3 ? 2 : 3);
+export const dayAt = (id: number, f: number) => (id <= 3 || id === COVER_ID ? 1 : id > 4 ? 3 : f < FLIP2 ? 1 : f < FLIP3 ? 2 : 3);
 export const TILE0 = F.roof - 2, CLONK = F.tile + 4;
 /** L9: the towel comes off the hero's slices; he squishes one; KC peeks out of the bread box */
 export const TOWEL0 = F.few - 2, SQUISH0 = F.squishy - 4;
@@ -154,7 +163,7 @@ export const WEDGE = F.loaf15, BONK = F.door + 4, RUN0 = F.finally - 2, RUN1 = F
 export const roomRun = (f: number): V3 => { const u = smooth((f - RUN0) / (RUN1 - RUN0)); return [ROOM_D[0] + (ROOM_F[0] - ROOM_D[0]) * u, 0, ROOM_D[2] + (ROOM_F[2] - ROOM_D[2]) * u]; };
 /** the hallway door angle: open wide (L15), the draft swings it shut onto the loaf at BONK, it bounces back */
 export const doorAngle = (id: number, f: number) => {
-  if (id !== 8) return 0.08;
+  if (id !== 12) return 0.08;
   if (f < BONK - 8) return DOOR_OPEN;
   if (f < BONK) return DOOR_OPEN - (DOOR_OPEN - 1.1) * smooth((f - BONK + 8) / 8);
   return 1.1 + 0.08 * Math.exp(-(f - BONK) / 5) * Math.sin((f - BONK) * 1.3);
@@ -163,23 +172,18 @@ export const doorAngle = (id: number, f: number) => {
 // ---------------- cutaway state ----------------
 export const cutState = (id: number, f: number) => {
   const s = { two: 0, heat: 0, soak: 1, lock: 1, lockB: 1, cold: 0, ice: 0, drops: 1, temp: 0.42 };
-  if (id === 7) {
+  if (id === 11) {
     // the freezer: drops freeze into cubes, the strands stop dead
-    const k = smooth((f - F.ice + 10) / 14);
+    const k = smooth((f - F.ice + 8) / 12);
     return { ...s, soak: 1, lock: 0.25, drops: 1, ice: Math.max(0.15, k), cold: 1, temp: 0.04 };
   }
-  if (f < SEG[11] - 2) return s;                                                  // L11: stale, but the water is still inside
-  if (f < SEG[12] - 2) {
-    // L12: baking soaks the starch soft; cooling slowly locks it into crystals
-    const heat = 1 - smooth((f - F.cooling + 6) / 20);
-    const soak = smooth((f - F.soak + 4) / 26);
-    const lock = 0.9 * smooth((f - F.slowly) / (F.crystals + 10 - F.slowly)) ** 1.6;
-    return { ...s, heat, soak, lock, lockB: lock, drops: clamp01((lock - 0.6) / 0.4), temp: 0.42 + 0.55 * heat };
+  if (id === 5) {
+    // baking: the granules soak up the water drops and swell into soft loose strands (oven glow)
+    return { ...s, heat: 1, soak: smooth((f - F.soak + 8) / 26), lock: 0, lockB: 0, drops: 0, temp: 0.97 };
   }
-  // L13a: two lenses; top on the counter keeps locking slowly, bottom (fridge) snaps shut fast
-  const top = 0.35 + 0.25 * smooth((f - SEG[12]) / 60);
-  const bot = 0.35 + 0.65 * smooth((f - F.lock13 + 2) / 16);
-  return { ...s, two: 1, soak: 1, lock: top, lockB: bot, cold: smooth((f - F.cold13 + 4) / 10), drops: 0, temp: 0.42 - 0.22 * smooth((f - F.cold13) / 12) };
+  // id 7, cooling: the strands lock back into hard crystal bundles, the water trapped inside
+  const lock = smooth((f - LOCK0 + 2) / (F.crystals + 4 - LOCK0));
+  return { ...s, heat: 0, soak: 1, lock, lockB: lock, drops: clamp01((lock - 0.6) / 0.4), temp: 0.42 + 0.3 * (1 - lock) };
 };
 
 // ---------------- camera ----------------
@@ -254,52 +258,60 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   4: [
     // L7b home again: into the fridge, door slammed
-    { f: A(4), box: bx([1.55, 1.2, -1.6], 1.4, 1.5, 0.6), az: -18, lens: LENS.normal, rise: -0.3, rate: 0.004, p0: SLAM, punch: 0.008, blur: 8, note: "fridges it again (slam)" },
-    // L8 DAY 2; hard as a roof tile (CLONK); he blames the baker on the bag
-    { f: SEG[7] - 6, dur: 14, box: bx([CAL[0], CAL[1], CAL[2] + 0.05], 0.55, 0.62, 0.1), az: 4, lens: LENS.portrait, rate: 0.005, blur: 8, keepHeight: true, note: "the calendar flips to DAY 2" },
+    { f: A(4), box: bx([1.75, 1.2, -1.6], 1.4, 1.5, 0.6), az: -18, lens: LENS.normal, rise: -0.3, rate: 0.004, p0: SLAM, punch: 0.008, note: "fridges it again (slam)" },
+    // L8 DAY 2; hard as a roof tile (CLONK); he yells at the baker on the bag
+    { f: SEG[7] - 6, dur: 14, box: bx([CAL[0], CAL[1], CAL[2] + 0.05], 0.55, 0.62, 0.1), az: 4, lens: LENS.portrait, rate: 0.005, keepHeight: true, note: "the calendar flips to DAY 2" },
     { f: F.hard8 - 6, dur: 10, box: faceProp(R, HY_T, 0.22), az: -10, lens: LENS.portrait, rate: 0.004, p0: CLONK, punch: 0.01, blur: 13, note: "hard as a roof tile: CLONK" },
-    { f: F.blames - 10, dur: 16, box: bx([R[0] + 0.1, 1.3, R[2]], 0.95, 1.0, 0.4), az: -6, lens: LENS.portrait, rate: 0.004, p0: F.baker, punch: 0.009, roll: 0.03, blur: 11, note: "he blames the baker on the bag" },
+    { f: F.blames - 10, dur: 16, box: bx([R[0] + 0.1, 1.3, R[2]], 0.95, 1.0, 0.4), az: -6, lens: LENS.portrait, rate: 0.004, p0: F.baker, punch: 0.009, blur: 11, note: "he blames the baker on the bag" },
     // L9 meanwhile: the hero's slices on the bread board (KC peeks out of the bread box); squish; DAY 3
-    { f: SEG[8] - 8, dur: 22, box: bx([-1.7, 1.15, -1.85], 1.9, 1.6, 0.8), az: 10, lens: LENS.normal, rise: -0.25, rate: 0.004, orbit: 6, blur: 7, note: "meanwhile: his slices on the counter; KC in the bread box" },
-    { f: SQUISH0 - 10, dur: 14, box: bx([BOARD[0], BOARD[1] + 0.14, BOARD[2] + 0.05], 0.55, 0.45, 0.3), az: 4, lens: LENS.tele, rate: 0.004, p0: F.squishy + 2, punch: 0.009, blur: 10, keepHeight: true, note: "still squishy" },
-    { f: F.day9 - 8, dur: 12, box: bx([CAL[0], CAL[1], CAL[2] + 0.05], 0.55, 0.62, 0.1), az: -4, lens: LENS.portrait, rate: 0.005, blur: 8, keepHeight: true, note: "DAY 3" },
-    // L10 a frozen slice into the toaster; golden toast pops out; the roommate's jaw drops
-    { f: SEG[9] - 4, dur: 16, box: bx([HERO_T[0] + 0.25, 1.2, HERO_T[2] - 0.2], 1.15, 1.35, 0.6), az: 12, lens: LENS.normal, rise: -0.3, rate: 0.004, orbit: 6, blur: 9, note: "frozen slice into the toaster" },
-    { f: F.out10 - 10, dur: 12, box: bx([(HERO_T[0] + TOASTER[0]) / 2 + 0.05, 1.2, -1.85], 1.05, 1.3, 0.6), az: 6, lens: LENS.normal, rate: 0.004, p0: POP, punch: 0.006, blur: 11, keepHeight: true, note: "out pops golden toast" },
+    { f: SEG[8] - 8, dur: 22, box: bx([-1.7, 1.15, -1.85], 1.9, 1.6, 0.8), az: 10, lens: LENS.normal, rise: -0.25, rate: 0.004, orbit: 6, note: "meanwhile: his slices on the counter; KC in the bread box" },
+    { f: SQUISH0 - 10, dur: 14, box: bx([BOARD[0], BOARD[1] + 0.14, BOARD[2] + 0.05], 0.55, 0.45, 0.3), az: 4, lens: LENS.tele, rate: 0.004, p0: F.squishy + 2, punch: 0.009, blur: 10, keepHeight: true, note: "still squishy (macro insert)" },
+    { f: F.day9 - 8, dur: 12, box: bx([CAL[0], CAL[1], CAL[2] + 0.05], 0.55, 0.62, 0.1), az: -4, lens: LENS.portrait, rate: 0.005, keepHeight: true, note: "DAY 3" },
+    // L10 a frozen slice into the toaster; golden toast pops out
+    { f: SEG[9] - 4, dur: 16, box: bx([HERO_T[0] + 0.25, 1.2, HERO_T[2] - 0.2], 1.15, 1.35, 0.6), az: 12, lens: LENS.normal, rise: -0.3, rate: 0.004, orbit: 6, note: "frozen slice into the toaster" },
+    { f: F.out10 - 10, dur: 12, box: bx([(HERO_T[0] + TOASTER[0]) / 2 + 0.05, 1.2, -1.85], 1.05, 1.3, 0.6), az: 6, lens: LENS.normal, rate: 0.004, p0: POP, punch: 0.006, keepHeight: true, note: "out pops golden toast" },
     { f: F.golden - 6, dur: 12, box: faceProp(HERO_T, HY, 0.2), az: 10, lens: LENS.portrait, rate: 0.004, orbit: 6, blur: 13, note: "hero CU: perfect golden toast" },
-    { f: F.toast - 2, dur: 10, box: headB(R), az: -10, lens: LENS.portrait, rate: 0.006, blur: 12, note: "roommate's jaw drops" },
+    // L11 the roommate's jaw drops; his stale slice still beads water: it isn't dry
+    { f: F.toast - 2, dur: 10, box: faceProp(R, HY_T, 0.2), az: -10, lens: LENS.portrait, rate: 0.002, p0: F.dry, punch: 0.005, blur: 12, note: "roommate CU: stale, but not dry (a water bead)" },
   ],
   5: [
-    // L11 the giant slice: stale bread still holds its water (drops locked in the crystals); push into the lens
-    { f: A(5), box: bx([CUTX, 1.55, 0.1], 3.0, 3.2, 0.3), az: 0, lens: LENS.normal, fill: 0.74, fillH: 0.66, rise: 0.0, lift: 0.04, rate: 0.0025, blur: 3, keepHeight: true, note: "the giant slice; the two of them tiny at its foot" },
-    { f: F.dry - 12, dur: 18, box: bx(cutAt(330, 560), 1.6, 1.6, 0.2), az: 4, lens: LENS.portrait, rate: 0.004, p0: F.bread11, punch: 0.008, blur: 8, keepHeight: true, note: "isn't dry: the water is still in there" },
-    // L12 baking: the starch soaks up water and goes soft; cooling slowly locks it into hard crystals
-    { f: SEG[11] - 6, dur: 18, box: bx([CUTX, 1.75, 0.08], 2.3, 3.1, 0.2), az: -6, lens: LENS.normal, fill: 0.74, fillH: 0.64, lift: 0.04, rate: 0.0025, blur: 4, keepHeight: true, note: "baking: the oven glow" },
-    { f: F.soak - 10, dur: 18, box: bx(cutAt(330, 560), 1.6, 1.6, 0.2), az: 6, lens: LENS.portrait, rate: 0.004, orbit: 6, blur: 8, keepHeight: true, note: "the starch soaks up water and goes soft" },
-    { f: F.cooling - 10, dur: 20, box: bx([CUTX + 0.2, 1.8, 0.08], 2.0, 2.7, 0.2), az: 8, lens: LENS.normal, fill: 0.72, fillH: 0.62, lift: 0.04, rate: 0.003, blur: 4, keepHeight: true, note: "cooling: the thermometer drops" },
-    { f: F.locks - 8, dur: 16, box: bx(cutAt(330, 560), 1.5, 1.5, 0.2), az: -4, lens: LENS.portrait, rate: 0.004, p0: F.crystals, punch: 0.007, blur: 8, keepHeight: true, note: "locks it back into hard crystals" },
-    // L13a two lenses: on the counter (slow) vs in the fridge (fast)
-    { f: SEG[12] - 6, dur: 18, box: bx([CUTX, 1.75, 0.08], 2.2, 3.0, 0.2), az: 0, lens: LENS.normal, fill: 0.74, fillH: 0.64, lift: 0.04, rate: 0.003, blur: 4, keepHeight: true, note: "counter vs fridge" },
-    { f: F.faster - 10, dur: 14, box: bx(cutAt(320, 760), 1.25, 1.25, 0.2), az: 4, lens: LENS.portrait, rate: 0.004, p0: F.faster + 2, punch: 0.007, blur: 8, keepHeight: true, note: "the fridge locks it even faster" },
+    // L12a diagram visit 1 (2.7 s): the oven glow, then into the lens: the starch soaks up water and goes soft
+    { f: A(5), box: bx([CUTX, 1.75, 0.08], 2.3, 3.1, 0.2), az: -6, lens: LENS.normal, fill: 0.74, fillH: 0.64, lift: 0.04, rate: 0.003, keepHeight: true, note: "baking: the giant slice in the oven glow" },
+    { f: F.soak - 12, dur: 16, box: bx(cutAt(330, 560), 1.6, 1.6, 0.2), az: 6, lens: LENS.portrait, rate: 0.004, blur: 8, keepHeight: true, note: "the starch soaks up water and goes soft" },
   ],
   6: [
-    // L13b like jelly setting in the fridge (insert on the shelf, the bowl wobbles, then sets)
-    { f: A(6), box: bx([JELLY[0], JELLY[1] + 0.02, JELLY[2]], 0.46, 0.4, 0.3), az: -3, lens: LENS.tele, rate: 0.003, p0: F.fridge13b, punch: 0.005, blur: 10, keepHeight: true, note: "jelly setting in the fridge" },
+    // L12b "but cooling slowly": his warm slice stops steaming
+    { f: A(6), box: faceProp(R, HY_T, 0.2), az: -8, lens: LENS.portrait, rate: 0.006, blur: 12, note: "roommate CU: his slice cools, the steam fades" },
   ],
   7: [
-    // L14 the freezer: the drops freeze into ice, the strands can't move
-    { f: A(7), box: bx([CUTX, 1.75, 0.08], 2.3, 3.1, 0.2), az: 4, lens: LENS.normal, fill: 0.74, fillH: 0.64, lift: 0.04, rate: 0.003, blur: 4, keepHeight: true, note: "in the freezer: frost over the slice" },
-    { f: F.water14 - 10, dur: 16, box: bx(cutAt(330, 560), 1.5, 1.5, 0.2), az: -4, lens: LENS.portrait, rate: 0.004, p0: F.ice, punch: 0.008, blur: 8, keepHeight: true, note: "the water turns to ice" },
-    { f: F.cant - 10, dur: 16, box: bx([CUTX, 1.15, 0.5], 3.0, 2.3, 0.8), az: 8, lens: LENS.normal, fill: 0.74, rise: -0.2, lift: 0.08, rate: 0.004, orbit: 6, blur: 5, keepHeight: true, note: "can't move at all (they're frozen too)" },
+    // L12c diagram visit 2 (1.9 s): the strands lock back into hard crystals
+    { f: A(7), box: bx(cutAt(330, 560), 1.5, 1.5, 0.2), az: -4, lens: LENS.portrait, rate: 0.004, p0: F.crystals, punch: 0.007, blur: 8, keepHeight: true, note: "locks it back into hard crystals" },
   ],
   8: [
-    // L15 the brick loaf wedged under the door; the door bonks it; he runs to the freezer with his loaf; frost blast
-    { f: A(8), box: bx([ROOM_D[0] + 0.25, 1.1, ROOM_D[2] - 0.2], 1.3, 1.6, 0.6), az: -20, lens: LENS.normal, rise: -0.25, rate: 0.004, orbit: -6, blur: 8, note: "wedges the brick loaf under the door" },
-    { f: BONK - 12, dur: 12, box: bx([STOP_AT[0] - 0.1, 0.25, STOP_AT[2] + 0.1], 0.75, 0.55, 0.4), az: -14, lens: LENS.portrait, rise: 0.05, rate: 0.004, p0: BONK, punch: 0.012, blur: 9, keepHeight: true, note: "BONK: the door can't shut" },
-    { f: RUN0 - 2, dur: 16, box: bx([(ROOM_F[0] + HERO_P[0]) / 2, 1.2, -1.45], 2.4, 1.8, 0.8), az: 6, lens: LENS.wide, fill: 0.7, rise: -0.3, rate: 0.0015, blur: 6, note: "runs to the freezer, flings it open (frost blast) -> loop" },
+    // L13a he opens the fridge on a fresh loaf: the cold hits it and it turns to brick in a second
+    { f: A(8), box: bx([(FRIDGE_IN[0] + R[0]) / 2, 1.15, -1.75], 1.6, 1.5, 0.6), az: -6, lens: LENS.normal, rise: -0.3, rate: 0.002, p0: F.lock13, punch: 0.005, note: "fridge cold: the fresh loaf turns to brick" },
   ],
   9: [
-    { f: TOTAL + 50, box: bx([(H[0] + R[0]) / 2, 1.35, -1.4], 2.3, 1.3, 0.6), az: -8, lens: LENS.normal, fill: 0.74, rise: -0.1, lift: 0.06, rate: 0, blur: 8, keepHeight: true, note: "cover: knocking on the rock-solid loaf, the roommate laughing" },
+    // L13b like jelly setting in the fridge (insert on the shelf, the bowl wobbles, then sets)
+    { f: A(9), box: bx([JELLY[0], JELLY[1] + 0.02, JELLY[2]], 0.46, 0.4, 0.3), az: -3, lens: LENS.tele, rate: 0.003, p0: F.fridge13b, punch: 0.005, blur: 10, keepHeight: true, note: "jelly setting in the fridge (macro insert)" },
+  ],
+  10: [
+    // L14a "In the freezer": the hero opens it, frost rolls out
+    { f: A(10), box: waist(H, -0.05), az: 8, lens: LENS.normal, rise: -0.35, rate: 0.005, note: "the hero opens the freezer" },
+  ],
+  11: [
+    // L14b diagram visit 3 (2.4 s): the drops turn to ice; then the tiny pair, frozen too
+    { f: A(11), box: bx(cutAt(330, 560), 1.5, 1.5, 0.2), az: -4, lens: LENS.portrait, rate: 0.004, p0: F.ice, punch: 0.008, blur: 8, keepHeight: true, note: "the water turns to ice" },
+    { f: F.cant - 10, dur: 14, box: bx([CUTX, 1.15, 0.5], 3.0, 2.3, 0.8), az: 8, lens: LENS.normal, fill: 0.74, rise: -0.2, lift: 0.08, rate: 0.004, orbit: 6, keepHeight: true, note: "can't move at all (they're frozen too)" },
+  ],
+  12: [
+    // L15 the brick loaf wedged under the door; the door bonks it; he runs into frame to the freezer, frost blast
+    { f: A(12), box: bx([ROOM_D[0] + 0.25, 1.1, ROOM_D[2] - 0.2], 1.3, 1.6, 0.6), az: -20, lens: LENS.normal, rise: -0.25, rate: 0.004, orbit: -6, note: "wedges the brick loaf under the door" },
+    { f: BONK - 12, dur: 12, box: bx([STOP_AT[0] - 0.1, 0.25, STOP_AT[2] + 0.1], 0.75, 0.55, 0.4), az: -14, lens: LENS.portrait, rise: 0.05, rate: 0.004, p0: BONK, punch: 0.01, blur: 9, keepHeight: true, note: "the door can't shut (floor-level insert)" },
+    { f: RUN0 - 2, dur: 14, box: bx([ROOM_F[0] - 0.15, 1.2, ROOM_F[2] - 0.15], 1.25, 1.5, 0.6), az: 8, lens: LENS.normal, rise: -0.25, rate: 0.002, note: "payoff MS: he runs in, flings the freezer open (frost blast) -> loop" },
+  ],
+  13: [
+    { f: TOTAL + 50, box: bx([(H[0] + R[0]) / 2, 1.35, -1.4], 2.3, 1.3, 0.6), az: -8, lens: LENS.normal, fill: 0.74, rise: -0.1, lift: 0.06, rate: 0, keepHeight: true, note: "cover: the rock-solid loaf, the roommate scoffing" },
   ],
 };
 
@@ -341,11 +353,9 @@ const run = (id: number, keys: Setup[], f: number) => {
 };
 
 /** impact kicks: offset flips sign every frame, decays over 7 f */
-const KICKS: [number, number][] = [[T(KNOCK1), 0.5], [T(KNOCK2), 0.6], [T(IN1 - 2), 0.4], [T(F.everything), 0.4], [T(F.laughs), 0.4], [T(F.bread3), 0.5],
-  [T(F.genius), 0.5], [T(SLIDE1), 0.4], [T(SNAP), 0.9], [T(F.cracker), 0.5], [T(F.brick), 0.7], [T(F.storms), 0.4], [T(TAKE), 0.4], [T(SLAM), 0.8],
-  [T(FLIP2), 0.4], [T(CLONK), 0.8], [T(F.baker), 0.6], [T(F.squishy + 2), 0.4], [T(FLIP3), 0.4], [T(LEVER), 0.4], [T(POP), 0.8], [T(F.toast), 0.5],
-  [T(F.dry), 0.4], [T(F.soft12), 0.4], [T(F.crystals), 0.6], [T(F.faster), 0.6], [T(F.ice), 0.8], [T(F.move), 0.5],
-  [T(BONK), 1.0], [T(BONK + 6), 0.5], [T(ROOM0 + 4), 1.0], [T(ROOM0 + 10), 0.7], [T(SHOVE + 6), 0.6]];
+/** impact kicks on the big hits only (RETENTION.md 4f: calm camera) */
+const KICKS: [number, number][] = [[T(SNAP), 0.8], [T(SLAM), 0.6], [T(CLONK), 0.6], [T(POP), 0.6], [T(F.lock13), 0.6], [T(F.ice), 0.6],
+  [T(BONK), 0.8], [T(ROOM0 + 4), 0.9]];
 export const kickAt = (t: number) => {
   let a = 0;
   for (const [t0, g] of KICKS) {
@@ -372,8 +382,9 @@ export const SUBJECTS: Subject[] = SHOTS.flatMap((s) => SETUPS[s.id].map((k, i, 
 // ---------------- lens ----------------
 export const setupIdx = (id: number, f: number) => { const keys = SETUPS[id]; let i = 0; while (i + 1 < keys.length && f >= keys[i + 1].f) i++; return i; };
 export const dofAt = (f: number): { cInf: number; focus?: (f: number) => V3 } => {
-  const s = shotAt(f), keys = SETUPS[s.id];
-  return { cInf: keys[setupIdx(s.id, f)].blur ?? 8 };
+  // RETENTION.md 4f: lens blur only on single-face close-ups and macro inserts (long lens, small subject box)
+  const s = shotAt(f), k = SETUPS[s.id][setupIdx(s.id, f)], b = boxAt(k, f);
+  return { cInf: k.blur && k.lens <= LENS.portrait && (b.w <= 1.0 || placeOf(s.id) === "C") ? k.blur : 0 };
 };
 
 /** near framing objects (Kenney props), visible a <= f < b inside their own shot */

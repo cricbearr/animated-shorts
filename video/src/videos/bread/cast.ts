@@ -245,7 +245,7 @@ const handAt = (p: V3, side: -1 | 1, y = 1.2): V3 => {
 // ---------------- per frame ----------------
 export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
-  const cover = id === 9, f = cover ? S.COVER_STAGE : f0, t = f / FPS, line = S.lineAt(f), place = S.placeOf(id);
+  const cover = id === S.COVER_ID, f = cover ? S.COVER_STAGE : f0, t = f / FPS, line = S.lineAt(f), place = S.placeOf(id);
   SUN = cam.sun.clone().normalize(); TNOW = t; CAM = cam;
   if (place === "S") stageShop(out, cam, f, t);
   else if (place === "C") stageCut(out, cam, id, f, t, line);
@@ -261,8 +261,11 @@ const stageKitchen = (out: Stage, cam: CamInfo, id: number, f: number, t: number
   fixedCard(out, `cal${shownDay}|${q(flip, 10)}`, 300, 380, S.CAL, 0.42, 0.53, (p) => calendar(p, shownDay, q(flip, 10)), 0);
   const towel = id === 4 ? smooth((f - S.TOWEL0) / 12) : 0, squish = id === 4 && f >= S.SQUISH0 ? Math.max(0, Math.sin(Math.PI * Math.min(1, (f - S.SQUISH0) / 12))) * Math.exp(-Math.max(0, f - S.SQUISH0 - 12) / 6) : 0;
   fixedCard(out, `board${q(towel, 12)}|${q(squish, 10)}`, 520, 300, [S.BOARD[0], S.BOARD[1] + 0.14, S.BOARD[2]], 0.5, 0.29, (p) => breadBoard(p, q(towel, 12), q(squish, 10)), 0);
-  if (id === 6) { stageJelly(out, f, t); return; }
-  if (id === 8) { stagePayoff(out, cam, f, t); return; }
+  if (id === 9) { stageJelly(out, f, t); return; }
+  if (id === 12) { stagePayoff(out, cam, f, t); return; }
+  if (id === 6) { stageCooling(out, cam, f, t); return; }
+  if (id === 8) { stageFridgeCold(out, cam, f, t); return; }
+  if (id === 10) { stageFreezerIntro(out, cam, f, t); return; }
   if (id === 1) stageEvening(out, cam, f, t, line);
   else if (id === 2) stageMorning(out, cam, f, t);
   else stageDays(out, cam, f, t, line);
@@ -282,8 +285,6 @@ const stageEvening = (out: Stage, cam: CamInfo, f: number, t: number, line: numb
     const kn = Math.max(f >= S.KNOCK1 ? Math.exp(-(f - S.KNOCK1) / 3) : 0, f >= S.KNOCK2 ? Math.exp(-(f - S.KNOCK2) / 3) : 0);
     hfo = { expr: f < S.KNOCK1 ? "smile" : "grin", prop: bread(7), gesture: { name: "wag", k: 0.9, side: -1, t }, tilt: 2 * kn, headTilt: -4 * kn + 2 * Math.sin(t * 3), look: 0.4 * toFz };
     if (f < S.KNOCK1 - 4) { const u = q((t * 0.9) % 1, 12); near(out, cam, hc, 0.36 * toFz, -0.28, `breathF${u}`, 600, 600, 0.45, 0.45, (p) => fxFrost(p, u, 0.7), true); }
-    word(out, cam, hc, 0.4 * toFz, -0.05, f, S.KNOCK1, "KNOCK!", 0.42, 14);
-    word(out, cam, hc, 0.45 * toFz, 0.12, f, S.KNOCK2, "KNOCK!", 0.46, 18);
   } else if (f < S.IN1) {
     // slides it into the freezer: the loaf leaves his hand and glides onto the freezer shelf
     const k = smooth((f - S.IN0) / (S.IN1 - S.IN0));
@@ -291,8 +292,6 @@ const stageEvening = (out: Stage, cam: CamInfo, f: number, t: number, line: numb
     loafAt(out, lerp3(handAt(H, toFz, 1.22), [S.FREEZER_IN[0], 0.84, -2.25], k), 7, 0.3 - 0.06 * k);
   } else {
     hfo = { expr: line === 0 ? "grin" : line === 2 ? "smile_closed" : line === 3 ? "neutral" : "sly", gesture: { name: "cross", k: gestureK(f, S.IN1, 9999), t }, look: line >= 1 ? 0.6 * toR : 0, headTilt: line === 2 && f >= F.genius ? 5 : 0 };
-    if (line === 0) emo(out, cam, hc, "sparkle", t);
-    if (line === 2 && f >= F.genius) emo(out, cam, hc, "sparkle", t + 0.3);
   }
   if (f >= S.IN1 && line === 0) loafAt(out, [S.FREEZER_IN[0], 0.84, -2.25], 7, 0.24, 0);
   stand(out, cam, HERO_W, H, hfo);
@@ -301,7 +300,6 @@ const stageEvening = (out: Stage, cam: CamInfo, f: number, t: number, line: numb
   const toFr = sideOf(R, S.FRIDGE_IN);
   if (line === 0) {
     rfo = { expr: f < S.KNOCK1 ? "neutral" : "stern", gesture: { name: "cross", k: 1, t }, look: 0.7 * toH };
-    if (f >= S.KNOCK1) emo(out, cam, rc, "q", t);
   } else if (line === 1) {
     // presents his fridge (crammed with everything), then laughs at the hero, pointing
     const laugh = f >= F.laughs - 4;
@@ -319,11 +317,9 @@ const stageEvening = (out: Stage, cam: CamInfo, f: number, t: number, line: numb
       rfo = { expr: "smile_closed", gesture: held(1 - k, toFr), look: 0.7 * toFr };
       if (k < 1) loafAt(out, lerp3(handAt(R, toFr, 1.2), S.LOAF_SPOT, k), 5, 0.3 - 0.1 * k);
     }
-    if (f >= F.puts) emo(out, cam, rc, "sparkle", t + 0.5);
   }
   if (line === 3 && f >= S.SLIDE1) loafAt(out, S.LOAF_SPOT, 5, 0.2, 0);
   stand(out, cam, ROOM_W, R, rfo);
-  if (line === 1 && f >= F.laughs - 4) word(out, cam, rc, -0.45 * toR, 0.2, f, F.laughs - 2, "HA!", 0.42, 24);
 };
 
 /** L5-L6: next morning (the roommate alone at the fridge): the slice snaps, "Who sold me this brick?" */
@@ -335,7 +331,6 @@ const stageMorning = (out: Stage, cam: CamInfo, f: number, t: number) => {
   else if (f < S.SNAP) {
     // a slice from the bag: he bends it to fold it ... it resists
     rfo = { expr: f < F.slice5 + 4 ? "smile" : "nervous", prop: bread(1), gesture: held(1, 1), tilt: f >= S.SNAP - 8 ? 2 * Math.sin(t * 30) : 0 };
-    if (f >= S.SNAP - 8) emo(out, cam, rc, "sweat", t);
   } else if (f < S.SEG[5] - 2) {
     rfo = { expr: f < S.SNAP + 18 ? "shock" : "pained", prop: bread(2), gesture: held(1, 1), headTilt: -8 * Math.exp(-(f - S.SNAP) / 6) };
     if (f < S.SNAP + 20) emo(out, cam, rc, "shock", t, 0.85);
@@ -362,9 +357,7 @@ const stageDays = (out: Stage, cam: CamInfo, f: number, t: number, line: number)
       const k = smooth((f - F.fridges - 4) / 8);
       rfo = { expr: f >= S.SLAM ? "sly" : "stern", gesture: held(1 - k, toFr), look: 0.6 * toFr };
       if (k < 1) loafAt(out, lerp3(handAt(R, toFr, 1.2), S.LOAF_SPOT, k), 8, 0.3 - 0.1 * k);
-      word(out, cam, [S.FR.x1 - 0.2, 1.3, S.FR.z1], 0, 0.1, f, S.SLAM, "SLAM!", 0.5, 20);
     }
-    emo(out, cam, rc, "steam", t);
   } else if (line === 7) {
     // DAY 2: hard as a roof tile (the tile pops up beside the slice, CLONK); he blames the baker on the bag
     if (f < F.blames - 4) {
@@ -374,26 +367,32 @@ const stageDays = (out: Stage, cam: CamInfo, f: number, t: number, line: number)
         const u = Math.min(1, (f - S.TILE0) / 5), pop = 0.6 + 0.4 * Math.sin((u * Math.PI) / 2);
         near(out, cam, handAt(R, 1, 1.18), 0.32, 0.02, "roofTile", 300, 200, 0.3 * pop, 0.2 * pop, roofTile);
       }
-      word(out, cam, rc, 0.45, -0.25, f, S.CLONK, "CLONK!", 0.46, 20);
-      if (f >= S.CLONK) emo(out, cam, rc, "stars", t);
+
     } else {
       rfo = { expr: "stern", prop: bread(8), gesture: held(gestureK(f, F.blames - 6, 9999), 1), tilt: 2 * Math.sin(t * 24), headTilt: 6 };
-      emo(out, cam, rc, "anger", t); emo(out, cam, rc, "steam", t + 0.4);
     }
   } else if (line === 8) {
     rfo = { expr: "pained", prop: bread(1), gesture: held(0.8, 1), look: -0.5 };
-    emo(out, cam, rc, "sweat", t);
-  } else {
-    // L10 he watches the toast pop: jaw drops
+  } else if (line === 9) {
+    // L10 he watches the toast pop: jaw drops (face only)
     const jaw = f >= F.toast - 4;
-    rfo = { expr: jaw ? "shock" : "stern", prop: bread(1), gesture: held(jaw ? 0.5 : 0.8, 1), look: -0.6 };
-    if (jaw) emo(out, cam, rc, "shock", t, 0.85);
+    rfo = { expr: jaw ? "shock" : "stern", prop: bread(1), gesture: held(jaw ? 0.6 : 0.8, 1), look: -0.6 };
+  } else {
+    // L11 he squeezes his stale slice: a water bead swells on it and drips (stale, not dry)
+    const sq = f >= F.stale - 4;
+    rfo = { expr: f < F.dry ? "nervous" : "shock", prop: bread(1), gesture: held(1, 1), tilt: sq && f < F.dry ? 1.5 * Math.sin(t * 30) : 0, look: 0.3 };
+    if (f >= F.dry - 8) {
+      const k = clamp01((f - F.dry + 8) / 16), y = 1.24 - 0.25 * clamp01((f - F.dry - 10) / 14);
+      card(out, `drop${q(k, 10)}`, 120, 160, [handAt(R, 1, y)[0], R[1] + y, handAt(R, 1, y)[2] + 0.05], 0.05 * (0.4 + 0.6 * k), 0.065 * (0.4 + 0.6 * k), (p) => {
+        p.poly([[60, 10], [100, 95], [92, 130], [60, 150], [28, 130], [20, 95]], "#4aa8ec", 6); p.dot(48, 100, 9, "#d8f0ff");
+      });
+    }
   }
-  if (line >= 7 && !(line === 6)) loafAt(out, S.LOAF_SPOT, 8, 0.2, 0);
+  if (line >= 7) loafAt(out, S.LOAF_SPOT, 8, 0.2, 0);
   stand(out, cam, ROOM_W, R, rfo);
 
   // ---- the hero (L9-L10) ----
-  if (line < 8) return;
+  if (line < 8 || line > 9) return;
   const BBx = S.BREADBOX;
   // KC peeks out of the bread box (one cameo, 1.3 s)
   if (f >= S.KC0 && f < S.KC1) {
@@ -405,8 +404,7 @@ const stageDays = (out: Stage, cam: CamInfo, f: number, t: number, line: number)
     const H = S.HERO_C, hc = hcOf(H);
     const sq = f >= S.SQUISH0 - 6;
     stand(out, cam, HERO_W, H, { expr: sq ? "grin" : "smile", gesture: sq ? gest(f, S.SQUISH0, S.SQUISH0 + 26, "point", toBoard) ?? { name: "cross", k: 1, t } : gest(f, S.TOWEL0, S.TOWEL0 + 18, "palm", toBoard) ?? { name: "hips", k: 0.6, t }, look: 0.6 * toBoard });
-    if (f >= S.SQUISH0 + 4) emo(out, cam, hc, "sparkle", t);
-    word(out, cam, [S.BOARD[0], S.BOARD[1] + 0.2, S.BOARD[2]], 0.18, 0.12, f, S.SQUISH0 + 6, "BOING!", 0.3, 22);
+    void hc;
     return;
   }
   // L10: steps to the toaster with a frozen slice, drops it in, lever down; golden toast pops up into his hand
@@ -427,7 +425,6 @@ const stageDays = (out: Stage, cam: CamInfo, f: number, t: number, line: number)
   if (f >= S.POP && !caught) {
     const k = (f - S.POP) / 14, y = T0[1] + 0.25 + 0.75 * Math.sin(Math.PI * k * 0.85), x = T0[0] + (S.HERO_T[0] + 0.3 - T0[0]) * k;
     card(out, `toastPop${q(k, 14)}`, 300, 340, [x, y, T0[2] + 0.2 * k], 0.2, 0.23, (p) => toastPop(p, q(k, 14) * 6.28, 1 - k, t));
-    word(out, cam, [T0[0], T0[1] + 0.5, T0[2]], 0.2, 0.15, f, S.POP, "POP!", 0.36, 18);
   }
 };
 
@@ -446,13 +443,12 @@ const stagePayoff = (out: Stage, cam: CamInfo, f: number, t: number) => {
   if (f >= S.WEDGE) {
     const k = smooth((f - S.WEDGE) / 10), from = handAt(S.ROOM_D, 1, 1.0), at = lerp3(from, [S.STOP_AT[0], 0.1, S.STOP_AT[2]], k);
     loafAt(out, at, 6, 0.32);
-    if (f >= S.BONK) { word(out, cam, [S.STOP_AT[0], 0.35, S.STOP_AT[2]], -0.1, 0.2, f, S.BONK, "BONK!", 0.4, 20); if (f < S.BONK + 30) emo(out, cam, [S.STOP_AT[0], 0.15, S.STOP_AT[2]], "stars", t, 0.7); }
   }
   // the roommate
   if (f < S.RUN0) {
     const R = S.ROOM_D, rc = hcOf(R, S.HY_T);
     stand(out, cam, ROOM_W, R, f < S.WEDGE ? { expr: "sly", prop: bread(6), gesture: held(1, 1) } : { expr: f >= S.BONK ? "grin" : "smile", gesture: f >= S.BONK ? { name: "hips", k: gestureK(f, S.BONK, 9999), t } : held(1 - smooth((f - S.WEDGE) / 8), 1), look: 0.5 });
-    if (f >= S.BONK) emo(out, cam, rc, "sparkle", t);
+    void rc;
   } else if (f < S.RUN1 + 2) {
     mover(out, cam, ROOM_W, S.roomRun, f, S.RUN0, S.RUN1, "grin", { prop: bread(5) });
   } else {
@@ -460,7 +456,7 @@ const stagePayoff = (out: Stage, cam: CamInfo, f: number, t: number) => {
     const k = smooth((f - S.SHOVE) / 8);
     stand(out, cam, ROOM_W, R, { expr: "grin", prop: k < 0.5 ? bread(5) : null, gesture: held(1, side), look: 0.6 * side });
     if (k > 0) loafAt(out, lerp3(handAt(R, side, 1.2), [S.FREEZER_IN[0], 0.84, -2.25], k), 5, 0.3 - 0.06 * k);
-    emo(out, cam, rc, "sparkle", t);
+    void rc;
   }
   // the freezer flung open: a frost blast rolls out over both of them (the biggest motion, then loop)
   if (f >= S.ROOM0) {
@@ -468,21 +464,19 @@ const stagePayoff = (out: Stage, cam: CamInfo, f: number, t: number) => {
     if (u < 1) { card(out, `frostBlast${q(u, 30)}`, 600, 600, [S.FREEZER_IN[0], 1.15, S.FR.z1 + 0.45], 3.0, 3.0, (p) => fxFrost(p, q(u, 30), 1), 0, true); card(out, `frostBlast2${q(u, 30)}`, 600, 600, [S.FREEZER_IN[0] + 0.3, 1.0, S.FR.z1 + 0.9], 2.2, 2.2, (p) => fxFrost(p, q(Math.min(1, u * 1.3), 30), 1), 0, true); }
     else { const v = q((t * 0.7) % 1, 15); card(out, `frostLoop${v}`, 600, 600, [S.FREEZER_IN[0], 1.25, S.FR.z1 + 0.15], 0.75, 0.75, (p) => fxFrost(p, v, 0.6), 0, true); }
     burst(out, f, S.ROOM0, [S.FREEZER_IN[0], 1.2, S.FR.z1 + 0.3], 1.6, "#e8f6ff", 10);
-    word(out, cam, [S.FREEZER_IN[0], 1.5, S.FR.z1], 0, 0.2, f, S.ROOM0 + 2, "WHOOSH!", 0.6, 22);
   }
   // the hero, watching from beside the freezer: a slow sly grin
   stand(out, cam, HERO_W, H, { expr: f >= S.ROOM0 ? "grin" : "sly", gesture: { name: "cross", k: 1, t }, look: 0.7 * sideOf(H, S.ROOM_D) });
-  if (f >= S.ROOM0 + 6) emo(out, cam, hc, "sparkle", t + 0.2);
+  void hc;
 };
 
 // ---------------- S: the shop (L7a) ----------------
 const stageShop = (out: Stage, cam: CamInfo, f: number, t: number) => {
-  if (f < S.WALK_S1) { mover(out, cam, ROOM_W, S.roomShop, f, S.WALK_S0, S.WALK_S1, "stern"); emo(out, cam, hcOf(S.roomShop(f), S.HY_T), "steam", t); return; }
+  if (f < S.WALK_S1) { mover(out, cam, ROOM_W, S.roomShop, f, S.WALK_S0, S.WALK_S1, "stern"); return; }
   const R = S.ROOM_S, rc = hcOf(R, S.HY_T);
   if (f < S.TAKE) stand(out, cam, ROOM_W, R, { expr: "stern", gesture: held(gestureK(f, S.WALK_S1, 9999), sideOf(R, S.GRAB), "point"), look: 0.7 * sideOf(R, S.GRAB) });
   else stand(out, cam, ROOM_W, R, { expr: f >= F.brand ? "sly" : "stern", prop: bread(8), gesture: held(gestureK(f, S.TAKE, 9999), 1) });
-  if (f >= F.brand) emo(out, cam, rc, "sparkle", t);
-  else emo(out, cam, rc, "steam", t);
+  void rc; void t;
 };
 
 // ---------------- C: the giant slice (L11-L13a, L14) ----------------
@@ -493,17 +487,38 @@ const stageCut = (out: Stage, cam: CamInfo, id: number, f: number, t: number, li
   fixedCard(out, `cut${tq}|${key}`, 700, 1000, S.CUT.c, S.CUT.w, S.CUT.h, (p) => breadCut(p, tq, { ...st }), 0);
   // the two of them, tiny, at the foot of the slice like visitors at an exhibit
   const sc = 0.42, Hs = S.HERO_X, Rs = S.ROOM_X;
-  if (id === 7) {
+  if (id === 11) {
     // frozen solid: they try to move and can't (a shiver, then nothing)
     const shiv = f < F.move + 10 ? 2.5 * Math.sin(t * 40) : 0;
     stand(out, cam, HERO_W, Hs, { expr: "nervous", gesture: { name: "cross", k: 1, t }, tilt: shiv }, { scale: sc });
     stand(out, cam, ROOM_W, Rs, { expr: f >= F.cant ? "shock" : "nervous", prop: bread(6), gesture: held(1, -1), tilt: shiv }, { scale: sc });
-    if (f >= F.cant) emo(out, cam, hcOf(Rs, S.HY_T * sc), "shock", t, 0.4);
     return;
   }
   const hot = st.heat > 0.4, cold = st.cold > 0.4;
-  stand(out, cam, HERO_W, Hs, { expr: hot ? "smile" : cold ? "sly" : "smile_closed", gesture: gest(f, F.see11, F.dry + 20, "point", -1) ?? { name: "cross", k: 1, t } }, { scale: sc });
-  stand(out, cam, ROOM_W, Rs, { expr: line === 10 ? (f >= F.dry ? "shock" : "nervous") : hot ? "pained" : cold ? "shock" : "neutral", prop: bread(1), gesture: held(1, -1), look: -0.6 }, { scale: sc });
-  if (hot) emo(out, cam, hcOf(Rs, S.HY_T * sc), "sweat", t, 0.45);
-  if (line === 10 && f < F.dry) emo(out, cam, hcOf(Rs, S.HY_T * sc), "q", t, 0.45);
+  stand(out, cam, HERO_W, Hs, { expr: hot ? "smile" : cold ? "sly" : "smile_closed", gesture: { name: "cross", k: 1, t } }, { scale: sc });
+  stand(out, cam, ROOM_W, Rs, { expr: hot ? "pained" : "neutral", prop: bread(1), gesture: held(1, -1), look: -0.6 }, { scale: sc });
+  void line;
+};
+
+/** L12b "but cooling slowly": the roommate's warm slice stops steaming (its steam fades out) */
+const stageCooling = (out: Stage, cam: CamInfo, f: number, t: number) => {
+  const R = S.ROOM_K, k = clamp01((f - S.COOL0) / (S.LOCK0 - S.COOL0));
+  stand(out, cam, ROOM_W, R, { expr: "neutral", prop: bread(0), gesture: held(1, 1), look: 0.4, headTilt: 4 });
+  const u = q((t * 1.1) % 1, 15), at = handAt(R, 1, 1.2);
+  card(out, `cool${u}|${q(1 - k, 10)}`, 300, 340, [at[0], R[1] + 1.42, at[2] + 0.05], 0.2, 0.23, (p) => toastPop(p, 0, q(1 - k, 10), u * 6.28), 0, true);
+};
+/** L13a fridge cold: he opens the fridge on a fresh loaf; a cold puff rolls over it and it turns to brick (his shock) */
+const stageFridgeCold = (out: Stage, cam: CamInfo, f: number, t: number) => {
+  const R = S.ROOM_K, rc = hcOf(R, S.HY_T), toFr = sideOf(R, S.FRIDGE_IN), hit = F.lock13;
+  loafAt(out, [S.LOAF_SPOT[0] - 0.02, S.LOAF_SPOT[1] + 0.03, S.LOAF_SPOT[2] + 0.06], f < hit ? 5 : 6, 0.3, 0);
+  if (f >= hit - 10 && f < hit + 18) { const u = clamp01((f - hit + 10) / 28); card(out, `coldPuff${q(u, 14)}`, 600, 600, [S.LOAF_SPOT[0], S.LOAF_SPOT[1] + 0.1, S.LOAF_SPOT[2] + 0.15], 0.6, 0.6, (p) => fxFrost(p, q(u, 14), 0.9), 0, true); }
+  stand(out, cam, ROOM_W, R, { expr: f < hit ? "smile" : "shock", gesture: f < hit ? held(gestureK(f, S.A(8), 9999), toFr) : { name: "up", k: gestureK(f, hit, 9999), t }, look: 0.7 * toFr });
+  if (f >= hit && f < hit + 24) emo(out, cam, rc, "shock", t, 0.85);
+};
+/** L14a "In the freezer": the hero opens his freezer, frost rolls out round him */
+const stageFreezerIntro = (out: Stage, cam: CamInfo, f: number, t: number) => {
+  const H = S.HERO_K, toFz = sideOf(H, S.FREEZER_IN);
+  stand(out, cam, HERO_W, H, { expr: "smile", prop: bread(7), gesture: held(1, 1), look: 0.5 * toFz });
+  const u = q((t * 0.7) % 1, 15);
+  card(out, `frostLoop${u}`, 600, 600, [S.FREEZER_IN[0], 1.2, S.FR.z1 + 0.2], 0.9, 0.9, (p) => fxFrost(p, u, 0.7), 0, true);
 };

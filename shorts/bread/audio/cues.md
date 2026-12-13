@@ -44,20 +44,22 @@ The mix ends right after "freezer." (no tail); the last bar's pickup lands on th
 -  31.10 s (f933): POP
 -  31.10 s (f933): hit + bright bounce: golden toast
 -  31.15 s (f935): ding
--  32.80 s (f984): the giant slice: oven warmth
--  32.80 s (f984): warm pad: the oven
--  33.30 s (f999): water drops still inside
+-  34.70 s (f1041): a water bead drips off the stale slice
+-  34.93 s (f1048): the giant slice: oven warmth
+-  34.93 s (f1048): warm pad: the oven
 -  35.83 s (f1075): the starch soaks up water
+-  37.60 s (f1128): kitchen: cooling, the fridge, the jelly, the freezer
 -  37.70 s (f1131): cold glass: cooling, the fridge
 -  38.60 s (f1158): crystals click into place
+-  40.48 s (f1214): he opens the fridge again
 -  40.80 s (f1224): fridge cold crackles in
 -  41.37 s (f1241): snap-snap: locks faster
 -  42.73 s (f1282): glock: jelly
--  42.73 s (f1282): inside the fridge
 -  42.78 s (f1284): jelly wobble
 -  44.23 s (f1327): cold: the freezer
--  44.23 s (f1327): the freezer: icy hiss
--  44.33 s (f1330): frost spreads
+-  44.28 s (f1328): the hero opens the freezer
+-  45.33 s (f1360): the freezer diagram: icy hiss
+-  45.38 s (f1362): frost spreads
 -  45.80 s (f1374): the water turns to ice
 -  46.80 s (f1404): tries to move: teeth chatter, then nothing
 -  47.70 s (f1431): sneaky to the loop

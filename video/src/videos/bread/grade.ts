@@ -155,10 +155,11 @@ export class GradeEffect extends Effect {
 //   day: mid knot .60 for median Y' ~.57, darks pressed (.1 -> .085), a hint of violet in shadows.
 //   golden: stronger S (darks .1 -> .09, mids .5 -> .54), blue-violet shadow tint, orange highlight tint, heavier vignette.
 export const GRADE_DAY2: GradeParams = {
-  ky: [0, 0.1, 0.28, 0.6, 0.835, 0.945, 1],
+  // bread (RETENTION.md 4f, 2026-12-13): brighter curve, no tint, vignette 0.1
+  ky: [0, 0.115, 0.31, 0.63, 0.855, 0.955, 1],
   sat: [1.0, 1.05, 1.0],
-  tintS: [0.01, 0.002], tintM: [0, 0], tintH: [0.006, 0],
-  vig: [0.12, 0.45],
+  tintS: [0, 0], tintM: [0, 0], tintH: [0, 0],
+  vig: [0.08, 0.5],
 };
 export const GRADE_GOLDEN2: GradeParams = {
   ky: [0, 0.09, 0.245, 0.54, 0.8, 0.93, 1],
@@ -176,8 +177,8 @@ export const GRADE_NIGHT: GradeParams = {
 export const GRADE_COLD: GradeParams = {
   ky: [0.01, 0.11, 0.29, 0.6, 0.84, 0.95, 1],
   sat: [0.95, 0.92, 0.9],
-  tintS: [0.035, -0.012], tintM: [0.02, -0.008], tintH: [0.01, -0.004],
-  vig: [0.14, 0.45],
+  tintS: [0.02, -0.006], tintM: [0.01, -0.004], tintH: [0.005, -0.002],
+  vig: [0.08, 0.5],
 };
 export const GRADES: Record<"day" | "golden" | "night" | "cold", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, cold: GRADE_COLD };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength

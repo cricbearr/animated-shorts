@@ -43,6 +43,24 @@ const col = (key: string, c: string) => lam(key, () => ({ color: c }));
 const sm = (key: string, s: Surface, ru: number, rv: number, extra: THREE.MeshLambertMaterialParameters = {}) => lam(key, () => surf(surfRep(s, ru, rv), extra));
 
 // ---------------- geometry helpers ----------------
+/** a card-weight outline round a hero prop (RETENTION.md 4f): a slightly bigger back-faced shell in the ink colour */
+const HULL = new THREE.MeshBasicMaterial({ color: "#2a1e2e", side: THREE.BackSide });
+const hullBox = (parent: THREE.Object3D, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, r = 0.02, t = 0.012) => {
+  const w = Math.abs(x1 - x0) + 2 * t, h = Math.abs(y1 - y0) + 2 * t, d = Math.abs(z1 - z0) + 2 * t;
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(r + t, w / 2.2, h / 2.2, d / 2.2)), HULL);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.layers.set(NOINK); parent.add(m);
+  return m;
+};
+/** a large, regular two-colour tile floor with a soft texture (RETENTION.md 4f: no patchwork, no specks) */
+const checkerTex = (key: string, a: string, b: string, grout: string) => {
+  const t = ctex(key, 512, 512, (g) => {
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) % 2 ? b : a; g.fillRect(i * 256, j * 256, 256, 256); }
+    for (let k = 0; k < 2500; k++) { g.fillStyle = `rgba(255,255,255,${(0.03 + 0.04 * hh(k, 7)).toFixed(3)})`; g.fillRect(hh(k, 8) * 512, hh(k, 9) * 512, 3 + 6 * hh(k, 10), 2 + 4 * hh(k, 11)); }
+    g.strokeStyle = grout; g.lineWidth = 6; for (const v of [0, 256, 512]) { g.beginPath(); g.moveTo(v, 0); g.lineTo(v, 512); g.stroke(); g.beginPath(); g.moveTo(0, v); g.lineTo(512, v); g.stroke(); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16;
+  return t;
+};
 const bevel = (b: Batch, x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, m: THREE.Material, r = 0.02) => {
   const w = Math.abs(x1 - x0), h = Math.abs(y1 - y0), d = Math.abs(z1 - z0);
   const g = new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2.2, h / 2.2, d / 2.2));
@@ -91,9 +109,10 @@ type KitchenRig = { freezer: THREE.Group; fridge: THREE.Group; hall: THREE.Group
 const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   const b = new Batch(), shell = new Batch(), K = S.KIT, C = S.COUNTER, Fr = S.FR;
   // ---- floor, walls, ceiling ----
-  b.add(floorQ(K.x0, K.x1, K.zb, K.zf, 0.0, (K.x1 - K.x0) / 1.2, (K.zf - K.zb) / 1.2), sm("brTiles", pavingRelief("brTile", ["#ece2cc", "#c9a27a", "#e6d8bc", "#b8875e"], { cols: 4, rows: 4 }), 1, 1));
-  const wall = sm("brWall", plasterWall("brWallP", "#f2e2b8", { stripe: "#ead6a2", stripeW: 40 }), 1, 1);
-  const wains = sm("brWains", woodPanel("brWainsP", "#7fa88a", { panels: 4 }), 1, 1);
+  b.add(floorQ(K.x0, K.x1, K.zb, K.zf, 0.0, (K.x1 - K.x0) / 1.2, (K.zf - K.zb) / 1.2), lam("brChecker", () => ({ map: checkerTex("brCheckerT", "#f4ead6", "#e3b48e", "#d8c8b0") })));
+  // mint walls: the faces (tan, pale), the hair (dark, ginger) and the red fridge all read against them
+  const wall = sm("brWall", plasterWall("brWallP", "#b8e8da", { stripe: "#addfd0", stripeW: 40 }), 1, 1);
+  const wains = sm("brWains", woodPanel("brWainsP", "#f4ecd8", { panels: 4 }), 1, 1);
   shell.add(wallZ(K.x0, K.x1, 0.9, K.h, K.zb), wall); shell.add(wallZ(K.x0, K.x1, 0, 0.9, K.zb), wains);
   shell.add(wallX(K.zb, K.zf, 0.9, K.h, K.x0, 1), wall); shell.add(wallX(K.zb, K.zf, 0, 0.9, K.x0, 1), wains);
   shell.add(wallX(K.zb, K.zf, 0.9, K.h, K.x1, -1), wall); shell.add(wallX(K.zb, K.zf, 0, 0.9, K.x1, -1), wains);
@@ -117,7 +136,7 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   const lampGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1.0, 0.75, 0.4), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
   lampGlow.position.set(-1.3, K.h - 0.86, -1.0); lampGlow.scale.setScalar(1.1); lampGlow.layers.set(NOINK); R.add(lampGlow);
   const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolTex(), color: new THREE.Color(0.32, 0.22, 0.1), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-  pool.position.set(-1.3, 0.006, -1.0); pool.layers.set(NOINK); R.add(pool);
+  pool.position.set(-1.3, 0.006, -1.0); pool.layers.set(NOINK); pool.visible = false; R.add(pool);
 
   // ---- the counter: base cabinets, stone top, backsplash, upper cabinets, spice shelf ----
   const cab = sm("brCab", woodPanel("brCabP", "#c98a52", { panels: 3 }), 1, 1), top = sm("brTop", marbleRelief("brTopP", "#e8e4dc", "#9a9a9a", "#7a8a9a", { tiles: 2 }), 1, 1), knob = col("knob", "#c9a24a");
@@ -131,16 +150,7 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
     bevel(b, x0 + 0.05, 0.2, C.z1 + 0.018, x0 + dw - 0.05, C.top - 0.18, C.z1 + 0.03, cab, 0.008);
     b.add(new THREE.SphereGeometry(0.018, 8, 6), knob, new THREE.Matrix4().makeTranslation(x0 + (k % 2 ? 0.06 : dw - 0.06), C.top - 0.24, C.z1 + 0.04));
   }
-  b.add(wallZ(C.x0, C.x1, C.top, C.top + 0.6, K.zb + 0.006), sm("brSplash", pavingRelief("brSplashT", ["#7fb2d8", "#8cc0e0", "#6fa4cc", "#9ccbe6"], { cols: 8, rows: 6 }), 1, 1));
-  bevel(b, C.x0, 1.6, K.zb, -2.35, 2.35, K.zb + 0.36, cab, 0.02);
-  for (const x of [-3.0, -2.62]) b.add(new THREE.SphereGeometry(0.018, 8, 6), knob, new THREE.Matrix4().makeTranslation(x, 1.68, K.zb + 0.38));
-  // spice shelf + jars right of the window, a wall clock above the fridge
-  bevel(b, -1.05, 1.98, K.zb, -0.1, 2.02, K.zb + 0.16, cab, 0.01);
-  ["#d8423a", "#e8b84a", "#6ab04a", "#8a5a34", "#f2f2f2", "#c86a2a"].forEach((c, i) => {
-    const x = -0.98 + i * 0.15;
-    b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.11, 10).translate(x, 2.08, K.zb + 0.08), col("jar" + c, c));
-    b.add(new THREE.CylinderGeometry(0.037, 0.037, 0.025, 10).translate(x, 2.15, K.zb + 0.08), col("jarLid", "#3a3d4a"));
-  });
+  b.add(wallZ(C.x0, C.x1, C.top, C.top + 0.6, K.zb + 0.006), lam("brSplash", () => ({ map: (() => { const t = checkerTex("brSplashT", "#fbf6ea", "#f1e8d6", "#d8ccb4"); t.repeat.set(6, 1.2); return t; })() })));
   b.add(new THREE.CylinderGeometry(0.17, 0.17, 0.04, 28).rotateX(Math.PI / 2).translate((Fr.x0 + Fr.x1) / 2, 2.28, K.zb + 0.03), col("clockRim", "#2f3446"));
   picture(R, "brClock", 256, 256, (p) => { p.ell(128, 128, 116, 116, "#fbf6ea", 0); for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.28; p.stroke([[128 + 96 * Math.cos(a), 128 + 96 * Math.sin(a)], [128 + 108 * Math.cos(a), 128 + 108 * Math.sin(a)]], 6); } p.stroke([[128, 128], [128, 60]], 8); p.stroke([[128, 128], [180, 150]], 6); }, [(Fr.x0 + Fr.x1) / 2, 2.28, K.zb + 0.055], 0.3, 0.3);
   // the window (three views: dusk / dawn / day), its frame and sill, curtains
@@ -162,34 +172,28 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   shaft.position.set(W.x + 0.35, 1.1, -1.9); shaft.rotation.set(-0.45, 0.25, 0.35); shaft.layers.set(NOINK); shaft.visible = false; R.add(shaft);
   const motes = new Motes(R, [[W.x - 0.4, W.x + 1.0, 0.6, 2.0, -2.4, -1.4]], 60, new THREE.Color(1.0, 0.82, 0.55), 0.02);
   // ---- on the counter: toaster, bread box (lid hinged), kettle, fruit bowl, knife block, plant, jars, mugs ----
-  const T = S.TOASTER, chrome = col("toasterRed", "#d8423a"), dark = col("slot", "#2a2026");
-  bevel(b, T[0] - 0.17, T[1], T[2] - 0.1, T[0] + 0.17, T[1] + 0.21, T[2] + 0.1, chrome, 0.05);
+  const T = S.TOASTER, chrome = col("toasterBlue", "#2f9fd8"), dark = col("slot", "#2a2026");
+  bevel(b, T[0] - 0.17, T[1], T[2] - 0.1, T[0] + 0.17, T[1] + 0.21, T[2] + 0.1, chrome, 0.06);
+  hullBox(R, T[0] - 0.17, T[1], T[2] - 0.1, T[0] + 0.17, T[1] + 0.21, T[2] + 0.1, 0.06);
   for (const dz of [-0.04, 0.04]) box(b, T[0] - 0.12, T[1] + 0.205, T[2] + dz - 0.012, T[0] + 0.12, T[1] + 0.215, T[2] + dz + 0.012, dark);
   bevel(b, T[0] + 0.17, T[1] + 0.12, T[2] - 0.02, T[0] + 0.2, T[1] + 0.15, T[2] + 0.02, col("lever", "#2f3446"), 0.008);
-  const BB = S.BREADBOX, bbM = col("breadBox", "#3f7ab0");
-  bevel(b, BB[0] - 0.24, BB[1], BB[2] - 0.15, BB[0] + 0.24, BB[1] + 0.16, BB[2] + 0.15, bbM, 0.03);
+  const BB = S.BREADBOX, bbM = col("breadBox", "#e8b84a");
+  bevel(b, BB[0] - 0.24, BB[1], BB[2] - 0.15, BB[0] + 0.24, BB[1] + 0.16, BB[2] + 0.15, bbM, 0.04);
+  hullBox(R, BB[0] - 0.24, BB[1], BB[2] - 0.15, BB[0] + 0.24, BB[1] + 0.16, BB[2] + 0.15, 0.04);
+  // one plant at the end of the counter
+  b.add(lathe([[0.0, 0], [0.1, 0], [0.12, 0.18], [0.0, 0.18]]).translate(C.x0 + 0.25, C.top, C.z0 + 0.3), col("pot", "#e8742c"));
+  for (let k = 0; k < 7; k++) b.add(new THREE.SphereGeometry(0.09, 10, 8).scale(1, 0.7, 1), col("leaf", "#3f9a4a"), new THREE.Matrix4().makeTranslation(C.x0 + 0.25 + 0.07 * Math.cos(k), C.top + 0.26 + 0.05 * (k % 3), C.z0 + 0.3 + 0.07 * Math.sin(k)));
   const lid = new THREE.Group(), lb2 = new Batch();
   lb2.add(new THREE.CylinderGeometry(0.15, 0.15, 0.48, 18, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, 0.7, 1).translate(0, 0, 0.15), bbM);
   lb2.build(lid); lid.position.set(BB[0], BB[1] + 0.16, BB[2] - 0.15); lid.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; }); R.add(lid);
-  b.add(new THREE.CylinderGeometry(0.11, 0.13, 0.24, 16).translate(-2.7, C.top + 0.12, C.z0 + 0.25), col("kettle", "#e8e8ec"));
-  b.add(new THREE.TorusGeometry(0.07, 0.014, 6, 12, Math.PI).translate(-2.7, C.top + 0.27, C.z0 + 0.25), col("kettleH", "#2f3446"));
-  b.add(lathe([[0.0, 0], [0.16, 0.02], [0.2, 0.1], [0.0, 0.1]]).translate(-3.15, C.top, C.z0 + 0.3), col("bowl", "#f2f2f2"));
-  [["#f2d24a", 0], ["#d8423a", 1], ["#6ab04a", 2], ["#f08a2c", 3]].forEach(([c, i]) => b.add(new THREE.SphereGeometry(0.05, 10, 8), col("fruit" + c, c as string), new THREE.Matrix4().makeTranslation(-3.15 + 0.07 * Math.cos((i as number) * 1.6), C.top + 0.12, C.z0 + 0.3 + 0.07 * Math.sin((i as number) * 1.6))));
-  bevel(b, -0.28, C.top, C.z0 + 0.1, -0.16, C.top + 0.22, C.z0 + 0.24, col("knifeBlock", "#6a4128"), 0.02);
-  for (let k = 0; k < 3; k++) box(b, -0.25 + k * 0.035, C.top + 0.22, C.z0 + 0.14, -0.24 + k * 0.035, C.top + 0.3, C.z0 + 0.2, col("knifeH", "#2a2430"));
-  b.add(lathe([[0.0, 0], [0.09, 0], [0.11, 0.16], [0.0, 0.16]]).translate(-3.4 + 0.15, C.top, C.z0 + 0.22), col("pot", "#c8623a"));
-  for (let k = 0; k < 7; k++) b.add(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 0.6, 1), col("leaf", "#4a9142"), new THREE.Matrix4().makeTranslation(-3.25 + 0.06 * Math.cos(k), C.top + 0.22 + 0.04 * (k % 3), C.z0 + 0.22 + 0.06 * Math.sin(k)));
-  [["#2f6fd0", -2.25], ["#f2c14a", -2.12]].forEach(([c, x]) => { b.add(new THREE.CylinderGeometry(0.045, 0.04, 0.1, 12).translate(x as number, C.top + 0.05, C.z0 + 0.48), col("mug" + c, c as string)); });
-  // crumbs on the counter top near the bread board (real little pieces)
-  for (let i = 0; i < 40; i++) b.add(new THREE.DodecahedronGeometry(0.006 + 0.006 * hh(i, 1)), col(i % 3 ? "crumb" : "crumbD", i % 3 ? "#e2c48a" : "#a8763e"), new THREE.Matrix4().makeTranslation(S.BOARD[0] - 0.4 + 0.8 * hh(i, 2), C.top + 0.005, C.z1 - 0.06 - 0.25 * hh(i, 3)));
-
   // ---- the fridge-freezer ----
-  const white = sm("brFridge", metalPlate("brFridgeP", "#eef2f4"), 1, 1), steel = col("fridgeIn", "#dce8ee");
+  const white = col("brFridgeRed", "#e0483e"), steel = col("fridgeIn", "#dce8ee");
   bevel(b, Fr.x0, 0.0, Fr.z0, Fr.x1, Fr.h, Fr.z0 + 0.08, white, 0.03);                               // back
   for (const x of [Fr.x0, Fr.x1 - 0.05]) bevel(b, x, 0.0, Fr.z0, x + 0.05, Fr.h, Fr.z1, white, 0.02); // sides
   bevel(b, Fr.x0, Fr.h - 0.05, Fr.z0, Fr.x1, Fr.h, Fr.z1, white, 0.02);                              // top
   bevel(b, Fr.x0, 0.0, Fr.z0, Fr.x1, 0.12, Fr.z1, white, 0.02);                                      // base
   bevel(b, Fr.mid - 0.02, 0.0, Fr.z0, Fr.mid + 0.02, Fr.h, Fr.z1, white, 0.01);                       // divider
+  hullBox(R, Fr.x0, 0.0, Fr.z0, Fr.x1, Fr.h, Fr.z1 - 0.01, 0.04);
   const inner = (x0: number, x1: number, key: string, draw: (p: Pen) => void) => picture(R, key, 520, 900, draw, [(x0 + x1) / 2, (0.12 + Fr.h - 0.05) / 2, Fr.z0 + 0.085], x1 - x0 - 0.02, Fr.h - 0.18);
   inner(Fr.x0 + 0.05, Fr.mid - 0.02, "brFreezerIn", freezerInside);
   inner(Fr.mid + 0.02, Fr.x1 - 0.05, "brFridgeIn", fridgeInside);
@@ -201,7 +205,7 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   // doors: each a group hinged on its outer edge; the outer face (metal), a handle, the inner liner with door bins
   const door = (sx: 1 | -1, w: number) => {
     const g = new THREE.Group(), db = new Batch(), x0 = sx > 0 ? 0 : -w, x1 = sx > 0 ? w : 0;
-    bevel(db, x0, 0.02, -0.07, x1, Fr.h - 0.02, 0, white, 0.03);
+    bevel(db, x0, 0.02, -0.07, x1, Fr.h - 0.02, 0, white, 0.05);
     bevel(db, x0 + 0.03, 0.1, -0.12, x1 - 0.03, Fr.h - 0.1, -0.07, col("liner", "#e4eef4"), 0.02);
     for (const y of [0.5, 0.95, 1.4]) bevel(db, x0 + 0.04, y, -0.2, x1 - 0.04, y + 0.12, -0.1, col("bin", "#bfe0f2"), 0.01);
     // bottles in the fridge door bins, ice-cream tubs in the freezer's
@@ -210,9 +214,11 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
       if (sx < 0) db.add(new THREE.CylinderGeometry(0.035, 0.035, 0.24, 10).translate(bx2, 1.07, -0.16), col("bottle" + k, ["#6ab04a", "#d8423a", "#f2c14a"][k]));
       else db.add(new THREE.CylinderGeometry(0.06, 0.055, 0.1, 12).translate(bx2, 1.0, -0.15), col("tub" + k, ["#f2a8c0", "#8a5a34", "#f6efe0"][k]));
     }
-    const hx = sx > 0 ? x1 - 0.06 : x0 + 0.06;
-    bevel(db, hx - 0.018, 0.7, 0.0, hx + 0.018, 1.45, 0.05, col("handle", "#9aa3ae"), 0.012);
+    const hx = sx > 0 ? x1 - 0.07 : x0 + 0.07;
+    bevel(db, hx - 0.03, 0.75, 0.0, hx + 0.03, 1.4, 0.07, col("handle", "#f4ecd8"), 0.03);
     db.build(g);
+    hullBox(g, x0, 0.02, -0.07, x1, Fr.h - 0.02, 0, 0.05);
+    hullBox(g, hx - 0.03, 0.75, 0.0, hx + 0.03, 1.4, 0.07, 0.03, 0.008);
     g.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; });
     R.add(g);
     return g;
@@ -243,31 +249,8 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   for (const y of [0.25, 1.15]) bevel(hb, -dw2 + 0.12, y, 0.04, -0.12, y + 0.75, 0.06, doorM, 0.01);
   hb.add(new THREE.SphereGeometry(0.035, 10, 8), col("doorKnob", "#d8b04a"), new THREE.Matrix4().makeTranslation(-dw2 + 0.08, 1.0, 0.08));
   hb.build(hall); hall.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; });
+  hullBox(hall, -dw2, 0.01, 0, 0, D.h - 0.01, 0.045, 0.015);
   hall.position.set(D.x1, 0, K.zb + 0.02); R.add(hall);
-  // coat hooks with a jacket on the right wall, a framed picture on the left wall
-  bevel(b, K.x1 - 0.04, 1.6, -1.4, K.x1, 1.68, -0.4, col("hookBoard", "#8a5a34"), 0.01);
-  for (let k = 0; k < 3; k++) b.add(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 6).rotateZ(Math.PI / 2).translate(K.x1 - 0.06, 1.64, -1.2 + k * 0.35), col("hook", "#c9a24a"));
-  bevel(b, K.x1 - 0.18, 0.95, -1.05, K.x1 - 0.06, 1.62, -0.75, col("jacket", "#2f4a7a"), 0.05);
-  bevel(b, K.x0, 1.35, -1.6, K.x0 + 0.04, 2.05, -0.7, col("picFrame", "#2f3446"), 0.01);
-  picture(R, "brPic", 400, 300, (p) => { const g = p.g; g.fillStyle = "#8ac0e0"; g.fillRect(0, 0, 400, 300); g.fillStyle = "#4a9142"; g.beginPath(); g.moveTo(0, 300); g.quadraticCurveTo(200, 120, 400, 260); g.lineTo(400, 300); g.fill(); g.fillStyle = "#f2c14a"; g.beginPath(); g.arc(300, 80, 30, 0, 7); g.fill(); }, [K.x0 + 0.045, 1.7, -1.15], 0.8, 0.6, Math.PI / 2);
-
-  // ---- the floor: a rug, sneakers, a bin, a cat bowl, a shopping tote, crumbs ----
-  const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.1).rotateX(-Math.PI / 2), lam("brRug", () => ({ map: tex("brRugT", 512, 256, (p) => {
-    const g = p.g; g.fillStyle = "#c8573a"; g.fillRect(0, 0, 512, 256); g.fillStyle = "#f2d8a8"; g.fillRect(16, 16, 480, 224); g.fillStyle = "#2f6a8a"; g.fillRect(36, 36, 440, 184);
-    for (let i = 0; i < 9; i++) { g.fillStyle = i % 2 ? "#f2c14a" : "#c8573a"; g.beginPath(); g.moveTo(70 + i * 46, 128); g.lineTo(92 + i * 46, 80); g.lineTo(114 + i * 46, 128); g.lineTo(92 + i * 46, 176); g.fill(); }
-  }) })));
-  rug.position.set(-1.3, 0.004, -1.15); rug.receiveShadow = true; R.add(rug);
-  const shoe = (x: number, z: number, yaw: number, c: string) => {
-    const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, 0, z);
-    b.add(new RoundedBoxGeometry(0.11, 0.07, 0.28, 2, 0.03).translate(0, 0.035, 0), col("shoe" + c, c), m);
-    b.add(new RoundedBoxGeometry(0.115, 0.02, 0.29, 2, 0.008).translate(0, 0.01, 0), col("sole", "#f4f1ea"), m);
-  };
-  shoe(3.05, -1.0, 0.3, "#2f6fd0"); shoe(3.25, -0.95, 0.1, "#2f6fd0");
-  b.add(new THREE.CylinderGeometry(0.17, 0.15, 0.48, 16).translate(-3.3, 0.24, -0.4), col("bin", "#3a5a4a"));
-  b.add(new THREE.CylinderGeometry(0.1, 0.12, 0.05, 16).translate(1.95, 0.025, -0.55), col("catBowl", "#d8423a"));
-  bevel(b, -2.75, 0, -1.45, -2.4, 0.38, -1.25, col("tote", "#e8d8b0"), 0.04);
-  b.add(new THREE.TorusGeometry(0.1, 0.012, 6, 12, Math.PI).translate(-2.575, 0.38, -1.35), col("toteH", "#8a5a34"));
-  for (let i = 0; i < 60; i++) b.add(new THREE.DodecahedronGeometry(0.007 + 0.008 * hh(i, 4)), col(i % 3 ? "crumb" : "crumbD", i % 3 ? "#e2c48a" : "#a8763e"), new THREE.Matrix4().makeTranslation(-2.2 + 4.6 * hh(i, 5), 0.006, -1.9 + 2.6 * hh(i, 6)));
   b.build(R);
   const views2 = views;
   return { freezer, fridge, hall, lid, views: views2, fridgeGlow, freezerGlow, shaft, motes, lampGlow };
@@ -277,8 +260,8 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
 type ShopRig = { grab: THREE.Group };
 const buildShop = (R: THREE.Object3D): ShopRig => {
   const b = new Batch(), shell = new Batch(), X = S.SHOP.x, Sh = S.SHELF;
-  b.add(floorQ(X - 8, X + 8, -4, 6, 0, 16 / 1.4, 10 / 1.4), sm("shFloor", pavingRelief("shTile", ["#f2f2ee", "#e4e4de", "#d8dce0"], { cols: 3, rows: 3 }), 1, 1));
-  shell.add(wallZ(X - 8, X + 8, 0, 3.2, -3.0), sm("shWall", plasterWall("shWallP", "#e8f0e0", { stripe: "#dce8d4", stripeW: 60 }), 1, 1));
+  b.add(floorQ(X - 8, X + 8, -4, 6, 0, 16 / 1.4, 10 / 1.4), lam("shChecker", () => ({ map: checkerTex("shCheckerT", "#f4f4f0", "#d6e2ec", "#c8d0d8") })));
+  shell.add(wallZ(X - 8, X + 8, 0, 3.2, -3.0), sm("shWall", plasterWall("shWallP", "#a9cdea", { stripe: "#9fc4e2", stripeW: 60 }), 1, 1));
   shell.build(R, false);
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(16, 10).rotateX(Math.PI / 2), col("shCeil", "#f4f4f0")); ceil.position.set(X, 3.2, 1); ceil.castShadow = false; R.add(ceil);
   // fluorescent panels (emissive) with glow
@@ -309,17 +292,9 @@ const buildShop = (R: THREE.Object3D): ShopRig => {
   // the FRESH BREAD sign hanging over the aisle on two wires
   picture(R, "shSign", 640, 240, breadSign, [X, 2.55, Sh.z + 0.1], 1.6, 0.6);
   for (const s of [-1, 1]) b.add(new THREE.CylinderGeometry(0.005, 0.005, 0.4, 4).translate(X + s * 0.7, 3.0, Sh.z + 0.1), col("wire", "#3a3d4a"));
-  // a cross aisle of cereal boxes on the left, a basket and a wet-floor sign on the floor
-  for (const ty of [0.25, 0.7, 1.15, 1.6]) {
-    bevel(b, X - 4.6, ty - 0.03, -1.4, X - 4.1, ty, 1.6, metal, 0.01);
-    for (let z = -1.2; z < 1.5; z += 0.22) bevel(b, X - 4.5, ty, z - 0.08, X - 4.2, ty + 0.3, z + 0.08, col("cereal" + Math.round(z * 10 + ty * 3) % 4, ["#f2a83a", "#d8423a", "#2f6fd0", "#6ab04a"][Math.abs(Math.round(z * 10 + ty * 3)) % 4]), 0.01);
-  }
   const red = col("basket", "#d8423a");
   bevel(b, X + 1.35, 0, -0.95, X + 1.8, 0.24, -0.65, red, 0.03);
   b.add(new THREE.TorusGeometry(0.2, 0.012, 6, 14, Math.PI).translate(X + 1.575, 0.24, -0.8), red);
-  const yel = col("wetSign", "#f2c14a");
-  for (const s of [-1, 1]) { const m = new THREE.Matrix4().makeRotationX(s * 0.2).setPosition(X - 1.7, 0.32, -0.6 + s * 0.06); b.add(new THREE.BoxGeometry(0.3, 0.64, 0.015), yel, m); }
-  for (let i = 0; i < 30; i++) b.add(new THREE.BoxGeometry(0.03, 0.002, 0.02), col("receipt", "#f4f4f0"), new THREE.Matrix4().makeRotationY(hh(i, 1) * 3).setPosition(X - 2 + 4 * hh(i, 2), 0.002, -1.6 + 3 * hh(i, 3)));
   b.build(R);
   return { grab };
 };
@@ -342,12 +317,6 @@ const buildCut = (R: THREE.Object3D): CutRig => {
   const ex = new THREE.ExtrudeGeometry(shp, { depth: 0.32, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3, curveSegments: 6 });
   ex.translate(X, 0, C.c[2] - 0.4);
   b.add(ex, col("cbCrust", "#b8743a"));
-  // crumbs as big as stones on the board round its foot
-  for (let i = 0; i < 70; i++) {
-    const r = 0.03 + 0.07 * hh(i, 1), x = X - 3.5 + 7 * hh(i, 2), z = -0.6 + 3.6 * hh(i, 3);
-    if (Math.abs(x - X) < 1.2 && z < 0.4) continue;
-    b.add(new THREE.DodecahedronGeometry(r).scale(1, 0.7, 1), col(i % 3 ? "bigCrumb" : "bigCrumbD", i % 3 ? "#e8cc94" : "#b8803e"), new THREE.Matrix4().makeRotationY(hh(i, 4) * 3).setPosition(x, r * 0.5, z));
-  }
   // a giant toaster and a butter dish behind (far layer)
   bevel(b, X - 5.4, 0, -4.6, X - 2.6, 2.6, -3.0, col("cbToaster", "#d8423a"), 0.35);
   for (const dz of [-0.4, 0.4]) box(b, X - 5.0, 2.58, -3.8 + dz - 0.12, X - 3.0, 2.62, -3.8 + dz + 0.12, col("slot", "#2a2026"));
@@ -431,6 +400,22 @@ export class World {
     return v;
   }
 
+  private shadowCache = new Map<number, { c: THREE.Vector3; r: number }>();
+  private shotShadow(id: number, s: ShotDef) {
+    let v = this.shadowCache.get(id);
+    if (v) return v;
+    const pts: THREE.Vector3[] = []; let dMax = 0;
+    for (let f = s.a; f < s.b; f += 2) {
+      const c = camAt(id, f); pts.push(new THREE.Vector3(...c.look));
+      dMax = Math.max(dMax, Math.hypot(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]));
+    }
+    const c = pts.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / Math.max(1, pts.length));
+    const spread = pts.reduce((m, p) => Math.max(m, p.distanceTo(c)), 0);
+    v = { c, r: THREE.MathUtils.clamp(dMax * 1.15 + 6 + spread, 9, 60) };
+    this.shadowCache.set(id, v);
+    return v;
+  }
+
   private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
@@ -444,8 +429,11 @@ export class World {
     const K = LOOK[s.light], sunDir = this.shotSun(id, s, Lp);
     this.hemi.color.set(Lp.sky); this.hemi.groundColor.set(Lp.ground); this.hemi.intensity = Lp.hemiI;
     this.sun.color.set(Lp.sunCol); this.sun.intensity = Lp.sunI;
-    const Rr = THREE.MathUtils.clamp(dist * 1.15 + 6, 9, 60);
-    this.sun.position.copy(focus).addScaledVector(sunDir, 120); this.sun.target.position.copy(focus);
+    // one fixed shadow frustum per shot (centre and size from the whole shot): the shadow map no longer moves or
+    // rescales with the camera every frame, which made the shadow edges on the floor crawl and flicker
+    const sh = this.shotShadow(id, s);
+    const Rr = sh.r;
+    this.sun.position.copy(sh.c).addScaledVector(sunDir, 120); this.sun.target.position.copy(sh.c);
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 20; sc.far = 260; sc.updateProjectionMatrix();
     this.sun.shadow.bias = Lp.bias; this.sun.shadow.normalBias = Lp.normalBias * (Rr / 12);
@@ -470,14 +458,14 @@ export class World {
     kr.hall.rotation.y = S.doorAngle(id, f);
     const kc = id === 4 && f >= S.KC0 - 4 && f < S.KC1 + 4 ? Math.sin(Math.PI * S.clamp01((f - S.KC0 + 4) / (S.KC1 - S.KC0 + 8))) : 0;
     kr.lid.rotation.x = -1.2 * Math.min(1, kc * 1.6);
-    const view = id === 1 || id === 9 ? "dusk" : id === 2 ? "dawn" : "day";
+    const view = id === 2 ? "dawn" : "day";
     for (const k in kr.views) kr.views[k].visible = k === view;
-    kr.shaft.visible = id === 2; kr.motes.pts.visible = id === 2 || id === 4; kr.motes.update(f);
-    kr.lampGlow.visible = id === 1 || id === 9;
+    kr.shaft.visible = id === 2; kr.motes.pts.visible = id === 2; kr.motes.update(f);
+    kr.lampGlow.visible = false;
     // ---- the shop: the CLOUD loaf leaves the shelf when he takes it ----
     this.s.grab.visible = !(id === 3 && f >= S.TAKE);
     // ---- the cutaway: frost for the freezer ----
-    this.c.frost.visible = id === 7;
+    this.c.frost.visible = id === 11;
 
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);

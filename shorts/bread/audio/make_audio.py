@@ -26,7 +26,7 @@ DUR = TOTAL / FPS
 N = ns(DUR)
 fr = lambda f: f / FPS
 CJ = json.load(open(os.path.join(HERE, "cuts.json")))
-SHOT = {i: a for i, a, b in CJ["shots"]}; SHOT[9] = TOTAL
+SHOT = {i: a for i, a, b in CJ["shots"]}; SHOT[13] = TOTAL
 CUTS = CJ["cuts"]
 # story timing (story.ts)
 KNOCK1, KNOCK2, IN0, IN1 = F["rock"] + 2, F["solid"] + 4, F["keep1"] - 6, F["soft1"] + 4
@@ -249,10 +249,10 @@ bed(kitchen(D(0, SHOT[3]), 19), 0, SHOT[3], -22, 0.0, 0.05, "kitchen: room tone,
 bed(st(bird_chirps(D(SHOT[2], SHOT[3]), rng(23), 0.6)), SHOT[2], SHOT[3], -24, 0.3, 0.05, "morning birds outside")
 bed(store(D(SHOT[3], SHOT[4]), 20), SHOT[3], SHOT[4], -22, 0.05, 0.05, "the shop: fluorescent buzz")
 bed(kitchen(D(SHOT[4], SHOT[5]), 21), SHOT[4], SHOT[5], -22, 0.05, 0.05, "kitchen, day")
-bed(oven(D(SHOT[5], F["cooling"]), 24), SHOT[5], F["cooling"], -24, 0.05, 0.4, "the giant slice: oven warmth")
-bed(kitchen(D(SHOT[6], SHOT[7]), 25), SHOT[6], SHOT[7], -21, 0.05, 0.05, "inside the fridge")
-bed(st(hiss(rng(26), D(SHOT[7], SHOT[8]))) * 0.6, SHOT[7], SHOT[8], -24, 0.05, 0.05, "the freezer: icy hiss")
-bed(kitchen(D(SHOT[8], TOTAL), 19), SHOT[8], TOTAL, -22, 0.05, 0.0, "the kitchen again (same bed as frame 0)")
+bed(oven(D(SHOT[5], SHOT[6]), 24), SHOT[5], SHOT[6], -24, 0.05, 0.2, "the giant slice: oven warmth")
+bed(kitchen(D(SHOT[6], SHOT[11]), 25), SHOT[6], SHOT[11], -21, 0.05, 0.05, "kitchen: cooling, the fridge, the jelly, the freezer")
+bed(st(hiss(rng(26), D(SHOT[11], SHOT[12]))) * 0.6, SHOT[11], SHOT[12], -24, 0.05, 0.05, "the freezer diagram: icy hiss")
+bed(kitchen(D(SHOT[12], TOTAL), 19), SHOT[12], TOTAL, -22, 0.05, 0.0, "the kitchen again (same bed as frame 0)")
 
 for c in CUTS: put(whoosh(0.35, rng(c), 0.2, 400, 2200), fr(c) - 0.17, -22, 0.25 * ((c % 3) - 1))
 cue(fr(CUTS[0]) - 0.17, "a soft whoosh on every place change")
@@ -308,16 +308,18 @@ put(tick_loop(fr(POP - LEVER), rng(307), 7), fr(LEVER) + 0.1, -19, 0.15, "toaste
 put(pop(rng(308)), fr(POP), -8, 0.15, "POP")
 put(ding(rng(309), 96, 103), fr(POP) + 0.05, -13, 0.1, "ding")
 # L11-L13a the giant slice: drips, soaking bubbles, crystals clicking into place, fridge crackle
-for k in range(4): put(drip(rng(320 + k), 800 + 150 * k), fr(SHOT[5]) + 0.5 + 0.35 * k, -18, 0.3 * (k - 1.5), "water drops still inside" if k == 0 else None)
+put(drip(rng(320), 900), fr(F["dry"]) + 0.5, -15, 0.3, "a water bead drips off the stale slice")
 put(bubbles(1.4, rng(325), 14), fr(F["soak"]), -18, 0.0, "the starch soaks up water")
 for k in range(10): put(clink(rng(330 + k), 2400 + 250 * k, 0.05, 1.1) * 0.6, fr(F["locks"]) + 0.12 * k, -18, 0.3 * ((k % 3) - 1), "crystals click into place" if k == 0 else None)
 put(crackle(rng(340), 1.2, 60), fr(F["cold13"]), -14, 0.2, "fridge cold crackles in")
 for k in range(6): put(clink(rng(341 + k), 3000 + 300 * k, 0.04, 1.2) * 0.7, fr(F["lock13"]) + 0.06 * k, -15, 0.3, "snap-snap: locks faster" if k == 0 else None)
 # L13b the jelly wobbles and sets
-put(boing(rng(350), 140, 0.6), fr(SHOT[6]) + 0.05, -14, 0.0, "jelly wobble")
+put(boing(rng(350), 140, 0.6), fr(SHOT[9]) + 0.05, -14, 0.0, "jelly wobble")
 put(boing(rng(351), 220, 0.25), fr(F["fridge13b"]), -17, 0.0)
 # L14 the freezer: ice cracks, nothing moves
-put(crackle(rng(360), 1.0, 70), fr(SHOT[7]) + 0.1, -14, 0.0, "frost spreads")
+put(seal_pop(rng(359)), fr(SHOT[10]) + 0.05, -14, -0.1, "the hero opens the freezer")
+put(crackle(rng(360), 1.0, 70), fr(SHOT[11]) + 0.05, -14, 0.0, "frost spreads")
+put(seal_pop(rng(358)), fr(SHOT[8]) + 0.05, -14, 0.3, "he opens the fridge again")
 put(ice_crack(rng(361)), fr(F["ice"]), -9, 0.0, "the water turns to ice")
 put(chatter(rng(362), 0.5), fr(F["move"]) - 0.2, -19, 0.2, "tries to move: teeth chatter, then nothing")
 # L15 the doorstop BONK; running steps; the freezer flung open, frost blast
@@ -383,12 +385,12 @@ hit(fr(POP), (60, 64, 67, 72), 36, 0.65)                                        
 section(fr(POP) + 0.1, fr(SHOT[5]), BRIGHT, mel=True, vel=0.85, mel_fn="glock")                 # golden toast
 mput(pad([m2f(n) for n in (53, 60, 65, 69)], fr(F["cooling"] - SHOT[5]) + 0.3, 0.26, MR, 0.3, 0.3), fr(SHOT[5]))   # oven: warm pad
 section(fr(SHOT[5]), fr(F["cooling"]), COSY, bass=False, chords=False, brushes=False, mel=True, vel=0.65)
-cold(fr(F["cooling"]), fr(SHOT[6]), 0.8)                                                        # cooling, the fridge
+cold(fr(F["cooling"]), fr(SHOT[9]), 0.8)                                                        # cooling, the fridge
 hit(fr(F["crystals"]), (57, 60, 64, 69), 33, 0.4)
-section(fr(SHOT[6]), fr(SHOT[7]), BRIGHT, bass=False, chords=False, brushes=False, mel=True, vel=0.6, mel_fn="glock")   # jelly
-cold(fr(SHOT[7]), fr(SHOT[8]), 1.0)                                                             # the freezer
+section(fr(SHOT[9]), fr(SHOT[10]), BRIGHT, bass=False, chords=False, brushes=False, mel=True, vel=0.6, mel_fn="glock")   # jelly
+cold(fr(SHOT[10]), fr(SHOT[12]), 1.0)                                                             # the freezer
 hit(fr(F["ice"]), (65, 69, 72, 77), 41, 0.45)
-section(fr(SHOT[8]), DUR, SNEAK, mel=True, vel=0.85, mel_fn="pluck")                            # the doorstop, the run, to the loop
+section(fr(SHOT[12]), DUR, SNEAK, mel=True, vel=0.85, mel_fn="pluck")                            # the doorstop, the run, to the loop
 hit(fr(BONK), (57, 60, 64, 69), 33, 0.55)
 hit(fr(ROOM0), (60, 64, 67, 72), 36, 0.7)
 # the pickup: C-D-E on the last three half-beats, snare roll up, landing on the frame-0 hit (F) when the short loops
@@ -398,8 +400,8 @@ mus = mus[:, :N]
 ir = make_ir(0.9, 3); mus = 0.8 * mus + 0.2 * convolve_st(mus, ir)[:, :N]
 cue(0, "music: downbeat hit + cosy music box"); cue(fr(SEG[1]), "sneaky caper: the roommate and his fridge"); cue(fr(SNAP), "hit: SNAP")
 cue(fr(SHOT[3]), "sneaky: storms to the shop"); cue(fr(SEG[8]), "music box: the hero's soft slices"); cue(fr(POP), "hit + bright bounce: golden toast")
-cue(fr(SHOT[5]), "warm pad: the oven"); cue(fr(F["cooling"]), "cold glass: cooling, the fridge"); cue(fr(SHOT[6]), "glock: jelly")
-cue(fr(SHOT[7]), "cold: the freezer"); cue(fr(SHOT[8]), "sneaky to the loop"); cue(DUR - 1.5 * BEAT, "pickup C-D-E + snare roll into the loop's downbeat")
+cue(fr(SHOT[5]), "warm pad: the oven"); cue(fr(F["cooling"]), "cold glass: cooling, the fridge"); cue(fr(SHOT[9]), "glock: jelly")
+cue(fr(SHOT[10]), "cold: the freezer"); cue(fr(SHOT[12]), "sneaky to the loop"); cue(DUR - 1.5 * BEAT, "pickup C-D-E + snare roll into the loop's downbeat")
 
 key = np.zeros(N)
 for w in words:

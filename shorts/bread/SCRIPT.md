@@ -131,3 +131,29 @@ Draft 1 motion_check: PASS (near-static 6 %, median change 19, 13 cuts, no froze
 - KC was hidden inside the bread box: he now rises higher and bigger (scale 0.28).
 - Jelly too small to read: bigger card, tighter insert. Toast pop: the hero is now whole in the toaster shot (no body
   cut at the frame edge). Frost blast at the end: bigger, two layers. Calendar -> CLONK glide shortened.
+
+## Draft 3 (owner review of draft 2 + the 2026-12-13 rules, RETENTION.md §4f)
+Draft 2 look_check: FAIL (brightness 126 overall; 0-18 s 95-106 and 83-92 % dark from the evening light).
+- **Floor flicker (0:33-0:43 and elsewhere):** the sun's shadow frustum was re-centred and re-sized on the camera every
+  frame, so every shadow edge on the floor crawled (worst under the giant slice). Now one fixed shadow frustum per shot.
+  The busy floors went too: the kitchen and shop floors are a large two-colour checker with a soft texture, and the
+  scattered crumbs (floor, counter, the cutting board's giant crumbs) are gone.
+- **Light (§4f):** every scene on `day`; "Next morning" is the same preset with a low sun shaft and the dawn window; the
+  freezer diagram keeps the cold light. Day grade: brighter curve, no tint, vignette 0.08 (cold 0.08). Day shade/lift
+  neutral (no blue lift).
+- **Bold hero props:** the fridge-freezer is cherry red, flat colour (no rivets), chunky handles, card-weight outline
+  (an ink shell), on mint walls; outlined blue toaster, yellow bread box, outlined hallway door.
+- **Simple rooms:** kitchen props cut to the fridge, the counter (toaster, bread box, bread board, one plant), the window
+  with curtains, the calendar, the clock, the pendant lamp and the hallway door. Gone: upper cabinets, spice jars,
+  kettle, fruit bowl, knife block, mugs, rug, shoes, bin, cat bowl, tote, coat hooks, picture. Shop: no cross aisle,
+  wet-floor sign or receipts. Heads (tan / pale, dark / ginger hair) read against the mint wall.
+- **Explanation re-cut:** diagram visits 2.7 s (baking soaks the starch soft) + 1.9 s (locks into crystals) + 2.4 s
+  (freezer ice) = 7.0 s, with faces between: L11 the roommate's stale slice beads water (not dry); "but cooling
+  slowly" his warm slice stops steaming; L13a he opens the fridge on a fresh loaf and the cold turns it to brick;
+  the jelly insert; "In the freezer" the hero opens his freezer. No setup over 5 s.
+- **FX budget:** 4 moments (shock at SNAP, anger + steam at "Who sold me this brick?", sparkle on the golden toast,
+  shock when the fridge turns his loaf to brick) and 1 word burst (SNAP!). Camera kicks only on the big hits.
+- **Lens blur** only on single-face close-ups and macro inserts; mediums and wides sharp.
+- **Payoff** on a medium: he runs into frame and flings the freezer open (frost blast), figure ≥ 60 % of the height.
+- **Captions** at 70 % with the heavier stroke (shared default); one accent word, "brick".
+- framing_check 0 FAIL; mix -14.0 LUFS. look_check / motion_check run on the owner's render.
