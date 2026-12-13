@@ -311,7 +311,10 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: RUN0 - 2, dur: 14, box: bx([ROOM_F[0] - 0.15, 1.2, ROOM_F[2] - 0.15], 1.25, 1.5, 0.6), az: 8, lens: LENS.normal, rise: -0.25, rate: 0.002, note: "payoff MS: he runs in, flings the freezer open (frost blast) -> loop" },
   ],
   13: [
-    { f: TOTAL + 50, box: bx([(H[0] + R[0]) / 2, 1.35, -1.4], 2.3, 1.3, 0.6), az: -8, lens: LENS.normal, fill: 0.74, rise: -0.1, lift: 0.06, rate: 0, keepHeight: true, note: "cover: the rock-solid loaf, the roommate scoffing" },
+    // Shorts cover (thumbnail skill 2026-12-13, concept A "Keeps it soft?"): the hero's grinning face and his frosted,
+    // rock-solid loaf held up big beside it, knock ticks, the open freezer's frost behind; head at ~45-58 % of the
+    // height, the upper band clear for the composited text (shorts/bread/thumbnail/make_cover.py)
+    { f: TOTAL + 50, box: bx([H[0] + 0.2, H[1] + HY - 0.12, H[2]], 0.92, 0.8, 0.4), az: 6, lens: LENS.portrait, fill: 0.86, fillH: 0.62, rise: 0.05, lift: -0.27, rate: 0, keepHeight: true, note: "cover: hero CU with the rock-solid frozen loaf" },
   ],
 };
 

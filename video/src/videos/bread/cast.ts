@@ -249,8 +249,26 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
   SUN = cam.sun.clone().normalize(); TNOW = t; CAM = cam;
   if (place === "S") stageShop(out, cam, f, t);
   else if (place === "C") stageCut(out, cam, id, f, t, line);
-  else stageKitchen(out, cam, cover ? 1 : id, f, t, line);
+  else if (cover) stageCover(out, cam, t);
+  else stageKitchen(out, cam, id, f, t, line);
   return out;
+};
+
+/** the Shorts cover (never in the video): the hero grinning, the frosted rock-solid loaf held up big at his right, knock
+ *  ticks off its corner, frost rolling out of the open freezer behind him */
+const stageCover = (out: Stage, cam: CamInfo, t: number) => {
+  const H = S.HERO_K, hc = hcOf(H);
+  fixedCard(out, "cal1|0", 300, 380, S.CAL, 0.42, 0.53, (p) => calendar(p, 1, 0), 0);
+  card(out, "frostLoopCover", 600, 600, [S.FREEZER_IN[0] - 0.1, 1.35, S.FR.z1 + 0.05], 1.1, 1.1, (p) => fxFrost(p, 0.35, 0.8), 0, true);
+  stand(out, cam, HERO_W, H, { expr: "grin", gesture: held(1, 1), headTilt: -4, look: 0 });
+  // the loaf (cover-sized: the rig's held prop is ~3 px at 180 x 320), held up beside his face, tilted
+  const at = handAt(H, 1, 1.38);
+  near(out, cam, [at[0], at[1], at[2]], 0.08, 0.0, "coverLoaf", 400, 240, 0.52, 0.31, (p) => loafCard(p, 7));
+  // knock ticks off the loaf's top-left corner (he's rapping it with his knuckles)
+  near(out, cam, [at[0], at[1], at[2]], -0.2, 0.2, "coverTicks", 200, 200, 0.16, 0.16, (p) => {
+    for (const [a, l] of [[200, 70], [235, 80], [270, 70]] as [number, number][]) { const r = (a * Math.PI) / 180; p.stroke([[100 + 30 * Math.cos(r), 100 + 30 * Math.sin(r)], [100 + l * Math.cos(r), 100 + l * Math.sin(r)]], 12, "#ffffff"); }
+  });
+  void hc; void t;
 };
 
 // ---------------- K: the kitchen ----------------
