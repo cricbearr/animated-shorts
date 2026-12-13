@@ -6,10 +6,14 @@
   props (the knife) are ~3 px at 180 x 320. Frame props close, and back them with FX (chips, a glint) so the action reads.
 
 ## Light
+- 2026-12-13 (bread): wavy vapour lines read as steam (hot) whatever colour they are; for cold, use frost glints,
+  icicles and rime, never squiggles.
 - 2026-12-12 (sticks): a light source drawn with a lit material (candle wax) turns the colour of the scene light (blue at
   night). Make light sources self-lit (MeshBasic) with a hot core glow + a wide warm glow.
 
 ## Type
+- 2026-12-13 (bread): a label on the hero prop ("SOFTY" on the bag) fights the cover text and reads as a product ad;
+  cover props carry no lettering. A frosted bag reads as a white box: show the object's own silhouette (bread end-on).
 - 2026-12-12 (sticks): two stacked words at 176-190 px in the upper band (y 236-600 of 1920) leave a clear gap above a
   face at ~45 % height; check the gap on the plate, not the plan.
 

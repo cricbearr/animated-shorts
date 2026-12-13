@@ -46,3 +46,12 @@ WEAKEST: the prop (a frosted bag with a label is a white rectangle), the freezer
 real frame, not its story frame), the loaf floating above the hand, the knock ticks reading as a hair glint.
 v2: a cover-only prop: the loaf end-on (the bread-slice silhouette), icy crumb, frost rime, icicles and cold vapour, no
 lettering, resting on his raised hand at face level; the freezer open behind him (story frame); no ticks.
+
+## v2 review (owner's plate, 2026-12-13): FINAL (v2b)
+COLD READ: a grinning guy holding up a frosted loaf with icicles, the freezer open behind him + "KEEPS IT SOFT?" /
+tension: a frozen brick sold as the *soft* option / stakes: light (his roommate's way vs his). The wavy vapour lines
+over the loaf read as steam (hot bread), the opposite of the message: inpainted out and replaced by three frost glints
+(`retouch_v2.py` -> v2b_plate.png). GATES: all pass. DIAGNOSTIC: M1 3 M2 3 M3 3 M4 2 | E1 2 E2 3 E3 2 E4 3 | D1 3 D2 2
+D3 3 D4 2 = 31/36 -> presented. Still weak: flat light; the loaf's right edge is close to the Shorts buttons; a small
+inpaint smudge on the loaf's top outline (not visible at phone size). Files: v2_plate.png (owner's render),
+v2b_plate.png (retouched), cover.png / cover.jpg (text composited, make_cover.py).
