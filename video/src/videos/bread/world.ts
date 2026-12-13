@@ -304,8 +304,17 @@ type CutRig = { frost: THREE.Mesh };
 const buildCut = (R: THREE.Object3D): CutRig => {
   const b = new Batch(), X = S.CUTX, C = S.CUT;
   // the huge cutting board (the floor), the huge wall tiles behind
-  b.add(floorQ(X - 12, X + 12, -8, 10, 0.0, 24 / 3, 18 / 3), sm("cbBoard", planksRelief("cbBoardP", ["#c9945a", "#b8823a", "#d8a46a"], { rows: 6 }), 1, 1));
-  bevel(b, X - 12, -0.3, -8, X + 12, 0.0, 10, col("cbEdge", "#8a5a34"), 0.05);
+  // the huge cutting board: one plane with a calm, large-scale wood texture (no relief, no second surface at the same
+  // height: the old board edge box shared y = 0 with the floor and z-fought, the flicker the owner saw at 0:33-0:43)
+  b.add(floorQ(X - 12, X + 12, -8, 10, 0.0, 2, 2), lam("cbBoardCalm", () => ({ map: (() => {
+    const t = ctex("cbBoardCalmT", 1024, 1024, (g) => {
+      for (let i = 0; i < 4; i++) { g.fillStyle = i % 2 ? "#d9a86a" : "#e2b47a"; g.fillRect(0, i * 256, 1024, 256); }
+      for (let k = 0; k < 60; k++) { const y = hh(k, 1) * 1024; g.strokeStyle = `rgba(150,95,45,${(0.12 + 0.1 * hh(k, 2)).toFixed(2)})`; g.lineWidth = 3 + 4 * hh(k, 3);
+        g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 1024; x += 64) g.lineTo(x, y + 10 * Math.sin(x * 0.006 + k)); g.stroke(); }
+      g.fillStyle = "rgba(120,70,30,0.35)"; for (let i = 1; i < 4; i++) g.fillRect(0, i * 256 - 3, 1024, 6);
+    });
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t;
+  })() })));
   const tiles = sm("cbTiles", pavingRelief("cbTileP", ["#7fb2d8", "#8cc0e0", "#6fa4cc"], { cols: 2, rows: 2 }), 1, 1);
   const sh = new Batch(); sh.add(wallZ(X - 14, X + 14, 0, 14, -7), tiles); sh.build(R, false);
   // the giant slice: an extruded slice outline (crust sides), the cutaway card goes on its face (cast.ts)

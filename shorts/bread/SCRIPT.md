@@ -157,3 +157,9 @@ Draft 2 look_check: FAIL (brightness 126 overall; 0-18 s 95-106 and 83-92 % dark
 - **Payoff** on a medium: he runs into frame and flings the freezer open (frost blast), figure ≥ 60 % of the height.
 - **Captions** at 70 % with the heavier stroke (shared default); one accent word, "brick".
 - framing_check 0 FAIL; mix -14.0 LUFS. look_check / motion_check run on the owner's render.
+
+## Draft 4 (floor flicker)
+- Draft 3's flicker was z-fighting on the giant cutting board (0:33-0:43, 0:46): the floor plane and the top of the
+  board's edge box both sat at y = 0, so the two surfaces swapped in blocks every frame. The board is now one plane
+  with a calm, large-scale wood texture (4 broad planks, soft grain, no relief) and nothing else at that height.
+  The kitchen floor was already steady in draft 3's frames.
