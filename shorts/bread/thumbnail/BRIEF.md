@@ -37,3 +37,12 @@
 - **Plate:** `BreadCover` still (story.ts SETUPS[13], cast.ts `stageCover`). Text: `python3 make_cover.py <plate.png>`.
 - **To check on the real plate:** the loaf reads as bread (not a pillow) at 180 x 320; the face is the brightest area;
   the frost behind doesn't wash out his hair; the text clears the head.
+
+## v1 review (owner's plate, 2026-12-13)
+COLD READ: a smiling guy holding up a white box or sign that says "SOFTY" + "KEEPS IT SOFT?" / tension: none (it reads
+as a product ad) / stakes: none. GATES: Accuracy ✗ (looks like an ad for a "SOFTY" product; the label fights "SOFT?") ·
+Technical ✓ · Readability ✗ (the loaf doesn't read as bread or as frozen at 180 x 320) · Style ✓ · Zones ✓.
+WEAKEST: the prop (a frosted bag with a label is a white rectangle), the freezer shut (the cover posed doors at the
+real frame, not its story frame), the loaf floating above the hand, the knock ticks reading as a hair glint.
+v2: a cover-only prop: the loaf end-on (the bread-slice silhouette), icy crumb, frost rime, icicles and cold vapour, no
+lettering, resting on his raised hand at face level; the freezer open behind him (story frame); no ticks.

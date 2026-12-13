@@ -354,3 +354,33 @@ export const loafCard = (p: Pen, kind: number) => {
   txt(p, kind === 8 ? "CLOUD" : "SOFTY", cx, 140, 44, kind === 8 ? "#ffffff" : "#c8323a", { stroke: INK, sw: 6 });
   if (kind === 7) for (let i = 0; i < 16; i++) { const x = 50 + rnd(i, 1) * 280, y = 40 + rnd(i, 2) * 150, s = 9; p.stroke([[x - s, y], [x + s, y]], 4, "#ffffff"); p.stroke([[x, y - s], [x, y + s]], 4, "#ffffff"); }
 };
+
+/** the Shorts cover's hero prop, 440 x 480: a loaf frozen solid, seen end-on (the bread-slice silhouette reads at phone
+ *  size), its body receding to the right, rimed with frost, icicles hanging off it, cold vapour curling up; no lettering */
+export const frozenLoafCover = (p: Pen) => {
+  p.ol = 10;
+  const g = p.g;
+  // the loaf's body behind the end face (depth to the right)
+  const face = sliceOutline(190, 250, 300, 320), body = face.map(([x, y]) => [x + 90, y - 40] as P2);
+  p.poly(body, "#b9824e", 10);
+  for (let i = 0; i < 4; i++) p.stroke([[150 + i * 50, 120 - 18 * Math.sin(i)], [210 + i * 50, 95 - 18 * Math.sin(i)]], 9, "rgba(255,255,255,0.75)");
+  // the end face: frosted crust ring round an icy crumb
+  p.poly(face, "#c8925a", 11);
+  p.poly(sliceOutline(190, 258, 250, 266), "#eaf4fb", 0);
+  for (let i = 0; i < 26; i++) { const a = i * 2.39, r = Math.sqrt((i + 0.5) / 26) * 100; p.ell(190 + r * Math.cos(a), 270 + r * Math.sin(a) * 0.85, 5 + 3 * rnd(i, 1), 4 + 2 * rnd(i, 2), "rgba(150,185,215,0.55)", 0); }
+  // frost rime on the crust edge and ice crystals on the crumb
+  for (let i = 0; i < 30; i++) { const q2 = face[Math.floor(rnd(i, 3) * face.length)]; p.dot(q2[0] + (rnd(i, 4) - 0.5) * 14, q2[1] + (rnd(i, 5) - 0.5) * 14, 5 + 5 * rnd(i, 6), "#ffffff"); }
+  for (let i = 0; i < 9; i++) {
+    const x = 120 + rnd(i, 7) * 150, y = 190 + rnd(i, 8) * 140, s = 12 + 8 * rnd(i, 9);
+    for (let k = 0; k < 3; k++) { const an = (k * Math.PI) / 3; p.stroke([[x - s * Math.cos(an), y - s * Math.sin(an)], [x + s * Math.cos(an), y + s * Math.sin(an)]], 5, "#ffffff"); }
+  }
+  // icicles hanging off the bottom edge
+  for (let i = 0; i < 6; i++) { const x = 70 + i * 44 + 8 * rnd(i, 10), y = 405, l = 34 + 34 * rnd(i, 11); p.poly([[x - 11, y], [x + 11, y], [x + 1, y + l]], "#dff1fb", 6); p.stroke([[x - 3, y + 4], [x - 1, y + l * 0.6]], 4, "#ffffff"); }
+  // cold vapour curling up off the top
+  for (let i = 0; i < 3; i++) {
+    const pts: P2[] = [];
+    for (let y = 70; y > 0; y -= 8) pts.push([150 + i * 70 + 12 * Math.sin(y * 0.12 + i * 2), y]);
+    p.stroke(pts, 10, "rgba(235,246,255,0.85)");
+  }
+  void g;
+};

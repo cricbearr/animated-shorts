@@ -460,7 +460,8 @@ export class World {
     for (const m of this.clouds) m.lookAt(cam.position.x, m.position.y, cam.position.z);
 
     // ---- the kitchen's moving parts ----
-    const kr = this.k, fo = S.freezerOpen(id, f), ro = S.fridgeOpen(id, f);
+    const fs = id === S.COVER_ID ? S.COVER_STAGE : f;   // the cover poses the set at its story frame
+    const kr = this.k, fo = S.freezerOpen(id, fs), ro = S.fridgeOpen(id, fs);
     kr.freezer.rotation.y = -S.FR_OPEN * fo; kr.fridge.rotation.y = S.FR_OPEN * ro;
     (kr.freezerGlow.material as THREE.SpriteMaterial).opacity = 0.7 * fo; kr.freezerGlow.visible = fo > 0.02;
     (kr.fridgeGlow.material as THREE.SpriteMaterial).opacity = 0.7 * ro; kr.fridgeGlow.visible = ro > 0.02;
