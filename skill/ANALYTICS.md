@@ -21,8 +21,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | Socks, "Why Winter Mornings Feel So Cold" (`socks`) | 2026-12-08 | 2: everyday thing (hero vs doubter) | 0:52 | **28.98K (48 h)** | **78.1 %** | Starts ~170 %, ~100 % by 12 s, ~90 % mid, ends ~75 % (almost flat) | 425 | +4 | "He pulls on thick wool socks to make his body colder." (hero yanking on socks, roommate under blankets, frost) | KC peek from the laundry basket, 14.9–16.1 s | **First breakout.** Alex voice, Look v2 + motion rules. ~1.5K in the first hours, then pushed in waves; Shorts feed 27.9K; 218.8 h watch time. Geography US 36 %, India 28 %, UK 3 %; viewers male, 25–34. Subs low (+4): no reason to subscribe yet |
 | Borrow, "Never Lend Anything in This Society" (`borrow`) | 2026-12-09 | Lane B test 1 (Hinglish taunts) | 0:56 | 1.2K (15 h, provisional) | 62.7 % | pending | 13 | 0 | "In this society, anything you borrow comes back multiplied." | — | Provisional: same ~1.2K first push as every short, then flat for 13 h (socks was pushed again about 6 h in at 78 %). Update at 48 h with retention and geography (India vs US) |
 | Cold phone, "Why Phones Die in the Cold" (`coldphone`) | 2026-12-10 | socks format (everyday paradox, hero vs doubter) | 0:51 | **14.12K (48 h)** | **77.7 %** | Starts ~165 %, ~110 % by 12 s, ~88 % mid, ends ~64 % | 141 | +8 | "His phone dies at forty percent, so he shoves it down his shirt." | KC skates past on the lake, 21.0–22.3 s | Second socks-format hit; a steady 48 h climb (not waves). Shorts feed 13.5K, search 344; 105.6 h watch time. Geography US 29 %, India 29 % |
+| Claps, "Why Babies Get Claps, Grandpas Get Sighs" (`claps`) | 2026-12-11 | socks format (everyday paradox, social/psychology reason) | 0:51 | 1.93K (48 h) | 61.7 % | — | Starts ~140 %, ~100 % at 5 s, ~65 % by 12 s, ~52 % mid, ends ~40 % | 27 | +4 | "He cheers Grandpa's three wobbly steps like a baby's first walk." | KC peeks from the curtain, 23.1–24.4 s | First socks-format miss: back at the plateau. Shorts feed 1.8K, search 46; 9.7 h watch time. Posted Dec 11, not the planned Dec 18–20 |
 
-## Takeaways so far (updated 2026-12-10)
+## Takeaways so far (updated 2026-12-13)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
 - **Every short plateaus at about 1.3–1.5K:** YouTube's test audience. Breaking out needs about 70 %+ stayed to watch.
 - **The best opening is a human paradox** ("his own funeral"); the worst is an off-putting creature (rats).
@@ -50,4 +51,11 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - Two of two socks-format shorts cleared 70 % stayed and broke the ~1.5K plateau. The format is the driver, not luck.
   - The audience is split evenly, US 29 % / India 29 %: universal everyday topics reach both.
   - Socks got 2x the views. Possible reasons: a stronger image in the hook, a broader topic, or posting timing. Keep testing.
-
+- **Claps missed (2026-12-13):** 1.93K views, 61.7 % stayed. The socks format is now 2 of 3.
+  - The big drop is 5–12 s (~100 % to ~65 %): the setup line ("You see, it's the holidays…") lost people before any question landed.
+  - Likely reasons, against socks and coldphone:
+    - The hook is a social scene, not a physical thing everyone has tested (cold feet, a dying phone).
+    - The reason is psychology (baby schema, mortality), not a mechanism you can see or try.
+    - Old age and death may read as sad.
+    - It was posted a week before the planned date.
+  - For the next topics: pick a physical everyday thing with a visible mechanism (bread is one), put the question in line 1 or 2, and keep the tone light.
