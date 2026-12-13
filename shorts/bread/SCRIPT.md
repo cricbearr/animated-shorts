@@ -163,3 +163,9 @@ Draft 2 look_check: FAIL (brightness 126 overall; 0-18 s 95-106 and 83-92 % dark
   board's edge box both sat at y = 0, so the two surfaces swapped in blocks every frame. The board is now one plane
   with a calm, large-scale wood texture (4 broad planks, soft grain, no relief) and nothing else at that height.
   The kitchen floor was already steady in draft 3's frames.
+
+## Upload
+- Title: Why He Freezes His Bread
+- Description: His roommate keeps everything in the fridge to keep it fresh. His bread goes hard overnight. So why
+  does the guy who freezes his bread get soft toast every time? Stale bread isn't dried-out bread: the starch
+  re-crystallises, and fridge cold speeds that up. The freezer stops it. #shorts #bread #kitchenhacks #science #animation

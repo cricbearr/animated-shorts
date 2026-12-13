@@ -123,7 +123,7 @@ export const BreadShort: React.FC = () => {
 };
 
 
-/** Shorts cover still (no captions): `npx remotion still src/index.ts BreadCover out/coldphone/cover.png` */
+/** Shorts cover still (no captions): `npx remotion still src/index.ts BreadCover out/bread/cover.png` */
 export const BreadCover: React.FC = () => {
   const kit = useKit();
   if (!kit) return null;
