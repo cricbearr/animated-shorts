@@ -45,6 +45,9 @@ an everyday thing everyone has lived, a hero doing something that sounds backwar
 the end. English, universal (audience US > India). The two-lane plan (loopholes plus a strange-rule society, Hinglish
 test, rule-world) is dropped; `borrow` stays only as a published short and `shadow` was parked (it's in git history).
 Characters and sets are new for every short, built on the shared rig; there's no recurring cast.
+**2026-12-14 occasional formats (RETENTION.md §1b):** the socks format stays the main one (about 2 of 3 shorts); the
+rest can be a what-if imagination story (FICTION, no hero vs doubter, a chain of consequences and a twist), a real
+mystery (space, WW2, history) or, rarely, a trickster folk tale.
 
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default

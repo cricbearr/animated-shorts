@@ -126,6 +126,34 @@ sounds backwards, a doubter mocks him, and the real reason lands at the end.
 - There's no recurring cast and no shared set. The only recurring character is the KC cameo (§4b).
 - Build each short's places (a bedroom, a kitchen, a street) at Look v2 quality (§4c).
 
+## 1b. Occasional formats (added 2026-12-14, the owner's call)
+The socks format stays the main format (about 2 of every 3 shorts). For a change, other shorts can use one of these.
+Log the format in the `Type` column of ANALYTICS.md so each one is judged on its own numbers.
+
+**A. What-if (pure imagination, FICTION).** Show the viewer what would happen if something impossible came true:
+"What if an AI had an IQ of one million?", "What if everyone could hear each other's thoughts?". There is **no hero vs
+doubter**; the story is the chain of consequences.
+| Time | Beat |
+|---|---|
+| 0–3 s | **The premise as a strange image, already happening:** "Tomorrow morning, every phone on Earth can read your mind." Line 1 says the premise; no "Imagine…" or "What if…" opener (§2 line rules). |
+| 3–10 s | **Day one, the fun side:** what's great about it, shown on one everyday person or "you" (second person). |
+| 10–35 s | **4–5 consequences, each bigger and each a new picture:** your home, your job or school, the city, the world. One funny or dark-funny turn in the middle. |
+| 35–45 s | **The catch nobody expected:** the twist that flips the premise. Anchor it in a real fact where you can (marked REAL and sourced in SCRIPT.md). |
+| last line | **Punchline that loops** back to line 1. No moral, no "and that's why…". |
+- One guide character (or "you") carries it; other people are crowds and one-liners.
+- Keep the consequences in the everyday world viewers know (phones, school, traffic, food, money), so the universal
+  "I've lived this" pull stays.
+- Family-safe and light: no doom, no real people, no real brands, no fiction passed off as news (§7). Every fact line is
+  marked FICTION in SCRIPT.md, and real anchors are marked REAL.
+- §0 (frame 1), §3 (voice), §4–§5 (picture, captions) and §6 (titles) still apply. Title is the question in plain
+  words: "What If AI Got Too Smart?", "The AI That Played Dumb".
+
+**B. Real mystery (space, WW2, history).** A true, little-known story with a strange image: "Four soldiers lift a
+40-ton tank." Use the §2 mystery-action formula; the doubter can be anyone who witnesses it (a farmer, an enemy
+spotter), or there can be none when the mystery itself is the question. It must pass the freshness check (§1).
+
+**C. Trickster folk tale.** A loophole tale in our own words (`sticks`). Rare: sticks got 2.5K with low likes.
+
 ## 2. Script formula: the mystery action (45–50 s, about 3.8 words/s, 170–190 words)
 | Time | Beat | What it does |
 |---|---|---|
