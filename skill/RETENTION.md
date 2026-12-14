@@ -386,6 +386,30 @@ Where this section disagrees with §4c, §4e or SKILL.md's look values, this sec
   across the lens. Camera roll is an accent, not on every shot (the reference rolls in about half its shots).
 - **FX budget:** ≤ 4 FX moments, ≤ 1 comic word burst, none in the first 3 s unless it is the hook image (§4).
 
+## 4g. Detail level (added 2026-12-14, the owner's review of the AC-in-winter short, drafts 1-4)
+Draft 1's car was a box with rod pillars, the fog showed the seat outlines through it, and the opening frame was a white
+sheet; the owner asked for more detail and a car that looks real. What fixed it, and is the standard from now on:
+- **Hero vehicles and machines are modelled, not boxed.** Build them from a side-profile extrusion with rounded edges
+  (real silhouettes, wheel-arch cut-outs) plus the parts people know them by: lights with lenses and glowing strips, a
+  grille, trim and shut lines, mirrors, handles, proper wheels (tyre sidewall, spoked rim, disc, caliper), glossy paint
+  (Phong through `twoTone`). Template: `video/src/videos/acwinter/car.ts` (copy it and recolour/reshape per short).
+- **Anything people sit inside is hollow.** A solid body hides whatever sits below its top surface (the dash clock
+  vanished under the "bonnet" in draft 3): split it into blocks around the cabin (front, rear, side slabs, floor).
+- **Interiors are dressed:** dash with instruments and vents, seats with bolsters, inserts and headrests on posts, door
+  trims, headliner, a small personal prop (the pine air freshener).
+- **Glass is visible as glass:** a light tint, a glare streak, rain drops on the outside, a frit border on a windshield.
+  A fogged pane joins the ink pass (so the outlines behind it vanish) and its wiped patches are placed where each face
+  shows from the current camera.
+- **Hands that reach in are whole forearms,** with the sleeve running off the frame edge and real fingers (knuckles,
+  thumb, nail), sized to the prop they touch; never a small floating hand card ("poking sticks").
+- **Size face close-ups by the real head:** the rig's heads are about 0.48 m tall with hair or a cap (not 0.26 m), so a
+  CU box is about 0.6 x 0.7 m or the crown gets cut.
+- **Two people side by side in a vertical frame** are filmed from a 3/4 angle (about 30 degrees) so their heads stack in
+  depth and the lens can come closer.
+- **Review every draft yourself first:** pull 0.5-1 s frame sheets from the owner's render (`ffmpeg -ss T -i draft.mp4
+  -frames:v 1`) and look for buried props, things passing through solids (a card leaning through a closed door, a pole
+  through a glass), cut heads, and set dressing that blocks a shot (a hedge filling the frame).
+
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a heavy black outline, hard swaps on each word (`video/src/shared/Captions.tsx`). **(12-13) Centred at 70 % of the height with a 16 px stroke** (was 64 % and 12 px: the word sat across torsos and faces, and the outline was thinner than the reference's).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.
@@ -443,6 +467,8 @@ Quote the results in the hand-off message:
 - [ ] `framing_check.mjs` 0 FAIL: every setup has a SUBJECTS box, the subject is whole inside 80 % of the width, the lens is chosen by subject width (§4a).
 - [ ] (12-13) ≤ 4 emotion FX moments and ≤ 1 comic word burst; ≥2 in-world text gags; 5+ places (angles of one room
       count once; a one-room story has ≥ 3 lighting states and ≥ 2 cutaways).
+- [ ] (12-14) §4g: hero vehicles/machines modelled (not boxed), hollow where people sit, glass reads as glass, reaching
+      hands are whole forearms, CU boxes sized to the real head; own frame-sheet review of the previous draft done.
 - [ ] Captions generated and spell-checked, at 70 % with ≤ 1 accent word (12-13); faces clear of the caption band.
 - [ ] −14 LUFS mix; title follows section 6; safety checklist in section 7 ticked in SCRIPT.md.
 

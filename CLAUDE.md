@@ -35,6 +35,11 @@ a heavier stroke (`Captions.tsx` default changed); the payoff on a medium or clo
 §4c, §4e or SKILL.md's look values, §4f wins. One reference short, and socks did well with the old look, so log the
 results in ANALYTICS.md.
 
+**2026-12-14 detail level (RETENTION.md §4g, the owner's review of the AC-in-winter short):** hero vehicles and machines
+are modelled from side-profile extrusions with real parts (template `video/src/videos/acwinter/car.ts`), hollow where
+people sit, glass reads as glass, reaching hands are whole forearms, CU boxes are sized to the real head (~0.48 m), and
+Claude reviews every owner render frame by frame before the next draft.
+
 **2026-12-10 direction: one kind of short only (RETENTION.md §1).** The everyday-paradox story in the socks format:
 an everyday thing everyone has lived, a hero doing something that sounds backwards, a doubter, and the real reason at
 the end. English, universal (audience US > India). The two-lane plan (loopholes plus a strange-rule society, Hinglish

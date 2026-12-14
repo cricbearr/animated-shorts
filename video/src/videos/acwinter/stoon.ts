@@ -85,27 +85,44 @@ export const stickyNote = (p: Pen) => {
   txt(p, "9:00!", 132, 186, 72, "#2a2e3a", { rot: -0.04 });
 };
 
-/** a hand pressing a button, 300 x 420: sleeve from the bottom, index finger up at the top; pressK bends the tip */
-export const pressHand = (p: Pen, sleeve: string, skin: string, cuff: string) => {
+/** a whole forearm reaching in from off-screen, 360 x 1000: the sleeve runs from the bottom edge up to a cuff at y ~330,
+ *  then the wrist and the hand at the top. kind "point" = index finger out (its tip at (180, 24)), the other fingers
+ *  curled with knuckle creases and the thumb tucked; "grip" = fingers wrapped round a knob (the knob's centre at
+ *  (180, 110)). puffy = a quilted puffer sleeve (the hero), else a soft hoodie sleeve (the friend) */
+export const reachArm = (p: Pen, kind: "point" | "grip", sleeve: string, sleeveSh: string, skin: string, skinSh: string, cuff: string, puffy: boolean) => {
   p.ol = 9;
-  // sleeve
-  p.poly([[70, 420], [96, 250], [214, 250], [236, 420]], sleeve, 10);
-  p.poly([[90, 268], [218, 268], [214, 236], [94, 236]], cuff, 9);
-  // fist + index finger
-  p.poly(rr(96, 140, 212, 246, 40), skin, 10);
-  p.poly(rr(120, 30, 168, 160, 24), skin, 10);
-  for (let i = 0; i < 3; i++) p.stroke([[132 + i * 24, 168], [132 + i * 24, 196]], 5, "rgba(120,60,40,0.55)");
-  p.poly([[180, 170], [228, 150], [236, 186], [196, 206]], skin, 9);
-  p.ell(144, 56, 12, 9, "rgba(255,255,255,0.45)", 0);
-};
-/** a hand gripping a dial knob from above, 320 x 340 (twists with the dial) */
-export const twistHand = (p: Pen, sleeve: string, skin: string, cuff: string) => {
-  p.ol = 9;
-  p.poly([[230, 340], [196, 210], [290, 180], [320, 300]], sleeve, 10);
-  p.poly([[192, 222], [282, 194], [272, 168], [184, 196]], cuff, 9);
-  p.poly(rr(60, 70, 230, 220, 54), skin, 10);
-  for (let i = 0; i < 4; i++) p.poly(rr(56 + i * 40, 40, 92 + i * 40, 120, 18), skin, 9);
-  p.poly([[200, 150], [250, 120], [262, 160], [214, 186]], skin, 9);
+  const g = p.g;
+  // sleeve: widening toward the bottom edge, a soft shadow down one side, quilting or folds
+  const sl: [number, number][] = [[96, 330], [264, 330], [300, 1010], [50, 1010]];
+  p.poly(sl, sleeve, 10);
+  g.save(); p.path(sl, true); g.clip();
+  g.fillStyle = sleeveSh; g.beginPath(); g.moveTo(230, 330); g.lineTo(300, 1010); g.lineTo(220, 1010); g.lineTo(200, 330); g.fill();
+  if (puffy) for (let y = 420; y < 1000; y += 120) { g.strokeStyle = "rgba(0,0,0,0.28)"; g.lineWidth = 7; g.beginPath(); g.moveTo(40, y); g.quadraticCurveTo(180, y + 26, 320, y); g.stroke(); g.strokeStyle = "rgba(255,255,255,0.22)"; g.lineWidth = 6; g.beginPath(); g.moveTo(60, y - 40); g.quadraticCurveTo(180, y - 18, 300, y - 40); g.stroke(); }
+  else for (const [x0, y0] of [[110, 520], [190, 700], [120, 860]]) { g.strokeStyle = "rgba(0,0,0,0.22)"; g.lineWidth = 7; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + 50, y0 + 40, x0 + 90, y0 + 20); g.stroke(); }
+  g.restore();
+  p.poly(sl, null, 10);
+  // cuff
+  p.poly([[90, 352], [270, 352], [266, 300], [94, 300]], cuff, 9);
+  // wrist
+  p.poly([[118, 304], [242, 304], [236, 250], [124, 250]], skin, 8);
+  if (kind === "point") {
+    // palm / back of the hand with the curled fingers (knuckles toward the camera)
+    p.poly([[110, 262], [250, 262], [262, 200], [248, 150], [112, 150], [100, 200]], skin, 9);
+    g.fillStyle = skinSh; g.beginPath(); g.moveTo(200, 262); g.lineTo(250, 262); g.lineTo(262, 200); g.lineTo(248, 150); g.lineTo(212, 150); g.fill();
+    for (let k = 0; k < 3; k++) { const x = 148 + k * 34; p.poly([[x - 16, 150], [x + 16, 150], [x + 16, 186], [x - 16, 186]], skin, 7); p.stroke([[x - 9, 168], [x + 9, 168]], 4, "rgba(120,60,40,0.5)"); }
+    // the index finger, two joints, a nail
+    p.poly([[148, 158], [116, 158], [112, 90], [114, 40], [128, 20], [146, 22], [154, 44], [154, 92]].map(([x, y]) => [x + 16, y] as [number, number]), skin, 8);
+    p.stroke([[136, 102], [164, 100]], 4, "rgba(120,60,40,0.45)");
+    p.poly([[140, 30], [160, 30], [162, 52], [138, 52]], "rgba(255,235,225,0.9)", 0);
+    // the thumb tucked along the side
+    p.poly([[110, 240], [84, 220], [80, 186], [100, 172], [118, 196]], skin, 8);
+  } else {
+    // a fist wrapped round the dial knob seen from the front: four fingers over the top, the thumb under
+    p.poly([[106, 262], [254, 262], [262, 190], [98, 190]], skin, 9);
+    for (let k = 0; k < 4; k++) { const x = 118 + k * 38; p.poly([[x - 18, 196], [x + 18, 196], [x + 20, 84], [x + 8, 66], [x - 8, 66], [x - 20, 84]], skin, 7); p.stroke([[x - 11, 120], [x + 11, 120]], 4, "rgba(120,60,40,0.45)"); }
+    g.fillStyle = skinSh; g.fillRect(210, 196, 44, 64);
+    p.poly([[100, 236], [70, 200], [80, 150], [104, 150], [118, 196]], skin, 8);
+  }
 };
 
 // ---------------- the windshield fog sheet ----------------

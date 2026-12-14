@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { Pen, bodyFront, fxShadow, fxContact, Outfit, Expr, FrontOpts, Gesture } from "./toon";
 import { fxSweat, fxShock, fxSparkle, fxAnger, fxWord } from "./ftoon";
-import { HERO, FRIEND, acPanel, dashClock, stickyNote, pressHand, twistHand, glassMacro, acDiagram, sweatGlass, umbrella, fxBreath, drop, ripple, puddle, heatWaves } from "./stoon";
+import { HERO, FRIEND, acPanel, dashClock, stickyNote, reachArm, glassMacro, acDiagram, sweatGlass, umbrella, fxBreath, drop, ripple, puddle, heatWaves } from "./stoon";
 import { talkShape, gestureK, idle, Word } from "../../shared/actor/acting";
 import { drawMascot, MascotOpts } from "../../shared/mascot";
 import * as S from "./story";
@@ -236,23 +236,32 @@ const stageCar = (out: Stage, cam: CamInfo, id: number, f: number, t: number) =>
   const time = S.clockAt(f), blink = Math.floor(t * 2) % 2;
   fixedCard(out, `clock|${time}|${blink}`, 420, 180, S.CLOCK, 0.16, 0.069, (p) => dashClock(p, time, blink), Math.PI);
   fixedCard(out, "sticky", 260, 260, S.NOTE, 0.075, 0.075, stickyNote, Math.PI, 0.1);
-  // the hands on the panel (only seen in the inserts; the panel faces the seats)
-  const btn: V3 = [S.PANEL[0], S.PANEL[1] - 0.004, S.PANEL[2] - 0.035];
+  // the arms reaching in to the panel (only seen in the inserts; the panel faces the seats): a whole forearm card whose
+  // sleeve runs off the bottom of the frame, slid in along its own axis so the fingertip lands on the button / knob
+  const reach = (key: string, tip: V3, rot: number, k: number, draw: (p: Pen) => void, h = 0.55, tipY = 0.024) => {
+    if (!CAM) return;
+    const c = CAM, ax = Math.sin(-rot), ay = Math.cos(-rot);          // the card's "up" on screen
+    const d = (0.5 - tipY) * h + (1 - k) * 0.22;                       // tip offset from the centre, plus the approach
+    const x = tip[0] - (c.right.x * ax + c.up.x * ay) * d, y = tip[1] - (c.right.y * ax + c.up.y * ay) * d, z = tip[2] - (c.right.z * ax + c.up.z * ay) * d;
+    out.fx.push({ key, cw: 360, ch: 1000, draw, x, y, z, w: h * 0.36, h, rot });
+  };
+  const btn: V3 = [S.PANEL[0], S.PANEL[1] - 0.004, S.PANEL[2] - 0.03];
   for (const p of PRESSES) {
     const u = (f - p.f) / 10;
-    if (u < -1 || u > 1) continue;
-    const k = u < 0 ? smooth(1 + u) : 1 - smooth(u), hero = p.who === "hero", sd = hero ? 1 : -1;   // hero's hand from world +x
-    const slap = p.who === "friend" && p.f === S.KILL ? 1.4 : 1;
-    const off = (1 - k) * 0.16 * slap, h = 0.13;
-    const at: V3 = [btn[0] + sd * (0.05 + off * 0.8), btn[1] - 0.36 * h - off * 0.6, btn[2] - 0.01 - off * 0.3];
-    card(out, `hand|${p.who}`, 300, 420, at, h * 0.72, h, (pp) => (hero ? pressHand(pp, HERO.jacket, HERO.skin!, "#f6f2ea") : pressHand(pp, FRIEND.jacket, FRIEND.skin!, "#2f6fd0")), sd * -0.38);
+    if (u < -1.2 || u > 1) continue;
+    const k = u < 0 ? smooth(1 + u) : 1 - smooth(u), hero = p.who === "hero";
+    // the hero's arm comes from the lower left of the insert (his side), the friend's from the lower right
+    const sd = hero ? 1 : -1, rot = sd * -0.5 * (CAM && CAM.right.x < 0 ? 1 : -1);
+    reach(`arm|${p.who}|point`, btn, rot, k * (p.who === "friend" && p.f === S.KILL ? 1.15 : 1), (pp) => (hero
+      ? reachArm(pp, "point", HERO.jacket, "#b8322a", HERO.skin!, "#b0784c", "#f6f2ea", true)
+      : reachArm(pp, "point", FRIEND.jacket, "#d0962a", FRIEND.skin!, "#dcb494", "#2f6fd0", false)));
   }
   // the friend's hand on the temperature dial, cranking it to the red (L4)
   if (f >= S.CRANK0 - 10 && f < S.CRANK1 + 12) {
     const k = f < S.CRANK0 ? smooth((f - S.CRANK0 + 10) / 10) : f < S.CRANK1 ? 1 : 1 - smooth((f - S.CRANK1) / 12);
-    const dial: V3 = [S.PANEL[0] - S.TEMP_DX, S.PANEL[1] + 0.006, S.PANEL[2] - 0.04];
-    const tw = (S.tempDial(f) - 0.55) * 2.2;
-    card(out, "twist", 320, 340, [dial[0] - 0.12 * (1 - k), dial[1] - 0.09 * (1 - k), dial[2]], 0.1, 0.106, (pp) => twistHand(pp, FRIEND.jacket, FRIEND.skin!, "#2f6fd0"), -0.2 - tw);
+    const knob: V3 = [S.PANEL[0] - S.TEMP_DX, S.PANEL[1] + 0.03, S.PANEL[2] - 0.035];
+    const tw = (S.tempDial(f) - 0.55) * 1.4, base = 0.45 * (CAM && CAM.right.x < 0 ? 1 : -1);
+    reach("arm|friend|grip", knob, base - tw, k, (pp) => reachArm(pp, "grip", FRIEND.jacket, "#d0962a", FRIEND.skin!, "#dcb494", "#2f6fd0", false), 0.5, 0.11);
   }
   // heat shimmer out of the defrost vent while the heater blasts (L4-L5), seen through the glass
   if (f >= S.CRANK1 - 4 && f < S.TAP7) { const u = q((t * 1.1) % 1, 15); card(out, `heatV${u}`, 300, 420, [S.VENT[0] - 0.2, S.DASH.top + 0.2, S.VENT[2] - 0.08], 0.5, 0.42, (pp) => heatWaves(pp, u, 0.75), 0, true); }

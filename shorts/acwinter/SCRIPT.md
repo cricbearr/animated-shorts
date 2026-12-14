@@ -161,3 +161,11 @@ green (our own design, not a copy of any film car).
 - Own review: the summer parasol pole went through the lemonade glass (glass moved off-centre); the vent insert's centre
   screen hid the defrost vent (camera moved to the driver's side of the vent); the cutaway wide left the diagram small
   (tighter); the "Oh sure" close-up no longer drifts the friend's face out of frame.
+
+## Draft 5 / final (owner review of draft 4, 2026-12-14)
+- Owner: looks good; the hands reaching for the A/C and the heater looked like separate floating sticks. They are now
+  whole forearms (`stoon.reachArm`): the sleeve runs off the frame edge (the hero's quilted red puffer from the lower
+  left, the friend's mustard hoodie from the lower right), a cuff, the wrist, a hand with curled fingers, knuckle
+  creases, a tucked thumb and the index finger out (or a fist round the dial knob), sized to the panel.
+- Own review of draft 4: the clock inserts, the window lean, the summer glass and the vent insert all read correctly.
+- The detail rules learned on this short are in RETENTION.md §4g (and CLAUDE.md).
