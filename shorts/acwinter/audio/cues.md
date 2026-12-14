@@ -1,0 +1,62 @@
+# Why He Runs the AC in Winter - sound cues
+
+Length 52.267 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+The mix ends right after "himself." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): heavy rain on the roof and glass
+-   0.00 s (f0): music: downbeat hit + cosy music box (the calm hero)
+-   0.00 s (f0): sleeve squeaking on the fogged glass
+-   0.38 s (f12): a soft whoosh on every cut
+-   0.80 s (f24): A/C hum (on)
+-   0.80 s (f24): CLICK: the snowflake button
+-   0.85 s (f26): the A/C kicks in
+-   2.47 s (f74): teeth chattering
+-   3.87 s (f116): sneaky caper: the friend's mocking
+-   4.63 s (f139): clock flips: 8:59
+-  10.17 s (f305): SLAP: A/C off
+-  10.22 s (f306): the A/C dies
+-  11.13 s (f334): heater dial ratchets to the red
+-  11.63 s (f349): WHOOSH: heat on full
+-  11.73 s (f352): the heater roars on full
+-  12.23 s (f367): cold glass: the fog rolls back
+-  12.63 s (f379): fog creeping back over the glass
+-  14.97 s (f449): frantic sleeve squeaks
+-  15.70 s (f471): clock: 9:00
+-  17.77 s (f533): clock: 9:01 (double beep)
+-  19.33 s (f580): A/C hum (on again)
+-  19.33 s (f580): CLICK: snowflake again
+-  19.33 s (f580): hit + bright bounce: the fog clears
+-  19.53 s (f586): the fog shrinks away (rising whoosh)
+-  20.17 s (f605): the rain eases to a drizzle
+-  21.27 s (f638): a tiny boing: KC waves
+-  21.60 s (f648): sparkle: hero's grin
+-  24.50 s (f735): window rolls down
+-  24.63 s (f739): sneaky: the drip, the leak
+-  25.97 s (f779): PLINK: drips into the puddle
+-  28.97 s (f869): window back up
+-  29.33 s (f880): cold glass: breath, droplets
+-  29.70 s (f891): two breath puffs
+-  30.87 s (f926): the puffs bloom into fog
+-  32.37 s (f971): droplets bead on the glass
+-  34.73 s (f1042): a droplet runs down
+-  35.00 s (f1050): pad: the A/C box
+-  35.00 s (f1050): the A/C box: fan air
+-  35.10 s (f1053): the coil goes cold
+-  37.07 s (f1112): drips in the drain
+-  38.53 s (f1156): bright music box: warm dry air, summer
+-  38.53 s (f1156): the vent: warm air + drizzle
+-  38.58 s (f1157): warm, dry air up the glass
+-  41.93 s (f1258): clear-glass sparkle
+-  43.13 s (f1294): summer: birds, a breeze
+-  43.23 s (f1297): ice clinks in the lemonade
+-  45.13 s (f1354): the A/C box again
+-  45.33 s (f1360): the coil sweats, drips
+-  46.70 s (f1401): cosy music box to the loop
+-  46.70 s (f1401): the drizzle (runs into the opening rain)
+-  46.90 s (f1407): drips into the puddle
+-  48.33 s (f1450): click: the hero turns it OFF
+-  48.53 s (f1456): fog creeping in from the edges
+-  51.37 s (f1541): pickup C-D-E + snare roll into the loop's downbeat
+-  51.43 s (f1543): CLICK: the friend turns it ON
+-  51.48 s (f1544): WHOOSH: the fog blasts off the glass
+-  51.63 s (f1549): wipers swish

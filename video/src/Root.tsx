@@ -14,6 +14,7 @@ import { BorrowShort, BORROW_FRAMES, BorrowCover } from "./videos/borrow/Borrow"
 import { ActingTest, ACTINGTEST_FRAMES } from "./videos/actingtest/ActingTest";
 import { ColdphoneShort, COLDPHONE_FRAMES, ColdphoneCover } from "./videos/coldphone/Coldphone";
 import { BreadShort, BREAD_FRAMES, BreadCover } from "./videos/bread/Bread";
+import { AcwinterShort, ACWINTER_FRAMES, AcwinterCover } from "./videos/acwinter/Acwinter";
 import { ClapsShort, CLAPS_FRAMES, ClapsCover } from "./videos/claps/Claps";
 import { SticksShort, STICKS_FRAMES, SticksCover } from "./videos/sticks/Sticks";
 
@@ -40,6 +41,8 @@ export const Root: React.FC = () => (
     <Still id="ColdphoneCover" component={ColdphoneCover} width={1080} height={1920} />
     <Composition id="BreadShort" component={BreadShort} durationInFrames={BREAD_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="BreadCover" component={BreadCover} width={1080} height={1920} />
+    <Composition id="AcwinterShort" component={AcwinterShort} durationInFrames={ACWINTER_FRAMES} fps={30} width={1080} height={1920} />
+    <Still id="AcwinterCover" component={AcwinterCover} width={1080} height={1920} />
     <Composition id="ClapsShort" component={ClapsShort} durationInFrames={CLAPS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="ClapsCover" component={ClapsCover} width={1080} height={1920} />
     <Composition id="SticksShort" component={SticksShort} durationInFrames={STICKS_FRAMES} fps={30} width={1080} height={1920} />
