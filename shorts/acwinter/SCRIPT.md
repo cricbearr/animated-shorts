@@ -142,3 +142,12 @@ green (our own design, not a copy of any film car).
 - **Two-shots from 3/4 angles** (az ±30) with less hood in frame; hedges in front of the car removed (one covered the
   L9 shot); the house got garage-door windows, twin wall lamps, bins, a bicycle, potted plants, a number plaque, a mat;
   winter-dull lawn; the steering wheel lowered clear of the hero's chin.
+
+## Draft 3 (own review of draft 2, 2026-12-14)
+- Face close-ups through the glass cut the friend's cap (the CU box assumed a 0.26 m head; the rig's heads are ~0.48 m
+  with hair or cap): box resized, the heads now sit whole in frame.
+- Frame 1 is now the 3/4 two-shot from the hero's side (the draft-2 "foggy" composition, closer): the hero near in his
+  peephole, the friend behind wiping, rain on the glass. Draft 2's single CU was blurry and lost the friend.
+- Wipers shorter (they hung past the glass edge) and the payoff sweep smaller (blades crossed both faces).
+- Side and rear glass get a light tint and a stronger glare, so the car no longer reads as doorless from the side.
+- The inside-of-the-glass macro now shows the rainy street out of focus behind real-looking condensation droplets.

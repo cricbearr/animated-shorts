@@ -110,7 +110,7 @@ export const twistHand = (p: Pen, sleeve: string, skin: string, cuff: string) =>
 
 // ---------------- the windshield fog sheet ----------------
 export type Fog = { amt: number; clr: number; creep: number; wipe: number; wipeK: number; smear: number; bloom: number; drip: number;
-  hole?: number; fu?: number; fv?: number; hu?: number; hv?: number; frit?: boolean };
+  hole?: number; fu?: number; fv?: number; hu?: number; hv?: number; frit?: boolean; tint?: number };
 let fogLo: HTMLCanvasElement | null = null;
 /** the fog on the glass, W x H canvas (u 0..1 left -> right seen from OUTSIDE, v 0..1 bottom -> top). The density field
  *  is computed on a coarse grid, then scaled up with smoothing and a blur (soft condensation, no blocks), then fine
@@ -188,9 +188,10 @@ export const fogSheet = (g: CanvasRenderingContext2D, W: number, H: number, s: F
     g.fillStyle = "rgba(225,238,248,0.55)"; g.beginPath(); g.arc(x, y, r * 0.8, 0, 7); g.fill();
     g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.28, 0, 7); g.fill();
   }
-  // 5) the glare streak (glass reads as glass even when clear)
+  // 5) a faint blue-grey tint and the glare streak (glass reads as glass even when clear)
+  if (s.tint) { g.fillStyle = `rgba(150,180,205,${s.tint.toFixed(3)})`; g.fillRect(0, 0, W, H); }
   const gr = g.createLinearGradient(W * 0.55, 0, W * 0.8, H);
-  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.45, "rgba(255,255,255,0.13)"); gr.addColorStop(0.55, "rgba(255,255,255,0.17)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.45, "rgba(255,255,255,0.18)"); gr.addColorStop(0.55, "rgba(255,255,255,0.24)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.beginPath(); g.moveTo(W * 0.62, 0); g.lineTo(W * 0.76, 0); g.lineTo(W * 0.54, H); g.lineTo(W * 0.4, H); g.closePath(); g.fill();
   // 6) the black frit border round a windshield, fading into a dot screen
   if (s.frit) {
@@ -207,42 +208,51 @@ export const fogSheet = (g: CanvasRenderingContext2D, W: number, H: number, s: F
  *  and the biggest runs down */
 export const glassMacro = (p: Pen, t: number, puff: number, hit: number, bead: number) => {
   const g = p.g;
-  const gr = g.createLinearGradient(0, 0, 0, 600); gr.addColorStop(0, "#bcdcf2"); gr.addColorStop(1, "#d8eefa");
-  g.fillStyle = gr; g.fillRect(0, 0, 600, 600);
-  // the street outside, soft (rain beads on the far side)
-  for (let k = 0; k < 40; k++) { g.fillStyle = "rgba(140,170,200,0.35)"; g.beginPath(); g.arc(rnd(k, 1) * 600, rnd(k, 2) * 600, 6 + 10 * rnd(k, 3), 0, 7); g.fill(); }
-  // frost-cold sheen: a few icy lines in the corners
-  for (let k = 0; k < 10; k++) { const x = rnd(k, 4) < 0.5 ? 30 * rnd(k, 5) : 570 + 30 * rnd(k, 5), y = 600 * rnd(k, 6); p.stroke([[x, y], [x + 30 * (rnd(k, 7) - 0.5), y + 40]], 4, "rgba(255,255,255,0.7)"); }
-  // the warm puff
+  // the rainy street outside, out of focus: sky, the houses across the road, a pine, the road
+  const sky = g.createLinearGradient(0, 0, 0, 330); sky.addColorStop(0, "#c9d6e4"); sky.addColorStop(1, "#e4eaf0"); g.fillStyle = sky; g.fillRect(0, 0, 600, 600);
+  g.save(); g.filter = "blur(14px)";
+  for (const [x, w, c, r] of [[-20, 170, "#f4ead2", "#8a4a3a"], [170, 160, "#9fc8e8", "#7a4a3a"], [350, 180, "#f2b8c0", "#8a4a3a"], [540, 150, "#cfe6b8", "#7a4a3a"]] as [number, number, string, string][]) {
+    g.fillStyle = c; g.fillRect(x, 250, w, 150); g.fillStyle = r; g.beginPath(); g.moveTo(x - 15, 250); g.lineTo(x + w / 2, 190); g.lineTo(x + w + 15, 250); g.fill();
+    g.fillStyle = "#fbe7b0"; g.fillRect(x + 25, 290, 40, 40); g.fillRect(x + w - 65, 290, 40, 40);
+  }
+  g.fillStyle = "#2f6a4a"; g.beginPath(); g.moveTo(300, 150); g.lineTo(360, 360); g.lineTo(240, 360); g.fill();
+  g.fillStyle = "#6a6e78"; g.fillRect(0, 400, 600, 200); g.fillStyle = "#d8d4cc"; g.fillRect(0, 390, 600, 22);
+  g.restore();
+  // the cold glass itself: a pale cold sheen and frost lines in the corners
+  g.fillStyle = "rgba(200,225,245,0.35)"; g.fillRect(0, 0, 600, 600);
+  for (let k = 0; k < 14; k++) { const x = rnd(k, 4) < 0.5 ? 26 * rnd(k, 5) : 574 + 26 * rnd(k, 5), y = 600 * rnd(k, 6); p.stroke([[x, y], [x + 30 * (rnd(k, 7) - 0.5), y + 40], [x + 10, y + 70]], 4, "rgba(255,255,255,0.75)"); }
+  // rain drops on the far (outside) face of the glass, soft
+  for (let k = 0; k < 30; k++) { const x = rnd(k, 1) * 600, y = rnd(k, 2) * 560, r = 6 + 10 * rnd(k, 3); g.fillStyle = "rgba(130,155,180,0.3)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,0.45)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.3, 0, 7); g.fill(); }
+  // the warm breath puff drifting in from the left
   if (puff > 0 && hit < 1) {
-    const cx = -80 + 330 * puff + 40 * hit, cy = 290, rx = 150 + 60 * hit, ry = 120 - 30 * hit, al = 0.92 * (1 - hit * 0.85);
+    const cx = -80 + 330 * puff + 40 * hit, cy = 290, rx = 150 + 60 * hit, ry = 120 - 30 * hit, al = 0.85 * (1 - hit * 0.85);
     for (let i = 0; i < 9; i++) {
       const a = (i / 9) * 6.28, x = cx + rx * 0.55 * Math.cos(a + t), y = cy + ry * 0.5 * Math.sin(a + t * 0.7), r = 70 + 20 * Math.sin(i + t * 2);
-      const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(255,236,210,${al.toFixed(3)})`); rg.addColorStop(1, "rgba(255,236,210,0)");
+      const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(255,240,222,${al.toFixed(3)})`); rg.addColorStop(1, "rgba(255,240,222,0)");
       g.fillStyle = rg; g.fillRect(x - r, y - r, 2 * r, 2 * r);
     }
-    // the water it carries: little blue dots
-    for (let k = 0; k < 26; k++) {
-      const x = cx + (rnd(k, 8) - 0.5) * rx * 1.3, y = cy + (rnd(k, 9) - 0.5) * ry * 1.3;
-      p.ell(x, y, 5, 5, `rgba(60,150,230,${(1 - hit).toFixed(2)})`, 0);
-    }
-    // warm shimmer lines
+    for (let k = 0; k < 26; k++) { const x = cx + (rnd(k, 8) - 0.5) * rx * 1.3, y = cy + (rnd(k, 9) - 0.5) * ry * 1.3; p.ell(x, y, 5, 5, `rgba(60,150,230,${(1 - hit).toFixed(2)})`, 0); }
     for (let i = 0; i < 3; i++) p.stroke([[cx - 90 + i * 60, cy + 60], [cx - 70 + i * 60, cy - 10], [cx - 90 + i * 60, cy - 70]], 6, `rgba(255,170,90,${(0.6 * (1 - hit)).toFixed(2)})`);
   }
-  // droplets on the glass
-  if (hit > 0) for (let k = 0; k < 34; k++) {
-    const x = 170 + 360 * rnd(k, 10), y = 150 + 300 * rnd(k, 11), r = (3 + 13 * rnd(k, 12)) * (0.3 + 0.7 * hit) * (0.6 + 0.6 * bead);
+  // the fog it leaves: a soft white film where it hit
+  if (hit > 0) { const rg = g.createRadialGradient(330, 300, 20, 330, 300, 260); rg.addColorStop(0, `rgba(240,246,250,${(0.55 * hit).toFixed(2)})`); rg.addColorStop(1, "rgba(240,246,250,0)"); g.fillStyle = rg; g.fillRect(0, 0, 600, 600); }
+  // condensation droplets on the inside: lens-like, darker rim below, a highlight, a tiny shadow
+  if (hit > 0) for (let k = 0; k < 60; k++) {
     if (rnd(k, 13) > hit + 0.15) continue;
-    p.ell(x, y, r, r * 1.05, "rgba(150,200,235,0.9)", Math.min(5, r * 0.35));
-    p.ell(x - r * 0.35, y - r * 0.35, r * 0.3, r * 0.3, "#ffffff", 0);
+    const x = 140 + 400 * rnd(k, 10), y = 120 + 340 * rnd(k, 11), r = (3 + 14 * rnd(k, 12) ** 2) * (0.3 + 0.7 * hit) * (0.6 + 0.6 * bead);
+    g.fillStyle = "rgba(90,110,130,0.25)"; g.beginPath(); g.arc(x + r * 0.15, y + r * 0.25, r, 0, 7); g.fill();
+    const lg = g.createLinearGradient(x, y - r, x, y + r); lg.addColorStop(0, "rgba(235,245,252,0.9)"); lg.addColorStop(1, "rgba(150,175,200,0.9)");
+    g.fillStyle = lg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.4, r * 0.28, 0, 7); g.fill();
   }
   // the biggest droplet runs down with a clear trail
   if (bead > 0.4) {
     const k2 = clamp01((bead - 0.4) / 0.6), x = 380, y0 = 300, y = y0 + 230 * k2;
-    p.stroke([[x, y0], [x + 4, (y0 + y) / 2], [x, y]], 10, "rgba(220,240,255,0.8)");
-    p.ell(x, y, 17, 19, "rgba(150,200,235,0.95)", 5); p.ell(x - 6, y - 7, 6, 6, "#ffffff", 0);
+    g.strokeStyle = "rgba(210,232,248,0.7)"; g.lineWidth = 12; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + 6, (y0 + y) / 2, x, y); g.stroke();
+    const lg = g.createLinearGradient(x, y - 18, x, y + 18); lg.addColorStop(0, "rgba(235,245,252,0.95)"); lg.addColorStop(1, "rgba(140,170,200,0.95)");
+    g.fillStyle = lg; g.beginPath(); g.ellipse(x, y, 16, 19, 0, 0, 7); g.fill(); g.fillStyle = "#ffffff"; g.beginPath(); g.arc(x - 6, y - 8, 5, 0, 7); g.fill();
   }
-  // the glass edge (seal) at the bottom
+  // the dash edge at the bottom of the glass
   p.poly([[0, 560], [600, 560], [600, 600], [0, 600]], "#2a2d38", 0);
 };
 

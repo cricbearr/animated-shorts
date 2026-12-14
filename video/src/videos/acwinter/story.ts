@@ -240,7 +240,7 @@ const bx = (c: V3, w: number, h: number, d?: number): Box => ({ c, w, h, d });
 /** head + shoulders of a seated person (CU), seen through the windshield */
 const headB = (h: V3): Box => bx([h[0], h[1] - 0.08, h[2]], 0.62, 0.72, 0.3);
 /** a face close-up through the windshield (tele from just over the hood: head >= ~1/3 of the frame height) */
-const faceB = (h: V3): Box => bx([h[0], h[1] - 0.03, h[2]], 0.36, 0.44, 0.2);
+const faceB = (h: V3): Box => bx([h[0], h[1] + 0.02, h[2]], 0.6, 0.7, 0.2);
 /** both friends, chests up, through the windshield (frontal) */
 const TWO = bx([0, 1.3, -0.05], 1.3, 0.62, 0.3);
 /** both friends from a 3/4 front angle (their heads stack in depth, so the lens can come closer) */
@@ -256,9 +256,9 @@ export const SETUPS: Record<number, Setup[]> = {
   1: [
     // L1 frame 1: both of them through the fogged windshield: the friend wiping a hole with his sleeve, the hero
     // reaching for the dash, breath puffs (already moving)
-    // frame 1: the hero close through his wiped peephole, smug, reaching for the dash (the A/C glow on his chin), his
-    // friend behind him wiping his side of the glass with a sleeve; breath puffs (already moving)
-    { f: 0, box: bx([HEAD_H[0] - 0.08, HEAD_H[1] - 0.12, HEAD_H[2]], 0.62, 0.56, 0.3), az: 14, lens: LENS.portrait, rise: 0.05, lift: 0.04, fill: 0.84, rate: 0.003, orbit: 5, keepHeight: true, note: "frame 1: the hero through his peephole, friend wiping behind" },
+    // frame 1: 3/4 from the hero's side, close: the hero (near) smug in his wiped peephole reaching for the dash, his
+    // friend (far) wiping his side of the glass with a sleeve, rain on the glass, breath puffs (already moving)
+    two3(0, 30, { fill: 0.94, orbit: 5, rate: 0.002, note: "frame 1: 3/4 two-shot, hero's peephole, friend wiping" }),
     // the A/C button: his finger presses the snowflake (it lights up)
     { f: F.AC1 - 10, box: PANELB, az: 180, lens: LENS.wide, fixed: inside([PANEL[0], PANEL[1] + 0.01, PANEL[2]], 0.8, 0.14), rate: 0.003, p0: PRESS1, punch: 0.004, keepHeight: true, note: "the AC: snowflake pressed" },
     // in the middle of winter: the car in the rainy driveway

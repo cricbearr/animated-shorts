@@ -84,14 +84,14 @@ class Glass {
     const cover = Math.min(1, s.amt * (1 - 0.8 * Math.min(1, s.clr)) * (1 - 0.6 * (s.hole ?? 0) * 0.3) + 0.6 * s.creep);
     const mat = this.mesh.material as THREE.MeshBasicMaterial;
     if (cover > 0.55) { mat.depthWrite = true; this.mesh.layers.enable(0); } else { mat.depthWrite = false; this.mesh.layers.set(NOINK); }
-    const key = [s.amt, s.clr, s.creep, s.wipe, s.wipeK, s.smear, s.bloom, s.drip, s.hole ?? 0, s.fu ?? 0, s.fv ?? 0, s.hu ?? 0, s.hv ?? 0, rain].map(q).join("|") + (s.frit ? "f" : "");
+    const key = [s.amt, s.clr, s.creep, s.wipe, s.wipeK, s.smear, s.bloom, s.drip, s.hole ?? 0, s.fu ?? 0, s.fv ?? 0, s.hu ?? 0, s.hv ?? 0, rain, s.tint ?? 0].map(q).join("|") + (s.frit ? "f" : "");
     if (key === this.key) return;
     this.key = key;
     fogSheet(this.cv.getContext("2d")!, this.cv.width, this.cv.height, s, rain);
     this.tex.needsUpdate = true;
   }
 }
-const fogOf = (amt: number): Fog => ({ amt, clr: 0, creep: 0, wipe: 0, wipeK: 0, smear: 0, bloom: 0, drip: 0 });
+const fogOf = (amt: number): Fog => ({ amt, clr: 0, creep: 0, wipe: 0, wipeK: 0, smear: 0, bloom: 0, drip: 0, tint: 0.26 });
 /** where a head shows through the windshield from the camera: (u, v) on the glass, or null if the ray misses it */
 const WSN = new THREE.Vector3(0, S.WS.z0 - S.WS.z1, S.WS.y1 - S.WS.y0).normalize(), WSP = new THREE.Vector3(0, S.WS.y0, S.WS.z0);
 const glassUV = (c: THREE.Vector3, h: V3): [number, number] | null => {
@@ -410,7 +410,7 @@ export class World {
     const rain = S.rainAt(id), car = this.car, place = S.placeOf(id);
     if (place === "CAR") {
       // the windshield: its fog, with the wiped patches lined up on where each face shows from this camera
-      const fg = { ...S.fogAt(id, fs), frit: true } as Fog;
+      const fg = { ...S.fogAt(id, fs), frit: true, tint: 0.07 } as Fog;
       const uf = glassUV(cam.position, S.HEAD_F), uh = glassUV(cam.position, S.HEAD_H);
       if (uf) { fg.fu = uf[0]; fg.fv = uf[1]; }
       if (uh) { fg.hu = uh[0]; fg.hv = uh[1]; }
@@ -424,7 +424,7 @@ export class World {
       car.dwin.mesh.position.y = -0.9 * wd; car.dwin.mesh.visible = wd < 0.98;
       // wipers: resting, one quick sweep at the payoff
       const wk = id === 7 && fs >= S.WIPERS0 ? Math.sin(Math.PI * S.clamp01((fs - S.WIPERS0) / 16)) : 0;
-      for (const w of car.wipers) w.rotation.z = 0.06 + 1.45 * wk;
+      for (const w of car.wipers) w.rotation.z = 0.06 + 0.85 * wk;
       for (const h of car.heads) (h.material as THREE.SpriteMaterial).opacity = id === 1 ? 0.7 : 0.4;
       // the air freshener swings; the A/C glow over the dash while it runs
       car.freshener.rotation.z = 0.18 * Math.sin(t * 2.1) + 0.05 * Math.sin(t * 5.3);

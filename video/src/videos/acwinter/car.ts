@@ -225,11 +225,11 @@ export const buildCarModel = <G extends { mesh: THREE.Mesh }>(R: THREE.Object3D,
   // wipers lying on the cowl (pivot groups; world.ts sweeps them)
   const tilt = Math.atan2(W.z0 - W.z1, W.y1 - W.y0);
   const wipers: THREE.Group[] = [];
-  for (const px of [-0.4, 0.3]) {
+  for (const px of [-0.42, 0.22]) {
     const piv = new THREE.Group(); piv.position.set(px, W.y0 + 0.035, W.z0 + 0.03); piv.rotation.x = -tilt;
     const arm = new THREE.Group(), ab = new Batch();
-    bevel(ab, 0, -0.01, 0.012, 0.56, 0.01, 0.028, black, 0.008);
-    bevel(ab, 0.04, -0.016, 0.026, 0.62, 0.016, 0.04, rubber, 0.008);
+    bevel(ab, 0, -0.01, 0.012, 0.46, 0.01, 0.028, black, 0.008);
+    bevel(ab, 0.04, -0.016, 0.026, 0.5, 0.016, 0.04, rubber, 0.008);
     ab.add(new THREE.CylinderGeometry(0.025, 0.025, 0.03, 12).rotateX(Math.PI / 2), black, tr(0, 0, 0.015));
     ab.build(arm, false); arm.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; });
     arm.rotation.z = 0.06; piv.add(arm); R.add(piv); wipers.push(arm);
