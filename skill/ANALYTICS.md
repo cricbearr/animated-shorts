@@ -22,8 +22,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | Borrow, "Never Lend Anything in This Society" (`borrow`) | 2026-12-09 | Lane B test 1 (Hinglish taunts) | 0:56 | 1.2K (15 h, provisional) | 62.7 % | pending | 13 | 0 | "In this society, anything you borrow comes back multiplied." | — | Provisional: same ~1.2K first push as every short, then flat for 13 h (socks was pushed again about 6 h in at 78 %). Update at 48 h with retention and geography (India vs US) |
 | Cold phone, "Why Phones Die in the Cold" (`coldphone`) | 2026-12-10 | socks format (everyday paradox, hero vs doubter) | 0:51 | **14.12K (48 h)** | **77.7 %** | Starts ~165 %, ~110 % by 12 s, ~88 % mid, ends ~64 % | 141 | +8 | "His phone dies at forty percent, so he shoves it down his shirt." | KC skates past on the lake, 21.0–22.3 s | Second socks-format hit; a steady 48 h climb (not waves). Shorts feed 13.5K, search 344; 105.6 h watch time. Geography US 29 %, India 29 % |
 | Claps, "Why Babies Get Claps, Grandpas Get Sighs" (`claps`) | 2026-12-11 | socks format (everyday paradox, social/psychology reason) | 0:51 | 1.93K (48 h) | 61.7 % | — | Starts ~140 %, ~100 % at 5 s, ~65 % by 12 s, ~52 % mid, ends ~40 % | 27 | +4 | "He cheers Grandpa's three wobbly steps like a baby's first walk." | KC peeks from the curtain, 23.1–24.4 s | First socks-format miss: back at the plateau. Shorts feed 1.8K, search 46; 9.7 h watch time. Posted Dec 11, not the planned Dec 18–20 |
+| Sticks, "The Stick That Caught a Thief" (`sticks`) | 2026-12-12 | trickster folk tale (Birbal, variation) | 0:49 | 2.52K (48 h) | 68.1 % | — | Starts ~150 %, ~84 % by 12 s, ~70 % mid, ends ~60 % | 15 | +1 | "He gave every servant the same stick, and told them the thief's would grow overnight." | KC peeks from a post, 35.1–36.4 s | Two test waves (~1.2K, then ~2.5K at ~5 h), then flat. Shorts feed 2.4K, search 44; 14.4 h watch time. Likes 0.6 % of views, the lowest |
 
-## Takeaways so far (updated 2026-12-13)
+## Takeaways so far (updated 2026-12-14)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
 - **Every short plateaus at about 1.3–1.5K:** YouTube's test audience. Breaking out needs about 70 %+ stayed to watch.
 - **The best opening is a human paradox** ("his own funeral"); the worst is an off-putting creature (rats).
@@ -59,3 +60,8 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
     - Old age and death may read as sad.
     - It was posted a week before the planned date.
   - For the next topics: pick a physical everyday thing with a visible mechanism (bread is one), put the question in line 1 or 2, and keep the tone light.
+- **Sticks, the folk-tale variation (2026-12-14):** 2.52K views, 68.1 % stayed, so just under the 70 % gate. YouTube gave it a second test wave, then stopped.
+  - Viewers who stayed held well: ~84 % at 12 s and ~60 % at the end, better than claps (~40 %) and close to coldphone (~64 %).
+  - So the opening (31.9 % swiped) and the low likes (15, +1 sub) held it back, not the middle.
+  - Likely reasons: many viewers already know the Birbal stick story, and it has no everyday "I've lived this" pull for the US half of the audience.
+  - Next: keep the trickster tale rare, as planned. The socks format (physical everyday paradox) stays the main bet.
