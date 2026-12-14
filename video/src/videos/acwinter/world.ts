@@ -20,7 +20,8 @@ import { TONE, CHAR, untone } from "./shade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Pen } from "./toon";
-import { fogSheet, plate, Fog } from "./stoon";
+import { fogSheet, Fog } from "./stoon";
+import { buildCarModel } from "./car";
 import * as S from "./story";
 import { FPS, SHOTS, camAt, ShotDef, V3 } from "./story";
 
@@ -58,6 +59,7 @@ const floorQ = (x0: number, x1: number, z0: number, z1: number, y: number, u: nu
 /** a wall quad facing +z / -z */
 const wallZ = (x0: number, x1: number, y0: number, y1: number, z: number, rep = 2) => quad(V(x0, y0, z), V(x1, y0, z), V(x1, y1, z), V(x0, y1, z), (x1 - x0) / rep, (y1 - y0) / rep);
 const wallZb = (x0: number, x1: number, y0: number, y1: number, z: number, rep = 2) => quad(V(x1, y0, z), V(x0, y0, z), V(x0, y1, z), V(x1, y1, z), (x1 - x0) / rep, (y1 - y0) / rep);
+const lathe = (pts: [number, number][], seg = 18) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
 const tex = (key: string, cw: number, ch: number, draw: (p: Pen) => void) => ctex(key, cw, ch, (g) => draw(new Pen(g)));
 /** an unlit picture plane (lettering / painted views read in any light) on the NOINK layer */
 const picture = (R: THREE.Object3D, key: string, cw: number, ch: number, draw: (p: Pen) => void, at: V3, w: number, h: number, yaw = 0, tint = 0xe6e6e6) => {
@@ -78,7 +80,11 @@ class Glass {
   }
   set(s: Fog, rain: number) {
     const q = (v: number) => Math.round(v * 40) / 40;
-    const key = [s.amt, s.clr, s.creep, s.wipe, s.wipeK, s.smear, s.bloom, s.drip, rain].map(q).join("|");
+    // a mostly fogged pane joins the ink pass (it hides the outlines of the seats behind it, as fog would)
+    const cover = Math.min(1, s.amt * (1 - 0.8 * Math.min(1, s.clr)) * (1 - 0.6 * (s.hole ?? 0) * 0.3) + 0.6 * s.creep);
+    const mat = this.mesh.material as THREE.MeshBasicMaterial;
+    if (cover > 0.55) { mat.depthWrite = true; this.mesh.layers.enable(0); } else { mat.depthWrite = false; this.mesh.layers.set(NOINK); }
+    const key = [s.amt, s.clr, s.creep, s.wipe, s.wipeK, s.smear, s.bloom, s.drip, s.hole ?? 0, s.fu ?? 0, s.fv ?? 0, s.hu ?? 0, s.hv ?? 0, rain].map(q).join("|") + (s.frit ? "f" : "");
     if (key === this.key) return;
     this.key = key;
     fogSheet(this.cv.getContext("2d")!, this.cv.width, this.cv.height, s, rain);
@@ -86,6 +92,16 @@ class Glass {
   }
 }
 const fogOf = (amt: number): Fog => ({ amt, clr: 0, creep: 0, wipe: 0, wipeK: 0, smear: 0, bloom: 0, drip: 0 });
+/** where a head shows through the windshield from the camera: (u, v) on the glass, or null if the ray misses it */
+const WSN = new THREE.Vector3(0, S.WS.z0 - S.WS.z1, S.WS.y1 - S.WS.y0).normalize(), WSP = new THREE.Vector3(0, S.WS.y0, S.WS.z0);
+const glassUV = (c: THREE.Vector3, h: V3): [number, number] | null => {
+  const d = new THREE.Vector3(h[0] - c.x, h[1] - c.y, h[2] - c.z), den = d.dot(WSN);
+  if (Math.abs(den) < 1e-6) return null;
+  const t = WSP.clone().sub(c).dot(WSN) / den;
+  if (t <= 0 || t >= 1) return null;
+  const p = c.clone().addScaledVector(d, t), v = (p.y - S.WS.y0) / (S.WS.y1 - S.WS.y0), hw = S.WS.hw - 0.05 * v;
+  return [(p.x + hw) / (2 * hw), v];
+};
 
 // ---------------- rain ----------------
 /** falling streaks in a box round the camera's subject; intensity 0..1 */
@@ -119,7 +135,7 @@ class Rain {
 const buildDriveway = (R: THREE.Object3D) => {
   const b = new Batch(), sh = new Batch();
   // lawns (both sides of the drive, and across the street), the drive, the sidewalk, the road
-  const lawn = lam("acLawn", () => ({ map: (() => { const t = grassHD(); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })(), color: "#c8d8b0" }));
+  const lawn = lam("acLawn", () => ({ map: (() => { const t = grassHD(); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })(), color: "#c9c4a0" }));
   b.add(floorQ(-30, -1.9, -9, 8.2, 0, 14, 9), lawn); b.add(floorQ(1.9, 30, -9, 8.2, 0, 14, 9), lawn); b.add(floorQ(-30, 30, 17.6, 40, 0, 30, 11), lawn);
   b.add(floorQ(-1.9, 1.9, -6, 8.2, 0.005, 1, 1), sm("acDrive", pavingRelief("acDriveP", ["#c9c2b6", "#bdb6aa", "#d2ccc0"], { cols: 4, rows: 4 }), 1.4, 5));
   b.add(floorQ(-30, 30, 8.2, 9.9, 0.03, 1, 1), sm("acWalk", pavingRelief("acWalkP", ["#d8d4cc", "#cfcac0", "#e0dcd4"], { cols: 2, rows: 1 }), 30, 1));
@@ -159,7 +175,36 @@ const buildDriveway = (R: THREE.Object3D) => {
   bevel(b, -8.6, 0, zw + 0.05, -8.48, 3.2, zw + 0.17, col("acGutter", "#f6f2ea"), 0.03);
   // hedges along both sides of the drive
   const hedge = col("acHedge", "#4f8a4a");
-  for (const x of [-2.6, 2.6]) for (let z = -3.8; z < 6.5; z += 1.2) b.add(new RoundedBoxGeometry(0.9, 0.85, 1.25, 3, 0.35), hedge, new THREE.Matrix4().makeTranslation(x + 0.1 * Math.sin(z * 3), 0.42, z));
+  for (const x of [-2.6, 2.6]) for (let z = -3.8; z < -1.4; z += 1.2) b.add(new RoundedBoxGeometry(0.9, 0.85, 1.25, 3, 0.35), hedge, new THREE.Matrix4().makeTranslation(x + 0.1 * Math.sin(z * 3), 0.42, z));
+  // ---- house details: garage-door windows, twin wall lamps, bins, a bicycle, potted plants, the house number, a mat
+  for (let k = 0; k < 4; k++) picture(R, "acGarWin", 160, 80, (p) => { const g = p.g; g.fillStyle = "#9cc4e0"; g.fillRect(0, 0, 160, 80); g.fillStyle = "rgba(255,255,255,0.5)"; g.fillRect(14, 10, 30, 60); }, [-1.15 + k * 0.77, 1.96, zw + 0.075], 0.5, 0.22);
+  for (const x of [-2.0, 2.0]) {
+    bevel(b, x - 0.07, 1.95, zw, x + 0.07, 2.2, zw + 0.14, col("acLampBox", "#2a2430"), 0.02);
+    const lb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.9, 1.2) }));
+    lb.position.set(x, 2.05, zw + 0.15); lb.layers.set(NOINK); R.add(lb);
+    const lg = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1.0, 0.75, 0.4), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+    lg.position.set(x, 2.05, zw + 0.22); lg.scale.setScalar(0.7); lg.layers.set(NOINK); R.add(lg);
+  }
+  for (const [x, c] of [[-2.95, "#3f8a5a"], [-2.45, "#2f6fd0"]] as [number, string][]) {
+    bevel(b, x - 0.22, 0.05, zw + 0.2, x + 0.22, 0.95, zw + 0.72, col("acBin" + c, c), 0.06);
+    bevel(b, x - 0.24, 0.95, zw + 0.16, x + 0.24, 1.02, zw + 0.76, col("acBinLid" + c, c === "#3f8a5a" ? "#2f6a44" : "#244f9a"), 0.03);
+    for (const dz of [0.25, 0.67]) b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 12).rotateZ(Math.PI / 2), col("acTyreS", "#26252c"), new THREE.Matrix4().makeTranslation(x + 0.22, 0.06, zw + dz));
+  }
+  { // a bicycle leaning on the wall (right of the garage)
+    const bx0 = 2.55, by = 0.36, bz = zw + 0.25, frame = col("acBike", "#e8423a"), tyreM = col("acTyreS", "#26252c");
+    for (const dx of [-0.42, 0.42]) { b.add(new THREE.TorusGeometry(0.32, 0.025, 8, 28), tyreM, new THREE.Matrix4().makeTranslation(bx0 + dx, by, bz)); b.add(new THREE.TorusGeometry(0.06, 0.012, 6, 12), col("acChromeS", "#d8dde4"), new THREE.Matrix4().makeTranslation(bx0 + dx, by, bz)); }
+    const bar = (a: V3, c: V3) => { const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]), L = d.length(); const g = new THREE.CylinderGeometry(0.018, 0.018, L, 6); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); g.translate((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2); b.add(g, frame); };
+    const P: Record<string, V3> = { r: [bx0 - 0.42, by, bz], f: [bx0 + 0.42, by, bz], c: [bx0 - 0.05, by, bz], s: [bx0 - 0.15, by + 0.45, bz], h: [bx0 + 0.3, by + 0.5, bz] };
+    bar(P.r, P.c); bar(P.c, P.s); bar(P.s, P.r); bar(P.c, P.h); bar(P.s, P.h); bar(P.h, P.f);
+    bevel(b, bx0 - 0.26, by + 0.47, bz - 0.04, bx0 - 0.04, by + 0.52, bz + 0.04, col("acSaddle", "#2a2430"), 0.02);
+    bevel(b, bx0 + 0.27, by + 0.58, bz - 0.22, bx0 + 0.33, by + 0.61, bz + 0.22, col("acSaddle", "#2a2430"), 0.01);
+  }
+  for (const x of [2.75, 4.2]) {   // potted plants by the front door
+    b.add(lathe([[0, 0], [0.16, 0], [0.2, 0.36], [0, 0.36]]).translate(x, 0, zw + 0.35), col("acPot", "#c96a3a"));
+    b.add(new THREE.SphereGeometry(0.24, 10, 8).scale(1, 1.2, 1), col("acShrub", "#3f7a44"), new THREE.Matrix4().makeTranslation(x, 0.62, zw + 0.35));
+  }
+  bevel(b, 3.08, 0.005, zw + 0.06, 3.88, 0.02, zw + 0.5, col("acMat", "#8a5a3a"), 0.005);
+  picture(R, "acNum", 200, 120, (p) => { const g = p.g; g.fillStyle = "#2a2430"; g.fillRect(0, 0, 200, 120); g.fillStyle = "#f6f2ea"; g.font = "900 84px Arial"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("42", 100, 64); }, [4.35, 1.75, zw + 0.02], 0.3, 0.18);
   // a bare winter tree (left, behind the hedge)
   const bark = col("acBark", "#7a5a44");
   const tree = (x: number, z: number, s: number) => {
@@ -202,135 +247,6 @@ const buildDriveway = (R: THREE.Object3D) => {
   };
   pud(1.1, 3.4, 0.7, 0.35); pud(-1.2, 5.8, 0.5, 0.28); pud(0.4, -3.2, 0.6, 0.3);
   b.build(R);
-};
-
-// ---------------- the car ----------------
-type CarRig = { ws: Glass; sides: Glass; pdoor: THREE.Group; dwin: Glass; wipers: THREE.Group[]; heads: THREE.Sprite[] };
-const buildCar = (R: THREE.Object3D): CarRig => {
-  const b = new Batch(), cab = new Batch(), C = S.CAR, W = S.WS;
-  const teal = col("acTeal", "#2bb0a6"), tealD = col("acTealD", "#1f8f86"), dark = col("acDark", "#2a2d38"), chrome = col("acChrome", "#d8dde4");
-  // ---- lower body: the engine block, the rear block, the driver's side panel, the floor; the passenger door is a group
-  bevel(b, -C.x, C.sill, W.z0 - 0.02, C.x, C.belt, C.front, teal, 0.14);           // hood + front
-  hullBox(R, -C.x, C.sill, W.z0 - 0.02, C.x, C.belt, C.front, 0.14);
-  bevel(b, -C.x, C.sill, C.back, C.x, C.belt, -0.55, teal, 0.14);                  // rear
-  hullBox(R, -C.x, C.sill, C.back, C.x, C.belt, -0.55, 0.14);
-  bevel(b, C.x - 0.1, C.sill, -0.6, C.x, C.belt, W.z0, teal, 0.04);                 // driver's side panel
-  box(b, -C.x + 0.05, C.sill, -0.6, C.x - 0.05, 0.42, W.z0, col("acFloor", "#3a3540"));
-  // the underside (dark, so a low lens never sees into the body) and the A/C drain tube
-  const under = new THREE.Mesh(new THREE.PlaneGeometry(2 * C.x - 0.1, C.front - C.back - 0.1).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: "#2a2a30" }));
-  under.position.set(0, C.sill + 0.002, (C.front + C.back) / 2); R.add(under);
-  b.add(new THREE.CylinderGeometry(0.02, 0.02, 0.09, 8).translate(S.DRAIN[0], S.DRAIN[1] + 0.005, S.DRAIN[2]), dark);
-  b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.35, 8).rotateX(Math.PI / 2).translate(S.DRAIN[0], C.sill - 0.02, S.DRAIN[2] - 0.15), dark);
-  // hood crease, front: bumper, grille, round headlights (lit: it's a dark rainy morning), the FOGGY plate
-  bevel(b, -0.7, C.belt - 0.02, 1.2, 0.7, C.belt + 0.02, 2.0, tealD, 0.02);
-  bevel(b, -C.x - 0.02, C.sill - 0.02, C.front - 0.12, C.x + 0.02, 0.56, C.front + 0.08, col("acBumper", "#e8e4dc"), 0.08);
-  bevel(b, -0.45, 0.58, C.front - 0.05, 0.45, 0.84, C.front + 0.03, dark, 0.06);
-  for (let k = 0; k < 4; k++) box(b, -0.4, 0.62 + k * 0.055, C.front + 0.03, 0.4, 0.64 + k * 0.055, C.front + 0.04, chrome);
-  const heads: THREE.Sprite[] = [];
-  for (const s of [-1, 1]) {
-    b.add(new THREE.CylinderGeometry(0.15, 0.15, 0.08, 20).rotateX(Math.PI / 2).translate(s * 0.68, 0.74, C.front + 0.01), chrome);
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.12, 20), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.8, 1.4) }));
-    lens.position.set(s * 0.68, 0.74, C.front + 0.06); lens.layers.set(NOINK); R.add(lens);
-    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1.0, 0.92, 0.7), transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
-    gl.position.set(s * 0.68, 0.74, C.front + 0.12); gl.scale.setScalar(0.7); gl.layers.set(NOINK); R.add(gl); heads.push(gl);
-  }
-  picture(R, "acPlate", 520, 130, plate, [0, 0.43, C.front + 0.085], 0.52, 0.13);
-  // rear lights + bumper
-  bevel(b, -C.x - 0.02, C.sill - 0.02, C.back - 0.06, C.x + 0.02, 0.55, C.back + 0.1, col("acBumper", "#e8e4dc"), 0.08);
-  for (const s of [-1, 1]) bevel(b, s * 0.78 - 0.12, 0.66, C.back - 0.02, s * 0.78 + 0.12, 0.86, C.back + 0.02, col("acTail", "#e8423a"), 0.03);
-  // wheels (tyre + white hub), arches darkened
-  for (const sx of [-1, 1]) for (const z of [-1.35, 1.35]) {
-    b.add(new THREE.CylinderGeometry(0.36, 0.36, 0.24, 24).rotateZ(Math.PI / 2).translate(sx * 0.86, 0.36, z), col("acTyre", "#26252c"));
-    b.add(new THREE.CylinderGeometry(0.18, 0.18, 0.25, 16).rotateZ(Math.PI / 2).translate(sx * 0.86, 0.36, z), col("acHub", "#e8e4dc"));
-  }
-  // ---- the cabin: pillars and the roof (cast no shadow, so the cabin stays lit), side mirrors ----
-  const pil = (a: V3, c: V3, t = 0.06) => {
-    const d = new THREE.Vector3(c[0] - a[0], c[1] - a[1], c[2] - a[2]), L = d.length();
-    const g = new RoundedBoxGeometry(t, L, t * 1.4, 2, t * 0.4);
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
-    cab.add(g, teal, new THREE.Matrix4().compose(new THREE.Vector3((a[0] + c[0]) / 2, (a[1] + c[1]) / 2, (a[2] + c[2]) / 2), q, new THREE.Vector3(1, 1, 1)));
-  };
-  for (const s of [-1, 1]) {
-    pil([s * (W.hw + 0.04), W.y0, W.z0], [s * (W.hw + 0.04), W.y1, W.z1], 0.08);                   // A
-    pil([s * 0.9, C.belt, -0.56], [s * 0.9, C.roof - 0.04, -0.56], 0.09);                            // B
-    pil([s * 0.88, C.belt, -1.95], [s * 0.86, C.roof - 0.04, -1.55], 0.1);                           // C
-    bevel(b, s * 0.96 - 0.06, 1.02, W.z0 - 0.1, s * 0.96 + 0.06 + s * 0.12, 1.16, W.z0 + 0.02, teal, 0.03); // mirror
-  }
-  bevel(cab, -0.92, C.roof - 0.06, -1.6, 0.92, C.roof, W.z1 + 0.02, teal, 0.06);                      // roof
-  bevel(cab, -0.88, C.roof - 0.09, -1.55, 0.88, C.roof - 0.06, W.z1, col("acLiner", "#e8e4dc"), 0.02); // liner
-  bevel(cab, -0.95, W.y0 - 0.04, W.z0 - 0.04, 0.95, W.y0 + 0.02, W.z0 + 0.06, tealD, 0.02);           // cowl
-  cab.build(R, false);
-  // roof rails (a bit of character)
-  for (const s of [-1, 1]) bevel(b, s * 0.72 - 0.03, C.roof, -1.4, s * 0.72 + 0.03, C.roof + 0.05, 0.0, dark, 0.02);
-  // ---- inside: the cream dash, the A/C panel's housing, vents, the steering wheel, seats, mirror ----
-  const cream = col("acDash", "#efe4cc"), D = S.DASH;
-  bevel(b, -0.86, D.low, D.face, 0.86, D.top, W.z0 + 0.02, cream, 0.06);
-  box(b, -0.55, D.top - 0.004, S.VENT[2] - 0.03, 0.55, D.top + 0.008, S.VENT[2] + 0.03, dark);      // the defrost vent slot
-  for (let k = 0; k < 6; k++) box(b, -0.5 + k * 0.2, D.top + 0.008, S.VENT[2] - 0.03, -0.48 + k * 0.2, D.top + 0.012, S.VENT[2] + 0.03, chrome);
-  for (const s of [-1, 1]) bevel(b, s * 0.62 - 0.1, 0.8, D.face - 0.02, s * 0.62 + 0.1, 0.92, D.face + 0.005, dark, 0.03); // face vents
-  bevel(b, -0.2, 0.66, D.face - 0.03, 0.2, 0.92, D.face + 0.01, col("acStack", "#3a3e4c"), 0.03);    // the panel housing (the card sits on it)
-  bevel(b, -0.17, 0.42, -0.5, 0.17, 0.62, D.face, col("acConsole", "#3a3540"), 0.04);                 // centre console
-  // steering wheel: rim, three spokes, hub, column
-  const wm = new THREE.Matrix4().makeTranslation(...S.WHEEL).multiply(new THREE.Matrix4().makeRotationX(0.45));
-  b.add(new THREE.TorusGeometry(0.19, 0.028, 10, 32), dark, wm);
-  for (const a of [0, 2.1, 4.2]) b.add(new THREE.BoxGeometry(0.17, 0.035, 0.02).translate(0.085, 0, 0).rotateZ(a - 1.57), dark, wm);
-  b.add(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 16).rotateX(Math.PI / 2), col("acHorn", "#e0483e"), wm);
-  b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.32, 8).rotateX(Math.PI / 2 + 0.45).translate(0, 0, 0.16), dark, wm);
-  // seats (slate blue: skin and hair read against them)
-  const seat = col("acSeat", "#3e4a6a"), seatD = col("acSeatD", "#334060");
-  for (const x of [S.HERO_P[0], S.FRI_P[0]]) {
-    bevel(b, x - 0.27, 0.42, -0.48, x + 0.27, 0.62, 0.16, seat, 0.07);
-    bevel(b, x - 0.26, 0.6, -0.6, x + 0.26, 1.48, -0.4, seat, 0.08);
-    bevel(b, x - 0.16, 1.52, -0.58, x + 0.16, 1.72, -0.44, seatD, 0.06);
-    box(b, x - 0.03, 1.46, -0.52, x - 0.02, 1.54, -0.5, chrome); box(b, x + 0.02, 1.46, -0.52, x + 0.03, 1.54, -0.5, chrome);
-  }
-  bevel(b, -0.85, 0.42, -1.55, 0.85, 0.66, -0.9, seat, 0.07); bevel(b, -0.85, 0.62, -1.75, 0.85, 1.35, -1.55, seat, 0.08); // rear bench
-  // rear-view mirror on its stem
-  bevel(b, -0.012, 1.74, 0.29, 0.012, C.roof - 0.08, 0.31, dark, 0.005);
-  bevel(b, -0.13, 1.66, 0.3, 0.13, 1.75, 0.34, dark, 0.03);
-  b.add(new THREE.PlaneGeometry(0.22, 0.07).rotateY(Math.PI).translate(0, 1.705, 0.298), col("acMirror", "#bcd4e8"));
-  // ---- the passenger door (its window rolls down into it in L9-L10) ----
-  const pdoor = new THREE.Group(), db = new Batch(), L = S.PDOOR.z0 - S.PDOOR.z1;
-  bevel(db, -0.1, C.sill + 0.02, -L, 0, C.belt, 0, teal, 0.04);
-  bevel(db, -0.105, 0.62, -L * 0.6, -0.09, 0.66, -L * 0.25, dark, 0.01);                              // handle
-  bevel(db, -0.012, 0.5, -L + 0.08, 0.0, 0.94, -0.08, col("acDoorIn", "#3e4a6a"), 0.02);              // inner trim
-  db.build(pdoor); pdoor.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; });
-  hullBox(pdoor, -0.1, C.sill + 0.02, -L, 0, C.belt, 0, 0.04);
-  // its window frame
-  const fb = new Batch();
-  bevel(fb, -0.07, C.belt, -L + 0.05, -0.02, C.roof - 0.06, -L + 0.11, teal, 0.02);
-  bevel(fb, -0.07, C.roof - 0.1, -L + 0.05, -0.02, C.roof - 0.05, -0.18, teal, 0.02);
-  fb.build(pdoor, false);
-  const dwin = new Glass(pdoor, quad(V(-0.045, C.belt, 0), V(-0.045, C.belt, -L + 0.08), V(-0.045, C.roof - 0.08, -L + 0.08), V(-0.045, W.y1 - 0.1, -0.28), 1, 1), 256, 192);
-  pdoor.position.set(S.PDOOR.x, 0, S.PDOOR.z0); R.add(pdoor);
-  // ---- glass: the windshield (live fog), side windows and the rear window (lighter fog, one shared sheet) ----
-  const ws = new Glass(R, quad(V(-W.hw, W.y0, W.z0), V(W.hw, W.y0, W.z0), V(W.hw, W.y1, W.z1), V(-W.hw, W.y1, W.z1), 1, 1));
-  const sideGeo = new THREE.BufferGeometry();
-  const parts = [
-    quad(V(0.9, C.belt, -0.58), V(0.9, C.belt, W.z0), V(0.9, W.y1 - 0.06, W.z1 + 0.04), V(0.9, C.roof - 0.08, -0.58), 1, 1),
-    quad(V(0.88, C.belt, -1.93), V(0.9, C.belt, -0.62), V(0.9, C.roof - 0.08, -0.62), V(0.86, C.roof - 0.08, -1.56), 1, 1),
-    quad(V(-0.88, C.belt, -1.93), V(-0.9, C.belt, -0.62), V(-0.9, C.roof - 0.08, -0.62), V(-0.86, C.roof - 0.08, -1.56), 1, 1),
-    quad(V(0.86, C.belt, -1.98), V(-0.86, C.belt, -1.98), V(-0.84, C.roof - 0.08, -1.58), V(0.84, C.roof - 0.08, -1.58), 1, 1),
-  ];
-  const merged = parts;
-  const pos: number[] = [], uv: number[] = [], nrm: number[] = [];
-  for (const g of merged) { pos.push(...(g.attributes.position.array as Float32Array)); uv.push(...(g.attributes.uv.array as Float32Array)); nrm.push(...(g.attributes.normal.array as Float32Array)); }
-  sideGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); sideGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); sideGeo.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
-  const sides = new Glass(R, sideGeo, 256, 192);
-  // the door window shares the side sheet's state (set with it each frame)
-  (sides as unknown as { twin: Glass }).twin = dwin;
-  // ---- wipers: two blades lying on the glass, pivoting about the glass normal ----
-  const tilt = Math.atan2(W.z0 - W.z1, W.y1 - W.y0);
-  const wipers: THREE.Group[] = [];
-  for (const px of [-0.42, 0.22]) {
-    const piv = new THREE.Group(); piv.position.set(px, W.y0 + 0.03, W.z0 + 0.03); piv.rotation.x = -tilt;
-    const arm = new THREE.Group(), ab = new Batch();
-    bevel(ab, 0, -0.012, 0.01, 0.6, 0.012, 0.035, dark, 0.01);
-    ab.build(arm); arm.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; });
-    arm.rotation.z = 0.08; piv.add(arm); R.add(piv); wipers.push(arm);
-  }
-  b.build(R);
-  return { ws, sides, pdoor, dwin, wipers, heads };
 };
 
 // ---------------- DUCT (x 300): the cutaway stage ----------------
@@ -380,7 +296,7 @@ export class World {
   private fog = new THREE.Fog("#bccbec", 25, 420);
   private sunCache = new Map<number, THREE.Vector3>();
   private clouds: THREE.Mesh[] = [];
-  private car: CarRig; private rain: Rain;
+  private car: ReturnType<typeof buildCarModel<Glass>>; private rain: Rain;
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
@@ -418,7 +334,7 @@ export class World {
       this.clouds.push(m); R.add(m);
     }
     buildDriveway(R);
-    this.car = buildCar(R);
+    this.car = buildCarModel(R, glowTex(), (parent, geo, w, h) => new Glass(parent, geo, w, h));
     buildDuct(R);
     buildSummer(R);
     this.rain = new Rain(R);
@@ -493,17 +409,26 @@ export class World {
     const fs = id === S.COVER_ID ? S.COVER_STAGE : f;
     const rain = S.rainAt(id), car = this.car, place = S.placeOf(id);
     if (place === "CAR") {
-      car.ws.set(S.fogAt(id, fs), rain);
+      // the windshield: its fog, with the wiped patches lined up on where each face shows from this camera
+      const fg = { ...S.fogAt(id, fs), frit: true } as Fog;
+      const uf = glassUV(cam.position, S.HEAD_F), uh = glassUV(cam.position, S.HEAD_H);
+      if (uf) { fg.fu = uf[0]; fg.fv = uf[1]; }
+      if (uh) { fg.hu = uh[0]; fg.hv = uh[1]; }
+      car.ws.set(fg, rain);
       // side and rear windows: heavy fog on the rainy morning, lighter after the clearing, creeping back in L16
-      const fg = S.fogAt(id, fs), sideAmt = id === 1 || id === S.COVER_ID ? 0.85 : 0.3 + 0.9 * fg.creep;
+      const sideAmt = id === 1 || id === S.COVER_ID ? 0.8 : 0.28 + 0.9 * fg.creep;
       car.sides.set(fogOf(sideAmt), rain);
-      (car.sides as unknown as { twin: Glass }).twin.set(fogOf(sideAmt), rain);
+      car.dwin.set(fogOf(sideAmt), rain);
       // the passenger window slides down into the door (L9-L10)
-      car.dwin.mesh.position.y = -0.9 * S.winDown(id, fs); car.dwin.mesh.visible = S.winDown(id, fs) < 0.98;
-      // wipers: resting, one sweep at the payoff
-      const wk = id === 7 && fs >= S.WIPERS0 ? Math.sin(Math.PI * S.clamp01((fs - S.WIPERS0) / 22)) : 0;
-      for (const w of car.wipers) w.rotation.z = 0.08 + 1.75 * wk;
-      for (const h of car.heads) (h.material as THREE.SpriteMaterial).opacity = id === 1 ? 0.75 : 0.45;
+      const wd = S.winDown(id, fs);
+      car.dwin.mesh.position.y = -0.9 * wd; car.dwin.mesh.visible = wd < 0.98;
+      // wipers: resting, one quick sweep at the payoff
+      const wk = id === 7 && fs >= S.WIPERS0 ? Math.sin(Math.PI * S.clamp01((fs - S.WIPERS0) / 16)) : 0;
+      for (const w of car.wipers) w.rotation.z = 0.06 + 1.45 * wk;
+      for (const h of car.heads) (h.material as THREE.SpriteMaterial).opacity = id === 1 ? 0.7 : 0.4;
+      // the air freshener swings; the A/C glow over the dash while it runs
+      car.freshener.rotation.z = 0.18 * Math.sin(t * 2.1) + 0.05 * Math.sin(t * 5.3);
+      (car.acGlow.material as THREE.SpriteMaterial).opacity = S.acOn(fs) ? 0.55 : 0;
     }
     this.rain.update(f, c.look, rain);
 
@@ -547,7 +472,7 @@ export class World {
     this.pool.flush();
     for (const a of used) a.bind();
     for (const e2 of fused) e2.bind();
-    void t; void wallZb; void woodPanel;
+    void wallZb; void woodPanel;
     return focus;
   }
 }

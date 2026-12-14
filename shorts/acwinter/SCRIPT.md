@@ -125,3 +125,20 @@ drips plinking into the puddle, breath puffs, the cutaway's fan, ice in the lemo
 - [ ] motion_check.py and look_check.py on the owner's draft render.
 - [x] <= 4 FX, 1 word burst, >= 2 text gags, 5 places / 4 lighting states; captions at 70 %, 1 accent; -14 LUFS.
 - [x] Safety (§7) ticked above.
+
+## Draft 2 (owner review of draft 1, 2026-12-14)
+Owner: the animation looked plain; make the car look more real and more detailed; frame 1 not acceptable; the car mint
+green (our own design, not a copy of any film car).
+- **New detailed car** (`video/src/videos/acwinter/car.ts`): a side-profile body with rounded edges and real wheel arches,
+  glossy mint-green paint with a white roof; shoulder crease, door shut lines, chrome beltline, black cladding and arch
+  flares, handles, repeaters, fuel flap; curved A-pillars, black B-pillars, roof rails, fin, spoiler; honeycomb grille
+  with a badge, swept headlights with LED brows, fog lamps, intake, skid plate, plates; five-spoke alloys over discs and
+  red calipers; inside a two-tone dash with an instrument hood, centre screen, round vents, the defrost vent, bolstered
+  seats with inserts and headrests on posts, door trims, headliner, visors, the mirror and a swinging pine freshener.
+- **Frame 1:** the hero close (head ~18 % of the height) through his hand-wiped peephole in the fog, reaching for the
+  dash; breath puffs.
+- **Fog:** smooth condensation (no more blocks), fine beads, drips, rain drops, a black frit border; the wiped patches
+  line up with where each face shows from that camera; a mostly fogged windshield now hides the seat outlines behind it.
+- **Two-shots from 3/4 angles** (az ±30) with less hood in frame; hedges in front of the car removed (one covered the
+  L9 shot); the house got garage-door windows, twin wall lamps, bins, a bicycle, potted plants, a number plaque, a mat;
+  winter-dull lawn; the steering wheel lowered clear of the hero's chin.

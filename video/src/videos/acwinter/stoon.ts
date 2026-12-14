@@ -109,74 +109,96 @@ export const twistHand = (p: Pen, sleeve: string, skin: string, cuff: string) =>
 };
 
 // ---------------- the windshield fog sheet ----------------
-export type Fog = { amt: number; clr: number; creep: number; wipe: number; wipeK: number; smear: number; bloom: number; drip: number };
-/** the fog on the glass, W x H canvas (u 0..1 left -> right seen from OUTSIDE, v 0..1 bottom -> top). The clear zone
- *  rises from the defroster at the bottom middle; the sleeve arc and its streaks sit in front of the friend
- *  (screen-left); creep is fog growing in from every edge; bloom = two breath patches; drip = runs down the fog;
- *  beads = rain drops on the outside (always) */
+export type Fog = { amt: number; clr: number; creep: number; wipe: number; wipeK: number; smear: number; bloom: number; drip: number;
+  hole?: number; fu?: number; fv?: number; hu?: number; hv?: number; frit?: boolean };
+let fogLo: HTMLCanvasElement | null = null;
+/** the fog on the glass, W x H canvas (u 0..1 left -> right seen from OUTSIDE, v 0..1 bottom -> top). The density field
+ *  is computed on a coarse grid, then scaled up with smoothing and a blur (soft condensation, no blocks), then fine
+ *  beads, drips, rain drops on the outside, a glare streak and (windshield) the black frit border are drawn over it.
+ *  The clear zone rises from the defroster at the bottom middle; the friend's sleeve arc and its streaks are centred on
+ *  where his face shows through the glass from this camera (fu, fv), the hero's peephole on his (hu, hv); creep grows
+ *  in from every edge; bloom = breath patches in front of both faces */
 export const fogSheet = (g: CanvasRenderingContext2D, W: number, H: number, s: Fog, rain: number) => {
   g.clearRect(0, 0, W, H);
-  const cols = 64, rows = 40, cw = W / cols, ch = H / rows;
+  const fu = s.fu ?? 0.27, fv = s.fv ?? 0.48, hu = s.hu ?? 0.73, hv = s.hv ?? 0.48;
   const fogA = (u: number, v: number) => {
-    // the full sheet with its clear band
     const edge = s.clr * (1 - 0.32 * (2 * u - 1) ** 2) + 0.035 * Math.sin(u * 23 + 1.7) + 0.025 * Math.sin(u * 51);
-    let a = s.clr > 0.001 ? s.amt * sstep(edge, edge + 0.08, v) : s.amt;
-    // creeping fog from all edges
+    let a = s.clr > 0.001 ? s.amt * sstep(edge, edge + 0.1, v) : s.amt;
     if (s.creep > 0) {
       const d = Math.min(u, 1 - u, v * 1.4, 1 - v) + 0.03 * Math.sin(u * 19 + v * 13);
-      a = Math.max(a, 0.95 * (1 - sstep(s.creep * 0.5, s.creep * 0.5 + 0.08, d)));
+      a = Math.max(a, 0.95 * (1 - sstep(s.creep * 0.5, s.creep * 0.5 + 0.1, d)));
     }
-    // breath blooms in front of each face
-    if (s.bloom > 0) for (const [bu, bv] of [[0.27, 0.48], [0.73, 0.48]]) {
+    if (s.bloom > 0) for (const [bu, bv] of [[fu, fv], [hu, hv]]) {
       const r = Math.hypot((u - bu) * 1.6, v - bv), R = 0.2 * s.bloom;
-      a = Math.max(a, 0.85 * s.bloom * (1 - sstep(R * 0.6, R, r + 0.02 * Math.sin(u * 40 + v * 30))));
+      a = Math.max(a, 0.85 * s.bloom * (1 - sstep(R * 0.55, R, r + 0.02 * Math.sin(u * 40 + v * 30))));
     }
-    // the sleeve arc (pivot below the friend's side), smeared into streaks
+    // the hero's peephole: a hand-wiped oval, slightly streaky at its rim
+    if ((s.hole ?? 0) > 0) {
+      const r = Math.hypot((u - hu) * 1.55, (v - hv) * 0.95);
+      a *= 1 - (s.hole ?? 0) * (1 - sstep(0.15, 0.21, r + 0.012 * Math.sin(Math.atan2(v - hv, u - hu) * 7)));
+    }
+    // the sleeve arc (pivot below the friend's face), smeared into streaks
     if (s.wipeK > 0 && s.wipe > 0) {
-      const px = 0.27, py = -0.18, rx = (u - px) * 1.55, ry = v - py, r = Math.hypot(rx, ry), ang = Math.atan2(ry, rx);
+      const px = fu, py = fv - 0.66, rx = (u - px) * 1.55, ry = v - py, r = Math.hypot(rx, ry), ang = Math.atan2(ry, rx);
       const a0 = 2.35, a1 = 2.35 - 1.65 * s.wipe;
-      if (r > 0.42 && r < 0.78 && ang <= a0 && ang >= a1) {
-        const streak = 0.5 + 0.5 * Math.sin(r * 190);
+      if (r > 0.42 && r < 0.8 && ang <= a0 && ang >= a1) {
+        const streak = 0.5 + 0.5 * Math.sin(r * 160);
         const left = s.smear * (0.25 + 0.55 * streak);
-        a = Math.min(a, a * (1 - s.wipeK) + a * s.wipeK * left);
+        const rim = 1 - sstep(0.42, 0.47, r) * (1 - sstep(0.75, 0.8, r));
+        a = Math.min(a, a * (1 - s.wipeK) + a * s.wipeK * Math.max(left, rim));
       }
     }
-    return Math.min(1, a);
+    return Math.min(1, Math.max(0, a));
   };
-  // fog cells (soft, a little mottled)
+  // 1) the density field on a coarse grid -> scaled up smoothly and blurred
+  const cols = 96, rows = 60;
+  if (!fogLo) { fogLo = document.createElement("canvas"); fogLo.width = cols; fogLo.height = rows; }
+  const lg = fogLo.getContext("2d")!, img = lg.createImageData(cols, rows);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const u = (i + 0.5) / cols, v = 1 - (j + 0.5) / rows;
-    const a = fogA(u, v) * (0.86 + 0.1 * rnd(i * 7 + j, 3));
-    if (a < 0.01) continue;
-    g.fillStyle = `rgba(232,240,246,${Math.min(0.93, a * 0.9).toFixed(3)})`;
-    g.fillRect(i * cw - 0.6, j * ch - 0.6, cw + 1.2, ch + 1.2);
+    const u = (i + 0.5) / cols, v = 1 - (j + 0.5) / rows, a = fogA(u, v) * (0.9 + 0.08 * Math.sin(i * 0.9 + j * 1.7) * Math.sin(i * 0.37 - j * 0.6));
+    const k = (j * cols + i) * 4; img.data[k] = 236; img.data[k + 1] = 242; img.data[k + 2] = 247; img.data[k + 3] = Math.round(255 * Math.min(0.92, a * 0.9));
   }
-  // tiny condensation beads all over the fogged parts
-  for (let k = 0; k < 420; k++) {
+  lg.putImageData(img, 0, 0);
+  g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.filter = `blur(${Math.round(W / 110)}px)`;
+  g.drawImage(fogLo, -W * 0.02, -H * 0.02, W * 1.04, H * 1.04); g.restore();
+  // 2) fine condensation: a dense stipple of tiny beads where the fog is, bigger beads near the bottom
+  for (let k = 0; k < 1400; k++) {
     const u = rnd(k, 1), v = rnd(k, 2), a = fogA(u, v);
-    if (a < 0.35) continue;
-    g.fillStyle = `rgba(255,255,255,${(0.6 * a).toFixed(2)})`;
-    g.beginPath(); g.arc(u * W, (1 - v) * H, 1.2 + 2.2 * rnd(k, 3), 0, 7); g.fill();
+    if (a < 0.3) continue;
+    const r = (0.8 + 1.8 * rnd(k, 3)) * (1 + 1.2 * (1 - v)) * (W / 768);
+    g.fillStyle = `rgba(255,255,255,${(0.55 * a).toFixed(2)})`; g.beginPath(); g.arc(u * W, (1 - v) * H, r, 0, 7); g.fill();
+    if (r > 2.2) { g.fillStyle = `rgba(150,170,190,${(0.35 * a).toFixed(2)})`; g.beginPath(); g.arc(u * W + r * 0.35, (1 - v) * H + r * 0.4, r * 0.45, 0, 7); g.fill(); }
   }
-  // drips running down through the thick fog (L5-L6)
-  if (s.drip > 0.05) for (let k = 0; k < 9; k++) {
-    const u = 0.08 + 0.84 * rnd(k, 11), top = 0.92 - 0.2 * rnd(k, 12), len = (0.25 + 0.4 * rnd(k, 13)) * s.drip;
+  // 3) drips running down through the thick fog (clear trails with a bead at the end)
+  if (s.drip > 0.05) for (let k = 0; k < 12; k++) {
+    const u = 0.06 + 0.88 * rnd(k, 11), top = 0.92 - 0.25 * rnd(k, 12), len = (0.2 + 0.45 * rnd(k, 13)) * s.drip;
     if (fogA(u, top) < 0.4) continue;
-    g.strokeStyle = "rgba(150,175,195,0.55)"; g.lineWidth = 3.5; g.lineCap = "round";
+    g.save(); g.globalCompositeOperation = "destination-out"; g.strokeStyle = "rgba(0,0,0,0.55)"; g.lineWidth = 5 * W / 768; g.lineCap = "round";
     g.beginPath(); g.moveTo(u * W, (1 - top) * H);
     for (let y = 0; y <= 1; y += 0.1) g.lineTo(u * W + 3 * Math.sin(y * 9 + k), (1 - top + len * y) * H);
-    g.stroke();
-    g.fillStyle = "rgba(170,195,215,0.8)"; g.beginPath(); g.arc(u * W, (1 - top + len) * H, 5, 0, 7); g.fill();
+    g.stroke(); g.restore();
+    g.fillStyle = "rgba(200,220,235,0.85)"; g.beginPath(); g.arc(u * W, (1 - top + len) * H, 5.5 * W / 768, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(u * W - 1.5, (1 - top + len) * H - 2, 1.8 * W / 768, 0, 7); g.fill();
   }
-  // rain beads on the outside of the glass and a glare streak (the glass reads as glass even when clear)
-  for (let k = 0; k < Math.round(70 * rain + 25); k++) {
-    const x = rnd(k, 21) * W, y = rnd(k, 22) * H, r = 2.5 + 4.5 * rnd(k, 23);
-    g.fillStyle = "rgba(200,220,235,0.45)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
-    g.fillStyle = "rgba(255,255,255,0.8)"; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.35, r * 0.35, 0, 7); g.fill();
+  // 4) rain drops on the outside (a darker rim and a highlight), a couple running down
+  for (let k = 0; k < Math.round(90 * rain + 30); k++) {
+    const x = rnd(k, 21) * W, y = rnd(k, 22) * H, r = (2.5 + 5 * rnd(k, 23)) * (W / 768);
+    if (rnd(k, 24) < 0.12 * rain) { g.strokeStyle = "rgba(190,210,228,0.35)"; g.lineWidth = r * 0.9; g.beginPath(); g.moveTo(x, y - 40 * rnd(k, 25) * W / 768); g.lineTo(x, y); g.stroke(); }
+    g.fillStyle = "rgba(120,145,170,0.35)"; g.beginPath(); g.arc(x, y + r * 0.15, r, 0, 7); g.fill();
+    g.fillStyle = "rgba(225,238,248,0.55)"; g.beginPath(); g.arc(x, y, r * 0.8, 0, 7); g.fill();
+    g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.35, r * 0.28, 0, 7); g.fill();
   }
+  // 5) the glare streak (glass reads as glass even when clear)
   const gr = g.createLinearGradient(W * 0.55, 0, W * 0.8, H);
-  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.45, "rgba(255,255,255,0.16)"); gr.addColorStop(0.55, "rgba(255,255,255,0.2)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr; g.beginPath(); g.moveTo(W * 0.62, 0); g.lineTo(W * 0.74, 0); g.lineTo(W * 0.52, H); g.lineTo(W * 0.4, H); g.closePath(); g.fill();
+  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.45, "rgba(255,255,255,0.13)"); gr.addColorStop(0.55, "rgba(255,255,255,0.17)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.beginPath(); g.moveTo(W * 0.62, 0); g.lineTo(W * 0.76, 0); g.lineTo(W * 0.54, H); g.lineTo(W * 0.4, H); g.closePath(); g.fill();
+  // 6) the black frit border round a windshield, fading into a dot screen
+  if (s.frit) {
+    const b = Math.round(H * 0.055), sides = Math.round(W * 0.022);
+    g.fillStyle = "#1a1c22";
+    g.fillRect(0, 0, W, b); g.fillRect(0, H - b * 0.6, W, b * 0.6); g.fillRect(0, 0, sides, H); g.fillRect(W - sides, 0, sides, H);
+    for (let x = 4; x < W; x += 9) for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x, b + 5 + k * 8, 3.4 - k * 0.8, 0, 7); g.fill(); }
+  }
 };
 
 // ---------------- the inside of the glass (L12), 600 x 600 ----------------

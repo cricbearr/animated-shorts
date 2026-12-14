@@ -59,7 +59,7 @@ export const TEMP_DX = 0.105;
 export const CLOCK: V3 = [0.03, 0.94, DASH.face - 0.036];
 export const NOTE: V3 = [-0.135, 0.94, DASH.face - 0.038];
 /** the steering wheel (in front of the hero), the defrost vent slot on the dash top under the glass */
-export const WHEEL: V3 = [0.45, 1.06, 0.3];
+export const WHEEL: V3 = [0.45, 0.99, 0.33];
 export const VENT: V3 = [0, DASH.top + 0.005, 0.76];
 /** the glass macro card (inside of the windshield, between the two heads) */
 export const GLASSM: V3 = [-0.06, 1.33, 0.465];
@@ -149,14 +149,16 @@ export const WIPERS0 = PRESS17 + 6;
 /** the windshield's fog: amt = density of the full fog sheet, clr = height of the clear zone from the bottom (the
  *  defroster clears from the middle of the bottom edge up), creep = fog creeping in from all edges (L16), wipe /
  *  smear = the friend's sleeve arc, bloom = breath patches (L11) */
-export type FogState = { amt: number; clr: number; creep: number; wipe: number; wipeK: number; smear: number; bloom: number; drip: number };
+export type FogState = { amt: number; clr: number; creep: number; wipe: number; wipeK: number; smear: number; bloom: number; drip: number; hole: number; fu: number; fv: number; hu: number; hv: number };
 export const fogAt = (id: number, f0: number): FogState => {
   const f = id === COVER_ID ? COVER_STAGE : f0;
-  const s: FogState = { amt: 1, clr: 0, creep: 0, wipe: 0, wipeK: 0, smear: 0, bloom: 0, drip: 0 };
+  const s: FogState = { amt: 1, clr: 0, creep: 0, wipe: 0, wipeK: 0, smear: 0, bloom: 0, drip: 0, hole: 0, fu: 0.27, fv: 0.48, hu: 0.73, hv: 0.48 };
   if (placeOf(id) !== "CAR") return s;
   if (f < KILL + 60) {
     // L1-L4: the A/C slowly clears a band from the bottom (the faces show by L3)
     s.clr = 0.78 * smooth((f - PRESS1) / 150);
+    // the hero's own wiped peephole (frame 1: his face is seen through it)
+    s.hole = 1 - smooth((f - 90) / 60);
     if (f < 40) { s.wipe = clamp01((f - WIPE1[0]) / (WIPE1[1] - WIPE1[0])); s.wipeK = 0.55; s.smear = 0.25; }
     else { s.wipe = 1; s.wipeK = 0.45 * (1 - smooth((f - 40) / 60)); s.smear = 0.25; }
     if (f >= KILL) s.clr *= 1 - 0.15 * smooth((f - KILL) / 60);
@@ -239,8 +241,11 @@ const bx = (c: V3, w: number, h: number, d?: number): Box => ({ c, w, h, d });
 const headB = (h: V3): Box => bx([h[0], h[1] - 0.08, h[2]], 0.62, 0.72, 0.3);
 /** a face close-up through the windshield (tele from just over the hood: head >= ~1/3 of the frame height) */
 const faceB = (h: V3): Box => bx([h[0], h[1] - 0.03, h[2]], 0.36, 0.44, 0.2);
-/** both friends, chests up, through the windshield */
+/** both friends, chests up, through the windshield (frontal) */
 const TWO = bx([0, 1.3, -0.05], 1.3, 0.62, 0.3);
+/** both friends from a 3/4 front angle (their heads stack in depth, so the lens can come closer) */
+const TWO3 = bx([0, 1.32, -0.05], 1.1, 0.6, 0.9);
+const two3 = (f: number, az: number, extra: Partial<Setup> = {}): Setup => ({ f, box: TWO3, az, lens: LENS.normal, rise: 0.1, lift: 0.06, fill: 0.84, rate: 0.0015, keepHeight: true, ...extra });
 /** the A/C panel (insert from between the seats) */
 const PANELB = bx(PANEL, 0.36, 0.22, 0.05);
 const inside = (look: V3, back = 0.62, up = 0.06): { pos: V3; look: V3 } => ({ pos: [look[0], look[1] + up, look[2] - back], look });
@@ -251,25 +256,27 @@ export const SETUPS: Record<number, Setup[]> = {
   1: [
     // L1 frame 1: both of them through the fogged windshield: the friend wiping a hole with his sleeve, the hero
     // reaching for the dash, breath puffs (already moving)
-    { f: 0, box: TWO, az: 4, lens: LENS.normal, rise: 0.16, fill: 0.7, rate: 0.003, orbit: 6, keepHeight: true, note: "frame 1: two-shot through the fogged windshield" },
+    // frame 1: the hero close through his wiped peephole, smug, reaching for the dash (the A/C glow on his chin), his
+    // friend behind him wiping his side of the glass with a sleeve; breath puffs (already moving)
+    { f: 0, box: bx([HEAD_H[0] - 0.08, HEAD_H[1] - 0.12, HEAD_H[2]], 0.62, 0.56, 0.3), az: 14, lens: LENS.portrait, rise: 0.05, lift: 0.04, fill: 0.84, rate: 0.003, orbit: 5, keepHeight: true, note: "frame 1: the hero through his peephole, friend wiping behind" },
     // the A/C button: his finger presses the snowflake (it lights up)
     { f: F.AC1 - 10, box: PANELB, az: 180, lens: LENS.wide, fixed: inside([PANEL[0], PANEL[1] + 0.01, PANEL[2]], 0.8, 0.14), rate: 0.003, p0: PRESS1, punch: 0.004, keepHeight: true, note: "the AC: snowflake pressed" },
     // in the middle of winter: the car in the rainy driveway
     { f: F.middle - 6, box: bx([0, 1.0, 0.2], 2.3, 2.0, 4.3), az: 28, lens: LENS.normal, fill: 0.75, rate: 0.004, orbit: 8, note: "in the middle of winter: the car in the rain" },
     // to clear his foggy windshield: back through the glass, the clear band growing from the bottom
-    { f: F.clear1 - 10, dur: 20, box: TWO, az: 6, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, keepHeight: true, note: "to clear his foggy windshield" },
+    two3(F.clear1 - 10, 30, { dur: 20, note: "to clear his foggy windshield" }),
     // L2 they're late: the dash clock flips 8:58 -> 8:59 (sticky note WORK 9:00)
     { f: F.late - 8, box: bx([-0.05, 0.94, CLOCK[2]], 0.3, 0.12, 0.05), az: 180, lens: LENS.wide, fixed: inside([-0.05, 0.94, CLOCK[2]], 0.66, 0.1), rate: 0.004, keepHeight: true, note: "they're late: the dash clock" },
     { f: F.friend2 - 8, box: faceB(HEAD_F), az: -8, lens: LENS.tele, fill: 0.78, rise: 0.04, rate: 0.002, orbit: -6, blur: 10, keepHeight: true, note: "his friend thinks he's lost it" },
     // L3 "It's freezing! We need heat, not ice!"
     { f: SEG[2] - 6, dur: 12, box: faceB(HEAD_F), az: -4, lens: LENS.tele, fill: 0.7, rise: 0.02, rate: 0.002, p0: F.freezing, punch: 0.006, blur: 11, keepHeight: true, note: "friend CU: It's freezing!" },
-    { f: F.need - 8, dur: 18, box: TWO, az: -6, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, keepHeight: true, note: "two-shot: we need heat, not ice" },
+    two3(F.need - 8, -32, { dur: 18, note: "two-shot: we need heat, not ice" }),
     // L4 he kills the AC (slap) and cranks the heater dial to the red
     { f: SEG[3] - 4, box: PANELB, az: 180, lens: LENS.wide, fixed: inside([PANEL[0], PANEL[1] + 0.01, PANEL[2]], 0.8, 0.14), rate: 0.003, p0: KILL, punch: 0.004, keepHeight: true, note: "kills the AC (slap)" },
     { f: F.blasts - 8, dur: 14, box: bx([PANEL[0] - TEMP_DX, PANEL[1], PANEL[2]], 0.22, 0.2, 0.05), az: 180, lens: LENS.wide, fixed: inside([PANEL[0] - TEMP_DX, PANEL[1] + 0.01, PANEL[2]], 0.42, 0.1), rate: 0.004, keepHeight: true, note: "blasts the heater on full (dial to red)" },
-    { f: F.full - 6, box: TWO, az: 2, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, orbit: 6, keepHeight: true, note: "heat waves: the friend basks, the hero facepalms" },
+    two3(F.full - 6, 30, { orbit: 6, note: "heat waves: the friend basks, the hero facepalms" }),
     // L5 the glass fogs right back up, thicker than before
-    { f: F.back5 - 10, dur: 22, box: bx([0, 1.28, -0.05], 1.3, 0.7, 0.4), az: 0, lens: LENS.normal, rise: 0.14, fill: 0.68, rate: 0.003, p0: F.thicker, punch: 0.005, keepHeight: true, note: "the fog rolls back, thicker" },
+    { f: F.back5 - 10, dur: 22, box: bx([0, 1.28, -0.05], 1.3, 0.7, 0.4), az: 0, lens: LENS.normal, rise: 0.12, lift: 0.08, fill: 0.68, rate: 0.003, p0: F.thicker, punch: 0.005, keepHeight: true, note: "the fog rolls back, thicker" },
     // L6 his sleeve smears it into streaks
     { f: SEG[5] - 6, dur: 16, box: bx([HEAD_F[0] + 0.12, HEAD_F[1] - 0.05, HEAD_F[2]], 0.9, 0.78, 0.3), az: -10, lens: LENS.portrait, rise: 0.06, rate: 0.004, orbit: -6, keepHeight: true, note: "his sleeve smears it into streaks" },
     // they're getting later: 9:01
@@ -279,12 +286,12 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   2: [
     // L7b the fog shrinks away from the bottom up: both faces come out, the light lifts
-    { f: A(2), box: TWO, az: 0, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, keepHeight: true, note: "the fog shrinks away" },
+    { f: A(2), box: TWO, az: 0, lens: LENS.normal, rise: 0.12, lift: 0.08, fill: 0.72, rate: 0.003, keepHeight: true, note: "the fog shrinks away" },
     // KC across the drive, seen out through the clearing glass (POV from between the seats)
     { f: KC0 - 8, box: bx([KC_AT[0], 0.95, KC_AT[2]], 0.9, 1.9, 0.6), az: 180, lens: LENS.wide, fixed: { pos: [0.02, 1.42, 0.0], look: [-0.42, 1.02, 6.0] }, rate: 0.0006, keepHeight: true, note: "POV out of the windshield: KC under an umbrella" },
     // L8 "Oh sure, the magic snowflake."
     { f: SEG[7] - 4, box: faceB(HEAD_F), az: -6, lens: LENS.tele, fill: 0.78, rise: 0.03, rate: 0.002, orbit: -6, blur: 10, keepHeight: true, note: "friend CU: Oh sure" },
-    { f: F.magic - 10, dur: 16, box: TWO, az: 4, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, keepHeight: true, note: "the magic snowflake (hero smirks)" },
+    two3(F.magic - 10, 32, { dur: 16, note: "the magic snowflake (hero smirks)" }),
     // L9 the friend rolls his window down and leans out: water dripping under the car
     { f: SEG[8] - 4, box: bx([-1.0, 1.05, 0.1], 1.1, 1.4, 0.8), az: -42, lens: LENS.normal, rate: 0.003, orbit: 6, note: "the window rolls down, he leans out" },
     { f: F.water9 - 10, dur: 16, box: bx([DRAIN[0], 0.13, DRAIN[2]], 0.3, 0.26, 0.1), az: -14, lens: LENS.portrait, fixed: { pos: [DRAIN[0] - 0.26, 0.2, DRAIN[2] + 1.45], look: [DRAIN[0], 0.11, DRAIN[2]] }, rate: 0.003, keepHeight: true, note: "under the car: the drip (DRIP!)" },
@@ -292,7 +299,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: SEG[9] - 6, box: faceB(LEAN_HEAD), az: -50, lens: LENS.tele, fill: 0.7, rise: -0.18, rate: 0.002, p0: F.leaking, punch: 0.006, blur: 11, keepHeight: true, note: "friend CU leaning out: Your car is leaking!" },
     { f: F.winter10 - 10, dur: 16, box: bx([-0.6, 1.25, -0.05], 1.3, 0.8, 0.5), az: -76, lens: LENS.normal, rise: 0.05, rate: 0.003, keepHeight: true, note: "through the open window: the hero calm" },
     // L11 that fog is their own breath: both exhale, the puffs hit the glass and bloom
-    { f: SEG[10] - 4, box: TWO, az: 0, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, keepHeight: true, note: "their own breath on the glass" },
+    { f: SEG[10] - 4, box: TWO, az: 0, lens: LENS.normal, rise: 0.12, lift: 0.08, fill: 0.72, rate: 0.003, keepHeight: true, note: "their own breath on the glass" },
     // L12 the inside of the glass: warm, wet air turns back into droplets
     { f: SEG[11] - 6, box: bx(GLASSM, 0.3, 0.3, 0.05), az: 180, lens: LENS.wide, fixed: inside(GLASSM, 0.7, 0.02), rate: 0.0015, blur: 8, keepHeight: true, note: "macro: warm wet air hits the cold glass" },
     { f: F.turns12 - 6, dur: 16, box: bx([GLASSM[0] - 0.05, GLASSM[1] - 0.06, GLASSM[2]], 0.2, 0.26, 0.05), az: 180, lens: LENS.wide, fixed: inside([GLASSM[0] - 0.05, GLASSM[1] - 0.06, GLASSM[2]], 0.55, 0.02), rate: 0.002, blur: 8, keepHeight: true, note: "macro: turns back into droplets (one runs down)" },
@@ -306,7 +313,7 @@ export const SETUPS: Record<number, Setup[]> = {
     // L14 the defrost vent blows warm, dry air up the glass
     { f: A(4), box: bx([VENT[0], VENT[1] + 0.12, VENT[2]], 0.36, 0.28, 0.1), az: 180, lens: LENS.wide, fixed: { pos: [0.06, 1.4, -0.04], look: [0, 1.1, 0.74] }, rate: 0.003, keepHeight: true, note: "the vent: warm, dry air up the glass" },
     // nothing left to fog: the glass crystal clear, both faces
-    { f: F.dry - 8, box: TWO, az: 4, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, orbit: 6, keepHeight: true, note: "nothing left to fog" },
+    two3(F.dry - 8, -30, { orbit: 6, note: "nothing left to fog" }),
   ],
   5: [
     // L15a a cold glass sweating in summer (<= 3 s)
@@ -320,15 +327,15 @@ export const SETUPS: Record<number, Setup[]> = {
     // L16 the puddle: the drip under the car
     { f: A(7), box: bx([DRAIN[0], 0.13, DRAIN[2]], 0.3, 0.26, 0.1), az: -14, lens: LENS.portrait, fixed: { pos: [DRAIN[0] + 0.22, 0.19, DRAIN[2] + 1.5], look: [DRAIN[0], 0.09, DRAIN[2]] }, rate: 0.003, keepHeight: true, note: "that puddle" },
     // the hero smugly taps the A/C off; the fog creeps back in from the edges
-    { f: F.squeezed - 6, box: TWO, az: -4, lens: LENS.normal, rise: 0.16, fill: 0.66, rate: 0.003, orbit: -6, keepHeight: true, note: "the hero taps it off, the fog creeps back" },
+    two3(F.squeezed - 6, 30, { orbit: -6, note: "the hero taps it off, the fog creeps back" }),
     // L17 the friend reaches over and presses the snowflake himself
     { f: F.reaches - 4, box: PANELB, az: 180, lens: LENS.wide, fixed: inside([PANEL[0], PANEL[1] + 0.01, PANEL[2]], 0.8, 0.14), rate: 0.003, p0: PRESS17, punch: 0.004, keepHeight: true, note: "the friend presses it himself" },
     // the payoff: the fog whooshes off the glass, the wipers sweep (biggest motion), loop into L1
-    { f: PRESS17 + 2, box: bx([0, 1.27, -0.05], 1.4, 0.75, 0.4), az: 2, lens: LENS.normal, rise: 0.14, fill: 0.72, rate: 0.005, keepHeight: true, note: "payoff: the fog whooshes off, wipers sweep" },
+    { f: PRESS17 + 2, box: bx([0, 1.27, -0.05], 1.4, 0.75, 0.4), az: 2, lens: LENS.normal, rise: 0.12, lift: 0.08, fill: 0.72, rate: 0.005, keepHeight: true, note: "payoff: the fog whooshes off, wipers sweep" },
   ],
   8: [
     // Shorts cover: frame-1 composition
-    { f: TOTAL + 50, box: TWO, az: 4, lens: LENS.normal, rise: 0.16, fill: 0.82, rate: 0, keepHeight: true, note: "cover: two-shot through the fogged windshield" },
+    two3(TOTAL + 50, 30, { fill: 0.9, rate: 0, note: "cover: 3/4 two-shot through the fogged glass" }),
   ],
 };
 
