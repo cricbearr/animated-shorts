@@ -154,7 +154,7 @@ export const fogAt = (id: number, f0: number): FogState => {
   const f = id === COVER_ID ? COVER_STAGE : f0;
   const s: FogState = { amt: 1, clr: 0, creep: 0, wipe: 0, wipeK: 0, smear: 0, bloom: 0, drip: 0, hole: 0, fu: 0.27, fv: 0.48, hu: 0.73, hv: 0.48 };
   if (placeOf(id) !== "CAR") return s;
-  if (id === COVER_ID) return { ...s, amt: 1.1, clr: 0.42, hole: 1, drip: 0.6 };
+  if (id === COVER_ID) return { ...s, amt: 0.9, clr: 0, hole: 1, drip: 0.8 };
   if (f < KILL + 60) {
     // L1-L4: the A/C slowly clears a band from the bottom (the faces show by L3)
     s.clr = 0.78 * smooth((f - PRESS1) / 150);
@@ -339,7 +339,7 @@ export const SETUPS: Record<number, Setup[]> = {
     // Shorts cover (thumbnail skill, concept C "The clear patch"): the hero big and smug in the one clear patch of a
     // fogged windshield, the A/C glow under his chin, his friend frozen in the fog behind his shoulder; the subject sits
     // low (lift < 0) so the upper band stays clear for the composited text; make_cover.py mirrors it (hero on the left)
-    { f: TOTAL + 50, box: bx([0.16, 1.3, -0.05], 0.98, 0.62, 0.6), az: 32, lens: LENS.portrait, rise: 0.08, lift: -0.12, fill: 0.86, rate: 0, keepHeight: true, note: "cover: the hero in the clear patch, friend in the fog" },
+    { f: TOTAL + 50, box: bx([0.12, 1.3, -0.05], 1.05, 0.62, 0.6), az: -10, lens: LENS.portrait, rise: 0.08, lift: -0.12, fill: 0.86, rate: 0, keepHeight: true, note: "cover: the hero in the clear patch, friend in the fog" },
   ],
 };
 

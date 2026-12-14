@@ -32,7 +32,10 @@ Psychology: isolation (one clear face in white fog), conflict (smug vs lost), ex
 
 ## Chosen: C "The clear patch"
 Plate: `AcwinterCover` (story.ts shot 8): heavy fog with the hero's clear patch, his grin and crossed arms, the friend
-nervous behind the fog, portrait lens, 3/4 at az 32, subject low so the top band is free. `make_cover.py` mirrors it
+nervous behind the fog, portrait lens, near-frontal from the left (az -10) so the A-pillar clears his face, glass fully fogged but his peephole, subject low so the top band is free. `make_cover.py` mirrors it
 (hero left, away from the Shorts buttons) and sets "WRONG / BUTTON?" (white, then ice blue with frost glints).
 Triangle: thumbnail shows a man clear and smug while his friend is lost in fog / title tells he runs the AC in winter /
 video delivers why the AC dries the air.
+
+## Plate v1 (owner render): rejected by Claude
+The A-pillar cut through the hero face (az 32), the clear band (clr .42) left both faces visible, so the contrast was lost. v2: az -10, clr 0, fog .9, hole on the hero only.
