@@ -118,6 +118,7 @@ const tier = (d: number): [number, number, number] =>
 let SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
 let TNOW = 0;
 let CAM: CamInfo | null = null;
+let COVER = false;
 const light2D = (cam: CamInfo) => {
   const sx = SUN.dot(cam.right), sy = -SUN.y;
   return Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) * (Math.PI / 4);
@@ -210,7 +211,7 @@ const kc = (out: Stage, cam: CamInfo, p: V3, o: MascotOpts, scale: number) => {
 export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   const cover = id === S.COVER_ID, f = cover ? S.COVER_STAGE : f0, t = f / FPS, place = S.placeOf(id);
-  SUN = cam.sun.clone().normalize(); TNOW = t; CAM = cam;
+  SUN = cam.sun.clone().normalize(); TNOW = t; CAM = cam; COVER = cover;
   if (place === "DUCT") stageDuct(out, cam, id, f, t);
   else if (place === "SUM") stageSummer(out, f, t);
   else stageCar(out, cam, cover ? 1 : id, f, t);
@@ -324,7 +325,8 @@ const stageHero = (out: Stage, cam: CamInfo, id: number, f: number, t: number, l
   const toF = sideOf(H, Fr), toP = sideOf(H, S.PANEL), hc = hcOf(H, S.HY);
   const cross = { name: "cross" as Gesture, k: 1, t };
   let fo: FrontOpts;
-  if (id === 1) {
+  if (COVER) fo = { expr: "grin", gesture: { name: "cross", k: 1, t }, headTilt: 5, look: 0 };
+  else if (id === 1) {
     if (f < S.PRESS1 + 6) fo = { expr: "sly", gesture: { name: "point", k: 0.6 + 0.4 * smooth(f / S.PRESS1), side: toP, t }, look: 0.5 * toP };
     else if (line <= 1) fo = { expr: f < S.SEG[1] ? "smile_closed" : "neutral", gesture: { name: "cross", k: gestureK(f, S.PRESS1 + 6, 9999), t }, look: line === 1 ? 0.3 * toF : 0 };
     else if (line === 2) fo = { expr: f < F.ice ? "neutral" : "sly", gesture: cross, look: 0.6 * toF };
@@ -353,7 +355,8 @@ const stageFriend = (out: Stage, cam: CamInfo, id: number, f: number, t: number,
   const toH = sideOf(Fr, H), toP = sideOf(Fr, S.PANEL);
   let p: V3 = Fr, roll = 0, hc = hcOf(Fr, S.HY_F);
   let fo: FrontOpts;
-  if (id === 1) {
+  if (COVER) fo = { expr: "nervous", gesture: { name: "cross", k: 1, t }, tilt: 1.5, headTilt: -4, look: 0.6 * toH };
+  else if (id === 1) {
     if (f < 40) fo = { expr: "stern", gesture: { name: "wave", k: 1, side: 1, t }, look: 0.2 };
     else if (line <= 0) fo = { expr: "nervous", gesture: { name: "cross", k: gestureK(f, 40, 9999), t }, tilt: 1.2 * Math.sin(t * 34), look: 0.5 * toH };
     else if (line === 1) fo = { expr: f < F.thinks ? "nervous" : "stern", gesture: { name: "cross", k: 1, t }, tilt: 1.2 * Math.sin(t * 34), look: 0.7 * toH, headTilt: f >= F.thinks ? -6 : 0 };
