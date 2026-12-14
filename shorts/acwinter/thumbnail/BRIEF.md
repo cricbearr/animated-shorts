@@ -39,3 +39,8 @@ video delivers why the AC dries the air.
 
 ## Plate v1 (owner render): rejected by Claude
 The A-pillar cut through the hero face (az 32), the clear band (clr .42) left both faces visible, so the contrast was lost. v2: az -10, clr 0, fog .9, hole on the hero only.
+
+## Final (plate v2, 2026-12-14)
+Cold read: a grinning man in the one clear spot of a fogged windshield, a nervous friend lost in the fog; smug, cold, curious.
+Gates pass. Diagnostic ~30/36. Weakest: the bottom quarter is empty bonnet, and the air-freshener string crosses his hair.
+A 1.2x push-in was tried and dropped (it cut the fogged friend, which is the contrast).

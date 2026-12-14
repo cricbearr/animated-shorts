@@ -22,3 +22,4 @@
   look 2.8. A cover that depends on where the eyes point needs a dedicated glance pose in the rig.
 - 2026-12-12 (sticks): the cover workflow needs Pillow on the owner's Mac (Homebrew Python: `brew install pillow`), or
   Claude composites the text on the plate the owner sends.
+- 2026-12-14 (acwinter): clear-patch cover (hero smug in a wiped peephole, friend fogged) chosen over a button close-up; the first plate failed because the A-pillar crossed his face and a clear band showed both faces: check pillars and fog coverage before handing over a car-interior cover.

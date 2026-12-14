@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = os.path.join(HERE, "..", "..", "..", "video", "public", "fonts", "Montserrat-VF.ttf")
 src = sys.argv[1]; dst = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "cover.png")
 im = ImageOps.mirror(Image.open(src).convert("RGBA").resize((1080, 1920), Image.LANCZOS))
+# no push-in: a 1.2x crop lost the fogged friend, and the clear-vs-fogged contrast is the cover
 font = ImageFont.truetype(FONT, 172)
 try: font.set_variation_by_name("Black")
 except Exception: pass
