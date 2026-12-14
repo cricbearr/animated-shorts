@@ -270,7 +270,7 @@ const stageCar = (out: Stage, cam: CamInfo, id: number, f: number, t: number) =>
     fixedCard(out, `glassM|${q(t % 6, 10)}|${q(puff, 20)}|${q(hit, 20)}|${q(bead, 20)}`, 600, 600, S.GLASSM, 0.4, 0.4, (p) => glassMacro(p, q(t % 6, 10), q(puff, 20), q(hit, 20), q(bead, 20)), Math.PI);
   }
   // ---- L14 the defrost vent: warm, dry air up the glass (block 4) ----
-  if (id === 4) { const u = q((t * 1.0) % 1, 15); card(out, `heatW${u}`, 300, 420, [S.VENT[0], S.DASH.top + 0.17, S.VENT[2] - 0.03], 0.5, 0.36, (pp) => heatWaves(pp, u, 0.85), 0, true); }
+  if (id === 4) { const u = q((t * 1.0) % 1, 15); card(out, `heatW${u}`, 300, 420, [0.28, S.DASH.top + 0.17, S.VENT[2] - 0.03], 0.5, 0.36, (pp) => heatWaves(pp, u, 0.85), 0, true); }
   // ---- breath puffs (the cold morning; the big exhale in L11) ----
   breath(out, cam, id, f, t);
   // ---- the two of them ----
@@ -371,9 +371,11 @@ const stageFriend = (out: Stage, cam: CamInfo, id: number, f: number, t: number,
       // L9-L10: the window rolls down, he leans out and looks down; "Your car is leaking! In winter!"
       const lk = S.leanK(2, f);
       const outward = -1 * (CAM ? CAM.right.x : 1);
-      p = [Fr[0] - 0.18 * lk, Fr[1], Fr[2]];
-      roll = lk * 0.5 * (outward < 0 ? 1 : -1);
-      hc = [p[0] - 0.5 * lk, p[1] + S.HY_F * Math.cos(0.5 * lk), p[2]];
+      // only his head and shoulders come out of the window: the card leans 21 degrees from a base just inside the door,
+      // so everything below the beltline stays behind the door panel
+      p = [Fr[0] - 0.1 * lk, Fr[1], Fr[2]];
+      roll = lk * 0.37 * (outward < 0 ? 1 : -1);
+      hc = [p[0] - S.HY_F * Math.sin(0.37 * lk), p[1] + S.HY_F * Math.cos(0.37 * lk), p[2]];
       if (line === 8) {
         fo = { expr: f < F.water9 ? "nervous" : "shock", gesture: { name: "cross", k: 1 - lk, t }, look: 0.2, headTilt: 8 * lk };
         if (f >= F.water9 - 2 && f < F.water9 + 26) emo(out, cam, hc, "shock", t, 0.8);

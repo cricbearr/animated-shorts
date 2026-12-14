@@ -81,7 +81,7 @@ export const FRI_D: V3 = [299.0, 0, 0.8];
 // ---------------- SUMMER (x -300): the sweating glass ----------------
 export const SUMX = -300;
 export const TABLE = { c: [-300, 0, -0.3] as V3, r: 0.55, top: 0.74 };
-export const LEMON: V3 = [-300.02, TABLE.top + 0.25, -0.3];
+export const LEMON: V3 = [-300.26, TABLE.top + 0.25, -0.12];
 
 // ---------------- shots (place / light blocks) ----------------
 export type Light = "day" | "golden" | "night" | "cold";
@@ -250,7 +250,7 @@ const two3 = (f: number, az: number, extra: Partial<Setup> = {}): Setup => ({ f,
 const PANELB = bx(PANEL, 0.36, 0.22, 0.05);
 const inside = (look: V3, back = 0.62, up = 0.06): { pos: V3; look: V3 } => ({ pos: [look[0], look[1] + up, look[2] - back], look });
 /** the friend's head while leaning out of his door (L9-L10) */
-export const LEAN_HEAD: V3 = [-1.06, 1.26, -0.05];
+export const LEAN_HEAD: V3 = [-0.94, 1.31, -0.05];
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
@@ -290,7 +290,7 @@ export const SETUPS: Record<number, Setup[]> = {
     // KC across the drive, seen out through the clearing glass (POV from between the seats)
     { f: KC0 - 8, box: bx([KC_AT[0], 0.95, KC_AT[2]], 0.9, 1.9, 0.6), az: 180, lens: LENS.wide, fixed: { pos: [0.02, 1.42, 0.0], look: [-0.42, 1.02, 6.0] }, rate: 0.0006, keepHeight: true, note: "POV out of the windshield: KC under an umbrella" },
     // L8 "Oh sure, the magic snowflake."
-    { f: SEG[7] - 4, box: faceB(HEAD_F), az: -6, lens: LENS.tele, fill: 0.78, rise: 0.03, rate: 0.002, orbit: -6, blur: 10, keepHeight: true, note: "friend CU: Oh sure" },
+    { f: SEG[7] - 4, box: faceB(HEAD_F), az: -6, lens: LENS.tele, fill: 0.78, rise: 0.03, rate: 0.002, blur: 10, keepHeight: true, note: "friend CU: Oh sure" },
     two3(F.magic - 10, 32, { dur: 16, note: "the magic snowflake (hero smirks)" }),
     // L9 the friend rolls his window down and leans out: water dripping under the car
     { f: SEG[8] - 4, box: bx([-1.0, 1.05, 0.1], 1.1, 1.4, 0.8), az: -42, lens: LENS.normal, rate: 0.003, orbit: 6, note: "the window rolls down, he leans out" },
@@ -306,12 +306,12 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   3: [
     // L13 the A/C cutaway, visit 1 (3.4 s): the coil goes cold, the water comes out of the air and drips away
-    { f: A(3), box: bx([DUCTX, 1.2, 0.4], 3.0, 2.4, 0.8), az: -6, lens: LENS.normal, fill: 0.78, fillH: 0.66, lift: 0.05, rate: 0.003, keepHeight: true, note: "the A/C box cutaway (the two of them at its foot)" },
+    { f: A(3), box: bx([DUCTX, 1.2, 0.3], 2.8, 2.1, 0.5), az: -6, lens: LENS.normal, fill: 0.86, fillH: 0.7, lift: 0.05, rate: 0.003, keepHeight: true, note: "the A/C box cutaway (the two of them at its foot)" },
     { f: F.pulls - 12, dur: 16, box: bx(diagAt(300, 250), 1.3, 1.25, 0.2), az: 4, lens: LENS.portrait, rate: 0.004, blur: 7, keepHeight: true, note: "the coil pulls the water out of the air" },
   ],
   4: [
     // L14 the defrost vent blows warm, dry air up the glass
-    { f: A(4), box: bx([VENT[0], VENT[1] + 0.12, VENT[2]], 0.36, 0.28, 0.1), az: 180, lens: LENS.wide, fixed: { pos: [0.06, 1.4, -0.04], look: [0, 1.1, 0.74] }, rate: 0.003, keepHeight: true, note: "the vent: warm, dry air up the glass" },
+    { f: A(4), box: bx([0.28, 1.06, VENT[2]], 0.26, 0.18, 0.1), az: 180, lens: LENS.wide, fixed: { pos: [0.22, 1.36, 0.08], look: [0.28, 1.04, 0.76] }, rate: 0.0015, keepHeight: true, note: "the vent: warm, dry air up the glass" },
     // nothing left to fog: the glass crystal clear, both faces
     two3(F.dry - 8, -30, { orbit: 6, note: "nothing left to fog" }),
   ],

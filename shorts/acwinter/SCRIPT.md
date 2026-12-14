@@ -151,3 +151,13 @@ green (our own design, not a copy of any film car).
 - Wipers shorter (they hung past the glass edge) and the payoff sweep smaller (blades crossed both faces).
 - Side and rear glass get a light tint and a stronger glare, so the car no longer reads as doorless from the side.
 - The inside-of-the-glass macro now shows the rainy street out of focus behind real-looking condensation droplets.
+
+## Draft 4 (owner review of draft 3 + own review, 2026-12-14)
+- The clock inserts showed the centre screen over a green slab: the lower body was one solid extrusion whose top (at
+  bonnet height) ran through the cabin and buried the clock. The body is now a front block, a rear block, two door
+  slabs and a floor (hollow cabin); door trims moved onto the slabs' inner faces.
+- The friend leaning out of the window came out through the closed door: the card now leans only 21 degrees from a base
+  just inside the door, so his head and shoulders come out of the window and the rest stays behind the door panel.
+- Own review: the summer parasol pole went through the lemonade glass (glass moved off-centre); the vent insert's centre
+  screen hid the defrost vent (camera moved to the driver's side of the vent); the cutaway wide left the diagram small
+  (tighter); the "Oh sure" close-up no longer drifts the friend's face out of frame.

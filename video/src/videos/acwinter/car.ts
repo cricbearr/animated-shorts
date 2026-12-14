@@ -111,6 +111,17 @@ const topY = (z: number) => {
   return t[t.length - 1][1];
 };
 export const BODY_X = 0.92;
+/** Sutherland-Hodgman: the part of a closed (z, y) polygon on one side of the line z = c */
+const clipZ = (poly: P2[], c: number, keepGreater: boolean): P2[] => {
+  const inside = (p: P2) => (keepGreater ? p[0] >= c : p[0] <= c), out: P2[] = [];
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length];
+    const ia = inside(a), ib = inside(b);
+    if (ia) out.push(a);
+    if (ia !== ib) { const t = (c - a[0]) / (b[0] - a[0]); out.push([c, a[1] + (b[1] - a[1]) * t]); }
+  }
+  return out;
+};
 
 export type CarParts = { pdoorWin: THREE.Object3D; wipers: THREE.Group[]; heads: THREE.Sprite[]; freshener: THREE.Group; acGlow: THREE.Sprite };
 export type GlassFactory = (parent: THREE.Object3D, geo: THREE.BufferGeometry, w: number, h: number) => { mesh: THREE.Mesh };
@@ -122,7 +133,14 @@ export const buildCarModel = <G extends { mesh: THREE.Mesh }>(R: THREE.Object3D,
   const rubber = col("carRubber", "#1c1c22"), silver = gloss("carAlloy", "#c9ced6", 80, "#ffffff"), red = col("carRed", "#d8322e");
 
   // ---------------- body ----------------
-  b.add(sideExtrude(BODY, 2 * BODY_X, BV, 0, 5, 24), paint);
+  // hollow cabin: the front block (hood, fenders) and the rear block are full width; between them only the two door
+  // slabs (0.2 m thick) and the floor, so the dash, the clock and the people are never buried in a solid body
+  const CAB0 = -1.45, CAB1 = 0.86;
+  b.add(sideExtrude(clipZ(BODY, CAB1, true), 2 * BODY_X, BV, 0, 5, 24), paint);
+  b.add(sideExtrude(clipZ(BODY, CAB0, false), 2 * BODY_X, BV, 0, 5, 24), paint);
+  const mid = clipZ(clipZ(BODY, CAB0, true), CAB1, false);
+  for (const s of [-1, 1]) b.add(sideExtrude(mid, 0.2, BV, s * (BODY_X - 0.1), 5, 24), paint);
+  bevel(b, -0.78, 0.3, CAB0 + 0.02, 0.78, 0.42, CAB1, col("carFloor", "#3a3540"), 0.02);
   // the underside (dark) and the A/C drain tube
   const under = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 3.9).rotateX(Math.PI / 2), col("carUnder", "#26262c"));
   under.position.set(0, 0.296, 0.05); R.add(under);
@@ -309,8 +327,8 @@ export const buildCarModel = <G extends { mesh: THREE.Mesh }>(R: THREE.Object3D,
   }
   bevel(soft, -0.85, 0.42, -1.55, 0.85, 0.66, -0.9, seat, 0.07); bevel(soft, -0.85, 0.62, -1.78, 0.85, 1.35, -1.56, seat, 0.09);
   // door trims inside (seen through the windows): dark panel, armrest, speaker, chrome handle
-  for (const s of [-1, 1]) for (const [z0, z1] of [[-0.56, 0.8], [-1.45, -0.6]]) {
-    const x = s * 0.8;
+  for (const s of [-1, 1]) for (const [z0, z1] of [[-0.56, 0.8], [-1.42, -0.6]]) {
+    const x = s * 0.7;
     bevel(b, x - 0.02, 0.45, z0, x + 0.02, 0.99, z1, col("carTrimIn", "#454a58"), 0.015);
     bevel(b, x - s * 0.08 - 0.03, 0.74, z0 + 0.15, x - s * 0.02 + 0.03, 0.79, z1 - 0.2, col("carArm", "#5a6072"), 0.02);
     b.add(new THREE.CylinderGeometry(0.07, 0.07, 0.01, 20).rotateZ(Math.PI / 2), black, tr(x - s * 0.025, 0.56, (z0 + z1) / 2));
