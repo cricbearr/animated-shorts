@@ -185,3 +185,8 @@ Humans are the hardest pet in the galaxy to keep alive. Put one on a bare rock, 
   saturated yellow-orange Sun with a rim; brighter sky until the air is in; more camera travel on the three still holds.
 - Hard cuts left as they are (they follow the voice).
 - Checked without rendering: both versions posed on every frame, framing_check 0 FAIL, box clear of the bubble except for 2 frames as it forms.
+
+### Approved (2026-12-15)
+- Owner approved draft 4 of `AlienzooSpace` ("looks good to me"). look_check PASS (135, 9 % dark), motion_check PASS on near-static (13 %),
+  median (18) and frozen runs (0); hard cuts stay over the limit by its count (49), left on purpose. Sound -14.0 LUFS, -1.1 dBTP.
+- After approval: the keeper's coat runs past the bottom of the frame (its lower edge showed at 55-57.5 s); the cover still uses the space look.

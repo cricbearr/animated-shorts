@@ -410,7 +410,7 @@ const stageShelf = (out: Stage, cam: CamInfo, f: number) => {
   // the keeper behind the rack: rises proud, then shh
   if (f >= S.PEEK0 && !(f > S.DUCK1 && f < S.UP0)) {
     const k = smooth((f - S.PEEK0) / 18) * (1 - smooth((f - S.DUCK0) / (S.DUCK1 - S.DUCK0))) + smooth((f - S.UP0) / 12), shh = f >= F.stay - 4, e: KExpr = shh ? "shh" : f < F.rule ? "love" : "smile", lk = q(shh ? (f < F.quiet + 4 ? 0 : 0.95 * Math.sin((f - F.quiet) * 0.5)) : 0.2 * Math.sin(t * 2), 8), b = q(Math.sin(t * 3), 8), bl = !shh && (f % 70) < 4 ? 1 : 0;
-    fixedCard(out, `keep|${e}|${lk}|${bl}|${b}`, 1400, 3000, [S.KEEP.at[0] - 5.8 * (1 - k), S.KEEP.at[1] + (f > S.DUCK1 ? S.SHH_UP : 0) + 0.03 * Math.sin(t * 3), S.KEEP.at[2]], S.KEEP.w, S.KEEP.h, (p) => keeper(p, e, lk, bl, b), -0.16 * (1 - k));
+    fixedCard(out, `keep|${e}|${lk}|${bl}|${b}`, 1400, 3500, [S.KEEP.at[0] - 5.8 * (1 - k), S.KEEP.at[1] + (f > S.DUCK1 ? S.SHH_UP : 0) + 0.03 * Math.sin(t * 3), S.KEEP.at[2]], S.KEEP.w, S.KEEP.h, (p) => keeper(p, e, lk, bl, b), -0.16 * (1 - k));
   }
   // the rule, and the finger that nearly taps
   const sg = pop((f - F.rule + 2) / 10); if (sg > 0.02) fixedCard(out, "rule", 700, 460, S.SIGN, 1.16 * sg, 0.762 * sg, ruleSign, 0.03 * Math.sin(t * 3));

@@ -53,13 +53,13 @@ export const EARTH_AT: V3 = [SX, BOARD + 0.1, 0];
 export const sh = (p: V3): V3 => [EARTH_AT[0] + p[0] * SS, EARTH_AT[1] + p[1] * SS, EARTH_AT[2] + p[2] * SS];
 export const ST = sh([0, T, 0])[1];
 export const DOME = { r: 0.94, h: 1.35, top: 2.55 };
-/** the keeper stands behind the rack: the card is 1400 x 3000, so his coat runs on below the board; top = the antennae */
+/** the keeper stands behind the rack: the card is 1400 x 3500, so his coat runs on below the board; top = the antennae */
 const KTOP = 7.95;
-export const KEEP: { at: V3; w: number; h: number } = { at: [SX, KTOP - 4.39, -2.3], w: 4.1, h: 8.78 };
+export const KEEP: { at: V3; w: number; h: number } = { at: [SX, KTOP - 5.12, -2.3], w: 4.1, h: 10.24 };
 /** he stretches up this much for the shh, so finger and fist clear the dome */
 export const SHH_UP = 0.25;
-/** the keeper's face centre: card y 600 of 3000 */
-export const FACE: V3 = [SX, KTOP - 0.2 * KEEP.h, KEEP.at[2]];
+/** the keeper's face centre: card y 600 of 3500 */
+export const FACE: V3 = [SX, KTOP - (600 / 3500) * KEEP.h, KEEP.at[2]];
 
 // ---------------- shots (place / light blocks) ----------------
 export type Light = "day" | "golden" | "night" | "cold";

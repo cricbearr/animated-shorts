@@ -128,7 +128,7 @@ export const AlienzooCover: React.FC = () => {
   if (!kit) return null;
   return (
     <AbsoluteFill style={{ background: "#2a2430" }}>
-      <ShotView id={COVER_ID} kit={kit} alpha={1} at={COVER_F} cInf={0} />
+      <ShotView id={COVER_ID} kit={kit} alpha={1} at={COVER_F} cInf={0} space />
     </AbsoluteFill>
   );
 };
