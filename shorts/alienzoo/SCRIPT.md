@@ -156,3 +156,9 @@ Humans are the hardest pet in the galaxy to keep alive. Put one on a bare rock, 
 - **Sound:** `audio/make_audio.py`: -14.0 LUFS, -1.2 dBTP; the groove gains a layer per step and drops back to plucks at the end.
 - **Checked without rendering:** every frame posed in memory (no errors) and text layout maps of about 40 frames. Colours, light,
   outlines and motion can only be judged on the owner's render: motion_check.py and look_check.py still to run.
+
+### Draft 2 changes (owner's review of one test frame, f945, 2026-12-15)
+- Earth bigger against the characters: humans 0.95 -> 0.78, KC 0.84 -> 0.70, trees 18 % smaller; the sky shell is tighter, so
+  the planet also fills more of the wide shots. Cameras, props and effects re-fitted.
+- Own review: the planet's face was in shade and milky. The key light now comes from the front left (sunAz -118, beyond the
+  100 degree limit of RETENTION.md §4c on purpose: the hero prop is a ball), and the sky shell's haze is about a third lighter.

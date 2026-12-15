@@ -60,7 +60,7 @@ const backIndex = (g: THREE.BufferGeometry) => {
 };
 
 const SHELL_V = "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }";
-const SHELL_F = "uniform float uK; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float fr = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC, uK * (0.05 + 0.75 * pow(fr, 3.0))); }";
+const SHELL_F = "uniform float uK; uniform vec3 uC; varying vec3 vN; varying vec3 vV; void main(){ float fr = 1.0 - abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC, uK * (0.02 + 0.5 * pow(fr, 4.5))); }";
 
 const treeGeo = (kind: number) => {
   const parts: THREE.BufferGeometry[] = [], add = (g0: THREE.BufferGeometry, col: string) => {
@@ -210,20 +210,20 @@ export class Planet {
     for (const m of [this.rock, this.sea]) (m.material as THREE.Material).side = s.cut ? THREE.DoubleSide : THREE.FrontSide;
     this.trees.forEach((m, i) => {
       const [phi, , sz] = TREES[i], u = clamp01((s.trees * 3.2 - phi) / 0.35), k = u <= 0 ? 0 : u < 0.7 ? 1.18 * ss(0, 0.7, u) : 1.18 - 0.18 * ss(0.7, 1, u);
-      m.visible = k > 0.01 && !(s.cut && m.position.z > 0); m.scale.setScalar(Math.max(0.001, k * sz * 1.05)); m.scale.y *= 1 + 0.025 * Math.sin(t * 2.2 + i * 1.7);
+      m.visible = k > 0.01 && !(s.cut && m.position.z > 0); m.scale.setScalar(Math.max(0.001, k * sz * 0.86)); m.scale.y *= 1 + 0.025 * Math.sin(t * 2.2 + i * 1.7);
     });
     // sky
-    this.shell.visible = s.air > 0.005; this.shell.scale.setScalar(SHELL * (0.45 + 0.55 * s.air)); this.shellB.opacity = 0.34 * Math.min(1, s.air) * (1 - 0.7 * s.dark); this.shellF.uniforms.uK.value = Math.min(1, s.air);
+    this.shell.visible = s.air > 0.005; this.shell.scale.setScalar(SHELL * (0.45 + 0.55 * s.air)); this.shellB.opacity = 0.26 * Math.min(1, s.air) * (1 - 0.7 * s.dark); this.shellF.uniforms.uK.value = Math.min(1, s.air);
     this.night.visible = s.night > 0.01; this.nightM.opacity = 0.62 * s.night; this.night.scale.setScalar(SHELL * 0.985); this.night.rotation.z = s.nightRot;
     this.sky.rotation.y = 0.06 * t; this.clouds.forEach((m, i) => { const k = clamp01(s.clouds * 1.6 - i * 0.1); m.visible = k > 0.01 && !s.cut; m.scale.setScalar(Math.max(0.001, k * m.userData.s)); });
     // the rain cloud over the pole (white while it fills, grey when it rains)
     const T = PC[1] + R, ck = s.rainCloud; this.rainCloud.visible = ck > 0.01;
-    this.rainCloud.position.set(0.02 + 0.05 * Math.sin(t * 1.3), T + 2.2, -0.05); this.rainCloud.scale.set(1.35 * ck, 1.15 * ck, 1.1 * ck); this.rainM.color.set("#ffffff").lerp(C("#9fb0cc"), s.rain);
+    this.rainCloud.position.set(0.02 + 0.05 * Math.sin(t * 1.3), T + 1.9, -0.05); this.rainCloud.scale.set(1.2 * ck, 1.0 * ck, 1.0 * ck); this.rainM.color.set("#ffffff").lerp(C("#9fb0cc"), s.rain);
     this.rain.visible = s.rain > 0.02;
     if (this.rain.visible) {
-      const a = this.rain.geometry.attributes.position as THREE.BufferAttribute, N = this.seeds.length / 3, H = 2.2;
+      const a = this.rain.geometry.attributes.position as THREE.BufferAttribute, N = this.seeds.length / 3, H = 1.9;
       for (let i = 0; i < N; i++) {
-        const on = i < N * s.rain, r0 = 0.98 * Math.sqrt(this.seeds[i * 3]), th = 6.283 * this.seeds[i * 3 + 1], x = r0 * Math.cos(th) * 1.05, z = r0 * Math.sin(th) * 0.85, y = on ? T + 2.05 - ((t * 4.6 + this.seeds[i * 3 + 2] * H) % H) : -50, w = 0.014, l = 0.2;
+        const on = i < N * s.rain, r0 = 0.86 * Math.sqrt(this.seeds[i * 3]), th = 6.283 * this.seeds[i * 3 + 1], x = r0 * Math.cos(th) * 1.05, z = r0 * Math.sin(th) * 0.85, y = on ? T + 1.78 - ((t * 4.2 + this.seeds[i * 3 + 2] * H) % H) : -50, w = 0.014, l = 0.2;
         a.setXYZ(i * 4, x - w, y, z); a.setXYZ(i * 4 + 1, x + w, y, z); a.setXYZ(i * 4 + 2, x + w, y + l, z); a.setXYZ(i * 4 + 3, x - w, y + l, z);
       }
       a.needsUpdate = true;

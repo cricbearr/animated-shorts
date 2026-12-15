@@ -30,20 +30,20 @@ export const P: V3 = [0, 2.9, 0];
 /** the north pole: where the human stands */
 export const T = P[1] + R;
 /** the sky shell: a bubble a little above the planet's centre, tall enough for a human */
-export const SHELL = 2.8, SHELL_Y = 0.5;
+export const SHELL = 2.52, SHELL_Y = 0.42;
 /** human scale on the planet, eye line and crown above his feet */
-export const HS = 0.95;
-export const CROWN = 1.56;
+export const HS = 0.78;
+export const CROWN = 1.64 * HS;
 /** sizes that were laid out for a 0.62 human scale by this much */
 export const U = HS / 0.62;
-export const MOON: V3 = [1.5, 6.5, -0.3], MOON_R = 0.44;
+export const MOON: V3 = [1.42, 6.2, -0.3], MOON_R = 0.44;
 /** the SUN lamp's bulb */
 export const LAMP: V3 = [-2.35, 8.1, -0.5];
 export const BOXP: V3 = [2.15, 0, -1.7];
 /** where he kneels at the shore (polar angle toward the camera) and the two spots of the pair */
 export const SHORE_PHI = 0.3;
-export const PAIR: [number, number] = [-0.44, 0.45];
-export const KC_PHI = 0.5, KC_AZ = 1.95;
+export const PAIR: [number, number] = [-0.37, 0.38];
+export const KC_PHI = 0.42, KC_AZ = 1.95;
 
 // ---------------- SHELF (x 300) ----------------
 export const SX = 300, SS = 0.3;
@@ -63,12 +63,12 @@ export type ShotDef = { id: number; a: number; b: number; light: Light; sunAz?: 
 const cut = (i: number) => (i >= SEG.length ? TOTAL : SEG[i] - 3);
 export const ROCK0 = F.grab - 4;
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: cut(10), light: "day", sunAz: -58, sunEl: 42 },                 // L1-L10 the build
-  { id: 2, a: cut(10), b: F.light11 + 6, light: "night", sunAz: 50, sunEl: 40 },    // L11 lights out, the Moon goes up
-  { id: 3, a: F.light11 + 6, b: cut(14), light: "day", sunAz: -58, sunEl: 42 },     // L11b-L14 the Moon is on; the pair; EARTH
-  { id: 4, a: cut(14), b: ROCK0, light: "day", sunAz: -50, sunEl: 44 },             // L15-L17a the collection
-  { id: 5, a: ROCK0, b: TOTAL, light: "day", sunAz: -58, sunEl: 42 },               // L17b another rock -> frame 1
-  { id: 6, a: TOTAL + 50, b: TOTAL + 200, light: "day", sunAz: -58, sunEl: 42 },    // Shorts cover still (never in the video)
+  { id: 1, a: 0, b: cut(10), light: "day", sunAz: -118, sunEl: 44 },                 // L1-L10 the build
+  { id: 2, a: cut(10), b: F.light11 + 6, light: "night", sunAz: 112, sunEl: 42 },    // L11 lights out, the Moon goes up
+  { id: 3, a: F.light11 + 6, b: cut(14), light: "day", sunAz: -118, sunEl: 44 },     // L11b-L14 the Moon is on; the pair; EARTH
+  { id: 4, a: cut(14), b: ROCK0, light: "day", sunAz: -118, sunEl: 44 },             // L15-L17a the collection
+  { id: 5, a: ROCK0, b: TOTAL, light: "day", sunAz: -118, sunEl: 44 },               // L17b another rock -> frame 1
+  { id: 6, a: TOTAL + 50, b: TOTAL + 200, light: "day", sunAz: -118, sunEl: 44 },    // Shorts cover still (never in the video)
 ];
 export const COVER_ID = 6;
 export const COVER_F = TOTAL + 100;
@@ -194,7 +194,7 @@ export type Setup = {
 const bx = (x: number, y: number, z: number, w: number, h: number, d = 0.4): Box => ({ c: [x, y, z], w, h, d });
 const mb = (x: number, cy: number, w: number, h: number, d = 0.4): Box => bx(x, T + cy * U, 0, w * U, h * U, d);
 /** him, head to toe / his face / the planet with him on it / planet + sky shell */
-const MAN = mb(0, 0.52, 1.05, 1.08), FACEB = mb(0, 0.83, 0.4, 0.4, 0.2), PLAN = bx(0, P[1] + 0.85, 0, 3.1, 4.8, 1.2), WIDEB = bx(0, P[1] + 0.6, 0, 5.5, 6.2, 1.2);
+const MAN = mb(0, 0.52, 1.05, 1.08), FACEB = mb(0, 0.83, 0.4, 0.4, 0.2), PLAN = bx(0, P[1] + 0.7, 0, 3.1, 4.45, 1.2), WIDEB = bx(0, P[1] + 0.55, 0, 4.9, 5.7, 1.2);
 const START = mb(0, 0.8, 1.0, 1.4);
 const faceCam = (f: number, o: Partial<Setup> = {}): Setup => ({ f, box: FACEB, az: 0, lens: LENS.tele, rise: 0.02, lift: 0.16, rate: 0.002, ...o });
 const manCam = (f: number, o: Partial<Setup> = {}): Setup => ({ f, box: MAN, az: 0, lens: LENS.portrait, rise: 0.06, lift: 0.16, rate: 0.002, ...o });
@@ -203,7 +203,7 @@ const wideCam = (f: number, o: Partial<Setup> = {}): Setup => ({ f, box: WIDEB, 
 const SY = P[1] + Math.cos(SHORE_PHI) * R, SZ = Math.sin(SHORE_PHI) * R;
 const SHOREM = bx(0, SY + 0.52 * U, SZ, 1.05 * U, 1.08 * U), SHOREF = bx(0, SY + 0.8 * U, SZ, 0.46 * U, 0.46 * U, 0.2);
 const SEX = SX, E0 = ST;
-const PAIRF = bx(SEX, E0 + 0.28, 0, 0.62, 0.5, 0.1);
+const PAIRF = bx(SEX, E0 + 0.23, 0, 0.52, 0.42, 0.1);
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
@@ -255,10 +255,10 @@ export const SETUPS: Record<number, Setup[]> = {
   2: [
     // L11 lights out: he's scared; the Moon comes down on its string
     manCam(A(2) - 8, { az: -4, note: "scared of the dark" }),
-    { f: F.hang - 10, dur: 20, box: bx(0.6, T + 1.45, 0, 2.9, 3.3), az: 0, lens: LENS.normal, rate: 0.002, note: "hang up a night light" },
+    { f: F.hang - 10, dur: 20, box: bx(0.6, T + 1.25, 0, 2.7, 3.0), az: 0, lens: LENS.normal, rate: 0.002, note: "hang up a night light" },
   ],
   3: [
-    { f: A(3) - 8, box: bx(0.6, T + 1.45, 0, 2.9, 3.3), az: 0, lens: LENS.normal, rate: 0.002, note: "that's the Moon" },
+    { f: A(3) - 8, box: bx(0.6, T + 1.25, 0, 2.7, 3.0), az: 0, lens: LENS.normal, rate: 0.002, note: "that's the Moon" },
     // L12 everything, but he sits there, sighing
     wideCam(SEG[11] - 3, { az: -8, orbit: 6, box: bx(0.1, P[1] + 1.1, 0, 4.2, 5.8, 1.2), note: "now he has everything" }),
     manCam(F.sits - 12, { dur: 22, az: 4, box: mb(0, 0.4, 1.0, 0.86), note: "he just sits there, sighing" }),
@@ -279,7 +279,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.best - 10, dur: 24, box: bx(SX, 4.3, -0.6, 4.2, 5.2, 1.0), az: 2, orbit: 3, lens: LENS.normal, fill: 0.8, rise: -0.2, lift: 0.08, rate: 0.002, note: "the best shelf (the keeper, proud)" },
     { f: F.rule - 8, dur: 20, box: bx(SX + 0.7, 3.75, 0.4, 3.2, 2.6, 0.8), az: 0, lens: LENS.portrait, rise: 0.1, lift: 0.16, rate: 0.002, p0: F.tap, punch: 0.004, note: "one rule: never tap the glass" },
     // L17 ANYONE THERE?; shh
-    { f: SEG[16] - 3, box: bx(SX, E0 + 0.36, 0, 0.8, 0.78, 0.1), az: 0, lens: LENS.portrait, rise: 0.02, lift: 0.14, rate: 0.002, note: "when they ask if anyone's out there" },
+    { f: SEG[16] - 3, box: bx(SX, E0 + 0.3, 0, 0.68, 0.66, 0.1), az: 0, lens: LENS.portrait, rise: 0.02, lift: 0.14, rate: 0.002, note: "when they ask if anyone's out there" },
     { f: F.stay - 10, dur: 18, box: bx(SX, FACE[1] - 0.02, FACE[2], 3.1, 3.0, 0.4), az: 0, lens: LENS.normal, rise: -0.2, lift: 0.14, rate: 0.003, note: "stay quiet" },
   ],
   5: [
