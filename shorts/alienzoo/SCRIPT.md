@@ -1,4 +1,4 @@
-# "What If Earth Is an Alien Zoo?": v3 chosen by the owner (2026-12-15, hook 1), waiting for his take; v1 and v2 are kept for reference
+# "What If Earth Is an Alien Zoo?": v3 chosen by the owner (2026-12-15, hook 1), draft 1 built; v1 and v2 are kept for reference
 
 - **Genre:** what-if (RETENTION.md §1b, type A), FICTION with one REAL anchor. No hero vs doubter; told as "you".
 - **Title:** What If Earth Is an Alien Zoo? (backup: Aliens Are Watching You Eat)
@@ -139,3 +139,20 @@ Every night, something out there buys a ticket to watch you eat dinner. Earth is
 ```
 Humans are the hardest pet in the galaxy to keep alive. Put one on a bare rock, and he turns blue and gives you a look. So you wrap the rock in air. That's the sky. Now he breathes, but one side roasts while the other side freezes. So you give it a spin. That's day and night. Then he's thirsty, so you pour in water until most of the rock is gone. That's the ocean. He takes one big sip, and spits it right out. Too salty. So you let the sun lift the water up, leave the salt behind, and drop it back down. That's rain. Now his stomach's growling, so you sprinkle some seeds, and get snacks and fresh air. That's the forest. But the sun keeps blasting him with radiation, so you melt a ball of iron in the middle. That's his invisible shield. He's scared of the dark, so you hang up a night light. That's the Moon. Now he has everything, but he just sits there, sighing. So you add a second human, and in five minutes they're arguing. That's how you know they're happy. [excited] And that's Earth! Out of all the planets in your collection, it's the only one that waves back. So it gets its own glass case, the best shelf, and one rule: never tap the glass. And when they ask if anyone's out there, stay quiet, grab another rock, and warn your friends,
 ```
+
+### Build (draft 1, 2026-12-15)
+- **Take:** owner's Alex take, sped up by him to 1.10x (68.5 s raw, no speed change by us). Whisper heard every word except
+  "him" ("in"), fixed. Gaps tightened to 0.20 s: 62.8 s of speech, 3.87 words/s, 0 gaps > 0.4 s. pace_check: PASS on all but
+  the 42-52 s length limit (raised with the owner before he recorded the take).
+- **Composition:** AlienzooShort, 1893 frames, 63.1 s (`video/src/videos/alienzoo/`). Caption accent: "Earth".
+- **The planet** (`planet.ts`) is one 3D model that changes state: craters, sky shell, roast / freeze, night sweep, rising sea,
+  rain, soil, grass and trees from the pole outward, cut open for the core, the Moon on a string. The humans stand at the pole.
+- **The keeper:** whole forearms in a white coat with a pink cuff (pinch, point, AIR can, WATER jug, SEEDS shaker, IRON ball),
+  the face behind the rack in L16-L17 (proud, then shh).
+- **Places:** the bench by day, the bench at night (L11), the collection (L15-L17a). Text gags: 1 HUMAN / AIR NOT INCLUDED, SUN,
+  JUST GAS / TOO HOT / SMELLS ODD..., ONE RULE: NEVER TAP THE GLASS, ANYONE THERE?
+- **KC:** behind a tree with his chai, f910-950 (30.3-31.7 s), 1.3 s.
+- **Camera:** 19 hard cuts, 4 crossfades, the rest glides. framing_check: 0 FAIL, 36 WARN (push-ins).
+- **Sound:** `audio/make_audio.py`: -14.0 LUFS, -1.2 dBTP; the groove gains a layer per step and drops back to plucks at the end.
+- **Checked without rendering:** every frame posed in memory (no errors) and text layout maps of about 40 frames. Colours, light,
+  outlines and motion can only be judged on the owner's render: motion_check.py and look_check.py still to run.

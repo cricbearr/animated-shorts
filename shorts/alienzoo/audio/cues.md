@@ -1,0 +1,78 @@
+# How to Keep a Human Alive - sound cues
+
+Length 63.100 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+The mix ends right after "friends," (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): he comes down (whoosh)
+-   0.00 s (f0): music: downbeat hit + plucky lab groove (bare rock: plucks only)
+-   0.00 s (f0): room tone
+-   0.80 s (f24): thump: feet on the rock
+-   0.93 s (f28): the fingers let go
+-   4.30 s (f129): cheeks: a straining squeak
+-   5.60 s (f168): boing: the look
+-   6.13 s (f184): chords join (sky)
+-   6.20 s (f186): PSSSH: the AIR can
+-   6.80 s (f204): the sky inflates
+-   7.83 s (f235): ding: sky
+-   8.67 s (f260): he breathes out
+-   9.97 s (f299): sizzle (left)
+-  10.95 s (f328): frost crackle (right)
+-  12.43 s (f373): FLICK
+-  12.43 s (f373): the rock whirls
+-  12.53 s (f376): running feet
+-  13.20 s (f396): day
+-  13.57 s (f407): night
+-  14.10 s (f423): music box joins (water)
+-  15.17 s (f455): the WATER jug pours
+-  17.83 s (f535): ding: ocean
+-  19.07 s (f572): gulp, gulp, gulp
+-  19.95 s (f598): PFFT: the spit
+-  20.17 s (f605): drops patter
+-  21.33 s (f640): boing: salty
+-  22.50 s (f675): the SUN lamp hums
+-  22.60 s (f678): droplets lift off (rising pops)
+-  23.93 s (f718): salt crystals tinkle
+-  24.93 s (f748): rain
+-  26.50 s (f795): ding: rain
+-  27.03 s (f811): bells (forest)
+-  27.30 s (f819): his stomach growls
+-  28.40 s (f852): the SEEDS shaker
+-  29.10 s (f873): trees pop up
+-  29.83 s (f895): apple crunch
+-  30.23 s (f907): birds, a breeze
+-  31.37 s (f941): ding: forest
+-  32.00 s (f960): tense (sun)
+-  32.25 s (f968): the SUN's rays: zap
+-  33.93 s (f1018): the planet opens
+-  34.83 s (f1045): CLUNK: the iron ball drops in
+-  35.10 s (f1053): molten iron glugs
+-  36.13 s (f1084): bright lift (shield)
+-  36.13 s (f1084): the shield hums up
+-  36.48 s (f1094): rays ping off the shield
+-  37.40 s (f1122): hush (night)
+-  37.42 s (f1123): lights out
+-  37.65 s (f1130): teeth chatter
+-  38.57 s (f1157): the Moon comes down
+-  39.40 s (f1182): CLICK: the night light
+-  39.40 s (f1182): glow
+-  42.97 s (f1289): a long sigh of air
+-  43.93 s (f1318): the second human comes down
+-  44.07 s (f1322): groove back (second human)
+-  44.70 s (f1341): thump
+-  45.50 s (f1365): squabble: low paper horn
+-  45.95 s (f1378): squabble: high paper horn
+-  47.97 s (f1439): ding: happy
+-  48.57 s (f1457): full bright lift (EARTH, the collection)
+-  49.10 s (f1473): SLAP: the EARTH plate
+-  52.43 s (f1573): finger wave
+-  53.20 s (f1596): the dome comes down
+-  54.33 s (f1630): CLINK: glass on brass
+-  54.75 s (f1642): the keeper pops up behind the rack
+-  56.37 s (f1691): the sign snaps in
+-  57.37 s (f1721): the finger stops just short
+-  58.37 s (f1751): hush (anyone there?)
+-  60.07 s (f1802): shh (air)
+-  60.77 s (f1823): another rock comes down
+-  60.90 s (f1827): plucks only: back to the start
+-  61.63 s (f1849): CLONK: it lands on the stand
+-  62.30 s (f1869): pickup D-E-F# into the loop's downbeat
