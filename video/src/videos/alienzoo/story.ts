@@ -75,6 +75,8 @@ export const SHOTS: ShotDef[] = [
   { id: 6, a: TOTAL + 50, b: TOTAL + 200, light: "day", sunAz: -118, sunEl: 44 },    // Shorts cover still (never in the video)
 ];
 export const COVER_ID = 6;
+/** the cover frames him a little right of centre, so the finger has room on the left */
+export const COVER_X = -0.05;
 export const COVER_F = TOTAL + 100;
 export const XFADE: Record<number, number> = { 2: 10, 3: 12, 4: 12, 5: 10 };
 export const FLASH_AT = -100;
@@ -294,8 +296,9 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.warn - 12, dur: 34, box: START, az: 0, lens: LENS.portrait, rise: 0.05, lift: 0.1, rate: 0, note: "the next human: into frame 1" },
   ],
   6: [
-    // Shorts cover: blue in the face on the bare rock, the hand letting go
-    { f: TOTAL + 50, box: mb(0, 0.6, 1.15, 1.25), az: 0, lens: LENS.portrait, rise: 0.05, lift: -0.08, rate: 0, note: "cover: blue in the face on the bare rock" },
+    // Shorts cover plate (shorts/alienzoo/thumbnail/BRIEF.md): blue in the face on the bare rock, the keeper's finger an
+    // inch from his cheek; the top third stays empty for the text
+    { f: TOTAL + 50, box: bx(COVER_X, T + 0.585, 0, 0.8, 1.42), az: 0, lens: LENS.portrait, fill: 1, fillH: 1, rise: 0.02, lift: -0.06, rate: 0, note: "cover: did I break it?" },
   ],
 };
 

@@ -336,10 +336,11 @@ export class World {
       sp.sun.visible = id !== 4 && !night; sp.sun.scale.setScalar(1 + 0.16 * hot + 0.02 * Math.sin(ts * 5)); sp.rays.rotation.z = 0.35 * ts;
       sp.ball.color.setRGB(1.0, 0.6 - 0.2 * hot, 0.04); sp.corona.scale.setScalar(4.2 + 1.6 * hot); (sp.corona.material as THREE.SpriteMaterial).opacity = 0.5 + 0.2 * hot;
       // the opening (bare rock) gets a brighter sky: it is the part people decide on; the next rock matches it for the loop
-      const open = id === 5 || id === S.COVER_ID ? 1 : id === 1 ? 1 - S.smooth((f - S.AIR0) / 30) : 0;
+      const open = id === 5 ? 1 : id === S.COVER_ID ? 0.35 : id === 1 ? 1 - S.smooth((f - S.AIR0) / 30) : 0;
       (sp.dome.material as THREE.MeshBasicMaterial).color.setScalar((night ? 0.9 : 1.2) + 0.9 * open);
       // the box he came in floats beside the rock; the growing sky pushes it down and out, clear of the bubble
       const named = id === 3 && f >= S.SEG[13] - 3, bx = this.lamp.box, away = id === 5 || id === S.COVER_ID ? 0 : id === 1 ? S.smooth((f - S.AIR0 + 8) / 20) : 1, lp = (a: number, b: number) => a + (b - a) * away;
+      bx.visible = id !== S.COVER_ID;
       bx.position.set(lp(S.BOXP[0] + 0.1, named ? 2.5 : 1.75), lp(0.75, -1.65) + 0.12 * Math.sin(ts * 1.1), lp(S.BOXP[2], 0.7)); bx.scale.setScalar(lp(1, 0.78)); bx.rotation.set(0.1 * Math.sin(ts * 0.7), -0.24 + 0.08 * Math.sin(ts * 0.5), 0.16 + 0.07 * Math.sin(ts * 0.9));
     }
     this.dome.visible = id === 4 && f >= S.DOME0 - 4; this.dome.position.y = S.BOARD + 0.1 + S.domeY(f);

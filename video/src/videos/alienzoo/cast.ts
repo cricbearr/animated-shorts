@@ -155,7 +155,9 @@ const paleRim = (g: CanvasRenderingContext2D, k: number) => {
   g.restore();
 };
 /** looks beyond the rig: skin tint, puffed cheeks, the roast / freeze split over the whole card */
-type Look = { tint?: [string, number]; puff?: number; split?: number; still?: boolean };
+type Look = { tint?: [string, number]; puff?: number; split?: number; still?: boolean; sit?: boolean };
+/** how far the head drops on the card when he sits (the cheeks are drawn at the standing head) */
+const SIT_DY = 256;
 const person = (cam: CamInfo, who: Who, at: V3, fo: FrontOpts, lk: Look = {}, scale = HS, extra: Partial<Place> = {}): Place => {
   const d = cam.pos.distanceTo(tmp.set(at[0], at[1] + scale, at[2]));
   const [w, h, k] = tier(d / scale), id = idle(TNOW, who.seed), m = lk.still || lk.puff ? 0 : 1;
@@ -167,7 +169,7 @@ const person = (cam: CamInfo, who: Who, at: V3, fo: FrontOpts, lk: Look = {}, sc
   return { key: `F|${rim ? "r" : ""}${who.okey}|${lk.tint?.[0] ?? ""}${tk}|${pk}|${sk}|${fkey(f2)}`, x: at[0], y: at[1], z: at[2], size: [w, h, k], scale,
     draw: (p: Pen) => {
       bodyFront(p, o, f2); p.rot = null;
-      if (lk.puff) cheeks(p, 300, 332 + bob, pk, o.skin!);
+      if (lk.puff) cheeks(p, 300, 332 + bob + (lk.sit ? SIT_DY : 0), pk, o.skin!);
       if (sk > 0) { const g = p.g; g.save(); g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(255,70,20,${0.5 * sk})`; g.fillRect(0, 0, 300, 1000); g.fillStyle = `rgba(120,200,255,${0.62 * sk})`; g.fillRect(300, 0, 300, 1000); g.restore(); }
       if (rim) paleRim(p.g, k);
     }, ...extra };
@@ -221,12 +223,21 @@ export const stage = (id: number, f0: number, cam: CamInfo, space = false): Stag
   TNOW = id === 5 ? (f - S.TOTAL) / FPS : f / FPS; SUN = cam.sun.clone().normalize(); CAM = cam;
   if (id === 4) stageShelf(out, cam, f);
   else if (id === 5) stageNext(out, cam, f);
-  else stageBench(out, cam, cover ? 1 : id, f);
+  else if (cover) stageCover(out, cam);
+  else stageBench(out, cam, id, f);
   return out;
 };
 const shadowAt = (out: Stage, p: V3, sc = HS) => { const c = hexOf(CONTACT, 0.8); out.fx.push({ key: `blob|contact|${c}`, cw: 128, ch: 128, draw: (p2) => fxContact(p2, c), x: p[0], y: p[1] + 0.016, z: p[2] + 0.01, w: 0.62 * sc, h: 0.42 * sc, flat: true }); };
 /** the hand that holds a human by the hair */
 const byHair = (out: Stage, cam: CamInfo, feet: V3, up = 0) => putArm(out, cam, "pinch", [feet[0] + 0.01, feet[1] + S.CROWN + 0.05 + up, feet[2] + 0.06], -9 + 1.2 * Math.sin(TNOW * 2.2), 5.0);
+
+/** the Shorts cover: cheeks full, blue, eyes wide; the keeper's fingertip by his cheek */
+const stageCover = (out: Stage, cam: CamInfo) => {
+  out.places.push(person(cam, MAN_W, [0, POLE[1] - 0.04, 0], { mode: "sit", expr: "shock", look: -0.9 }, { puff: 1, tint: ["#5a8fe8", 0.95], still: true, sit: true }));
+  shadowAt(out, POLE);
+  putArm(out, cam, "point", [-0.275, T + 0.57, 0.1], 72, 2.8);
+  const a = out.fx[out.fx.length - 1]; a.key += "|cover"; a.cw = 2400; a.ch = 3600; a.k = 3;   // sharp at cover size
+};
 
 const stageBench = (out: Stage, cam: CamInfo, id: number, f: number) => {
   const t = TNOW, line = S.lineAt(f), cut = id === 1 && f >= S.CUT0 && f < S.CUT1;
