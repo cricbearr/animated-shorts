@@ -23,7 +23,7 @@ GAP: nobody has one big readable face with a designed line of text.
 | A Broken pet (blue human on a rock, giant finger) | 5 | 5 | 5 | 5 | 5 | 4 | 5 | 36.5 |
 | B Never tap (Earth under a glass dome, giant eye) | 5 | 4 | 4 | 3 | 5 | 4 | 3 | 29.0 |
 | C Half roasted, half frozen (split face) | 5 | 4 | 4 | 5 | 5 | 4 | 4 | 32.8 |
-| D Empty box (1 HUMAN, AIR NOT INCLUDED) | 3 | 3 | 4 | 3 | 5 | 5 | 4 | 25.8 |
+| D Empty box (1 HUMAN, AIR NOT INCLUDED) | 3 | 3 | 4 | 3 | 5 | 5 | 4 | 26.8 |
 B spoils the ending; C needs the title to explain it; D has no face and a lettered prop. **A chosen**, C is the backup.
 Psychology: expectation violation (blue skin), scale (a fingertip as big as his cheek), unresolved moment (about to poke).
 
