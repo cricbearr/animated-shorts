@@ -30,7 +30,9 @@ Psychology: expectation violation (blue skin), scale (a fingertip as big as his 
 ## Chosen: A "Broken pet"
 Plate: `AlienzooCover` (story.ts shot 6, cast.ts stageCover): seated so the head fills ~42 % of the width with the rock still in
 frame, cheeks full, eyes on the finger at the left, right side free for the Shorts buttons, no lettered box, no Sun.
-Text (composited by make_cover.py): DID I (white) / BREAK IT? (yellow), y 270-590. No word shared with the title.
+Text (composited by make_cover.py): HUMANS (white) / AS PETS? (yellow), y 270-610. Owner's wording (2026-12-15), replacing
+DID I / BREAK IT?: it says the premise at once. It shares "human" with the title; accepted. The other wording, WHAT IF YOU /
+WERE A PET?, came out a third smaller, and in the script "you" are the keeper, not the pet.
 Triangle: shows a pet human going blue / title tells how to keep one alive / video delivers the steps.
 Accuracy: he holds his breath and turns blue on the bare rock in lines 1-2; the sitting pose and the poke are cover staging.
 Status: layout checked on a flat 2D mock only; the final score waits for the owner's plate.
