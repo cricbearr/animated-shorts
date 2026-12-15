@@ -1,4 +1,4 @@
-# "What If Earth Is an Alien Zoo?": script v1 + v2 (2026-12-15), the owner picks one
+# "What If Earth Is an Alien Zoo?": scripts v1, v2 and v3 (2026-12-15), the owner picks one
 
 - **Genre:** what-if (RETENTION.md §1b, type A), FICTION with one REAL anchor. No hero vs doubter; told as "you".
 - **Title:** What If Earth Is an Alien Zoo? (backup: Aliens Are Watching You Eat)
@@ -92,4 +92,50 @@ lines (lip-sync + gesture), a standing ovation, visitors picking a car to cheer 
 
 ```
 Every night, something out there buys a ticket to watch you eat dinner. Earth is their zoo, and the guide whispers, "Shh, it's slurping." You sneeze, and get a standing ovation. A tiny alien waves, but from your side, it's just a wall. Your house has a plaque: "Human. Common. Please don't tap the glass." But the big show is Monday morning traffic. They grab popcorn, pick a car, and cheer for whoever honks first. At noon, you line up for lunch break, and the guide yells, "Feeding time!" On the way out, every kid gets the whole Earth in a snow globe. You'd think you're a star, but the zoo app gives you three. "Mostly scrolls phone," says the top review. [excited] Now, I made that up, but the zoo is a real idea from a real astronomer! In 1973, John Ball said maybe aliens know we're here, and keep quiet on purpose. And nobody's ever knocked on the glass, so your reviews can't be that bad. So for now, everything's fine. Just act normal. Go back to your noodles, and smile, because
+```
+
+## Version 3 (2026-12-15): "How to Keep a Human Alive", the step-by-step build (241 words, about 64-70 s)
+- **Idea (owner):** an explainer that builds Earth one step at a time, then the alien keeps it in its planet collection.
+  "You" are the alien keeper. Each step: the human has a problem -> one fix -> "That's the ...".
+- **Format study:** the owner's reference (a 2:31 pet-home build short, 277K likes), all of it read as 1 s frame sheets
+  plus its captions. Used: problem -> fix -> name tag; one object that keeps growing, so every step changes the picture;
+  the new part drops in as a see-through ghost, then turns solid; a name label on each finished part; a false ending
+  ("now he has everything, but"); the ending flows into line 1. Not used: its words, animal, set or shots.
+- **Set:** the alien's workbench with one small planet that a single human stands on, and the collection shelf. The
+  planet itself gives the variety (grey rock, sky, ocean, forest, night), instead of 5+ places (RETENTION.md §4).
+- **Length:** over the 42-52 s gate on purpose (8 steps need the room); pace_check's length limit needs an exception.
+- **Frame 1:** a big soft alien hand sets a confused little man on a bare grey rock; his cheeks are already puffed.
+- **KC cameo:** sipping chai behind a tree as the forest pops up (line 9), <= 1.5 s.
+- **Loop:** the alien takes another bare rock off the shelf on "remember," -> line 1.
+- **Wording:** never "human zoo", as in v1.
+
+### Facts
+- REAL: the magnetic field comes from molten iron moving in the outer core, and shields us from solar particle radiation
+  (science.nasa.gov/magnetosphere). "Invisible shield" = that field; it does not stop sunlight or UV.
+- REAL: about 71 % of the surface is water (USGS). Evaporating seawater leaves its salt behind and returns as fresh rain
+  (EarthDate ep. 119; NOAA Ocean Explorer).
+- REAL (textbook): rotation gives day and night and evens out the heat; plants make food and oxygen.
+- FICTION: the keeper, the build order, the shelf, the night-light reason for the Moon.
+
+### Lines
+1. If you want to keep a human, don't just put him on a bare rock.
+2. He holds his breath, turns blue, and gives you a look.
+3. So you wrap the rock in air. That's the sky.
+4. Now he breathes, but one side roasts while the other side freezes.
+5. So you give it a spin. That's day and night.
+6. Then he's thirsty, so you pour in water until most of the rock is gone. That's the ocean.
+7. He takes one big sip, and spits it right out. Too salty.
+8. So you let the sun lift the water up, leave the salt behind, and drop it back down. That's rain.
+9. Now his stomach's growling, so you sprinkle some seeds, and get snacks and fresh air. That's the forest.
+10. But the sun keeps blasting him with radiation, so you melt a ball of iron in the middle. That's his invisible shield.
+11. He's scared of the dark, so you hang up a night light. That's the Moon.
+12. Now he has everything, but he just sits there, sighing.
+13. So you add a second human, and in five minutes they're arguing. That's how you know they're happy.
+14. [excited] And that's Earth!
+15. Out of all the planets in your collection, it's the only one that waves back.
+16. So it gets its own glass case, the best shelf, and one rule: never tap the glass.
+17. And when they ask if anyone's out there, stay quiet, grab another rock, and remember,
+
+```
+If you want to keep a human, don't just put him on a bare rock. He holds his breath, turns blue, and gives you a look. So you wrap the rock in air. That's the sky. Now he breathes, but one side roasts while the other side freezes. So you give it a spin. That's day and night. Then he's thirsty, so you pour in water until most of the rock is gone. That's the ocean. He takes one big sip, and spits it right out. Too salty. So you let the sun lift the water up, leave the salt behind, and drop it back down. That's rain. Now his stomach's growling, so you sprinkle some seeds, and get snacks and fresh air. That's the forest. But the sun keeps blasting him with radiation, so you melt a ball of iron in the middle. That's his invisible shield. He's scared of the dark, so you hang up a night light. That's the Moon. Now he has everything, but he just sits there, sighing. So you add a second human, and in five minutes they're arguing. That's how you know they're happy. [excited] And that's Earth! Out of all the planets in your collection, it's the only one that waves back. So it gets its own glass case, the best shelf, and one rule: never tap the glass. And when they ask if anyone's out there, stay quiet, grab another rock, and remember,
 ```
