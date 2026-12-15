@@ -35,4 +35,8 @@ DID I / BREAK IT?: it says the premise at once. It shares "human" with the title
 WERE A PET?, came out a third smaller, and in the script "you" are the keeper, not the pet.
 Triangle: shows a pet human going blue / title tells how to keep one alive / video delivers the steps.
 Accuracy: he holds his breath and turns blue on the bare rock in lines 1-2; the sitting pose and the poke are cover staging.
-Status: layout checked on a flat 2D mock only; the final score waits for the owner's plate.
+
+## Final (owner's plate, 2026-12-15)
+Cold read: a blue, breath-holding little man on a rock, a huge finger coming at him; funny, uneasy, curious.
+Gates pass; diagnostic about 31/36 (own read; no feed mock was made). Weakest: the far sky is a little soft and gridded at
+full size (invisible at 180 x 320), and his feet sink slightly into the rock.

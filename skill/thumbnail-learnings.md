@@ -5,6 +5,9 @@
 - 2026-12-12 (sticks): a 3D-world plate needs the subject at ~40 %+ of the frame width; at full-body size the rig's held
   props (the knife) are ~3 px at 180 x 320. Frame props close, and back them with FX (chips, a glint) so the action reads.
 
+- 2026-12-15 (alienzoo): the seated pose lets the head fill ~42 % of the width with the ground still in frame; a standing
+  figure at that size loses the ground.
+
 ## Light
 - 2026-12-13 (bread): wavy vapour lines read as steam (hot) whatever colour they are; for cold, use frost glints,
   icicles and rime, never squiggles.
@@ -16,6 +19,8 @@
   cover props carry no lettering. A frosted bag reads as a white box: show the object's own silhouette (bread end-on).
 - 2026-12-12 (sticks): two stacked words at 176-190 px in the upper band (y 236-600 of 1920) leave a clear gap above a
   face at ~45 % height; check the gap on the plate, not the plan.
+
+- 2026-12-15 (alienzoo): the owner chose the plain premise (HUMANS AS PETS?) over a joke line (DID I BREAK IT?).
 
 ## Eval
 - 2026-12-12 (sticks): the rig's `look` moves pupils only 3 u per unit, so a side-glance doesn't read on a cover even at
