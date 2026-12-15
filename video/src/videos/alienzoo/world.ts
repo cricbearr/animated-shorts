@@ -190,11 +190,12 @@ const buildSpace = (R: THREE.Object3D): Space => {
   }
   // the Sun itself, where the lamp hangs in the lab
   const sun = new THREE.Group(); sun.position.set(...S.LAMP); root.add(sun);
-  const ball = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.0, 0.28), fog: false }), bm = new THREE.Mesh(new THREE.SphereGeometry(0.86, 40, 28), ball); bm.layers.set(NOINK); sun.add(bm);
-  const rays = new THREE.Group(), rm = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.62, 0.12), fog: false, side: THREE.DoubleSide });
+  const ball = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.6, 0.04), fog: false }), bm = new THREE.Mesh(new THREE.SphereGeometry(0.86, 40, 28), ball); bm.layers.set(NOINK); sun.add(bm);
+  const rays = new THREE.Group(), rm = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.98, 0.3, 0.015), fog: false, side: THREE.DoubleSide });
   for (let i = 0; i < 12; i++) { const L = i % 2 ? 0.34 : 0.52, g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([-0.17, 0.98, 0, 0.17, 0.98, 0, 0, 0.98 + L, 0], 3)); const m = new THREE.Mesh(g, rm); m.rotation.z = (i * Math.PI) / 6; m.layers.set(NOINK); rays.add(m); }
   sun.add(rays);
-  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1.0, 0.6, 0.22), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); corona.position.z = -0.3; corona.layers.set(NOINK); sun.add(corona);
+  const rimM = new THREE.Mesh(new THREE.SphereGeometry(0.93, 40, 28), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.1, 0.01), fog: false, side: THREE.BackSide })); rimM.layers.set(NOINK); sun.add(rimM);
+  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1.0, 0.34, 0.04), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })); corona.position.z = -0.3; corona.layers.set(NOINK); sun.add(corona);
   return { root, stars, sun, rays, ball, corona, dome };
 };
 
@@ -333,9 +334,13 @@ export class World {
       sp.dome.position.set(X, 3, 0); sp.dome.rotation.y = 0.012 * ts;
       for (const s of sp.stars) { const u = s.userData; s.scale.setScalar(u.s * (0.75 + 0.35 * Math.sin(ts * u.v + u.p))); (s.material as THREE.SpriteMaterial).opacity = 0.65 + 0.35 * Math.sin(ts * u.v * 1.3 + u.p); }
       sp.sun.visible = id !== 4 && !night; sp.sun.scale.setScalar(1 + 0.16 * hot + 0.02 * Math.sin(ts * 5)); sp.rays.rotation.z = 0.35 * ts;
-      sp.ball.color.setRGB(1.5 + 0.5 * hot, 1.0 - 0.2 * hot, 0.28); sp.corona.scale.setScalar(4.6 + 2.0 * hot); (sp.corona.material as THREE.SpriteMaterial).opacity = 0.7 + 0.25 * hot;
-      // the box he came in floats along
-      const bx = this.lamp.box; bx.position.set(S.BOXP[0] + 0.1, 0.75 + 0.12 * Math.sin(ts * 1.1), S.BOXP[2]); bx.rotation.set(0.1 * Math.sin(ts * 0.7), -0.24 + 0.08 * Math.sin(ts * 0.5), 0.16 + 0.07 * Math.sin(ts * 0.9));
+      sp.ball.color.setRGB(1.0, 0.6 - 0.2 * hot, 0.04); sp.corona.scale.setScalar(4.2 + 1.6 * hot); (sp.corona.material as THREE.SpriteMaterial).opacity = 0.5 + 0.2 * hot;
+      // the opening (bare rock) gets a brighter sky: it is the part people decide on; the next rock matches it for the loop
+      const open = id === 5 || id === S.COVER_ID ? 1 : id === 1 ? 1 - S.smooth((f - S.AIR0) / 30) : 0;
+      (sp.dome.material as THREE.MeshBasicMaterial).color.setScalar((night ? 0.9 : 1.2) + 0.9 * open);
+      // the box he came in floats beside the rock; the growing sky pushes it down and out, clear of the bubble
+      const named = id === 3 && f >= S.SEG[13] - 3, bx = this.lamp.box, away = id === 5 || id === S.COVER_ID ? 0 : id === 1 ? S.smooth((f - S.AIR0 + 8) / 20) : 1, lp = (a: number, b: number) => a + (b - a) * away;
+      bx.position.set(lp(S.BOXP[0] + 0.1, named ? 2.5 : 1.75), lp(0.75, -1.65) + 0.12 * Math.sin(ts * 1.1), lp(S.BOXP[2], 0.7)); bx.scale.setScalar(lp(1, 0.78)); bx.rotation.set(0.1 * Math.sin(ts * 0.7), -0.24 + 0.08 * Math.sin(ts * 0.5), 0.16 + 0.07 * Math.sin(ts * 0.9));
     }
     this.dome.visible = id === 4 && f >= S.DOME0 - 4; this.dome.position.y = S.BOARD + 0.1 + S.domeY(f);
     for (const k of this.toys) k.m.rotation.y = k.v * t;

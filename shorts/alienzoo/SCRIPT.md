@@ -175,3 +175,13 @@ Humans are the hardest pet in the galaxy to keep alive. Put one on a bare rock, 
   spit drops, softer air puffs. The cuts are unchanged.
 - The space version is expected to fail look_check.py (brightness >= 130, dark <= 30 %): that's the look being tested.
 - Checked without rendering: both versions posed on every frame, framing_check 0 FAIL.
+
+### Draft 4: the space version, fixes after its first full render (2026-12-15)
+- Render of `AlienzooSpace`: look_check PASS (130, 20 % dark; 0-6 s was 92). motion_check: near-static 18 % and median 19 PASS, FAIL on
+  46 hard cuts by its count and 3 frozen runs (2, 17 and 20 s). Owner: "looks pretty okay"; space is the version to finish.
+- Fixed: the box floats below the sky bubble (it cut through it and left a wireframe); the shield is a closed ring round the whole
+  bubble, and soft effects draw over the bubble; the keeper leans in from the left in a full-length coat instead of rising from under
+  the board, stands higher, and the shh is above the dome; dark blue spit; the EARTH tag hangs below the caption, hand beside it;
+  saturated yellow-orange Sun with a rim; brighter sky until the air is in; more camera travel on the three still holds.
+- Hard cuts left as they are (they follow the voice).
+- Checked without rendering: both versions posed on every frame, framing_check 0 FAIL, box clear of the bubble except for 2 frames as it forms.

@@ -92,7 +92,7 @@ export class Fx {
     if (this.r!.key.includes("|blob|")) {
       if (t.generateMipmaps) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.needsUpdate = true; }
       this.blob.map = t; this.mesh.material = this.blob; this.mesh.renderOrder = 0.5;
-    } else { this.mat.map = t; this.soft.map = t; this.mesh.renderOrder = 0; }
+    } else { this.mat.map = t; this.soft.map = t; this.mesh.renderOrder = this.mesh.material === this.soft ? 3 : 0; }   // soft cards write no depth: after the sky bubble (2)
   }
 }
 
@@ -318,7 +318,7 @@ const stageBench = (out: Stage, cam: CamInfo, id: number, f: number) => {
       let x: number, y: number, ang: number;
       if (!shield) { x = lerp(A0[0], B0[0], u); y = lerp(A0[1], B0[1], u); ang = Math.atan2(B0[1] - A0[1], B0[0] - A0[0]); }
       else { // reaches the outer loop, then flies off up and away
-        const M: V3 = [-1.5 + 0.5 * off, 6.4 + 0.6 * off, 0.35], E: V3 = [0.6 + 1.6 * off, 11, 0.35], v = u < 0.45 ? u / 0.45 : (u - 0.45) / 0.55, a = u < 0.45 ? A0 : M, b = u < 0.45 ? M : E;
+        const M: V3 = [-1.3 + 0.5 * off, 6.0 + 0.25 * off, 0.35], E: V3 = [0.6 + 1.6 * off, 11, 0.35], v = u < 0.45 ? u / 0.45 : (u - 0.45) / 0.55, a = u < 0.45 ? A0 : M, b = u < 0.45 ? M : E;
         x = lerp(a[0], b[0], v); y = lerp(a[1], b[1], v); ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
         if (u >= 0.42 && u < 0.62) { const su = q((u - 0.42) / 0.2, 8); near(out, cam, M, 0, 0, `spark${su}`, 200, 200, 0.8, 0.8, (p) => spark(p, su), true, 0.25); }
       }
@@ -375,9 +375,9 @@ const stageBench = (out: Stage, cam: CamInfo, id: number, f: number) => {
   }
   // ---- the name plate on the stand (blank until it's finished) ----
   const named = line >= 13 && f >= S.SLAP;
-  if (SPACE) { if (named) { const k = pop((f - S.SLAP) / 8); fixedCard(out, "tagE", 600, 420, [0, 0.86, 0.5], 1.9 * k, 1.33 * k, (p) => hangTag(p, "EARTH"), 0.05 * Math.sin(t * 3)); } }
+  if (SPACE) { if (named) { const k = pop((f - S.SLAP) / 8); fixedCard(out, "tagE", 600, 420, [0, 0.8, 1.6], 1.6 * k, 1.12 * k, (p) => hangTag(p, "EARTH"), 0.05 * Math.sin(t * 3)); } }
   else fixedCard(out, named ? "plateE" : "plate0", 600, 180, [0, 0.31, 1.36], named ? 1.7 * (0.8 + 0.2 * pop((f - S.SLAP) / 8)) : 1.5, named ? 0.51 * (0.8 + 0.2 * pop((f - S.SLAP) / 8)) : 0.45, (p) => plate(p, named ? "EARTH" : ""));
-  if (line >= 13) { const k = smooth((f - SEG[13] + 2) / (S.SLAP - SEG[13] + 2)), b = smooth((f - S.SLAP - 3) / 10); if (b < 1) putArm(out, cam, "dome", [0.5 + 3.4 * (1 - k) + 3.6 * b, (SPACE ? 0.6 : 0.28) + 1.2 * (1 - k) + 1.2 * b, 1.6], -72, 5.4); }
+  if (line >= 13) { const k = smooth((f - SEG[13] + 2) / (S.SLAP - SEG[13] + 2)), b = smooth((f - S.SLAP - 3) / 10); if (b < 1) putArm(out, cam, "dome", [(SPACE ? 1.15 : 0.5) + 3.4 * (1 - k) + 3.6 * b, (SPACE ? 0.5 : 0.28) + 1.2 * (1 - k) + 1.2 * b, 1.6], -72, 5.4); }
   if (show) { out.places.push(person(cam, MAN_W, at, { mode: "stand", ...fo }, lk)); if (S.dropAt(f) < 0.05 || line > 0) shadowAt(out, at); }
 };
 
@@ -409,8 +409,8 @@ const stageShelf = (out: Stage, cam: CamInfo, f: number) => {
   const dy = S.domeY(f); if (f >= S.DOME0 - 4 && f < S.DOME1 + 18) { const up = smooth((f - S.DOME1 - 4) / 14); putArm(out, cam, "dome", [S.SX, S.BOARD + S.DOME.top + dy + 0.12 + 3.6 * up, 0.12], -5, 3.4); }
   // the keeper behind the rack: rises proud, then shh
   if (f >= S.PEEK0 && !(f > S.DUCK1 && f < S.UP0)) {
-    const k = smooth((f - S.PEEK0) / 18) * (1 - smooth((f - S.DUCK0) / (S.DUCK1 - S.DUCK0))) + smooth((f - S.UP0) / 12), shh = f >= F.stay - 4, e: KExpr = shh ? "shh" : f < F.rule ? "love" : "smile", lk = q(shh ? (f < F.quiet + 4 ? 0 : 0.95 * Math.sin((f - F.quiet) * 0.5)) : 0.2 * Math.sin(t * 2), 8), b = q(Math.sin(t * 3), 8), bl = (f % 70) < 4 ? 1 : 0;
-    fixedCard(out, `keep|${e}|${lk}|${bl}|${b}`, 1400, 1500, [S.KEEP.at[0], S.KEEP.at[1] - 4.6 * (1 - k) + 0.03 * Math.sin(t * 3), S.KEEP.at[2]], S.KEEP.w, S.KEEP.h, (p) => keeper(p, e, lk, bl, b));
+    const k = smooth((f - S.PEEK0) / 18) * (1 - smooth((f - S.DUCK0) / (S.DUCK1 - S.DUCK0))) + smooth((f - S.UP0) / 12), shh = f >= F.stay - 4, e: KExpr = shh ? "shh" : f < F.rule ? "love" : "smile", lk = q(shh ? (f < F.quiet + 4 ? 0 : 0.95 * Math.sin((f - F.quiet) * 0.5)) : 0.2 * Math.sin(t * 2), 8), b = q(Math.sin(t * 3), 8), bl = !shh && (f % 70) < 4 ? 1 : 0;
+    fixedCard(out, `keep|${e}|${lk}|${bl}|${b}`, 1400, 3000, [S.KEEP.at[0] - 5.8 * (1 - k), S.KEEP.at[1] + (f > S.DUCK1 ? S.SHH_UP : 0) + 0.03 * Math.sin(t * 3), S.KEEP.at[2]], S.KEEP.w, S.KEEP.h, (p) => keeper(p, e, lk, bl, b), -0.16 * (1 - k));
   }
   // the rule, and the finger that nearly taps
   const sg = pop((f - F.rule + 2) / 10); if (sg > 0.02) fixedCard(out, "rule", 700, 460, S.SIGN, 1.16 * sg, 0.762 * sg, ruleSign, 0.03 * Math.sin(t * 3));

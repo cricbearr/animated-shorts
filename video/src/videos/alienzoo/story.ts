@@ -53,9 +53,13 @@ export const EARTH_AT: V3 = [SX, BOARD + 0.1, 0];
 export const sh = (p: V3): V3 => [EARTH_AT[0] + p[0] * SS, EARTH_AT[1] + p[1] * SS, EARTH_AT[2] + p[2] * SS];
 export const ST = sh([0, T, 0])[1];
 export const DOME = { r: 0.94, h: 1.35, top: 2.55 };
-export const KEEP: { at: V3; w: number; h: number } = { at: [SX, 4.95, -2.3], w: 4.1, h: 4.39 };
-/** the keeper's face centre: card y 600 of 1500 */
-export const FACE: V3 = [SX, KEEP.at[1] + (150 / 1500) * KEEP.h, KEEP.at[2]];
+/** the keeper stands behind the rack: the card is 1400 x 3000, so his coat runs on below the board; top = the antennae */
+const KTOP = 7.95;
+export const KEEP: { at: V3; w: number; h: number } = { at: [SX, KTOP - 4.39, -2.3], w: 4.1, h: 8.78 };
+/** he stretches up this much for the shh, so finger and fist clear the dome */
+export const SHH_UP = 0.25;
+/** the keeper's face centre: card y 600 of 3000 */
+export const FACE: V3 = [SX, KTOP - 0.2 * KEEP.h, KEEP.at[2]];
 
 // ---------------- shots (place / light blocks) ----------------
 export type Light = "day" | "golden" | "night" | "cold";
@@ -121,9 +125,9 @@ export const SECOND0 = SEG[12] - 4, SECOND1 = F.second + 4, ARGUE0 = F.five - 4;
 /** L14 the EARTH plate */
 export const SLAP = F.earth + 1;
 /** L16 the dome; the tapping finger */
-/** L16 the keeper's face rises behind the rack */
+/** L16 the keeper leans in from the left behind the rack */
 export const PEEK0 = F.best - 12;
-/** ... ducks out of sight when they ask, pops up again for the shh */
+/** ... leans out again when they ask, and back in for the shh */
 export const DUCK0 = SEG[16] - 14, DUCK1 = SEG[16] - 2, UP0 = F.stay - 12;
 export const SIGN: V3 = [SX + 1.66, 4.32, 0.78];
 export const DOME0 = F.gets16 - 6, DOME1 = F.case + 2, FINGER0 = F.never - 4, FINGER1 = F.tap + 2;
@@ -211,7 +215,7 @@ export const SETUPS: Record<number, Setup[]> = {
   1: [
     // L1 frame 1: a huge purple hand lowers him by his hair onto a bare grey rock, cheeks puffed, legs dangling
     { f: 0, box: START, az: 0, lens: LENS.portrait, rise: 0.05, lift: 0.1, rate: 0.0015, note: "frame 1: lowered by the hair onto the rock" },
-    wideCam(F.hardest + 8, { dur: 30, az: 8, orbit: 5, box: bx(0.15, P[1] + 0.8, 0, 4.5, 5.8, 1.2), note: "pull back: the planet on the keeper's bench" }),
+    wideCam(F.hardest + 8, { dur: 30, az: 8, orbit: 18, rate: 0.0024, box: bx(0.15, P[1] + 0.8, 0, 4.5, 5.8, 1.2), note: "pull back: the planet on the keeper's bench" }),
     // L2 a bare rock; he turns blue; the look
     planCam(F.bare - 12, { dur: 24, az: -6, note: "on a bare rock" }),
     faceCam(F.turns - 10, { dur: 18, p0: F.blue, punch: 0.004, note: "he turns blue" }),
@@ -229,11 +233,11 @@ export const SETUPS: Record<number, Setup[]> = {
     // L6 thirsty; the jug; the rock goes under
     faceCam(SEG[5] - 3, { box: mb(0, 0.76, 0.56, 0.6, 0.2), az: -8, note: "thirsty" }),
     wideCam(F.pour - 12, { dur: 22, az: 0, box: bx(0.3, P[1] + 1.1, 0, 4.1, 5.8, 1.2), note: "you pour in water" }),
-    planCam(F.most - 4, { dur: 26, az: 16, orbit: 8, rate: 0.0012, note: "most of the rock is gone: the ocean" }),
+    planCam(F.most - 4, { dur: 26, az: 16, orbit: 20, rate: 0.002, note: "most of the rock is gone: the ocean" }),
     // L7 the sip and the spit
     { f: SEG[6] - 3, box: SHOREM, az: 0, lens: LENS.portrait, rise: 0.06, lift: 0.16, rate: 0.002, note: "he takes a glass" },
     { f: F.big - 6, dur: 14, box: SHOREF, az: 6, lens: LENS.tele, rise: 0.02, lift: 0.16, rate: 0.003, note: "one big sip" },
-    { f: F.spits - 8, dur: 12, box: bx(0.26 * U, SY + 0.58 * U, SZ, 1.35 * U, 1.05 * U), az: -4, lens: LENS.portrait, rise: 0.06, lift: 0.16, rate: 0.002, note: "spits it right out" },
+    { f: F.spits - 8, dur: 12, box: bx(0.26 * U, SY + 0.58 * U, SZ, 1.35 * U, 1.05 * U), az: -4, orbit: 16, lens: LENS.portrait, rise: 0.06, lift: 0.16, rate: 0.004, note: "spits it right out" },
     { f: F.salty - 8, dur: 14, box: SHOREF, az: 2, lens: LENS.tele, rise: 0.02, lift: 0.16, rate: 0.003, note: "too salty" },
     // L8 the sun lifts the water, leaves the salt; rain
     { f: SEG[7] - 3, box: bx(-0.45, P[1] + 1.9, 0, 4.4, 6.6, 1.2), az: 0, lens: LENS.normal, fill: 0.8, fillH: 0.72, rise: 0.2, lift: 0.06, rate: 0.002, note: "the sun lifts the water up" },
@@ -269,7 +273,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.five - 8, dur: 18, box: mb(0.0, 0.62, 1.12, 1.2), az: 0, lens: LENS.portrait, rise: 0.04, lift: 0.16, orbit: 6, rate: 0.002, note: "they're arguing" },
     { f: F.know - 8, dur: 18, box: mb(0.0, 0.74, 1.08, 0.76, 0.2), az: -4, lens: LENS.portrait, rise: 0.02, lift: 0.16, rate: 0.003, note: "that's how you know they're happy" },
     // L14 EARTH
-    wideCam(SEG[13] - 3, { az: 0, orbit: 8, box: bx(0, P[1] + 0.6, 0, 4.4, 6.4, 1.2), lift: 0.12, fill: 0.78, rate: 0.003, note: "and that's Earth" }),
+    wideCam(SEG[13] - 3, { az: 0, orbit: 8, box: bx(0, P[1] + 0.6, 0, 4.4, 6.4, 1.2), lift: 0.17, fill: 0.78, rate: 0.003, note: "and that's Earth" }),
   ],
   4: [
     // L15 the collection: a travel down the rack to Earth; the pair waves
@@ -279,10 +283,10 @@ export const SETUPS: Record<number, Setup[]> = {
     // L16 the dome, the best shelf, the rule
     { f: SEG[15] - 3, box: bx(SX, 3.7, 0, 2.1, 2.8, 1.2), az: 0, lens: LENS.portrait, rise: 0.1, lift: 0.08, rate: 0.002, note: "its own glass case" },
     { f: F.best - 10, dur: 24, box: bx(SX, 4.3, -0.6, 4.2, 5.2, 1.0), az: 2, orbit: 3, lens: LENS.normal, fill: 0.8, rise: -0.2, lift: 0.08, rate: 0.002, note: "the best shelf (the keeper, proud)" },
-    { f: F.rule - 8, dur: 20, box: bx(SX + 0.7, 3.75, 0.4, 3.2, 2.6, 0.8), az: 0, lens: LENS.portrait, rise: 0.1, lift: 0.16, rate: 0.002, p0: F.tap, punch: 0.004, note: "one rule: never tap the glass" },
+    { f: F.rule - 8, dur: 20, box: bx(SX + 0.7, 4.15, 0.4, 3.2, 2.6, 0.8), az: 0, lens: LENS.portrait, rise: 0.1, lift: 0.1, rate: 0.002, p0: F.tap, punch: 0.004, note: "one rule: never tap the glass" },
     // L17 ANYONE THERE?; shh
     { f: SEG[16] - 3, box: bx(SX, E0 + 0.3, 0, 0.68, 0.66, 0.1), az: 0, lens: LENS.portrait, rise: 0.02, lift: 0.14, rate: 0.002, note: "when they ask if anyone's out there" },
-    { f: F.stay - 10, dur: 18, box: bx(SX, FACE[1] - 0.02, FACE[2], 3.1, 3.0, 0.4), az: 0, lens: LENS.normal, rise: -0.2, lift: 0.14, rate: 0.003, note: "stay quiet" },
+    { f: F.stay - 10, dur: 18, box: bx(SX, FACE[1] + SHH_UP - 0.02, FACE[2], 3.3, 3.0, 0.4), az: 0, lens: LENS.normal, rise: 0.1, lift: 0.17, rate: 0.003, note: "stay quiet" },
   ],
   5: [
     // L17b another rock comes down onto the stand; the next human comes down by his hair -> frame 1

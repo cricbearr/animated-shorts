@@ -156,12 +156,13 @@ export const keeper = (p: Pen, e: KExpr, look: number, lid: number, bob: number)
   const cx = 700, cy = 600, g = p.g;
   // coat
   p.poly(rr(cx - 90, 930, cx + 90, 1130, 40), AL.skinSh, 16);          // neck
-  const coat: P2[] = [[330, 1520], [380, 1210], [540, 1080], [860, 1080], [1020, 1210], [1070, 1520]];
+  const coat: P2[] = [[300, 3060], [330, 1520], [380, 1210], [540, 1080], [860, 1080], [1020, 1210], [1070, 1520], [1100, 3060]];
   p.poly(coat, AL.coat, 18);
-  p.clip(coat, () => { p.poly([[880, 1080], [1080, 1180], [1080, 1520], [950, 1520]], AL.coatSh, 0); });
+  p.clip(coat, () => { p.poly([[880, 1080], [1080, 1180], [1120, 3060], [970, 3060], [950, 1520]], AL.coatSh, 0); });
   p.poly(coat, null, 18);
   p.poly([[560, 1070], [700, 1250], [840, 1070]], AL.skinSh, 14);
   p.poly([[540, 1080], [600, 1300], [700, 1240]], "#ffffff", 14); p.poly([[860, 1080], [800, 1300], [700, 1240]], "#ffffff", 14);
+  p.line([[700, 1300], [700, 3060]], "#b9b2cc", 5); for (let i = 0; i < 6; i++) p.ell(660, 1480 + 240 * i, 20, 20, "#8f6fe0", 9);
   label(p, 880, 1400, 250, 92, "KEEPER", "#ffe25a", "#3a2a5a", 62);
   // antennae
   for (const s of [-1, 1]) {
@@ -272,7 +273,7 @@ export const puffCard = (p: Pen, u: number, col = "236,248,255", seed = 1) => {
 };
 /** a name tag hanging on a string under the floating planet, 600 x 420 */
 export const hangTag = (p: Pen, s: string) => {
-  p.ol = 11; p.line([[300, 10], [230, 130], [300, 246]], "#ffffff", 9); p.line([[300, 10], [370, 130], [300, 246]], "#ffffff", 9);
+  p.ol = 11; p.line([[300, 10], [262, 130], [300, 246]], "#ffffff", 9); p.line([[300, 10], [338, 130], [300, 246]], "#ffffff", 9);
   p.poly(rr(12, 226, 588, 406, 36), "#fff3c4", 14); p.ell(300, 250, 13, 13, "#3a2a4a", 0); txt(p, s, 300, 330, 116, "#3a2a4a", { maxW: 520 });
 };
 export const snowStar = (p: Pen, r = 1) => {         // 200 x 200
@@ -291,7 +292,7 @@ export const saltCard = (p: Pen) => { p.ol = 8; p.poly([[60, 14], [106, 40], [10
 /** a spit arc of drops flying to the right, 500 x 300; u 0..1 */
 export const spit = (p: Pen, u: number) => {
   p.ol = 7;
-  for (let i = 0; i < 11; i++) { const k = clamp01(u * 1.5 - i * 0.035), v = 0.75 + 0.5 * rnd(i, 1), x = 20 + 440 * k * v, y = 120 - 130 * k * (0.5 + 0.6 * rnd(i, 2)) + 250 * k * k; if (k > 0 && k < 1) p.ell(x, y, 27 - 10 * rnd(i, 3), 22 - 8 * rnd(i, 3), "#5cc0f8", 8); }
+  for (let i = 0; i < 11; i++) { const k = clamp01(u * 1.5 - i * 0.035), v = 0.75 + 0.5 * rnd(i, 1), x = 20 + 440 * k * v, y = 120 - 130 * k * (0.5 + 0.6 * rnd(i, 2)) + 250 * k * k; if (k > 0 && k < 1) p.ell(x, y, 27 - 10 * rnd(i, 3), 22 - 8 * rnd(i, 3), "#1f62dc", 8), p.ell(x - 7, y - 6, 7, 5, "#d8f0ff", 0); }
 };
 export const seedCard = (p: Pen) => { p.ol = 8; p.ell(50, 50, 24, 36, "#8a5a2a", 9); p.ell(42, 38, 6, 12, "#d8a860", 0); }; // 100 x 100
 export const apple = (p: Pen, bites: number) => {    // 200 x 220
@@ -307,7 +308,12 @@ export const rayCard = (p: Pen, u: number) => {
 /** the magnetic field: dipole loops round the planet (planet radius = 200 in the 1200 x 1200 card) */
 export const fieldCard = (p: Pen, k: number, t: number) => {
   const g = p.g; g.lineCap = "round";
-  for (const [L, w] of [[1.45, 20], [2.0, 18], [2.65, 15]]) for (const s of [-1, 1]) {
+  { // the outer shell: one closed ring round the whole sky bubble (2.95 m = 393 px, centred a little above the planet)
+    const P: P2[] = []; for (let i = 0; i <= 90; i++) { const a = -Math.PI / 2 - 0.5 + (i / 90) * 2 * Math.PI; P.push([600 + 393 * Math.cos(a), 544 + 393 * Math.sin(a)]); }
+    const Q = P.slice(0, Math.max(2, Math.round(P.length * clamp01(k))));
+    p.stroke(Q, 40, "#1c3f9e"); p.stroke(Q, 24, "#4fdcff"); g.save(); g.setLineDash([34, 66]); g.lineDashOffset = -t * 150; p.stroke(Q, 11, "#ffffff"); g.restore();
+  }
+  for (const [L, w] of [[1.45, 20], [1.85, 18]]) for (const s of [-1, 1]) {
     const P: P2[] = [];
     for (let i = 0; i <= 60; i++) { const th = 0.02 + (Math.PI - 0.04) * (i / 60), r = 200 * L * Math.sin(th) ** 2; if (r < 205) continue; P.push([600 + s * r * Math.sin(th), 600 - r * Math.cos(th)]); }
     const n = Math.max(2, Math.round(P.length * clamp01(k))), Q = P.slice(0, n);
