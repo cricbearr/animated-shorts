@@ -52,7 +52,7 @@ export const BOARD = 2.36;
 export const EARTH_AT: V3 = [SX, BOARD + 0.1, 0];
 export const sh = (p: V3): V3 => [EARTH_AT[0] + p[0] * SS, EARTH_AT[1] + p[1] * SS, EARTH_AT[2] + p[2] * SS];
 export const ST = sh([0, T, 0])[1];
-export const DOME = { r: 0.94, h: 1.15, top: 2.2 };
+export const DOME = { r: 0.94, h: 1.35, top: 2.55 };
 export const KEEP: { at: V3; w: number; h: number } = { at: [SX, 4.95, -2.3], w: 4.1, h: 4.39 };
 /** the keeper's face centre: card y 600 of 1500 */
 export const FACE: V3 = [SX, KEEP.at[1] + (150 / 1500) * KEEP.h, KEEP.at[2]];
@@ -123,6 +123,8 @@ export const SLAP = F.earth + 1;
 /** L16 the dome; the tapping finger */
 /** L16 the keeper's face rises behind the rack */
 export const PEEK0 = F.best - 12;
+/** ... ducks out of sight when they ask, pops up again for the shh */
+export const DUCK0 = SEG[16] - 14, DUCK1 = SEG[16] - 2, UP0 = F.stay - 12;
 export const SIGN: V3 = [SX + 1.66, 4.32, 0.78];
 export const DOME0 = F.gets16 - 6, DOME1 = F.case + 2, FINGER0 = F.never - 4, FINGER1 = F.tap + 2;
 
@@ -309,11 +311,12 @@ const setupCam = (s: Setup, f: number, end: number): Cam => {
     fitCache.set(s, fc);
   }
   const b = boxAt(s, f), off: V3 = [b.c[0] - fc.c0[0], b.c[1] - fc.c0[1], b.c[2] - fc.c0[2]];
-  const k = pushK(f, s.f, s.rate ?? 0.0025) * (s.p0 !== undefined && s.punch ? pushK(f, s.p0, 0, s.punch, 30) : 1);
+  const k = pushK(f, s.f, 1.35 * (s.rate ?? 0.0025)) * (s.p0 !== undefined && s.punch ? pushK(f, s.p0, 0, s.punch, 30) : 1);
   const look = add(fc.look, off), pos0 = add(fc.pos, off);
   let px = pos0[0] - look[0], pz = pos0[2] - look[2];
-  if (s.orbit) {
-    const u = clamp01((f - s.f) / Math.max(30, end - s.f)), a = ((s.orbit * Math.PI) / 180) * (u - 0.5);
+  const orbit = s.orbit ?? (s.rate === 0 || s.f <= 0 ? 0 : (Math.round(s.f) % 2 ? 7 : -7));   // every hold drifts round its subject
+  if (orbit) {
+    const u = clamp01((f - s.f) / Math.max(30, end - s.f)), a = ((orbit * Math.PI) / 180) * (u - 0.5);
     const c = Math.cos(a), sn = Math.sin(a), x2 = px * c + pz * sn, z2 = -px * sn + pz * c; px = x2; pz = z2;
   }
   const pos: V3 = [look[0] + px * k, look[1] + (pos0[1] - look[1]) * k, look[2] + pz * k];

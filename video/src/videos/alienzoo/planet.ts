@@ -97,13 +97,13 @@ export class Planet {
   private full: [THREE.BufferGeometry, THREE.BufferGeometry]; private half: [THREE.BufferGeometry, THREE.BufferGeometry];
   private dirs: Float32Array; private meta: Float32Array; private col: THREE.BufferAttribute; private colKey = "";
   private trees: THREE.Mesh[] = []; private sky = new THREE.Group(); private clouds: THREE.Mesh[] = [];
-  private shellF: THREE.ShaderMaterial; private shellB: THREE.MeshBasicMaterial; private shell = new THREE.Group();
+  private shellF: THREE.ShaderMaterial; private shellB: THREE.ShaderMaterial; private shell = new THREE.Group();
   private night: THREE.Group; private nightM: THREE.MeshBasicMaterial;
   private rainCloud: THREE.Mesh; private rainM: THREE.MeshLambertMaterial; private rain: THREE.Mesh; private seeds: Float32Array;
-  private moon = new THREE.Group(); private moonGlow: THREE.Sprite; private moonM: THREE.MeshLambertMaterial; private moonLit: THREE.MeshBasicMaterial; private string: THREE.Mesh; private moonBall: THREE.Mesh;
+  private moon = new THREE.Group(); private moonGlow: THREE.Sprite; private moonM: THREE.MeshLambertMaterial; private moonLit: THREE.MeshLambertMaterial; private string: THREE.Mesh; private moonBall: THREE.Mesh;
   stand = new THREE.Group();
 
-  constructor(parent: THREE.Object3D) {
+  constructor(parent: THREE.Object3D, private space = false) {
     parent.add(this.root);
     this.ball.position.set(...PC); this.root.add(this.ball, this.stand);
     // ---- rock ----
@@ -132,7 +132,10 @@ export class Planet {
       this.trees.push(m); this.ball.add(m);
     }
     // ---- the sky shell: a light blue fill behind everything + a bright rim in front ----
-    this.shellB = new THREE.MeshBasicMaterial({ color: C("#9fdcff"), transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false });
+    // the fill behind everything: faint in the lab; in open space it IS the sky (a blue bubble, paler near the ground)
+    this.shellB = new THREE.ShaderMaterial({ uniforms: { uA: { value: 0 }, uTop: { value: C("#9fdcff") }, uLow: { value: C("#9fdcff") } }, transparent: true, side: THREE.BackSide, depthWrite: false,
+      vertexShader: "varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform float uA; uniform vec3 uTop; uniform vec3 uLow; varying float vY; void main(){ gl_FragColor = vec4(mix(uLow, uTop, smoothstep(0.0, 0.95, vY)), uA); }" });
     this.shellF = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uC: { value: C("#c8f0ff") } }, vertexShader: SHELL_V, fragmentShader: SHELL_F, transparent: true, depthWrite: false });
     const sg = new THREE.SphereGeometry(1, 64, 40), sb = new THREE.Mesh(sg, this.shellB), sf = new THREE.Mesh(sg, this.shellF);
     sb.renderOrder = 2; sf.renderOrder = 6; for (const m of [sb, sf]) m.layers.set(NOINK);
@@ -160,7 +163,7 @@ export class Planet {
     const mg = ico(20), mp = mg.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < mp.count; i++) { const x = mp.getX(i), y = mp.getY(i), z = mp.getZ(i), r = 1 + 1.6 * craterAt(x, y, z); mp.setXYZ(i, x * r, y * r, z * r); }
     mg.computeVertexNormals();
-    this.moonM = twoTone(new THREE.MeshLambertMaterial({ color: "#d9d4c4" })); this.moonLit = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 1.02, 0.66) });
+    this.moonM = twoTone(new THREE.MeshLambertMaterial({ color: "#d9d4c4" })); this.moonLit = twoTone(new THREE.MeshLambertMaterial({ color: "#ffeb9a" }), 5);
     this.moonBall = new THREE.Mesh(mg, this.moonM); this.moonBall.scale.setScalar(MOON_R);
     this.string = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 6, 6).translate(0, 3 + MOON_R * 0.9, 0), new THREE.MeshBasicMaterial({ color: "#3a2a4a" })); this.string.layers.set(NOINK);
     this.moonGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow(), color: new THREE.Color(1, 0.86, 0.5), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })); this.moonGlow.scale.setScalar(MOON_R * 6.5); this.moonGlow.layers.set(NOINK);
@@ -213,7 +216,9 @@ export class Planet {
       m.visible = k > 0.01 && !(s.cut && m.position.z > 0); m.scale.setScalar(Math.max(0.001, k * sz * 0.86)); m.scale.y *= 1 + 0.025 * Math.sin(t * 2.2 + i * 1.7);
     });
     // sky
-    this.shell.visible = s.air > 0.005; this.shell.scale.setScalar(SHELL * (0.45 + 0.55 * s.air)); this.shellB.opacity = 0.26 * Math.min(1, s.air) * (1 - 0.7 * s.dark); this.shellF.uniforms.uK.value = Math.min(1, s.air);
+    this.shell.visible = s.air > 0.005; this.shell.scale.setScalar(SHELL * (0.45 + 0.55 * s.air)); const air = Math.min(1, s.air), ub = this.shellB.uniforms; this.shellF.uniforms.uK.value = air * (this.space ? 1.5 : 1);
+    if (this.space) { ub.uA.value = 0.94 * air; (ub.uTop.value as THREE.Color).set(s.dark ? "#141c52" : "#3f9fee"); (ub.uLow.value as THREE.Color).set(s.dark ? "#26347e" : "#b4ecff"); }
+    else ub.uA.value = 0.26 * air * (1 - 0.7 * s.dark);
     this.night.visible = s.night > 0.01; this.nightM.opacity = 0.62 * s.night; this.night.scale.setScalar(SHELL * 0.985); this.night.rotation.z = s.nightRot;
     this.sky.rotation.y = 0.06 * t; this.clouds.forEach((m, i) => { const k = clamp01(s.clouds * 1.6 - i * 0.1); m.visible = k > 0.01 && !s.cut; m.scale.setScalar(Math.max(0.001, k * m.userData.s)); });
     // the rain cloud over the pole (white while it fills, grey when it rains)

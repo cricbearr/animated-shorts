@@ -12,6 +12,7 @@ import { ctex, cloudHD, rng } from "./paint";
 import { plasterWall, planksRelief, surf, surfRep, Surface } from "../../shared/surface";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, untone, twoTone } from "./shade";
+import { CARD_K } from "./cardshade";
 import { NOINK } from "./ink";
 import { Pool, Actor, Fx, stage } from "./cast";
 import { Pen } from "./toon";
@@ -69,8 +70,9 @@ const hull = (parent: THREE.Object3D, g: THREE.BufferGeometry, t = 0.035) => {
 const solid = (parent: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material) => { const k = new THREE.Mesh(g, m); k.castShadow = k.receiveShadow = true; parent.add(k); return k; };
 
 // ---------------- BENCH ----------------
-type Lamp = { glow: THREE.Sprite; bulb: THREE.MeshBasicMaterial; beam: THREE.ShaderMaterial; head: THREE.Group };
-const buildBench = (R: THREE.Object3D): Lamp => {
+type Lamp = { glow: THREE.Sprite; bulb: THREE.MeshBasicMaterial; beam: THREE.ShaderMaterial; head: THREE.Group; box: THREE.Group };
+/** lab = everything that goes away in open space (bench, wall, window, jars, the lamp); R keeps the cardboard box */
+const buildBench = (root: THREE.Object3D, R: THREE.Object3D): Lamp => {
   const b = new Batch(), zw = -6;
   b.add(floorQ(-16, 16, zw, 15, 0, 1, 1), sm("azBench", planksRelief("azBenchP", ["#ffd777", "#f9cb62", "#ffe08e"], { rows: 5 }), 4, 2.6));
   const wb = new Batch(); wb.add(wallZ(-16, 16, 0, 18, zw, 4), sm("azWall", plasterWall("azWallP", "#aee9da", { stripe: "#a2e1d1", stripeW: 70 }), 1, 1)); wb.build(R, false);
@@ -99,7 +101,7 @@ const buildBench = (R: THREE.Object3D): Lamp => {
   picture(R, "azPoster", 420, 560, poster, [-3.4, 8.6, zw + 0.03], 1.8, 2.4);
   b.build(R);
   // ---- the cardboard box he came in ----
-  const B = S.BOXP, box = new THREE.Group(); box.position.set(...B); box.rotation.y = -0.24; R.add(box);
+  const B = S.BOXP, box = new THREE.Group(); box.position.set(...B); box.rotation.y = -0.24; root.add(box);
   const bg = new RoundedBoxGeometry(2.0, 1.6, 1.5, 3, 0.06).translate(0, 0.8, 0); solid(box, bg, col("azBox", "#f3b467")); hull(box, bg, 0.03);
   for (const s of [-1, 1]) { const f = solid(box, new RoundedBoxGeometry(0.95, 0.05, 1.46, 2, 0.02).translate(s * 0.47, 0, 0), col("azFlap", "#e09a4c")); f.position.set(s * 1.0, 1.6, 0); f.rotation.z = s * -0.75; }
   picture(box, "azBoxF", 700, 560, boxFront, [0, 0.8, 0.765], 1.9, 1.52);
@@ -116,19 +118,19 @@ const buildBench = (R: THREE.Object3D): Lamp => {
   const pole = col("azPole", "#6a4fb0"), neck: V3 = [L[0] - dir.x * 0.85, L[1] - dir.y * 0.85, L[2] - dir.z * 0.85];
   bar([-4.5, 0.2, -1.6], [-4.9, 6.2, -1.4], 0.11, pole); bar([-4.9, 6.2, -1.4], neck, 0.1, pole); arm.add(lathe([[0, 0], [0.95, 0], [0.95, 0.16], [0.3, 0.32], [0, 0.32]], 36).translate(-4.5, 0, -1.6), pole); arm.build(R);
   picture(R, "azSunL", 300, 170, (p) => { p.ol = 10; p.poly(rr(10, 10, 290, 160, 40), "#fff3c4", 14); txt(p, "SUN", 150, 92, 112, "#c8323a"); }, [L[0] - dir.x * 0.42, L[1] - dir.y * 0.42 + 0.02, L[2] + 0.78], 0.78, 0.44, 0);
-  return { glow, bulb, beam, head };
+  return { glow, bulb, beam, head, box };
 };
 
 // ---------------- SHELF ----------------
 const bands = (key: string, cols: string[], wob = 14) => ctex(key, 1024, 512, (g) => { const h = 512 / cols.length; cols.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.moveTo(0, 512); for (let x = 0; x <= 1024; x += 16) g.lineTo(x, i * h + (i ? wob * Math.sin((x / 1024) * 12.566 + i * 2.1) : -20)); g.lineTo(1024, 512); g.fill(); }); });
 const blots = (key: string, base: string, cols: string[], n: number, r0: number, r1: number) => ctex(key, 1024, 512, (g, r) => { g.fillStyle = base; g.fillRect(0, 0, 1024, 512); for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; const x = r() * 1024, y = 60 + r() * 392, a = r0 + (r1 - r0) * r(); for (const dx of [-1024, 0, 1024]) { g.beginPath(); g.ellipse(x + dx, y, a * 1.3, a, r() * 0.4, 0, 7); g.fill(); } } });
 type Toy = { m: THREE.Object3D; v: number };
-const buildShelf = (R: THREE.Object3D): { dome: THREE.Group; toys: Toy[] } => {
+const buildShelf = (R: THREE.Object3D, lab: THREE.Object3D): { dome: THREE.Group; toys: Toy[] } => {
   const b = new Batch(), X = S.SX, zw = -6;
-  const wb = new Batch(); wb.add(wallZ(X - 16, X + 16, -2, 18, zw, 4), sm("shWall", plasterWall("shWallP", "#ffc9b4", { stripe: "#ffbfa8", stripeW: 80 }), 1, 1)); wb.build(R, false);
-  b.add(floorQ(X - 16, X + 16, zw, 15, 0, 1, 1), sm("shFloor", planksRelief("shFloorP", ["#9ad8e8", "#8ccfe2", "#a8e0ee"], { rows: 5 }), 4, 2.6));
+  const wb = new Batch(); wb.add(wallZ(X - 16, X + 16, -2, 18, zw, 4), sm("shWall", plasterWall("shWallP", "#ffc9b4", { stripe: "#ffbfa8", stripeW: 80 }), 1, 1)); wb.build(lab, false);
+  const fb = new Batch(); fb.add(floorQ(X - 16, X + 16, zw, 15, 0, 1, 1), sm("shFloor", planksRelief("shFloorP", ["#9ad8e8", "#8ccfe2", "#a8e0ee"], { rows: 5 }), 4, 2.6)); fb.build(lab);
   // round wall lamps high up behind
-  for (const x of [-4.4, 0, 4.4]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.35, 1.0) })); m.position.set(X + x, 8.6, zw + 0.6); m.layers.set(NOINK); R.add(m); const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1, 0.8, 0.5), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })); g.position.set(X + x, 8.6, zw + 0.9); g.scale.setScalar(2.6); g.layers.set(NOINK); R.add(g); }
+  for (const x of [-4.4, 0, 4.4]) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.4, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.35, 1.0) })); m.position.set(X + x, 8.6, zw + 0.6); m.layers.set(NOINK); lab.add(m); const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1, 0.8, 0.5), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })); g.position.set(X + x, 8.6, zw + 0.9); g.scale.setScalar(2.6); g.layers.set(NOINK); lab.add(g); }
   // the rack: four uprights, side boards, the best shelf in the middle
   const white = col("shRack", "#fffaf0"), lilac = col("shEdge", "#8f6fe0"), B = [0.78, 2.18, 3.58, 4.98], gold = col("shGold", "#ffd23f");
   for (const x of [-3.45, -1.2, 1.2, 3.45]) bevel(b, X + x - 0.08, 0, -0.62, X + x + 0.08, 6.5, 0.62, white, 0.05);
@@ -164,6 +166,38 @@ const buildShelf = (R: THREE.Object3D): { dome: THREE.Group; toys: Toy[] } => {
   return { dome, toys };
 };
 
+// ---------------- OPEN SPACE (the alternative to the lab) ----------------
+const starTex = () => ctex("azStar4", 128, 128, (g) => {
+  const q = g.createRadialGradient(64, 64, 0, 64, 64, 60); q.addColorStop(0, "rgba(255,255,255,0.9)"); q.addColorStop(0.18, "rgba(255,255,255,0.35)"); q.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = q; g.fillRect(0, 0, 128, 128);
+  g.fillStyle = "#ffffff"; g.beginPath(); for (let i = 0; i < 8; i++) { const r = i % 2 ? 7 : 50, a = (i * Math.PI) / 4; g.lineTo(64 + r * Math.cos(a), 64 + r * Math.sin(a)); } g.fill();
+});
+type Space = { root: THREE.Group; stars: THREE.Sprite[]; sun: THREE.Group; rays: THREE.Group; ball: THREE.MeshBasicMaterial; corona: THREE.Sprite; dome: THREE.Mesh };
+const buildSpace = (R: THREE.Object3D): Space => {
+  const root = new THREE.Group(); R.add(root);
+  // the far sky: deep indigo with soft nebula clouds and small round stars
+  const map = ctex("azGalaxy", 4096, 2048, (g, r) => {
+    const q = g.createLinearGradient(0, 0, 0, 2048); q.addColorStop(0, "#0a0d30"); q.addColorStop(0.5, "#171448"); q.addColorStop(1, "#0c0c34"); g.fillStyle = q; g.fillRect(0, 0, 4096, 2048);
+    const cols = ["90,60,190", "190,60,150", "40,110,190", "110,50,170"];
+    for (let i = 0; i < 90; i++) { const x = r() * 4096, y = 1024 + 620 * Math.sin(x / 520 + 0.6) * 0.55 + (r() - 0.5) * 700, R0 = 150 + 330 * r(), a = 0.05 + 0.1 * r(); for (const dx of [-4096, 0, 4096]) { const n = g.createRadialGradient(x + dx, y, 0, x + dx, y, R0); n.addColorStop(0, `rgba(${cols[i % 4]},${a})`); n.addColorStop(1, `rgba(${cols[i % 4]},0)`); g.fillStyle = n; g.fillRect(x + dx - R0, y - R0, 2 * R0, 2 * R0); } }
+    for (let i = 0; i < 2600; i++) { const s = 0.8 + 2.2 * r() ** 3; g.fillStyle = `rgba(${i % 7 ? "255,255,255" : i % 2 ? "255,226,170" : "170,220,255"},${0.35 + 0.65 * r()})`; g.beginPath(); g.arc(r() * 4096, 120 + r() * 1800, s * 1.5, 0, 7); g.fill(); }
+  });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(140, 64, 40), new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, depthWrite: false, fog: false })); dome.renderOrder = -2; dome.layers.set(NOINK); dome.frustumCulled = false; root.add(dome);
+  // nearer four-point stars that twinkle and slide against the far sky when the camera moves
+  const stars: THREE.Sprite[] = [], r = rng(77), st = starTex();
+  for (const X of [0, S.SX]) for (let i = 0; i < 80; i++) {
+    const near = i % 3 === 0, z = near ? -5 - 6 * r() : -12 - 16 * r(), w = near ? 7 : 16, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: st, color: new THREE.Color(...([[1.5, 1.5, 1.6], [1.6, 1.35, 0.9], [1.0, 1.4, 1.7]][i % 3]) as [number, number, number]), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    s.position.set(X + (r() - 0.5) * 2 * w, -7 + 24 * r(), z); s.userData = { s: (near ? 0.16 : 0.36) * (0.6 + 0.9 * r()), p: r() * 6.28, v: 1.2 + 2.4 * r() }; s.layers.set(NOINK); s.renderOrder = -1; stars.push(s); root.add(s);
+  }
+  // the Sun itself, where the lamp hangs in the lab
+  const sun = new THREE.Group(); sun.position.set(...S.LAMP); root.add(sun);
+  const ball = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.5, 1.0, 0.28), fog: false }), bm = new THREE.Mesh(new THREE.SphereGeometry(0.86, 40, 28), ball); bm.layers.set(NOINK); sun.add(bm);
+  const rays = new THREE.Group(), rm = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.3, 0.62, 0.12), fog: false, side: THREE.DoubleSide });
+  for (let i = 0; i < 12; i++) { const L = i % 2 ? 0.34 : 0.52, g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([-0.17, 0.98, 0, 0.17, 0.98, 0, 0, 0.98 + L, 0], 3)); const m = new THREE.Mesh(g, rm); m.rotation.z = (i * Math.PI) / 6; m.layers.set(NOINK); rays.add(m); }
+  sun.add(rays);
+  const corona = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: new THREE.Color(1.0, 0.6, 0.22), transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending })); corona.position.z = -0.3; corona.layers.set(NOINK); sun.add(corona);
+  return { root, stars, sun, rays, ball, corona, dome };
+};
+
 export class World {
   root = new THREE.Group();
   private pool = new Pool();
@@ -174,11 +208,11 @@ export class World {
   private fog = new THREE.Fog("#bccbec", 25, 420);
   private sunCache = new Map<number, THREE.Vector3>();
   private clouds: THREE.Mesh[] = [];
-  private planet: Planet; private lamp: Lamp; private dome: THREE.Group; private toys: Toy[];
+  private planet: Planet; private lamp: Lamp; private lab = new THREE.Group(); private spaceSet: Space | null = null; private dome: THREE.Group; private toys: Toy[];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
 
-  constructor(_kit: Kit) {
+  constructor(_kit: Kit, private space = false) {
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
@@ -211,9 +245,11 @@ export class World {
       m.layers.set(NOINK);
       this.clouds.push(m); R.add(m);
     }
-    this.lamp = buildBench(R);
-    const s = buildShelf(R); this.dome = s.dome; this.toys = s.toys;
-    this.planet = new Planet(R);
+    R.add(this.lab);
+    this.lamp = buildBench(R, this.lab);
+    const s = buildShelf(R, this.lab); this.dome = s.dome; this.toys = s.toys;
+    this.planet = new Planet(R, space);
+    if (space) { this.spaceSet = buildSpace(R); this.lab.visible = false; this.sky.visible = false; for (const c of this.clouds) c.visible = false; }
   }
 
   private shotSun(id: number, s: ShotDef, Lp: LightPreset) {
@@ -284,16 +320,29 @@ export class World {
     // ---- the planet, the lamp, the dome, the other planets turning on their stands ----
     const ps = S.planetAt(id, f);
     this.planet.update(ps, id === 5 ? (f - S.TOTAL) / FPS : t);
-    const night = id === 2, blast = id === 1 && f >= S.RAYS0 ? 0.5 + 0.5 * Math.sin(t * 22) : 0, lift = id === 1 && f >= S.RISE[0] && f < S.RAIN0 ? 1 : 0, roast = ps.roast, hot = Math.max(roast, lift, blast);
+    const night = id === 2;
+    // lights out really means dark: the key drops to about a third, and the people with it
+    if (night) TONE.uLitCol.value.multiplyScalar(0.34); CARD_K.uGain.value = night ? 0.62 : 1.03;
+    const blast = id === 1 && f >= S.RAYS0 ? 0.5 + 0.5 * Math.sin(t * 22) : 0, lift = id === 1 && f >= S.RISE[0] && f < S.RAIN0 ? 1 : 0, roast = ps.roast, hot = Math.max(roast, lift, blast);
     this.lamp.bulb.color.setRGB(...(night ? [0.5, 0.42, 0.4] : [2.2 + 1.6 * hot, 1.7 + 0.9 * hot, 0.8 + 0.2 * hot]) as [number, number, number]);
     (this.lamp.glow.material as THREE.SpriteMaterial).opacity = night ? 0 : 0.55 + 0.4 * hot; this.lamp.glow.scale.setScalar(3.0 + 1.0 * hot);
     this.lamp.beam.uniforms.uK.value = night ? 0 : 0.28 + 0.7 * hot;
+    if (this.spaceSet) {
+      const sp = this.spaceSet, X = id === 4 ? S.SX : 0, ts = id === 5 ? (f - S.TOTAL) / FPS : t;
+      this.planet.stand.visible = id === 4;
+      sp.dome.position.set(X, 3, 0); sp.dome.rotation.y = 0.012 * ts;
+      for (const s of sp.stars) { const u = s.userData; s.scale.setScalar(u.s * (0.75 + 0.35 * Math.sin(ts * u.v + u.p))); (s.material as THREE.SpriteMaterial).opacity = 0.65 + 0.35 * Math.sin(ts * u.v * 1.3 + u.p); }
+      sp.sun.visible = id !== 4 && !night; sp.sun.scale.setScalar(1 + 0.16 * hot + 0.02 * Math.sin(ts * 5)); sp.rays.rotation.z = 0.35 * ts;
+      sp.ball.color.setRGB(1.5 + 0.5 * hot, 1.0 - 0.2 * hot, 0.28); sp.corona.scale.setScalar(4.6 + 2.0 * hot); (sp.corona.material as THREE.SpriteMaterial).opacity = 0.7 + 0.25 * hot;
+      // the box he came in floats along
+      const bx = this.lamp.box; bx.position.set(S.BOXP[0] + 0.1, 0.75 + 0.12 * Math.sin(ts * 1.1), S.BOXP[2]); bx.rotation.set(0.1 * Math.sin(ts * 0.7), -0.24 + 0.08 * Math.sin(ts * 0.5), 0.16 + 0.07 * Math.sin(ts * 0.9));
+    }
     this.dome.visible = id === 4 && f >= S.DOME0 - 4; this.dome.position.y = S.BOARD + 0.1 + S.domeY(f);
     for (const k of this.toys) k.m.rotation.y = k.v * t;
 
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
-    const st = stage(id, f, { pos: cam.position, right, up, sun: sunDir, fwd: V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 2).negate(), fov: cam.fov });
+    const st = stage(id, f, { pos: cam.position, right, up, sun: sunDir, fwd: V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 2).negate(), fov: cam.fov }, this.space);
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
     let ai = 0;
     const used: Actor[] = [];

@@ -262,10 +262,18 @@ export const poster = (p: Pen) => {
 };
 
 // ---------------- effects ----------------
-/** a soft round puff, 300 x 300 */
+/** a soft round puff, 300 x 300: overlapping feathered blobs */
 export const puffCard = (p: Pen, u: number, col = "236,248,255", seed = 1) => {
-  const a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85;
-  for (let i = 0; i < 6; i++) { const an = i * 1.05 + seed, r = 30 + 36 * u; p.ell(150 + (22 + 42 * u) * Math.cos(an), 150 + (22 + 42 * u) * Math.sin(an), r + 10 * rnd(seed, i), r, `rgba(${col},${(0.72 * a).toFixed(3)})`, 0); }
+  const g = p.g, a = u < 0.15 ? u / 0.15 : 1 - (u - 0.15) / 0.85;
+  for (let i = 0; i < 7; i++) {
+    const an = i * 0.9 + seed, d = i ? 24 + 40 * u : 0, x = 150 + d * Math.cos(an), y = 150 + d * Math.sin(an), r = 46 + 34 * u + 12 * rnd(seed, i), q = g.createRadialGradient(x, y, 0, x, y, r);
+    q.addColorStop(0, `rgba(${col},${(0.85 * a).toFixed(3)})`); q.addColorStop(0.6, `rgba(${col},${(0.6 * a).toFixed(3)})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+  }
+};
+/** a name tag hanging on a string under the floating planet, 600 x 420 */
+export const hangTag = (p: Pen, s: string) => {
+  p.ol = 11; p.line([[300, 10], [230, 130], [300, 246]], "#ffffff", 9); p.line([[300, 10], [370, 130], [300, 246]], "#ffffff", 9);
+  p.poly(rr(12, 226, 588, 406, 36), "#fff3c4", 14); p.ell(300, 250, 13, 13, "#3a2a4a", 0); txt(p, s, 300, 330, 116, "#3a2a4a", { maxW: 520 });
 };
 export const snowStar = (p: Pen, r = 1) => {         // 200 x 200
   for (const [w, c] of [[30, INK], [15, "#ffffff"]] as [number, string][]) for (let k = 0; k < 3; k++) {
@@ -283,7 +291,7 @@ export const saltCard = (p: Pen) => { p.ol = 8; p.poly([[60, 14], [106, 40], [10
 /** a spit arc of drops flying to the right, 500 x 300; u 0..1 */
 export const spit = (p: Pen, u: number) => {
   p.ol = 7;
-  for (let i = 0; i < 11; i++) { const k = clamp01(u * 1.5 - i * 0.035), v = 0.75 + 0.5 * rnd(i, 1), x = 20 + 440 * k * v, y = 120 - 130 * k * (0.5 + 0.6 * rnd(i, 2)) + 250 * k * k; if (k > 0 && k < 1) p.ell(x, y, 17 - 7 * rnd(i, 3), 13 - 5 * rnd(i, 3), "#5cc0f8", 7); }
+  for (let i = 0; i < 11; i++) { const k = clamp01(u * 1.5 - i * 0.035), v = 0.75 + 0.5 * rnd(i, 1), x = 20 + 440 * k * v, y = 120 - 130 * k * (0.5 + 0.6 * rnd(i, 2)) + 250 * k * k; if (k > 0 && k < 1) p.ell(x, y, 27 - 10 * rnd(i, 3), 22 - 8 * rnd(i, 3), "#5cc0f8", 8); }
 };
 export const seedCard = (p: Pen) => { p.ol = 8; p.ell(50, 50, 24, 36, "#8a5a2a", 9); p.ell(42, 38, 6, 12, "#d8a860", 0); }; // 100 x 100
 export const apple = (p: Pen, bites: number) => {    // 200 x 220
@@ -303,7 +311,7 @@ export const fieldCard = (p: Pen, k: number, t: number) => {
     const P: P2[] = [];
     for (let i = 0; i <= 60; i++) { const th = 0.02 + (Math.PI - 0.04) * (i / 60), r = 200 * L * Math.sin(th) ** 2; if (r < 205) continue; P.push([600 + s * r * Math.sin(th), 600 - r * Math.cos(th)]); }
     const n = Math.max(2, Math.round(P.length * clamp01(k))), Q = P.slice(0, n);
-    p.stroke(Q, w + 12, "rgba(20,60,150,0.55)"); p.stroke(Q, w, "#7af0ff");
+    p.stroke(Q, w + 16, "#1c3f9e"); p.stroke(Q, w, "#4fdcff");
     g.save(); g.setLineDash([26, 58]); g.lineDashOffset = -t * 150; p.stroke(Q, w * 0.5, "#ffffff"); g.restore();
   }
 };

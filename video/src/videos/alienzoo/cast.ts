@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { Pen, bodyFront, fxShadow, fxContact, Outfit, FrontOpts, Gesture } from "./toon";
 import { fxSparkle, fxAnger } from "./ftoon";
-import { MAN, WOMAN, tinted, cheeks, arm, ArmKind, TIP, keeper, KExpr, crossSection, plate, ruleSign, helloBoard, waterGlass, puffCard, snowStar, flame, dropCard, saltCard, spit, seedCard, apple, rayCard, fieldCard, spark, grumble } from "./stoon";
+import { MAN, WOMAN, tinted, cheeks, arm, ArmKind, TIP, keeper, KExpr, crossSection, plate, ruleSign, helloBoard, hangTag, waterGlass, puffCard, snowStar, flame, dropCard, saltCard, spit, seedCard, apple, rayCard, fieldCard, spark, grumble } from "./stoon";
 import { talkShape, gestureK, idle, Word } from "../../shared/actor/acting";
 import { drawMascot, MascotOpts } from "../../shared/mascot";
 import * as S from "./story";
@@ -115,6 +115,8 @@ const tier = (d: number): [number, number, number] =>
 let SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
 let TNOW = 0;
 let CAM: CamInfo | null = null;
+/** open-space version: no stand or plate on the bench, a pale rim round the people so dark limbs read on the dark sky */
+let SPACE = false;
 const light2D = (cam: CamInfo) => {
   const sx = SUN.dot(cam.right), sy = -SUN.y;
   return Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) * (Math.PI / 4);
@@ -142,6 +144,16 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 type Who = { seed: number; o: Outfit; okey: string };
 const MAN_W: Who = { seed: 17, o: MAN, okey: "man" };
 const WOM_W: Who = { seed: 31, o: WOMAN, okey: "woman" };
+let rimCv: HTMLCanvasElement | null = null;
+/** a pale outline behind what is already drawn on the card (sticker rim, ~6 design units) */
+const paleRim = (g: CanvasRenderingContext2D, k: number) => {
+  const c = g.canvas as HTMLCanvasElement; if (!rimCv) rimCv = document.createElement("canvas");
+  rimCv.width = c.width; rimCv.height = c.height; const h = rimCv.getContext("2d")!;
+  h.globalCompositeOperation = "source-over"; h.drawImage(c, 0, 0); h.globalCompositeOperation = "source-in"; h.fillStyle = "#dfe6ff"; h.fillRect(0, 0, c.width, c.height);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "destination-over";
+  for (let i = 0; i < 12; i++) g.drawImage(rimCv, 6 * k * Math.cos(i * 0.5236), 6 * k * Math.sin(i * 0.5236));
+  g.restore();
+};
 /** looks beyond the rig: skin tint, puffed cheeks, the roast / freeze split over the whole card */
 type Look = { tint?: [string, number]; puff?: number; split?: number; still?: boolean };
 const person = (cam: CamInfo, who: Who, at: V3, fo: FrontOpts, lk: Look = {}, scale = HS, extra: Partial<Place> = {}): Place => {
@@ -151,11 +163,13 @@ const person = (cam: CamInfo, who: Who, at: V3, fo: FrontOpts, lk: Look = {}, sc
     blink: Math.max(id.blink, Number(fo.blink) || 0), light: light2D(cam), seed: who.seed };
   const tk = q(lk.tint?.[1] ?? 0, 24), pk = q(lk.puff ?? 0, 24), sk = q(lk.split ?? 0, 24), o = tk ? tinted(who.o, lk.tint![0], tk) : who.o;
   const bob = fo.mode === "march" ? (fo.amp ?? 1) * 19 * Math.cos(4 * Math.PI * (fo.phase ?? 0)) : 0;
-  return { key: `F|${who.okey}|${lk.tint?.[0] ?? ""}${tk}|${pk}|${sk}|${fkey(f2)}`, x: at[0], y: at[1], z: at[2], size: [w, h, k], scale,
+  const rim = SPACE;
+  return { key: `F|${rim ? "r" : ""}${who.okey}|${lk.tint?.[0] ?? ""}${tk}|${pk}|${sk}|${fkey(f2)}`, x: at[0], y: at[1], z: at[2], size: [w, h, k], scale,
     draw: (p: Pen) => {
       bodyFront(p, o, f2); p.rot = null;
       if (lk.puff) cheeks(p, 300, 332 + bob, pk, o.skin!);
       if (sk > 0) { const g = p.g; g.save(); g.globalCompositeOperation = "source-atop"; g.fillStyle = `rgba(255,70,20,${0.5 * sk})`; g.fillRect(0, 0, 300, 1000); g.fillStyle = `rgba(120,200,255,${0.62 * sk})`; g.fillRect(300, 0, 300, 1000); g.restore(); }
+      if (rim) paleRim(p.g, k);
     }, ...extra };
 };
 /** a gesture eased onto its word (RETENTION.md 4d): anticipation 6 f before f0's word, hold until f1 */
@@ -199,7 +213,8 @@ const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 // ---------------- per frame ----------------
 const P0 = S.P[1];
 const POLE: V3 = [0, T - 0.012, 0];
-export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
+export const stage = (id: number, f0: number, cam: CamInfo, space = false): Stage => {
+  SPACE = space;
   const out: Stage = { places: [], fx: [] };
   const cover = id === S.COVER_ID, f = cover ? F.look : f0;
   // the last block runs on negative time so its idle motion flows into frame 0
@@ -253,7 +268,7 @@ const stageBench = (out: Stage, cam: CamInfo, id: number, f: number) => {
     // the glass rides in his hand, tips up at his mouth, then stays half empty in the hand
     const up = sip ? sk : 0, lvl = q(0.85 - 0.7 * smooth((f - F.sip) / 14), 10), hx = lerp(0.1, 0.03, up), hy = lerp(0.6, 0.7, up);
     by(out, cam, [at[0], at[1], at[2]], hx, hy, `glass${lvl}`, 200, 260, 0.17, 0.22, (p) => waterGlass(p, lvl), false, 0.08, 0.75 * up);
-    const su = (f - F.spits + 1) / 24; if (su >= 0 && su < 1) { const uq = q(su, 24); by(out, cam, [at[0], at[1], at[2]], 0.46, 0.66, `spit${uq}`, 500, 300, 0.86, 0.52, (p) => spit(p, uq), false, 0.14); }
+    const su = (f - F.spits + 1) / 24; if (su >= 0 && su < 1) { const uq = q(su, 24); by(out, cam, [at[0], at[1], at[2]], 0.5, 0.66, `spit${uq}`, 500, 300, 0.95, 0.57, (p) => spit(p, uq), false, 0.14); }
   } else if (line === 7) {
     const wet = f >= S.RAIN0 + 6;
     fo = wet ? { expr: "relief_open", gesture: gest(f, F.down, 9999, "up"), look: 0, headTilt: -5 } : { expr: f < F.leave ? "shock" : "smile", look: f < F.leave ? -0.8 : 0, gesture: gest(f, F.lift, F.leave, "point", -1) };
@@ -355,20 +370,21 @@ const stageBench = (out: Stage, cam: CamInfo, id: number, f: number) => {
     out.places.push(person(cam, WOM_W, [g[0], y, g[2]], { mode: "stand", ...w }, { still: dn < 1 }));
     if (dn >= 1) shadowAt(out, [g[0], g[1], g[2]]);
     const up = smooth((f - S.SECOND1 - 3) / 12); if (line === 12 && up < 1) putArm(out, cam, "pinch", [g[0] + 0.01, y + S.CROWN + 0.2 + 4.6 * up * up, g[2] + 0.06], -9, 5.0);
-    if (f >= F.arguing - 8 && f < F.know - 6) for (const [x, s, c] of [[-0.43, 1, "#c8323a"], [0.45, 2, "#2f6fd0"]] as [number, number, string][]) { const n = (Math.floor(t * 7) + s) % 4; near(out, cam, [x, T + 1.57, 0], 0.02 * Math.sin(t * 30 + s), 0, `arg${n}${s}`, 320, 260, 0.44, 0.355, (p) => grumble(p, n + s, c), false, 0.1); }
+    if (f >= F.arguing - 8 && f < F.know - 6) for (const [x, s, c] of [[-0.47, 1, "#c8323a"], [0.5, 2, "#2f6fd0"]] as [number, number, string][]) { const n = (Math.floor(t * 7) + s) % 4; near(out, cam, [x, T + 1.57, 0], 0.02 * Math.sin(t * 30 + s), 0, `arg${n}${s}`, 320, 260, 0.58, 0.47, (p) => grumble(p, n + s, c), false, 0.1); }
     if (f >= F.five + 6 && f < F.arguing - 10) { const tq = q(t % 1, 15); by(out, cam, at, -0.2, 1.08, `ang${tq}`, 260, 260, 0.2, 0.2, (p) => fxAnger(p, tq)); }
   }
   // ---- the name plate on the stand (blank until it's finished) ----
   const named = line >= 13 && f >= S.SLAP;
-  fixedCard(out, named ? "plateE" : "plate0", 600, 180, [0, 0.31, 1.36], named ? 1.7 * (0.8 + 0.2 * pop((f - S.SLAP) / 8)) : 1.5, named ? 0.51 * (0.8 + 0.2 * pop((f - S.SLAP) / 8)) : 0.45, (p) => plate(p, named ? "EARTH" : ""));
-  if (line >= 13) { const k = smooth((f - SEG[13] + 2) / (S.SLAP - SEG[13] + 2)), b = smooth((f - S.SLAP - 3) / 10); if (b < 1) putArm(out, cam, "dome", [0.5 + 3.4 * (1 - k) + 3.6 * b, 0.28 + 1.2 * (1 - k) + 1.2 * b, 1.6], -72, 5.4); }
+  if (SPACE) { if (named) { const k = pop((f - S.SLAP) / 8); fixedCard(out, "tagE", 600, 420, [0, 0.86, 0.5], 1.9 * k, 1.33 * k, (p) => hangTag(p, "EARTH"), 0.05 * Math.sin(t * 3)); } }
+  else fixedCard(out, named ? "plateE" : "plate0", 600, 180, [0, 0.31, 1.36], named ? 1.7 * (0.8 + 0.2 * pop((f - S.SLAP) / 8)) : 1.5, named ? 0.51 * (0.8 + 0.2 * pop((f - S.SLAP) / 8)) : 0.45, (p) => plate(p, named ? "EARTH" : ""));
+  if (line >= 13) { const k = smooth((f - SEG[13] + 2) / (S.SLAP - SEG[13] + 2)), b = smooth((f - S.SLAP - 3) / 10); if (b < 1) putArm(out, cam, "dome", [0.5 + 3.4 * (1 - k) + 3.6 * b, (SPACE ? 0.6 : 0.28) + 1.2 * (1 - k) + 1.2 * b, 1.6], -72, 5.4); }
   if (show) { out.places.push(person(cam, MAN_W, at, { mode: "stand", ...fo }, lk)); if (S.dropAt(f) < 0.05 || line > 0) shadowAt(out, at); }
 };
 
 // ---------------- L17b: another rock, the next human (runs into frame 0) ----------------
 const stageNext = (out: Stage, cam: CamInfo, f: number) => {
   const s = S.planetAt(5, f), land = S.ROCK0 + 26, off = smooth((f - land - 2) / 12), y = POLE[1] + S.dropEnd(f);
-  fixedCard(out, "plate0", 600, 180, [0, 0.31, 1.36], 1.5, 0.45, (p) => plate(p, ""));
+  if (!SPACE) fixedCard(out, "plate0", 600, 180, [0, 0.31, 1.36], 1.5, 0.45, (p) => plate(p, ""));
   if (off < 1) putArm(out, cam, "rock", [0.05 + 4.4 * off, T + s.lift + 0.02 + 2.4 * off, 0.12], -6 - 30 * off, 7.2);
   if (f < land + 2) return;
   out.places.push(person(cam, MAN_W, [0, y, 0], { mode: "march", phase: (((TNOW * 1.7) % 1) + 1) % 1, amp: 0.55, expr: "shock" }, { puff: 0.35, still: true }));
@@ -388,12 +404,12 @@ const stageShelf = (out: Stage, cam: CamInfo, f: number) => {
   if (ask && f < F.stay + 8) near(out, cam, pm, -0.085, 0.42 - 0.42 * smooth((f - F.stay + 6) / 12) + 0.006 * Math.sin(t * 5), "hello", 520, 560, 0.235, 0.253, helloBoard, false, 0.012, 0.05 * Math.sin(t * 4));
   fixedCard(out, "plateE", 600, 180, S.sh([0, 0.31, 1.36]), 1.7 * S.SS, 0.51 * S.SS, (p) => plate(p, "EARTH"));
   // a purple finger wave back from the front of the shelf
-  if (f >= F.waves - 10 && f < SEG[15] - 2) { const k = smooth((f - F.waves + 10) / 10); putArm(out, cam, "wave", [S.SX + 0.31, S.ST - 0.09 - 0.5 * (1 - k), 0.5], 172 + 11 * Math.sin(t * 13), 0.8); }
+  if (f >= F.waves - 2 && f < SEG[15] - 2) { const k = smooth((f - F.waves + 2) / 8); putArm(out, cam, "wave", [S.SX + 0.25, S.ST - 0.02 - 0.5 * (1 - k), 0.5], 172 + 11 * Math.sin(t * 13), 0.8); }
   // the dome comes down under the keeper's hand
   const dy = S.domeY(f); if (f >= S.DOME0 - 4 && f < S.DOME1 + 18) { const up = smooth((f - S.DOME1 - 4) / 14); putArm(out, cam, "dome", [S.SX, S.BOARD + S.DOME.top + dy + 0.12 + 3.6 * up, 0.12], -5, 3.4); }
   // the keeper behind the rack: rises proud, then shh
-  if (f >= S.PEEK0) {
-    const k = smooth((f - S.PEEK0) / 18), shh = f >= F.stay - 4, e: KExpr = shh ? "shh" : f < F.rule ? "love" : "smile", lk = q(shh ? (f < F.quiet + 4 ? 0 : 0.95 * Math.sin((f - F.quiet) * 0.5)) : 0.2 * Math.sin(t * 2), 8), b = q(Math.sin(t * 3), 8), bl = (f % 70) < 4 ? 1 : 0;
+  if (f >= S.PEEK0 && !(f > S.DUCK1 && f < S.UP0)) {
+    const k = smooth((f - S.PEEK0) / 18) * (1 - smooth((f - S.DUCK0) / (S.DUCK1 - S.DUCK0))) + smooth((f - S.UP0) / 12), shh = f >= F.stay - 4, e: KExpr = shh ? "shh" : f < F.rule ? "love" : "smile", lk = q(shh ? (f < F.quiet + 4 ? 0 : 0.95 * Math.sin((f - F.quiet) * 0.5)) : 0.2 * Math.sin(t * 2), 8), b = q(Math.sin(t * 3), 8), bl = (f % 70) < 4 ? 1 : 0;
     fixedCard(out, `keep|${e}|${lk}|${bl}|${b}`, 1400, 1500, [S.KEEP.at[0], S.KEEP.at[1] - 4.6 * (1 - k) + 0.03 * Math.sin(t * 3), S.KEEP.at[2]], S.KEEP.w, S.KEEP.h, (p) => keeper(p, e, lk, bl, b));
   }
   // the rule, and the finger that nearly taps

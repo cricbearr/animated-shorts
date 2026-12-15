@@ -162,3 +162,16 @@ Humans are the hardest pet in the galaxy to keep alive. Put one on a bare rock, 
   the planet also fills more of the wide shots. Cameras, props and effects re-fitted.
 - Own review: the planet's face was in shade and milky. The key light now comes from the front left (sunAz -118, beyond the
   100 degree limit of RETENTION.md §4c on purpose: the hero prop is a ball), and the sky shell's haze is about a third lighter.
+
+### Draft 3: two looks to compare (2026-12-15)
+- Owner's review of the full draft 2: "looks pretty good", and try open dark space with stars instead of the lab.
+- **`AlienzooShort`** = the lab. **`AlienzooSpace`** = open space: indigo nebula sky, twinkling stars that slide as the camera moves,
+  a real Sun instead of the lamp, the sky shell as a solid blue bubble, a pale rim round the people, EARTH on a hanging tag,
+  the cardboard box floating. The collection rack stays, with stars behind it. Same story, timing and sound.
+- Draft 2 checks: look_check PASS (179, 0 % dark). motion_check: median PASS, FAIL on near-static 31 % (limit 25), 30 hard cuts
+  by its count, 4 frozen runs (20, 22.5, 27 and 42.75 s).
+- Fixed in both: holds drift round their subject, L11 is really dark, taller glass dome, the keeper ducks while "anyone out there" is
+  asked and comes back for the shh, the finger wave waits for the close shot, stronger field lines, bigger argument bubbles and
+  spit drops, softer air puffs. The cuts are unchanged.
+- The space version is expected to fail look_check.py (brightness >= 130, dark <= 30 %): that's the look being tested.
+- Checked without rendering: both versions posed on every frame, framing_check 0 FAIL.

@@ -44,10 +44,10 @@ const useKit = () => {
   return kit;
 };
 
-const Inner: React.FC<{ id: number; kit: Kit; at?: number; cInf?: number }> = ({ id, kit, at, cInf }) => {
+const Inner: React.FC<{ id: number; kit: Kit; at?: number; cInf?: number; space?: boolean }> = ({ id, kit, at, cInf, space }) => {
   const cur = useCurrentFrame(), f = at ?? cur;
   const { camera, scene } = useThree();
-  const world = useMemo(() => new World(kit), [kit]);
+  const world = useMemo(() => new World(kit, !!space), [kit, space]);
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
   const fx = useMemo(() => ({
@@ -92,23 +92,24 @@ const Inner: React.FC<{ id: number; kit: Kit; at?: number; cInf?: number }> = ({
 
 /** test stills only: inputProps `{ post: { dpr: 0.5 } }` forces the WebGL buffer size (R3F clamps dpr to >= 1 by default) */
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; at?: number; cInf?: number }> = ({ id, kit, alpha, at, cInf }) => (
+const ShotView: React.FC<{ id: number; kit: Kit; alpha: number; at?: number; cInf?: number; space?: boolean }> = ({ id, kit, alpha, at, cInf, space }) => (
   <AbsoluteFill style={{ opacity: alpha }}>
     <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }}
       camera={{ fov: 40, near: 0.2, far: 1500 }}>
-      <Inner id={id} kit={kit} at={at} cInf={cInf} />
+      <Inner id={id} kit={kit} at={at} cInf={cInf} space={space} />
     </ThreeCanvas>
   </AbsoluteFill>
 );
 
-export const AlienzooShort: React.FC = () => {
+/** space = the open-space version (stars, a real Sun, no lab); the same story, timing and sound */
+const Short: React.FC<{ space?: boolean }> = ({ space }) => {
   const f = useCurrentFrame();
   const kit = useKit();
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
   return (
     <AbsoluteFill style={{ background: "#2a2430" }}>
-      {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
+      {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} space={space} />)}
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
       {/* burned-in word captions, always on top (skill/RETENTION.md); no fade at the end */}
       <Captions words={WORDS} style={{ accent: ["earth"] }} />
@@ -116,6 +117,10 @@ export const AlienzooShort: React.FC = () => {
   );
 };
 
+/** version A: the keeper's lab */
+export const AlienzooShort: React.FC = () => <Short />;
+/** version B: open space */
+export const AlienzooSpaceShort: React.FC = () => <Short space />;
 
 /** Shorts cover still (no captions): `npx remotion still src/index.ts AlienzooCover out/alienzoo/cover.png` */
 export const AlienzooCover: React.FC = () => {
