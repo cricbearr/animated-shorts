@@ -1,4 +1,4 @@
-# "What If Earth Is an Alien Zoo?": script v1 (2026-12-15), waiting for the owner's take
+# "What If Earth Is an Alien Zoo?": script v1 + v2 (2026-12-15), the owner picks one
 
 - **Genre:** what-if (RETENTION.md §1b, type A), FICTION with one REAL anchor. No hero vs doubter; told as "you".
 - **Title:** What If Earth Is an Alien Zoo? (backup: Aliens Are Watching You Eat)
@@ -69,3 +69,27 @@ Every night, something out there buys a ticket to watch you eat dinner. Earth is
 - L16: your eyes slide to the wall, then back to the bowl.
 - L17: noodles up, stiff smile, the camera sinks back through the glass to frame 1.
 - **Signs (4 setups):** plaque, LUNCH BREAK / FEEDING TIME, gift shop, 3-star review.
+
+## Version 2 (2026-12-15): told as a guided tour (183 words, about 49-53 s)
+Same facts, safety, signs, KC spot (snow-globe line) and loop ending as v1. New: an alien tour guide who speaks two
+lines (lip-sync + gesture), a standing ovation, visitors picking a car to cheer for.
+1. Every night, something out there buys a ticket to watch you eat dinner.
+2. Earth is their zoo, and the guide whispers, "Shh, it's slurping."
+3. You sneeze, and get a standing ovation.
+4. A tiny alien waves, but from your side, it's just a wall.
+5. Your house has a plaque: "Human. Common. Please don't tap the glass."
+6. But the big show is Monday morning traffic.
+7. They grab popcorn, pick a car, and cheer for whoever honks first.
+8. At noon, you line up for lunch break, and the guide yells, "Feeding time!"
+9. On the way out, every kid gets the whole Earth in a snow globe.
+10. You'd think you're a star, but the zoo app gives you three.
+11. "Mostly scrolls phone," says the top review.
+12. [excited] Now, I made that up, but the zoo is a real idea from a real astronomer!
+13. In 1973, John Ball said maybe aliens know we're here, and keep quiet on purpose.
+14. And nobody's ever knocked on the glass, so your reviews can't be that bad.
+15. So for now, everything's fine. Just act normal.
+16. Go back to your noodles, and smile, because
+
+```
+Every night, something out there buys a ticket to watch you eat dinner. Earth is their zoo, and the guide whispers, "Shh, it's slurping." You sneeze, and get a standing ovation. A tiny alien waves, but from your side, it's just a wall. Your house has a plaque: "Human. Common. Please don't tap the glass." But the big show is Monday morning traffic. They grab popcorn, pick a car, and cheer for whoever honks first. At noon, you line up for lunch break, and the guide yells, "Feeding time!" On the way out, every kid gets the whole Earth in a snow globe. You'd think you're a star, but the zoo app gives you three. "Mostly scrolls phone," says the top review. [excited] Now, I made that up, but the zoo is a real idea from a real astronomer! In 1973, John Ball said maybe aliens know we're here, and keep quiet on purpose. And nobody's ever knocked on the glass, so your reviews can't be that bad. So for now, everything's fine. Just act normal. Go back to your noodles, and smile, because
+```
