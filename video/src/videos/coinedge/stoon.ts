@@ -1,0 +1,243 @@
+// Our own 2D drawings for "Why He Wrote on the Edge of Every Coin" (Canvas2D through the Pen API): the cast's outfits, the
+// reaching arms and the broom drawn on the rig (FrontOpts.over), and the prop / effect cards: the shears, the forearms, the
+// lantern staff, the calendar, the torn ticket, the sack, the pouring pouch, silver flecks, the dust cloud, the signs, the
+// WANTED poster, the modern hand and street.
+import { Pen, INK, Outfit, OverInfo, mix } from "./toon";
+import { txt } from "./ftoon";
+
+type P2 = [number, number];
+const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+const rr = (x0: number, y0: number, x1: number, y1: number, r: number, n = 6): P2[] => {
+  const pts: P2[] = [];
+  for (const [cx, cy, a] of [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]])
+    for (let i = 0; i <= n; i++) { const t = ((a + (90 * i) / n) * Math.PI) / 180; pts.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); }
+  return pts;
+};
+const rot = (pts: P2[], a: number, cx: number, cy: number): P2[] => pts.map(([x, y]) => [cx + (x - cx) * Math.cos(a) - (y - cy) * Math.sin(a), cy + (x - cx) * Math.sin(a) + (y - cy) * Math.cos(a)]);
+
+// ---------------- the cast (all invented) ----------------
+/** the thief: a lean man in a teal hood with a thin curled moustache */
+export const THIEF: Outfit = { jacket: "#2f9a94", pants: "#4a3f5a", boots: "#3a2a30", hat: "hood", cap: "#237f7a", moustache: "#2a1e1a", skin: "#f2cfae", noButtons: true, build: "lean" };
+/** the apprentice: a kid with a messy red-brown quiff, a yellow shirt and a leather apron */
+export const KID: Outfit = { jacket: "#f2b02a", vest: "#8a5a34", pants: "#3b5b9a", boots: "#5a3b2a", hat: "quiff", hair: "#8a3f1e", skin: "#f5c9a0", noButtons: true, build: "kid" };
+/** ... after it worked: the master's burgundy apron and a gold medal */
+export const KID_WON: Outfit = { ...KID, vest: "#9a2f4a", whistle: "#e8c45a" };
+/** the proud master minter: tall, bald, curled moustache, burgundy coat with gold buttons */
+export const MINTER: Outfit = { jacket: "#9a2f4a", pants: "#3a3a4a", boots: "#2a2430", hat: "bald", hair: "#4a3a34", moustache: "#4a3a34", skin: "#eec39a", buttons: "#e8c45a", build: "tall" };
+export const MINTER_RED: Outfit = { ...MINTER, skin: "#e58a70" };
+export const MAYOR: Outfit = { jacket: "#2f4f9a", pants: "#3a3a4a", boots: INK, hat: "tophat", sash: "#e8b83a", moustache: "#efeae0", skin: "#f0b394", buttons: "#e8c45a", whistle: "#e8c45a", build: "stout" };
+export const BAKER: Outfit = { jacket: "#fbf6ea", pants: "#5a6a8a", boots: "#5a3b2a", hat: "toque", moustache: "#7a4a2a", skin: "#e8b084", buttons: "#c8323a", gamchha: { col: "#e8423a", check: "#fbf6ea" }, build: "stout" };
+export const GUARD = (v: number): Outfit => ({ jacket: "#c8323a", pants: "#4a4f62", boots: INK, hat: "shako", belt: "#f1efe6", buttons: "#e8c45a", skin: v ? "#c99067" : "#f2cfae", moustache: v ? "#2a201a" : undefined, build: "adult" });
+export const LADY: Outfit = { jacket: "#f4d6de", pants: "#3b3f52", boots: "#7a4f33", hat: "bonnet", dress: "#8a5ac0", skin: "#f2d0b0" };
+/** the customer / the flower seller is the same drawing */
+
+// ---------------- arms that reach a point (FrontOpts.over, canvas units) ----------------
+const bez = (a: P2, k: P2, b: P2, n = 12): P2[] => { const c: P2 = [2 * k[0] - (a[0] + b[0]) / 2, 2 * k[1] - (a[1] + b[1]) / 2], o: P2[] = []; for (let i = 0; i <= n; i++) { const t = i / n, s = 1 - t; o.push([s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]]); } return o; };
+/** one arm from the shoulder to hand target H; the elbow drops down and out. hand: a small skin fist with three knuckles */
+export const reach = (p: Pen, g: OverInfo, side: 0 | 1, H: P2, hand = true) => {
+  const S = g.sh[side], dx = H[0] - S[0], dy = H[1] - S[1], d = Math.hypot(dx, dy) || 1, L = Math.max(0.5 * g.HH, 0.515 * d);
+  const b = Math.sqrt(Math.max(0, L * L - (d * d) / 4)) * 0.75, out = side ? 1 : -1;
+  let nx = -dy / d, ny = dx / d;
+  if (ny * 1.0 + nx * out * 0.8 < 0) { nx = -nx; ny = -ny; }
+  const E: P2 = [(S[0] + H[0]) / 2 + nx * b, (S[1] + H[1]) / 2 + ny * b];
+  p.stroke(bez(S, E, H), 5.2 * g.u, g.armCol);
+  if (hand) fist(p, H, g.u, g.skin);
+};
+export const fist = (p: Pen, H: P2, u: number, skin: string) => {
+  p.ell(H[0], H[1], 8.6 * u, 7.8 * u, skin, 2.4 * u);
+  for (const k of [-1, 0, 1]) p.stroke([[H[0] + k * 4 * u, H[1] - 1 * u], [H[0] + k * 4 * u, H[1] + 5 * u]], 1.3 * u);
+};
+/** the broom held in both hands; s = the sweep, -1 .. 1 (the head swings along the floor) */
+export const broomHeld = (p: Pen, g: OverInfo, s: number, lift = 0) => {
+  const u = g.u, T: P2 = [300 - (12 + 10 * s) * u, g.chin + 0.02 * g.HH], B: P2 = [300 + (44 + 30 * s) * u, 944 - lift];
+  const at = (t: number): P2 => [T[0] + (B[0] - T[0]) * t, T[1] + (B[1] - T[1]) * t], a = Math.atan2(B[0] - T[0], B[1] - T[1]);
+  p.band([T, B], "#c98a4a", 4.6 * u, 1.8 * u, "round");
+  const hd = rot([[B[0] - 8 * u, B[1] - 14 * u], [B[0] + 8 * u, B[1] - 14 * u], [B[0] + 21 * u, B[1] + 14 * u], [B[0] - 21 * u, B[1] + 14 * u]], -a * 0.5, B[0], B[1]);
+  p.poly(hd, "#e8b84a", 2.4 * u);
+  for (let k = -2; k <= 2; k++) p.stroke([[hd[0][0] + ((k + 2) / 4) * (hd[1][0] - hd[0][0]), hd[0][1] + 4 * u], [hd[3][0] + ((k + 2) / 4) * (hd[2][0] - hd[3][0]), hd[3][1] - 3 * u]], 1.4 * u, "#8a5a20");
+  p.band([[hd[0][0] - 1 * u, hd[0][1] + 5 * u], [hd[1][0] + 1 * u, hd[1][1] + 5 * u]], "#c8323a", 3 * u, 1 * u);
+  reach(p, g, 1, at(0.24)); reach(p, g, 0, at(0.46));
+};
+
+// ---------------- forearms for the inserts ----------------
+/** a whole forearm reaching in from off-screen, 360 x 1000 (from the A/C short): the sleeve runs off the bottom edge;
+ *  "point" = the index finger out (tip at (180, 24)); "flat" = a palm-down hand with four fingers (tips at y ~30) */
+export const reachArm = (p: Pen, kind: "point" | "flat", sleeve: string, sleeveSh: string, skin: string, skinSh: string, cuff: string) => {
+  p.ol = 9;
+  const g = p.g, sl: P2[] = [[96, 330], [264, 330], [300, 1010], [50, 1010]];
+  p.poly(sl, sleeve, 10);
+  g.save(); p.path(sl, true); g.clip();
+  g.fillStyle = sleeveSh; g.beginPath(); g.moveTo(230, 330); g.lineTo(300, 1010); g.lineTo(220, 1010); g.lineTo(200, 330); g.fill();
+  for (const [x0, y0] of [[110, 520], [190, 700], [120, 860]]) { g.strokeStyle = "rgba(0,0,0,0.22)"; g.lineWidth = 7; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + 50, y0 + 40, x0 + 90, y0 + 20); g.stroke(); }
+  g.restore();
+  p.poly(sl, null, 10);
+  p.poly([[90, 352], [270, 352], [266, 300], [94, 300]], cuff, 9);
+  p.poly([[118, 304], [242, 304], [236, 250], [124, 250]], skin, 8);
+  if (kind === "point") {
+    p.poly([[110, 262], [250, 262], [262, 200], [248, 150], [112, 150], [100, 200]], skin, 9);
+    g.fillStyle = skinSh; g.beginPath(); g.moveTo(200, 262); g.lineTo(250, 262); g.lineTo(262, 200); g.lineTo(248, 150); g.lineTo(212, 150); g.fill();
+    for (let k = 0; k < 3; k++) { const x = 148 + k * 34; p.poly([[x - 16, 150], [x + 16, 150], [x + 16, 186], [x - 16, 186]], skin, 7); p.stroke([[x - 9, 168], [x + 9, 168]], 4, "rgba(120,60,40,0.5)"); }
+    p.poly(([[148, 158], [116, 158], [112, 90], [114, 40], [128, 20], [146, 22], [154, 44], [154, 92]] as P2[]).map(([x, y]) => [x + 16, y] as P2), skin, 8);
+    p.stroke([[136, 102], [164, 100]], 4, "rgba(120,60,40,0.45)");
+    p.poly([[140, 30], [160, 30], [162, 52], [138, 52]], "rgba(255,235,225,0.9)", 0);
+    p.poly([[110, 240], [84, 220], [80, 186], [100, 172], [118, 196]], skin, 8);
+  } else {
+    p.poly([[104, 264], [256, 264], [266, 190], [254, 140], [106, 140], [94, 190]], skin, 9);
+    for (let k = 0; k < 4; k++) { const x = 118 + k * 41, top = [48, 24, 28, 56][k]; p.poly([[x - 19, 156], [x + 19, 156], [x + 18, top + 16], [x + 8, top], [x - 8, top], [x - 18, top + 16]], skin, 7); p.stroke([[x - 10, 104], [x + 10, 104]], 4, "rgba(120,60,40,0.4)"); g.fillStyle = "rgba(255,235,225,0.9)"; g.fillRect(x - 9, top + 8, 18, 16); }
+    p.poly([[106, 252], [64, 222], [46, 176], [66, 158], [96, 188], [116, 206]], skin, 8);
+  }
+};
+/** the thief's shears seen from the side, 500 x 400: blades to the left (tip (40, 200)), pivot (230, 200), his fist on the
+ *  grips, the teal sleeve running off to the right; open 0..1 */
+export const shears = (p: Pen, open: number, sleeve = THIEF.jacket, skin = THIEF.skin!) => {
+  const a = 0.42 * open, c: P2 = [230, 200];
+  // the sleeve and the wrist, behind the grips
+  p.poly([[360, 150], [500, 118], [500, 292], [360, 252]], sleeve, 10);
+  p.poly([[352, 146], [384, 140], [384, 262], [352, 256]], "#1d6a66", 8);
+  for (const s of [-1, 1]) {
+    p.poly(rot([[40, 200], [130, 200 - s * 30], [244, 200 - s * 20], [244, 200 + s * 8]], s * a, c[0], c[1]), s > 0 ? "#dfe6ee" : "#b4bfcd", 8);
+    p.line(rot([[236, 200], [300, 200 + s * 34], [342, 200 + s * 30]], -s * a * 0.8, c[0], c[1]), "#c8423a", 17);
+  }
+  p.ell(c[0], c[1], 15, 15, "#e8c45a", 6);
+  // the fist round the grips
+  p.poly(rr(292, 138, 372, 264, 34), skin, 9);
+  for (const y of [166, 198, 230]) p.stroke([[296, y], [336, y]], 6);
+  p.poly(rr(318, 112, 374, 152, 18), skin, 8);
+};
+/** the left hand's thumb and fingertips pinching the coin's near edge, 200 x 200 */
+export const pinch = (p: Pen, skin = THIEF.skin!) => {
+  p.poly(rot(rr(70, 40, 130, 168, 29), 0.35, 100, 100), skin, 9);
+  p.poly(rot(rr(82, 52, 118, 92, 14), 0.35, 100, 100), "rgba(255,240,230,0.9)", 0);
+};
+/** silver flecks and slivers falling, 400 x 500; t 0..1 loops */
+export const flecks = (p: Pen, t: number) => {
+  for (let i = 0; i < 18; i++) { const u = (t + hh(i, 1)) % 1, x = 200 + (hh(i, 2) - 0.5) * (70 + 220 * u), y = 30 + 440 * u * u + 20 * u, s = 9 + 10 * hh(i, 3), a = u * 9 + i;
+    p.poly(rot([[x - s, y], [x, y - s * 0.5], [x + s, y], [x, y + s * 0.5]], a, x, y), i % 3 ? "#eef4fb" : "#b4c0d0", 2.5); }
+};
+/** one curl of silver flying off a cut coin, 300 x 200 */
+export const sliver = (p: Pen) => { p.poly([[20, 120], [80, 62], [160, 44], [240, 66], [284, 116], [232, 92], [158, 74], [86, 92]], "#eef4fb", 9); p.stroke([[70, 92], [160, 58], [236, 82]], 4, "#a9b6c8"); };
+
+// ---------------- carried props ----------------
+/** a guard's staff with a lantern on top, 200 x 1100 (foot at the bottom edge) */
+export const staff = (p: Pen, glow: number) => {
+  const g = p.g;
+  if (glow > 0) { const r = g.createRadialGradient(100, 130, 10, 100, 130, 100); r.addColorStop(0, `rgba(255,214,120,${0.8 * glow})`); r.addColorStop(1, "rgba(255,214,120,0)"); g.fillStyle = r; g.fillRect(0, 20, 200, 220); }
+  p.band([[100, 210], [100, 1090]], "#8a5a34", 17, 7, "round");
+  p.poly([[62, 84], [138, 84], [146, 186], [54, 186]], glow > 0 ? "#ffe08a" : "#dfeaf2", 10);
+  p.stroke([[100, 86], [100, 184]], 7); p.poly([[50, 84], [150, 84], [100, 34]], "#3a3446", 9); p.poly([[48, 184], [152, 184], [140, 210], [60, 210]], "#3a3446", 9);
+  if (glow > 0) p.ell(100, 142, 12, 20, "#fff6d0", 0);
+};
+/** the thief's bulging sack of shaved coins, 560 x 560 (bottom at y 540) */
+export const sack = (p: Pen, squash: number) => {
+  p.ol = 12; const k = 1 - 0.12 * squash, y = (v: number) => 540 - (540 - v) * k;
+  p.poly([[70, 540], [40, y(440)], [60, y(300)], [150, y(200)], [220, y(160)], [340, y(160)], [410, y(200)], [500, y(300)], [520, y(440)], [490, 540]], "#c9955a", 12);
+  p.poly([[214, y(168)], [186, y(86)], [240, y(110)], [282, y(76)], [326, y(112)], [376, y(88)], [346, y(168)]], "#d9a86a", 11);
+  p.line([[206, y(168)], [354, y(168)]], "#c8323a", 16);
+  for (const [a, b] of [[120, 330], [440, 340], [170, 470]]) p.stroke([[a, y(b)], [a + 34, y(b + 30)]], 8, "#8a5a30");
+  p.poly(rot(rr(300, y(330), 420, y(450), 8), 0.12, 360, y(390)), "#e8b06a", 8);
+  for (const [cx, cy, r] of [[286, 372, 60], [196, 400, 46]] as const) { p.ell(cx, y(cy), r, r * 0.94, "#c3cedb", 9); p.ell(cx, y(cy), r * 0.66, r * 0.6, null, 5); p.stroke([[cx + r * 0.5, y(cy) - r * 0.9], [cx + r * 1.02, y(cy) + r * 0.1]], 12, "#c9955a"); }
+};
+/** his small pouch tipped over, silver dust pouring out of its mouth, 400 x 600; t = seconds, k = the flow 0..1 */
+export const pouch = (p: Pen, t: number, k: number) => {
+  if (k > 0.02) { for (let i = 0; i < 46; i++) { const u = (t * 2.4 + hh(i, 1)) % 1; if (hh(i, 4) > k) continue; const x = 118 - 18 * u + (hh(i, 2) - 0.5) * (22 + 50 * u), y = 232 + 350 * u; p.dot(x, y, 4 + 4 * hh(i, 3), i % 3 ? "#f2f6fb" : "#aab6c6"); } }
+  p.ol = 10;
+  const q = (pts: P2[]) => rot(pts, -0.85 - 0.25 * k, 220, 150);
+  p.poly(q([[150, 210], [130, 130], [170, 60], [280, 60], [320, 130], [300, 210], [270, 236], [180, 236]]), "#8a5ac0", 11);
+  p.line(q([[168, 222], [284, 222]]), "#e8c45a", 11);
+  p.poly(q([[176, 236], [276, 236], [292, 272], [160, 272]]), "#a67ad8", 10);
+};
+/** a round bun on the far side of temptation, 400 x 300: the bun alone (the stand is 3D) */
+export const bun = (p: Pen, t: number) => {
+  const dome: P2[] = [];
+  for (let i = 0; i <= 24; i++) { const a = Math.PI * (i / 24); dome.push([200 - 168 * Math.cos(a), 232 - 176 * Math.sin(a) ** 0.82]); }
+  dome.push([352, 262], [324, 278], [76, 278], [48, 262]);
+  p.poly(dome, "#d98f3e", 13);
+  p.clip(dome, () => { p.ell(170, 124, 128, 58, "#eeb262", 0); p.ell(146, 100, 48, 16, "#ffe2ae", 0, 0, 360, -14); });
+  p.poly(dome, null, 13);
+  for (const [x, y] of [[150, 150], [210, 120], [250, 168], [190, 186], [116, 190]]) p.ell(x, y, 10, 6, "#fff0cc", 4, 0, 360, 25);
+  for (const k of [0, 1, 2]) { const u = (t * 0.6 + k / 3) % 1; p.stroke([[130 + k * 70, 52 - 34 * u], [140 + k * 70, 36 - 34 * u], [128 + k * 70, 18 - 30 * u]], 7, `rgba(255,255,255,${0.8 * (1 - u)})`); }
+};
+
+// ---------------- paper ----------------
+/** the mint's wall calendar, 420 x 520: the big number of days left, the top page peeling away (flip 0..1) */
+export const calendar = (p: Pen, flip: number) => {
+  p.ol = 12;
+  p.poly(rr(20, 40, 400, 500, 18), "#f8f2e2", 12);
+  p.poly([[20, 44], [400, 44], [400, 138], [20, 138]], "#c8323a", 12);
+  for (const x of [110, 310]) { p.ell(x, 44, 17, 17, "#3a3446", 0); p.line([[x, 10], [x, 60]], "#d8dde4", 11); }
+  const page = (n: string, w: string) => { txt(p, n, 210, 300, 230, "#2a2438"); txt(p, w, 210, 446, 58, "#c8323a"); };
+  txt(p, "FIX IT!", 210, 94, 62, "#fff6e0");
+  page("1", "DAY LEFT");
+  if (flip < 0.98) {
+    const g = p.g; g.save(); g.translate(0, 138); g.transform(1, -0.25 * flip, 0.35 * flip, 1 - 0.85 * flip, 60 * flip, -50 * flip); g.translate(0, -138);
+    p.poly([[26, 142], [394, 142], [394, 490], [26, 490]], flip > 0.5 ? "#e4dac2" : "#f8f2e2", 10);
+    if (flip <= 0.5) { txt(p, "2", 210, 300, 230, "#2a2438"); txt(p, "DAYS LEFT", 210, 446, 58, "#c8323a", { maxW: 340 }); }
+    g.restore();
+  }
+};
+/** the fairground ticket, 900 x 420: whole at k 0, its stub torn off and dropping away at k 1 */
+export const ticket = (p: Pen, k: number) => {
+  p.ol = 13; const jag = (x: number, s: number): P2[] => Array.from({ length: 9 }, (_, i) => [x + (i % 2 ? 13 : -9) * s, 60 + i * 37.5] as P2);
+  const main: P2[] = [[40, 60], ...jag(640, 1), [40, 360]], g = p.g;
+  p.poly(main, "#f2c23a", 13);
+  p.clip(main, () => { p.poly([[70, 90], [600, 90], [600, 330], [70, 330]], null, 8); txt(p, "ADMIT ONE", 336, 180, 98, "#8a2f2a", { maxW: 480 }); txt(p, "★  KEEP IT WHOLE  ★", 336, 276, 48, "#8a2f2a", { maxW: 470 }); });
+  p.poly(main, null, 13);
+  for (const y of [130, 210, 290]) p.ell(40, y, 20, 20, "#7a5a3a", 0, -90, 90);
+  g.save(); g.translate(150 * k, 130 * k * k); g.translate(750, 210); g.rotate(0.5 * k); g.translate(-750, -210);
+  const stub: P2[] = [...jag(646, 1), [860, 360], [860, 60]];
+  p.poly(stub, "#f2c23a", 13); txt(p, "STUB", 756, 212, 64, "#8a2f2a", { rot: Math.PI / 2 });
+  g.restore();
+};
+/** the poster in the alley, 420 x 560 */
+export const poster = (p: Pen) => {
+  p.ol = 10; p.poly([[20, 24], [400, 14], [406, 540], [14, 546]], "#f2e4c0", 10);
+  txt(p, "WANTED", 210, 84, 84, "#8a2f2a", { maxW: 350 }); txt(p, "COIN THIEF", 210, 152, 48, "#2a2438", { maxW: 330 });
+  p.ell(210, 290, 92, 92, "#2a2438", 0); txt(p, "?", 210, 298, 140, "#f2e4c0");
+  txt(p, "REWARD: 10 COINS", 210, 430, 42, "#2a2438", { maxW: 350 }); txt(p, "(full size)", 210, 484, 38, "#8a2f2a");
+};
+/** a painted board, w x h */
+export const board = (p: Pen, w: number, h: number, lines: string[], bg: string, fg: string, size = 0.5) => {
+  p.ol = 14; p.poly(rr(12, 12, w - 12, h - 12, 26), bg, 14); p.poly(rr(32, 32, w - 32, h - 32, 16), null, 6);
+  lines.forEach((l, i) => txt(p, l, w / 2, (h * (i + 0.5)) / lines.length + (lines.length > 1 ? (i ? -10 : 10) : 4), (h / lines.length) * size, fg, { maxW: w - 100 }));
+};
+
+// ---------------- effects ----------------
+/** the cloud of silver dust and flour blown out of the bakery door, 900 x 900; t 0..1 */
+export const dustCloud = (p: Pen, t: number) => {
+  for (let i = 0; i < 17; i++) { const a = hh(i, 1) * 6.28, r = (70 + 300 * hh(i, 2)) * (0.35 + 0.75 * t), s = (64 + 92 * hh(i, 3)) * (0.6 + 0.7 * Math.sin(Math.PI * Math.min(1, t * 0.8 + 0.15)));
+    p.ell(450 + r * Math.cos(a), 480 + 0.7 * r * Math.sin(a), s, s * 0.9, i % 3 ? "#f6f2ea" : "#dfe6ef", 9); }
+  for (let i = 0; i < 12; i++) { const a = hh(i, 5) * 6.28, r = (60 + 260 * hh(i, 6)) * (0.35 + 0.75 * t), s = (50 + 70 * hh(i, 7)) * 0.9; p.ell(450 + r * Math.cos(a), 470 + 0.7 * r * Math.sin(a), s, s * 0.88, i % 3 ? "#f6f2ea" : "#e6ecf3", 0); }
+  for (let i = 0; i < 16; i++) { const a = hh(i, 8) * 6.28, r = 440 * (0.3 + 0.7 * t) * (0.5 + 0.5 * hh(i, 9)), x = 450 + r * Math.cos(a), y = 460 + r * 0.8 * Math.sin(a), s = 12; p.poly([[x, y - s * 1.6], [x + s * 0.5, y], [x, y + s * 1.6], [x - s * 0.5, y]], "#ffffff", 3); }
+};
+/** glint star, 300 x 300 */
+export const glint = (p: Pen, t: number) => { const s = Math.sin(Math.PI * t), g = p.g; g.save(); g.translate(150, 150); g.rotate(0.5 * t); for (const [L, w] of [[140, 17], [78, 12]]) { for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(0, -L * s); g.lineTo(w * s, 0); g.lineTo(-w * s, 0); g.fill(); } g.rotate(Math.PI / 4); } g.restore(); };
+/** a red ring drawn round the bald patch, 500 x 400; k 0..1 = how much of it is drawn */
+export const ring = (p: Pen, k: number) => { const pts: P2[] = []; for (let i = 0; i <= 60 * k; i++) { const a = -1.2 + (i / 60) * 6.6, r = 1 + 0.03 * Math.sin(i * 0.4); pts.push([250 + 220 * r * Math.cos(a), 200 + 165 * r * Math.sin(a)]); } if (pts.length > 1) { p.stroke(pts, 30, INK); p.stroke(pts, 18, "#ff4a3a"); } };
+
+// ---------------- today ----------------
+/** a modern hand flicking a coin, 420 x 1000: a hoodie sleeve, a loose fist, the thumb up (k 0 = cocked, 1 = flicked) */
+export const flipHand = (p: Pen, k: number) => {
+  p.ol = 10; const skin = "#d99c6c", g = p.g;
+  p.poly([[110, 400], [310, 400], [360, 1010], [60, 1010]], "#f2703a", 12);
+  for (const [x, y] of [[120, 560], [220, 720], [110, 860]]) p.stroke([[x, y], [x + 50, y + 34], [x + 100, y + 12]], 8, "#b84a1e");
+  p.poly([[104, 424], [316, 424], [312, 362], [108, 362]], "#d95a26", 10);
+  p.poly([[140, 372], [280, 372], [284, 300], [136, 300]], skin, 10);
+  p.poly(rr(104, 160, 318, 322, 52), skin, 11);
+  g.fillStyle = "rgba(150,80,40,0.28)"; g.beginPath(); g.ellipse(270, 290, 46, 24, -0.4, 0, 7); g.fill();
+  for (let i = 0; i < 4; i++) { const y = 176 + i * 34; p.poly(rr(206, y, 322, y + 37, 17), skin, 8); }
+  p.poly(rot(rr(128, 52, 190, 208, 30), -0.12 + 0.62 * (1 - k), 158, 196), skin, 10);
+  p.poly(rot(rr(142, 60, 176, 98, 14), -0.12 + 0.62 * (1 - k), 158, 196), "rgba(255,238,226,0.95)", 0);
+};
+/** the street behind it, 1200 x 1600: today's city in flat colours */
+export const city = (p: Pen) => {
+  const g = p.g, gr = g.createLinearGradient(0, 0, 0, 1600); gr.addColorStop(0, "#5fb2ee"); gr.addColorStop(0.75, "#c6e6fa"); g.fillStyle = gr; g.fillRect(0, 0, 1200, 1600); p.ol = 9;
+  for (const [x, y, s] of [[230, 260, 1], [860, 420, 1.25], [560, 130, 0.8]]) for (const [dx, dy, r] of [[-80, 10, 56], [0, -24, 78], [84, 8, 60], [0, 22, 70]]) p.ell(x + dx * s, y + dy * s, r * s * 1.2, r * s * 0.8, "#ffffff", 0);
+  const B: [number, number, number, string][] = [[0, 620, 250, "#f29a6a"], [230, 480, 220, "#8ac0e8"], [430, 720, 230, "#f6d36a"], [640, 540, 230, "#b8a0e0"], [850, 660, 200, "#f2b0b8"], [1030, 500, 190, "#7ac8b0"]];
+  for (const [x, y, w, c] of B) { p.poly([[x, y], [x + w, y], [x + w, 1600], [x, 1600]], c, 10); for (let j = 0; y + 50 + j * 92 < 1330; j++) for (let i = 0; i < Math.floor(w / 72); i++) p.poly([[x + 24 + i * 68, y + 46 + j * 92], [x + 62 + i * 68, y + 46 + j * 92], [x + 62 + i * 68, y + 102 + j * 92], [x + 24 + i * 68, y + 102 + j * 92]], (i + j) % 3 ? "#eaf6ff" : "#fff2b8", 5); }
+  p.poly([[0, 1370], [1200, 1370], [1200, 1600], [0, 1600]], "#8a90a0", 0); p.poly([[0, 1330], [1200, 1330], [1200, 1376], [0, 1376]], "#e4e0d8", 9);
+  for (const x of [100, 1080]) { p.line([[x, 1340], [x, 1120]], "#7a5a3a", 24); p.ell(x, 1060, 110, 120, "#4fa85a", 10); }
+  // a bus and a traffic light
+  p.poly(rr(330, 1180, 820, 1420, 34), "#e8423a", 12); for (let i = 0; i < 5; i++) p.poly(rr(362 + i * 90, 1216, 434 + i * 90, 1296, 12), "#dff2ff", 7); for (const x of [440, 720]) { p.ell(x, 1424, 46, 46, "#2a2430", 0); p.ell(x, 1424, 20, 20, "#c9ced8", 0); }
+  p.line([[930, 1380], [930, 1080]], "#4a4f62", 20); p.poly(rr(892, 930, 968, 1110, 22), "#2f3446", 9); [["#ff5a4a", 966], ["#ffce4a", 1020], ["#5ae08a", 1074]].forEach(([c, y]) => p.ell(930, y as number, 20, 20, c as string, 0));
+};
+void mix;

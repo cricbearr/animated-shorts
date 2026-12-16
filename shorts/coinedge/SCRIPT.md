@@ -1,13 +1,15 @@
-# "Why He Wrote on the Edge of Every Coin": script v1 (2026-12-16), waiting for the voice take
+# "Why He Wrote on the Edge of Every Coin": draft 1 built (2026-12-16), waiting for the owner's draft render
 
 - **Type (RETENTION.md §1c):** socks format in a wider world: clever underdog, rival with stakes, real mechanism as the
   twist, one extra beat after the reveal.
 - **Title:** Why He Wrote on the Edge of Every Coin (backup: The Boy Who Saved a Town's Money)
-- **Voice:** ElevenLabs Alex, Eleven v3, speed 1.1-1.15, fast and playful.
-- **Length:** 214 words, about 52-59 s at Alex's pace. Gate: `pace_check.py coinedge --story`.
+- **Voice:** the owner's ElevenLabs take (Alex, sped to 1.10x by him), pauses tightened, speed untouched.
+- **Length:** 1870 frames = 62.33 s; speech 62.0 s at 3.45 words/s (`pace_check.py coinedge --story`: inside the 65 s story
+  limit, above the usual 45-55 s). One gate line fails: longest gap 0.72 s (limit 0.7) at 20.28 s; that is the
+  narrator's [laughs] between lines 5 and 6, not silence.
 - **Frame 1:** a sneaky thief in a moonlit alley, face in frame, tiny shears already shaving a shiny silver coin; the
   heap of silver dust grows.
-- **KC cameo (plan):** KC's face stamped on one coin in the shaved pile, line 8, <= 1.5 s.
+- **KC cameo:** KC's face struck on one coin in the shaved pile, f862-904 (28.7-30.1 s, 1.4 s).
 - **Loop:** a modern hand flips a ridged coin -> it lands in the thief's fingers -> line 1.
 
 ## Facts and sources
@@ -52,24 +54,47 @@
 Every night, someone in this town was making the money smaller. You see, every coin weighs less than yesterday, so nobody trusts the money. The mayor marches into the mint. [shouting] "Fix it in a week, or I shut you down!" The proud master minter puffs up. "Easy! Thicker coins, and more guards!" But his apprentice, the kid who sweeps the floor, says, "Let's write on the edge." [laughs] The whole mint cracks up. "Nobody looks at the edge!" So that night, the guards march out, and the thief tiptoes right behind them. By morning, the thick coins are shaved too. With one day left, the apprentice stamps tiny lines and letters all around every rim. Next day, the thief shaves one, and tries to buy bread. But the baker just looks at the edge, and slides it right back. [excited] You see, a plain edge hides the cut, but a pattern shows it! Shave off one sliver, and the lines are gone, like a torn ticket, so any shopkeeper spots it in one second. Now the thief has a whole sack of coins, and it can't buy one bun. So he tries paying with the silver dust, and the baker sweeps it out the door. And that's why the coin in your pocket still has ridges.
 ```
 
-## Shot plan (timed to the take later)
-- **Light:** `day` everywhere except L1 and L7 (moonlit, lantern-lit, readable; about 6 s, under the 25 % night limit).
-- **Places:** alley, bakery, mint hall, street at night, mint press, coin-edge macro / ticket cutaway, a modern hand.
-- L1: thief CU, shears snipping -> push in on the coin and the dust heap.
-- L2: the baker drops a coin on his scale, the pan barely moves -> his frown; a customer bites a coin.
-- L3: the mayor marches through the mint door (walk cycle) -> quote CU, finger wag, the minter sweating.
-- L4: the master minter, chest out (lip-sync) -> a fat thick coin thuds down.
-- L5: the apprentice with his broom -> he holds up the big hero coin and taps its edge (lip-sync, point).
-- L6: the minter laughing, hand on belly -> the apprentice looks at the plain rim.
-- L7: two guards march past, lantern swinging -> the thief tiptoes in step behind them.
-- L8: the pile of shaved thick coins (KC coin) -> the minter's jaw drops.
-- L9: calendar, one day left -> the press rolls a coin's rim -> macro: lines and letters biting into the edge.
-- L10: the thief snips the rim -> strolls to the bakery counter, smug.
-- L11: the baker tilts the coin to the light -> slides it back across the counter.
-- L12: macro: a plain rim being cut looks the same -> the ridged rim being cut shows a bald patch.
-- L13: the bald patch beside a torn ticket (<= 3 s) -> shopkeepers spot it one after another.
-- L14: the thief's bulging sack on the counter, one bun out of reach. Behind him the master minter now holds the
-  broom and the apprentice wears the minter's apron (the rival's payoff, shown and not told).
-- L15: he pours out the dust -> the baker's broom: WHOOSH, dust and thief out the door (biggest motion).
-- L16: a modern hand flips a ridged coin, spinning rim to the lens -> match cut to the coin in frame 1.
-- **Signs (<= 5 setups):** "TOWN MINT" board, "DAYS LEFT" calendar, bakery "HONEST WEIGHT".
+## Build (composition `CoinedgeShort`, cover still `CoinedgeCover`)
+`video/src/videos/coinedge/`: `story.ts` (shots, cameras, timing), `stoon.ts` (own cast, arms and hand props), `coin.ts`
+(the 3D hero coin: plain or edged rim with ridges and the letters DO NOT SHAVE THIS COIN, and a real cut-off slice),
+`cast.ts` (staging), `world.ts` (sets), `lights.ts` / `grade.ts` (`night` is new here: a clear bright moonlit blue).
+Shared rig additions (`video/src/shared/actor/toon.ts`, nothing existing changed): hat `toque`, `noArms`, `over`.
+
+| Shot | Frames | Place | What happens |
+|---|---|---|---|
+| 1 | 0-99 | alley, night | the thief shaves the coin; the dust heap grows, coins in a row get smaller |
+| 2 | 99-218 | bakery | the coin is too light on the scale -> the baker frowns -> he waves her coin away |
+| 3 | 218-269 | street | the mayor marches into the TOWN MINT |
+| 4 | 269-740 | mint | "Fix it in a week" -> the minter puffs up -> THUD, the fat coin -> two guards -> the kid with the broom -> his finger on the plain rim -> the minter laughs |
+| 5 | 740-862 | street, night | the guards march, the thief tiptoes behind them |
+| 6 | 862-998 | mint | the shaved pile (KC) -> jaw drop -> 1 DAY LEFT -> the kid cranks the machine |
+| 7 | 998-1039 | die close-up | ridges and letters rolled into the rim |
+| 8 | 1039-1081 | mint | the kid holds up the finished coin |
+| 9 | 1081-1130 | alley, day | the thief shaves one |
+| 10 | 1130-1264 | bakery | he strolls in, pays; the baker looks at the edge and slides it back |
+| 11 | 1264-1298 | mint | the kid in the minter's apron shows both coins; the minter sweeps behind him |
+| 12 | 1298-1370 | macro | the plain rim hides the cut, the patterned rim shows it |
+| 13 | 1370-1404 | alley, day | one sliver off |
+| 14 | 1404-1477 | macro | the lines are gone -> the torn ticket |
+| 15 | 1477-1554 | street | the baker, then the flower seller, spot it |
+| 16 | 1554-1740 | bakery | the sack -> the glass cover comes down over the bun -> he pours out dust -> the broom |
+| 17 | 1740-1783 | street | swept out of the door in a cloud of silver dust |
+| 18 | 1783-1870 | a town today | a hand flips a ridged coin, which lands where the thief's coin sits in frame 0 |
+
+- **Signs:** TOWN MINT; 100% SILVER; the DAYS LEFT calendar; HONEST WEIGHT / OUR DAILY BREAD; WANTED: COIN THIEF.
+- **FX:** sweat, shock lines, anger mark, stars (one each); no word bursts. Caption accent: "pattern".
+
+## Sound
+`shorts/coinedge/audio/make_audio.py` (cuts from `node shorts/coinedge/audio/cuts.mjs`) -> mix.wav (62.333 s, -14.0 LUFS,
+-1.1 dBTP), stems, cues.md. Tiptoe caper for the thief, a march for the mayor and the minter, a music box for the kid,
+a hit on "pattern"; the last bar's pickup lands on the frame-0 hit. No synthesized laughs or voices.
+
+## QA (RETENTION.md §8) for draft 1
+- [x] Frame 1: the thief's face and the coin, shears already moving; line 1 is the strange action, no reason given.
+- [x] framing_check: 0 FAIL, 43 WARN (tight framing on purpose). Every frame posed in memory without errors; tsc clean.
+- [x] 5 hard cuts + 17 crossfades of 6-8 f; night 221 of 1870 f (12 %); <= 2 people large per shot; diagram 2.4 s + 2.4 s.
+- [x] 4 FX, 0 word bursts; KC once, 1.4 s; -14 LUFS; loop coin lines up with frame 0.
+- [x] Safety ticked above.
+- [ ] pace_check: all PASS except the 0.72 s laugh (see Length).
+- [ ] motion_check.py and look_check.py on the owner's draft render. Nothing was rendered here: colour, light and motion
+      are unjudged until then.

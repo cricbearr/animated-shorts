@@ -1,0 +1,69 @@
+# Why He Wrote on the Edge of Every Coin - sound cues
+
+Length 62.333 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.1 dBTP.
+The mix ends right after "ridges." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): SNIP, snip: the thief shaves the coin, silver dust trickles
+-   0.00 s (f0): music: downbeat hit + tiptoe caper (the thief)
+-   0.00 s (f0): night: crickets
+-   3.15 s (f94): a soft whoosh on every cut and place change
+-   3.30 s (f99): the bakery: room tone
+-   4.17 s (f125): CLINK: the coin on the scale
+-   4.25 s (f127): the beam wobbles
+-   7.27 s (f218): march: the mayor, the proud minter
+-   7.27 s (f218): the square: birds
+-   7.70 s (f231): the mayor marches in
+-   8.97 s (f269): the mint: room tone, slow gears
+-   9.23 s (f277): the mayor's staff hits the floor
+-   9.80 s (f294): the calendar
+-  14.80 s (f444): THUD: the fat coin
+-  15.47 s (f464): two guards stomp in
+-  15.90 s (f477): staffs down
+-  16.50 s (f495): music box: the kid's idea
+-  17.58 s (f528): the kid sweeps
+-  19.27 s (f578): the kid holds up a coin
+-  19.70 s (f591): glint on the edge
+-  24.67 s (f740): caper: the night
+-  24.67 s (f740): night: crickets
+-  24.87 s (f746): the night watch marches
+-  26.80 s (f804): tiptoe, tiptoe
+-  28.73 s (f862): the mint: room tone, slow gears
+-  28.90 s (f867): the shaved coins clink in the pile
+-  31.13 s (f934): bright: the crank and the die
+-  31.20 s (f936): RIP: one day left
+-  32.10 s (f963): the crank ratchets
+-  33.27 s (f998): the rim rolls through the die: tick-tick-tick
+-  35.57 s (f1067): a finished coin rings
+-  36.03 s (f1081): caper: he tries to buy bread
+-  36.03 s (f1081): the alley by day: birds
+-  36.10 s (f1083): shears: snip, snip; silver dust trickles
+-  37.73 s (f1132): he strolls in
+-  38.40 s (f1152): CLINK: the coin on the counter
+-  39.17 s (f1175): the baker picks it up
+-  40.80 s (f1224): the coin slides right back
+-  42.13 s (f1264): the mint: room tone, slow gears
+-  43.58 s (f1308): SNIP: the plain edge
+-  44.58 s (f1338): SNIP: the patterned edge
+-  44.73 s (f1342): hit + bright bounce: the reveal
+-  44.97 s (f1349): ding: the pattern shows it
+-  45.70 s (f1371): shears: snip, snip; silver dust trickles
+-  46.50 s (f1395): the sliver drops
+-  47.70 s (f1431): the lines are gone
+-  48.60 s (f1458): RIIIP: the torn ticket
+-  49.23 s (f1477): the market street
+-  50.33 s (f1510): ding, ding, ding: every shopkeeper spots it
+-  51.80 s (f1554): caper: the sack
+-  52.97 s (f1589): WHUMP: the sack on the counter
+-  52.99 s (f1590): coins jingle
+-  54.60 s (f1638): CLINK: the glass cover comes down over the bun
+-  56.47 s (f1694): silver dust pours out of the pouch
+-  57.90 s (f1737): SWISH: the broom
+-  57.98 s (f1739): WHOOSH: out of the door
+-  58.00 s (f1740): the street outside the bakery
+-  58.10 s (f1743): hit + music box to the loop
+-  58.93 s (f1768): he lands on the cobbles
+-  59.43 s (f1783): a town today: birds
+-  59.63 s (f1789): PING: the coin flip
+-  59.63 s (f1789): the spinning coin rings
+-  61.53 s (f1846): pickup A-B-C# + snare roll into the loop's downbeat
+-  61.60 s (f1848): glint on the ridges

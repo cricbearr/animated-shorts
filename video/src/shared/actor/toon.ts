@@ -520,6 +520,19 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       p.ell(gx, gy, 6 * u, 3 * u, "#ffffff", 0, 0, 360, -50);
     });
     p.poly(body, null, ow);
+  } else if (o.hat === "toque") {
+    // 2026-12-16 (coinedge short): a baker's tall white hat: a straight band, a puffed crown with three soft pleats
+    const col = o.cap ?? "#fbf7ee", yb = crown + 0.27 * HH, bh = 0.2 * HH, wb = 0.44 * W, top = yb - 0.78 * HH, ox = side ? -0.04 * W : 0;
+    const puff: P2[] = [[cx - wb * 0.92, yb - bh]];
+    for (let i = 0; i <= 20; i++) { const t = Math.PI * (i / 20), b = 1 + 0.06 * Math.cos(3 * t); puff.push([cx + ox - Math.cos(t) * wb * 1.32 * b, yb - bh - 0.06 * HH - Math.sin(t) ** 0.75 * (yb - bh - top) * b]); }
+    puff.push([cx + wb * 0.92, yb - bh]);
+    const body = R(puff);
+    p.shadedFill(body, col, mul(col, [0.84, 0.84, 0.9]), light, wb * 1.3, 0.4);
+    p.clip(body, () => { for (const k of [-0.5, 0.02, 0.52]) p.stroke(R(curve([cx + k * wb * 1.1, yb - bh], [cx + ox + k * wb * 1.35, yb - bh - 0.22 * HH], [cx + ox + k * wb * 1.5, yb - bh - 0.36 * HH], 8)), 1.8 * u, shade(col, 0.74)); });
+    p.poly(body, null, ow);
+    const band = R([...sag(yb, wb).reverse(), [cx - wb, yb - bh], [cx + wb, yb - bh]]);
+    p.shadedFill(band, col, mul(col, [0.88, 0.88, 0.93]), light, wb, 0.4);
+    p.poly(band, null, ow);
   } else if (o.hat === "tophat") {
     const yb = crown + 0.22 * HH, ht = 0.8 * HH, wb = 0.31 * W, wt = 0.33 * W, col = "#2e2a36";
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
@@ -653,10 +666,18 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   baby: { a: 124, torso: 0.62, legs: 0.56, tw: 0.9 },
 };
 const isBread = (prop: Prop | undefined): prop is ["bread", number] => Array.isArray(prop) && prop[0] === "bread";
-const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald", "turban"];
+const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald", "turban", "toque"];
 const hasBrim = (o: Outfit) => !!o.hat && !NO_BRIM.includes(o.hat);
 
+/** 2026-12-16 (coinedge short): body geometry handed to FrontOpts.over, in final canvas units (the body tilt is already
+ *  applied to the shoulders): shoulders [left, right], unit u, head height HH, chin / head centre / hip line */
+export type OverInfo = { sh: [P2, P2]; u: number; HH: number; chin: number; hc: number; hip: number; armCol: string; skin: string };
 export type FrontOpts = {
+  /** 2026-12-16: leave the rig's own arms out (the short draws reaching arms itself, through `over`) */
+  noArms?: boolean;
+  /** 2026-12-16: draws on top of the torso ("body") and again on top of the head ("head"), in final canvas units
+   *  (p.rot = null): reaching arms, a broom, an apron. Not part of the cache key: tag the key yourself */
+  over?: (p: Pen, g: OverInfo, layer: "body" | "head") => void;
   phase?: number; expr?: Expr; mode?: "march" | "stroll" | "stand" | "sit" | "fall" | "rise"; look?: number; blink?: boolean | number; lift?: number;
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** lip-sync: the mouth shape of this frame while the character speaks a quoted line (acting.talkShape); null = the expression's mouth */
@@ -1178,6 +1199,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         over: g.layer === "over" && gk > 0.6, hand: gk > 0.6 ? g.hand : "dot", dir: g.dir };
     }
   }
+  if (opts.noArms) arms.length = 0;
+  const overInfo = (): OverInfo => {
+    const R2 = (q: P2) => rotAbout(q, rad(A), [300, hipY]);
+    return { sh: [R2(sh(-1)), R2(sh(1))], u, HH, chin, hc, hip: hipY, armCol, skin };
+  };
   /** the walking frame (prop "walker", 2026-12-11): in front of the legs, posts from the hand grips down to the floor,
    *  a front cross bar at knee height, rubber feet; the hands are drawn over the grips */
   const walkerDraw = () => {
@@ -1331,6 +1357,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     p.ell(hx, hy + 31 * u, 3.5 * u, 3.5 * u, "#2b7a4b", 1.5 * u);
     p.dot(hx, hy, 5.5 * u);
   }
+  if (opts.over) { p.rot = null; opts.over(p, overInfo(), "body"); }
   // ---- head: rotates with the body, plus its own tilt about the chin ----
   const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
@@ -1345,6 +1372,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // a hand over the face (facepalm) is drawn last, in the body's rotation
   if (arms.some((a) => a.over)) { p.rot = A ? [rad(A), 300, hipY] : null; for (const a of arms) if (a.over) drawArm(a); }
   p.rot = null;
+  if (opts.over) opts.over(p, overInfo(), "head");
 };
 
 /** design units per metre (370 units = one 0.8 m walking step) */
