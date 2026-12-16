@@ -90,7 +90,8 @@ the opening loses people.** Shorts that YouTube keeps pushing keep about 70–80
   the first doubter by about 6 s.
 - **Off-putting openings are banned:** rats, guts, insects, gross close-ups, gore, nothing that makes a thumb flinch.
   They can appear later in the story, never in the first 3 s or as the topic's face.
-- **Length 45–50 s** (about 170–190 words). The ending must loop back into line 1.
+- **Length 45–55 s** (about 170–210 words); up to 65 s only when the story has the §1c escalation beat (a rival or
+  villain, and a bigger repeat or callback after the reveal). The ending must loop back into line 1.
 
 ## 1. Topic: one direction (2026-12-10)
 **The channel makes one kind of short: the everyday-paradox story (the socks format).** Socks got 78 % stayed and 29K
@@ -154,7 +155,37 @@ spotter), or there can be none when the mystery itself is the question. It must 
 
 **C. Trickster folk tale.** A loophole tale in our own words (`sticks`). Rare: sticks got 2.5K with low likes.
 
-## 2. Script formula: the mystery action (45–50 s, about 3.8 words/s, 170–190 words)
+## 1c. Small-channel study (2026-12-16): widen the world, keep the format
+Five small channels the owner follows (Gus Tales 9.9K subs, Clip Chief 2K, I3eniii 2.4K, ShiftHappensStories 94K,
+Afterhour Theory 34K): every Short's views read, and 8 hits and flops watched frame by frame with transcripts.
+| Channel | Hits | Flops | What it is |
+|---|---|---|---|
+| Gus Tales | Mayor's curvy road 9.2M, samurai draw-cut 5.1M, two emperors 1.8M, train wheels are cones 458K | its first 5 (6–30K), the gunfight bluff 8K | our format almost exactly: backwards act, rival with stakes, "You see…" real mechanism, twist line; 47–55 s, 3.8–4.3 words/s |
+| Clip Chief | house across a railway 3.8M, buying every pothole 568K | the giant 5.6K, the bakery apprentice 4.5K | a clever man beats a big system, then does it again bigger in the last line |
+| I3eniii | the baker who burned his best bread 4.7M (74 s) | ~35 others at 1–39K, a fail-compilation start | flat 2D kindness-twist stories, "He X Every Day… On Purpose" titles |
+| ShiftHappensStories | pizza paid in 4,000 pennies 46M, diesel in a sports car 24M, most others 0.1–5M | very few | first-person workplace karma, 2 min, dialogue-heavy, a callback line ending; the 46M hit turns on a real fact (1943 copper penny) |
+| Afterhour Theory | Elon AI race in space 5.1M, CEO gossip 2.4M | plain explainers 3–5K | real people and news; breaks §7, not for us |
+
+**What the hits share, and the rules it sets for us:**
+1. **Story first, real mechanism as the twist that wins.** Plain explainers flop everywhere (Afterhour's, our alien zoo);
+   a story with no real mechanism flops too (Gus's gunfight, 8K).
+2. **Widen the world.** Besides the viewer's own home (socks, bread), the hero can be in a storybook world: a town and
+   its mayor, a railway, a mint, a rink, a mountain, a samurai village. The mechanism must still be something the
+   viewer can picture or try (curves keep you awake, a sliding blade cuts, ridges show a shaved coin).
+3. **A rival or villain with stakes by 10 s:** "whoever builds the worst road gets fired", the rich man who laughs,
+   the company that won't reroute. A clever underdog beating someone bigger is the engine.
+4. **One beat after the reveal:** the hero repeats the trick bigger ("this time he wanted the speed bumps", "he'd
+   already bought the next piece of land"), karma lands, or a callback line returns ("Paid in full"). Then loop.
+5. **Length follows the story:** hits ran 47–74 s (Shift's 2 min). Ours: 45–55 s, up to 65 s with beat 4 (§0).
+6. **Hits come after misses:** Gus's first 5 flopped, I3eniii's one hit gave most of its subs, Clip Chief went 2 of 4.
+   Keep volume up in the format; don't switch formats after one miss.
+- Titles that worked: "Why the Mayor Hated This Road", "The Samurai Who Can Cut Everything", "Why This Man Built His
+  House on Railway Tracks", "The Man Who Bought Every Pothole in Town": a person plus the backwards act, no answer.
+- Not for us: real-people gossip and news (Afterhour), fail compilations (reused content).
+- Possible later test: first-person karma that turns on a real fact (Shift's pennies), only after the §1c story lane
+  has 5+ uploads.
+
+## 2. Script formula: the mystery action (45–55 s, about 3.8 words/s, 170–210 words)
 | Time | Beat | What it does |
 |---|---|---|
 | 0–3 s | **Hook** | One sentence: a person doing a strange action, or a claim that sounds impossible. Give **no reason**. "He sawed gaps into a railroad every 39 feet." "They buried a man alive with a bell tied to his finger." "If you plant a tree beside an empty road, cars will steer right into it." |
@@ -468,7 +499,7 @@ sheet; the owner asked for more detail and a car that looks real. What fixed it,
 
 ## 8. QA before sending the draft
 Quote the results in the hand-off message:
-- [ ] `pace_check.py` PASS: 42–52 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s.
+- [ ] `pace_check.py` PASS: 42–55 s (≤65 s with `--story` when the §1c escalation beat is in), 3.4–4.2 words/s, ≤3 gaps > 0.4 s.
 - [ ] §0: frame 1 shows a face plus the strangest image, already moving; line 1 opens on the weirdest words; first doubter by ~6 s; nothing off-putting in the first 3 s; the ending loops into line 1.
 - [ ] §4b: one KC cameo, not in the first 3 s, ≤ 1.5 s on screen, noted in SCRIPT.md.
 - [ ] Hook is a strange action or impossible claim with no reason given, and the first frame shows it.

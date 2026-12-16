@@ -1,7 +1,7 @@
 # Animated shorts channel — working notes for Claude
 
 Production system for a faceless, 2D-animated story-shorts YouTube channel (sister channel of `cricbearr/cricket-ai`).
-Each video is ~45–50 s, vertical 1080x1920, 2D cartoon characters in a 3D world, rendered with three.js inside Remotion.
+Each video is ~45–55 s (up to 65 s for an escalating story, RETENTION.md §1c), vertical 1080x1920, 2D cartoon characters in a 3D world, rendered with three.js inside Remotion.
 Everything is code: picture (three.js + Canvas2D), music and SFX (Python synthesis). Only the voice is external.
 
 The full pipeline, look values and gotchas are in `skill/SKILL.md` (from github.com/mromidev/claude-animated-shorts, MIT).
@@ -48,6 +48,9 @@ Characters and sets are new for every short, built on the shared rig; there's no
 **2026-12-14 occasional formats (RETENTION.md §1b):** the socks format stays the main one (about 2 of 3 shorts); the
 rest can be a what-if imagination story (FICTION, no hero vs doubter, a chain of consequences and a twist), a real
 mystery (space, WW2, history) or, rarely, a trickster folk tale.
+**2026-12-16 small-channel study (RETENTION.md §1c):** keep the format but widen the world (a town, a mint, a rink, a
+mountain, not only the viewer's home), add a rival with stakes by 10 s, and add one beat after the reveal (a bigger
+repeat or a callback) before the loop.
 
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default
@@ -88,7 +91,7 @@ own characters with it. `ActingTest` is its test clip; the owner renders it afte
 - Final export: 1080x1920 by default (`--scale 1`). 2K (`--scale 1.3333`) only if the owner asks.
 - Voice: owner's take → `voice/voice.wav` (0.3 s lead, 1.7 s tail) → `node tts/words.mjs` → `words.json` (hand-fix) →
   `python3 tts/tighten_gaps.py <name>` (every gap → 0.28 s) → `python3 video/scripts/pace_check.py <name>` (must PASS:
-  42–52 s, 3.4–4.2 words/s, ≤3 gaps > 0.4 s; else ask for a faster take or trim the script) →
+  42–55 s, or up to 65 s with `--story`, 3.4–4.2 words/s, ≤3 gaps > 0.4 s; else ask for a faster take or trim the script) →
   `seg_starts.json` (first word of each line) → `python3 beats.py` (word beats → `video/src/videos/<name>/beats.ts` +
   `audio/beats.json`) → `python3 video/scripts/make_captions.py <name>` (→ `captions.ts`). With a paid plan, `tts/elevenlabs.py episode` + `voice/assemble.py` do it via the API instead.
 - Framing: three.js fov is vertical (fov 40 = 23° across on 9:16), which is why our shots were cut at the sides. Lens by

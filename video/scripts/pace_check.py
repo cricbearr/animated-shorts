@@ -4,7 +4,7 @@
   python3 video/scripts/pace_check.py <name>
 
 Targets measured on the reference channel's 10 most-viewed shorts (skill/RETENTION.md):
-  length 42-52 s of speech (target 45-50 s, RETENTION.md §0), 3.4-4.2 words/s, at most 3 gaps over 0.4 s, no gap over 0.7 s, first word by 0.4 s.
+  length 42-55 s of speech (target 45-55 s; up to 65 s with --story, RETENTION.md §0/§1c), 3.4-4.2 words/s, at most 3 gaps over 0.4 s, no gap over 0.7 s, first word by 0.4 s.
 Our first five shorts measured 67-85 s, 2.6-3.0 words/s and 17-25 gaps over 0.4 s.
 Exit code 1 if any hard target fails -> ask the owner for a faster take (or trim the script) before building shots.
 """
@@ -15,7 +15,14 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
+MAXLEN = 55
+
+
 def main():
+    global MAXLEN
+    if "--story" in sys.argv:
+        sys.argv.remove("--story")
+        MAXLEN = 65
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     path = sys.argv[1]
@@ -28,7 +35,7 @@ def main():
     gaps = [(float(w[i + 1]["s"]) - float(w[i]["e"]), w[i]["w"], w[i + 1]["w"], float(w[i]["e"])) for i in range(len(w) - 1)]
     long_gaps = [g for g in gaps if g[0] > 0.4]
     checks = [
-        ("speech length 42-52 s", 42 <= dur <= 52, f"{dur:.1f} s"),
+        (f"speech length 42-{MAXLEN} s", 42 <= dur <= MAXLEN, f"{dur:.1f} s"),
         ("words/s 3.4-4.2", 3.4 <= wps <= 4.2, f"{wps:.2f}"),
         ("gaps > 0.4 s: max 3", len(long_gaps) <= 3, f"{len(long_gaps)}"),
         ("longest gap <= 0.7 s", max(g[0] for g in gaps) <= 0.7, f"{max(g[0] for g in gaps):.2f} s"),
