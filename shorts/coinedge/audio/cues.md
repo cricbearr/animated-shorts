@@ -1,69 +1,79 @@
 # Why He Wrote on the Edge of Every Coin - sound cues
 
-Length 62.333 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.1 dBTP.
+Length 59.767 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.1 dBTP.
 The mix ends right after "ridges." (no tail); the last bar's pickup lands on the frame-0 hit when the short loops.
 
 -   0.00 s (f0): SNIP, snip: the thief shaves the coin, silver dust trickles
 -   0.00 s (f0): music: downbeat hit + tiptoe caper (the thief)
 -   0.00 s (f0): night: crickets
--   3.15 s (f94): a soft whoosh on every cut and place change
--   3.30 s (f99): the bakery: room tone
--   4.17 s (f125): CLINK: the coin on the scale
--   4.25 s (f127): the beam wobbles
--   7.27 s (f218): march: the mayor, the proud minter
--   7.27 s (f218): the square: birds
--   7.70 s (f231): the mayor marches in
--   8.97 s (f269): the mint: room tone, slow gears
--   9.23 s (f277): the mayor's staff hits the floor
--   9.80 s (f294): the calendar
--  14.80 s (f444): THUD: the fat coin
--  15.47 s (f464): two guards stomp in
--  15.90 s (f477): staffs down
--  16.50 s (f495): music box: the kid's idea
--  17.58 s (f528): the kid sweeps
--  19.27 s (f578): the kid holds up a coin
--  19.70 s (f591): glint on the edge
--  24.67 s (f740): caper: the night
--  24.67 s (f740): night: crickets
--  24.87 s (f746): the night watch marches
--  26.80 s (f804): tiptoe, tiptoe
--  28.73 s (f862): the mint: room tone, slow gears
--  28.90 s (f867): the shaved coins clink in the pile
--  31.13 s (f934): bright: the crank and the die
--  31.20 s (f936): RIP: one day left
--  32.10 s (f963): the crank ratchets
--  33.27 s (f998): the rim rolls through the die: tick-tick-tick
--  35.57 s (f1067): a finished coin rings
--  36.03 s (f1081): caper: he tries to buy bread
--  36.03 s (f1081): the alley by day: birds
--  36.10 s (f1083): shears: snip, snip; silver dust trickles
--  37.73 s (f1132): he strolls in
--  38.40 s (f1152): CLINK: the coin on the counter
--  39.17 s (f1175): the baker picks it up
--  40.80 s (f1224): the coin slides right back
--  42.13 s (f1264): the mint: room tone, slow gears
--  43.58 s (f1308): SNIP: the plain edge
--  44.58 s (f1338): SNIP: the patterned edge
--  44.73 s (f1342): hit + bright bounce: the reveal
--  44.97 s (f1349): ding: the pattern shows it
--  45.70 s (f1371): shears: snip, snip; silver dust trickles
--  46.50 s (f1395): the sliver drops
--  47.70 s (f1431): the lines are gone
--  48.60 s (f1458): RIIIP: the torn ticket
--  49.23 s (f1477): the market street
--  50.33 s (f1510): ding, ding, ding: every shopkeeper spots it
--  51.80 s (f1554): caper: the sack
--  52.97 s (f1589): WHUMP: the sack on the counter
--  52.99 s (f1590): coins jingle
--  54.60 s (f1638): CLINK: the glass cover comes down over the bun
--  56.47 s (f1694): silver dust pours out of the pouch
--  57.90 s (f1737): SWISH: the broom
--  57.98 s (f1739): WHOOSH: out of the door
--  58.00 s (f1740): the street outside the bakery
--  58.10 s (f1743): hit + music box to the loop
--  58.93 s (f1768): he lands on the cobbles
--  59.43 s (f1783): a town today: birds
--  59.63 s (f1789): PING: the coin flip
--  59.63 s (f1789): the spinning coin rings
--  61.53 s (f1846): pickup A-B-C# + snare roll into the loop's downbeat
--  61.60 s (f1848): glint on the ridges
+-   3.25 s (f98): a soft whoosh on every cut and place change
+-   3.40 s (f102): the bakery: room tone
+-   3.80 s (f114): CLINK: the coin on the scale
+-   3.88 s (f116): the beam wobbles
+-   4.03 s (f121): he bangs the counter
+-   7.53 s (f226): march: the mayor, the proud minter
+-   7.53 s (f226): the square: birds
+-   7.80 s (f234): the mayor marches in
+-   9.03 s (f271): the mint: room tone, slow gears
+-   9.30 s (f279): the mayor's staff hits the floor
+-   9.77 s (f293): the calendar
+-  14.00 s (f420): THUD: the fat coin
+-  14.67 s (f440): two guards stomp in
+-  15.13 s (f454): staffs down
+-  15.63 s (f469): music box: the kid's idea
+-  16.05 s (f482): the kid sweeps
+-  17.73 s (f532): the kid holds up a coin
+-  18.53 s (f556): glint on the edge
+-  22.30 s (f669): caper: the night
+-  22.30 s (f669): night: crickets
+-  22.50 s (f675): the night watch marches
+-  24.27 s (f728): tiptoe, tiptoe
+-  26.08 s (f783): SNIP: a silver button
+-  26.45 s (f794): SNIP: another one
+-  26.85 s (f806): the buttons ping on the cobbles
+-  26.92 s (f808): SNIP: the last one
+-  27.70 s (f831): the mint: room tone, slow gears
+-  27.83 s (f835): the shaved coins clink in the pile
+-  29.90 s (f897): RIP: one day left
+-  29.90 s (f897): bright: the crank and the die
+-  30.93 s (f928): the crank ratchets
+-  32.00 s (f960): the rim rolls through the die: tick-tick-tick
+-  33.87 s (f1016): a finished coin rings
+-  34.30 s (f1029): caper: he tries to buy bread
+-  34.30 s (f1029): the alley by day: birds
+-  34.37 s (f1031): shears: snip, snip; silver dust trickles
+-  35.83 s (f1075): he strolls in
+-  36.47 s (f1094): CLINK: the coin on the counter
+-  37.03 s (f1111): the baker picks it up
+-  38.60 s (f1158): the coin slides right back
+-  39.83 s (f1195): the mint: room tone, slow gears
+-  41.18 s (f1236): SNIP: the plain edge
+-  42.15 s (f1264): SNIP: the patterned edge
+-  42.30 s (f1269): hit + bright bounce: the reveal
+-  42.47 s (f1274): ding: the pattern shows it
+-  43.20 s (f1296): shears: snip, snip; silver dust trickles
+-  43.93 s (f1318): the sliver drops
+-  45.07 s (f1352): the lines are gone
+-  46.33 s (f1390): CRUNCH: a bite out of the cookie
+-  46.97 s (f1409): caper: the sack
+-  48.13 s (f1444): WHUMP: the sack on the counter
+-  48.15 s (f1445): coins jingle
+-  49.40 s (f1482): CLINK: the glass cover comes down over the bun
+-  50.73 s (f1522): silver dust pours out of the pouch
+-  52.17 s (f1565): SWISH: the broom
+-  52.25 s (f1567): WHOOSH: out of the door
+-  52.27 s (f1568): the street outside the bakery
+-  52.37 s (f1571): hit + music box to the loop
+-  53.00 s (f1590): he lands on the cobbles
+-  53.60 s (f1608): the mint: room tone, slow gears
+-  54.57 s (f1637): the broom lands in the minter's hand
+-  54.83 s (f1645): he sags
+-  55.77 s (f1673): the minter sweeps
+-  55.93 s (f1678): the top hat spins in
+-  56.37 s (f1691): POMF: it lands on the kid
+-  56.50 s (f1695): sparkle
+-  56.93 s (f1708): a town today: birds
+-  57.20 s (f1716): PING: the coin flip
+-  57.20 s (f1716): the spinning coin rings
+-  58.96 s (f1769): pickup A-B-C# + snare roll into the loop's downbeat
+-  59.10 s (f1773): glint on the ridges

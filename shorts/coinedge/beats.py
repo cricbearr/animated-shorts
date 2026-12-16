@@ -12,7 +12,7 @@ for w in words:
     F[k if n[k] == 1 else f"{k}_{n[k]}"] = max(0, int(w["s"] * 30) - 1)
 end = words[-1]["e"]; F["voiceEnd"] = int(end * 30); TOTAL = int(math.ceil((end + 0.07) * 30))
 SEG = [int(s * 30) for s in json.load(open(os.path.join(HERE, "voice", "seg_starts.json")))]
-QUOTES = {"MAYOR_Q": ("fix", "down"), "EASY_Q": ("easy", "guards"), "KID_Q": ("lets", "edge"), "NOBODY_Q": ("nobody_2", "edge_2")}
+QUOTES = {"BAKER_Q": ("this_2", "yesterday"), "MAYOR_Q": ("fix", "down"), "EASY_Q": ("easy", "guards"), "KID_Q": ("lets", "edge"), "NOBODY_Q": ("nobody_2", "edge_2")}
 def span(a, b):
     def idx(key, i0=0):
         base, _, k = key.partition("_"); c = 0

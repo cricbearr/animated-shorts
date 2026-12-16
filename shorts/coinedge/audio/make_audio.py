@@ -27,11 +27,13 @@ SHOT = {i: a for i, a, b in CJ["shots"]}; SHOT[19] = TOTAL
 CUTS = CJ["cuts"]
 # story timing (story.ts)
 SNIP = 13
-DROP2, THUD, GUARD_IN = F["coin"] + 4, F["coins"] - 1, F["more"] - 4
-FLIP_CAL, CRANK0 = F["one"] - 2, F["apprentice_2"] - 8
-PUT10, PICK11, SLIDE11 = F["bread"] - 2, F["baker"] - 4, F["slides"]
-CUT_P, CUT_E, TEAR = F["cut"] - 6, F["pattern"] + 4, F["torn"] + 2
-SACK, PULL, POUR0, POUR1, SWISH, OUT = F["sack"] + 1, F["one_5"] - 2, F["silver"] - 10, F["and_8"] + 4, F["baker_2"] + 4, SHOT[17] + 3
+DROP2, THUD, GUARD_IN = SEG[1] + 9, F["coins_2"] - 1, F["more"] - 4
+FLIP_CAL, CRANK0 = F["one"] - 2, F["kid_2"] - 8
+PUT10, PICK11, SLIDE11 = F["bread"] - 2, F["baker_2"] - 4, F["slides"]
+CUT_P, CUT_E, BITE_AT = F["cut"] - 6, F["pattern"] + 4, F["bite"]
+SNIPS = [F["snipping"] + 5, F["their"] - 1, F["silver"] + 8]
+SACK, PULL, POUR0, POUR1, SWISH, OUT = F["sack"] + 1, F["one_4"] - 2, F["silver_2"] - 10, F["and_8"] + 4, F["baker_3"] + 4, SHOT[16] + 3
+GIVE0, GIVE1, HAT = F["hands"] - 3, F["broom"] - 18, F["top"]
 FLIP = F["thats"] + 2
 cues = []
 def cue(t, name): cues.append((t, name))
@@ -74,6 +76,10 @@ def boing(r, f0=180, dur=0.4):
 def page(r, dur=0.3):  # a paper page ripped off / flipped
     t = tt(dur); g = np.abs(smooth_noise(len(t), r, 60)) + 0.3
     return fades(bp(r.standard_normal(len(t)), 1200, 7500) * g * np.interp(t, [0, 0.05, dur], [0.2, 1, 0]) * 0.6, 0.003, 0.05)
+def crunch(r, dur=0.42):  # biting a crisp cookie: a cluster of dry snaps over a soft thud
+    y = np.zeros(ns(dur)); t = tt(0.05)
+    for k in range(26): addm(y, fades(bp(r.standard_normal(len(t)), r.uniform(500, 1400), r.uniform(2600, 6000)) * np.exp(-t / r.uniform(0.004, 0.012)), 0.0005, 0.005) * r.uniform(0.3, 1.0), min(0.34, r.exponential(0.075)))
+    addm(y, thump(r, 130, 0.12, 0.5), 0); return y
 def slide(r, dur=0.4):  # a coin sliding over wood
     t = tt(dur); y = bp(r.standard_normal(len(t)), 900, 4200) * np.interp(t, [0, 0.06, dur], [0, 0.6, 0.1])
     return fades(y * 0.6 + 0.06 * np.sin(phase(np.linspace(2300, 1900, len(t)))) , 0.01, 0.05)
@@ -118,9 +124,9 @@ def outdoors(a, b, s, nm): bed(st(bird_chirps(D(a, b), rng(s), 0.7)) + 0.5 * st(
 def mint(a, b, s): bed(room(D(a, b), s) + 0.35 * st(ratchet(rng(s + 1), D(a, b), 2.2))[:, : ns(D(a, b))], a, b, -25, 0.1, 0.1, "the mint: room tone, slow gears")
 night(0, SHOT[2], 61); outdoors(SHOT[3], SHOT[4], 63, "the square: birds"); mint(SHOT[4], SHOT[5], 65)
 night(SHOT[5], SHOT[6], 67); mint(SHOT[6], SHOT[9], 69); outdoors(SHOT[9], SHOT[10], 71, "the alley by day: birds")
-mint(SHOT[11], SHOT[12], 73); outdoors(SHOT[15], SHOT[16], 75, "the market street"); outdoors(SHOT[17], SHOT[18], 77, "the street outside the bakery")
+mint(SHOT[11], SHOT[12], 73); outdoors(SHOT[16], SHOT[17], 77, "the street outside the bakery"); mint(SHOT[17], SHOT[18], 75)
 outdoors(SHOT[18], TOTAL, 79, "a town today: birds")
-for a in (2, 10, 16): bed(room(D(SHOT[a], SHOT[a + 1]), 80 + a), SHOT[a], SHOT[a + 1], -26, 0.1, 0.1, "the bakery: room tone" if a == 2 else None)
+for a in (2, 10, 15): bed(room(D(SHOT[a], SHOT[a + 1]), 80 + a), SHOT[a], SHOT[a + 1], -26, 0.1, 0.1, "the bakery: room tone" if a == 2 else None)
 
 for c in CUTS + [SHOT[i] for i in range(2, 19) if SHOT[i] not in CUTS]: put(whoosh(0.3, rng(c), 0.2, 400, 2200), fr(c) - 0.15, -25, 0.25 * ((c % 3) - 1))
 cue(fr(SHOT[2]) - 0.15, "a soft whoosh on every cut and place change")
@@ -135,6 +141,7 @@ shears(0, SHOT[2] - 4, 1000, -10, "SNIP, snip: the thief shaves the coin, silver
 # L2 the scale: the coin drops on the pan, the beam wobbles; the calendar-style sign squeaks
 put(coin(rng(110), 2300, 0.7), fr(DROP2), -9, 0.2, "CLINK: the coin on the scale")
 put(boing(rng(111), 210, 0.5), fr(DROP2) + 0.08, -17, 0.1, "the beam wobbles")
+put(thump(rng(113), 90, 0.25, 0.8), fr(F["lighter"]), -13, -0.1, "he bangs the counter"); put(boing(rng(114), 260, 0.4), fr(F["lighter"]) + 0.03, -17, 0.1)
 put(boing(rng(112), 130, 0.4), fr(F["nobody"]), -21, -0.1)
 # L3 the mayor's boots and staff
 for k in range(5): put(boot(rng(120 + k), 0.8), fr(F["mayor"] + 4 + 8 * k), -15, -0.2 + 0.1 * k, "the mayor marches in" if k == 0 else None)
@@ -147,13 +154,16 @@ for k in range(4): put(boot(rng(132 + k), 1.0), fr(GUARD_IN + 4 + 7 * k), -13, 0
 put(thump(rng(137), 62), fr(F["guards"] + 6), -11, 0.0, "staffs down")
 # L5-L6 the apprentice sweeps, then the idea
 for k in range(3): put(broom(rng(140 + k), 0.36), fr(F["sweeps"] - 4 + 15 * k) - 0.05, -17, 0.2 * (-1) ** k, "the kid sweeps" if k == 0 else None)
-put(coin(rng(144), 2700, 0.6), fr(F["write"]), -15, 0.1, "the kid holds up a coin")
+put(coin(rng(144), 2700, 0.6), fr(F["put"]), -15, 0.1, "the kid holds up a coin")
 put(glock(m2f(91), 0.5, R, 0.9), fr(F["edge"]), -15, 0.2, "glint on the edge")
 # L7 the watch marches past, the thief tiptoes behind
 for k in range(int((SHOT[6] - SHOT[5]) / 13)): put(boot(rng(150 + k), 0.75), fr(SHOT[5] + 6 + 13 * k), -16, 0.25, "the night watch marches" if k == 0 else None)
 for k in range(9):
     t0 = F["thief"] - 2 + 7 * k
-    if t0 < SHOT[6] - 4: put(pluck(m2f(86 + 3 * (k % 2)), 0.5, R, 0.16, 0.6), fr(t0), -17, -0.35, "tiptoe, tiptoe" if k == 0 else None)
+    if t0 < F["snipping"] - 8: put(pluck(m2f(86 + 3 * (k % 2)), 0.5, R, 0.16, 0.6), fr(t0), -17, -0.35, "tiptoe, tiptoe" if k == 0 else None)
+for k, s0 in enumerate(SNIPS):
+    put(snip(rng(160 + k), 1.4), fr(s0) - 0.15, -6, 0.1, ["SNIP: a silver button", "SNIP: another one", "SNIP: the last one"][k])
+    put(coin(rng(163 + k), 3300 + 250 * k, 0.4), fr(s0) + 0.62, -11, 0.0, "the buttons ping on the cobbles" if k == 0 else None); put(coin(rng(166 + k), 3500 + 250 * k, 0.25), fr(s0) + 0.88, -17, -0.1)
 # L8 the pile; the page; L9 the crank and the die
 put(coins(rng(170), 7, 0.4), fr(F["morning"]), -15, 0.0, "the shaved coins clink in the pile")
 put(boing(rng(171), 320, 0.3), fr(SHOT[6]) + 0.25, -23, -0.2)
@@ -176,8 +186,7 @@ put(snip(rng(192), 1.4), fr(CUT_E) - 0.15, -7, 0.3, "SNIP: the patterned edge");
 shears(SHOT[13] + 1, SHOT[14] - 3, 3000, -11)
 put(coin(rng(193), 3100, 0.4), fr(F["sliver"]), -15, 0.2, "the sliver drops")
 put(boing(rng(194), 240, 0.35), fr(F["gone"]), -18, 0.2, "the lines are gone")
-put(page(rng(195), 0.45), fr(TEAR), -7, 0.1, "RIIIP: the torn ticket")
-for k, w in enumerate(["spots", "one_4", "second"]): put(glock(m2f(88 + 3 * k), 0.45, R, 0.6), fr(F[w]), -16, -0.4 + 0.4 * k, "ding, ding, ding: every shopkeeper spots it" if k == 0 else None)
+put(crunch(rng(195)), fr(BITE_AT), -5, 0.1, "CRUNCH: a bite out of the cookie")
 # L14 the sack; the glass cover; L15 the dust, the broom, the door
 put(thump(rng(200), 48, 0.5, 1.2), fr(SACK), -6, 0.2, "WHUMP: the sack on the counter"); put(coins(rng(201), 22, 0.35), fr(SACK) + 0.02, -9, 0.2, "coins jingle")
 put(glass(rng(202)), fr(PULL), -8, -0.2, "CLINK: the glass cover comes down over the bun")
@@ -185,8 +194,13 @@ put(boing(rng(203), 150, 0.45), fr(F["bun"] + 4), -16, 0.2)
 put(dust(rng(204), fr(POUR1 - POUR0), 1.4), fr(POUR0), -9, 0.2, "silver dust pours out of the pouch")
 put(broom(rng(205), 0.35), fr(SWISH) - 0.1, -8, -0.1, "SWISH: the broom")
 put(whoosh(0.7, rng(206), 0.2, 250, 3500, tail=0.35), fr(OUT) - 0.12, -7, 0.1, "WHOOSH: out of the door")
-put(thump(rng(207), 58, 0.4), fr(F["out_2"] + 6), -8, 0.3, "he lands on the cobbles"); put(coins(rng(208), 9, 0.4), fr(F["out_2"] + 8), -14, 0.4)
-put(dust(rng(209), 0.6), fr(F["out_2"]), -16, 0.2)
+put(thump(rng(207), 58, 0.4), fr(OUT + 19), -8, 0.3, "he lands on the cobbles"); put(coins(rng(208), 9, 0.4), fr(OUT + 21), -14, 0.4)
+put(dust(rng(209), 0.6), fr(OUT + 10), -16, 0.2)
+# L15 the broom changes hands; the top hat spins in and lands
+put(whoosh(0.45, rng(220), 0.2, 250, 1600), fr(GIVE0), -17, -0.1); put(thump(rng(221), 150, 0.16, 0.8), fr(GIVE1), -11, 0.1, "the broom lands in the minter's hand")
+put(boing(rng(222), 120, 0.5), fr(GIVE1 + 8), -16, 0.2, "he sags")
+put(whoosh(0.5, rng(223), 0.25, 400, 2600), fr(HAT - 13), -13, -0.2, "the top hat spins in"); put(thump(rng(224), 110, 0.2, 1.0), fr(HAT), -8, 0.0, "POMF: it lands on the kid"); put(glock(m2f(96), 0.6, R, 1.0), fr(HAT + 4), -13, 0.15, "sparkle")
+for k in range(2): put(broom(rng(225 + k), 0.36), fr(F["kid_3"] + 18 * k), -18, 0.35, "the minter sweeps" if k == 0 else None)
 # L16 the modern coin
 put(coin(rng(210), 3150, 0.9), fr(FLIP), -9, 0.0, "PING: the coin flip"); put(spin_ring(rng(211), 1.5), fr(FLIP), -11, 0.0, "the spinning coin rings")
 put(glock(m2f(96), 0.5, R, 0.9), fr(F["ridges"]), -15, 0.1, "glint on the ridges")
@@ -246,7 +260,7 @@ hit(fr(CUT_E), (53, 60, 65, 69), 41, 0.75)                                      
 section(fr(CUT_E), fr(SEG[13] - 3), IDEA, mel=True, vel=0.95, mel_fn="glock")                   # why it works
 section(fr(SEG[13] - 3), fr(PULL), CAPER, mel=True, vel=0.8, mel_fn="pluck")                    # the sack
 section(fr(PULL), fr(OUT), CAPER, mel=False, chords=False, vel=0.7)
-hit(fr(OUT), (53, 57, 60, 65), 41, 0.7)
+hit(fr(OUT), (53, 57, 60, 65), 41, 0.7); hit(fr(HAT), (53, 60, 65, 69), 41, 0.6)
 section(fr(OUT), DUR, IDEA, mel=True, vel=0.85)
 # the pickup: A-B-C# on the last three half-beats, snare roll up, landing on the frame-0 hit (D) when the short loops
 for k, n in enumerate([69, 71, 73]): mput(glock(m2f(n + 12), 0.5, MR, 0.6), DUR - (3 - k) * BEAT / 2, 1.0, 0.3)

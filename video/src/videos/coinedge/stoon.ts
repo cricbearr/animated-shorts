@@ -22,12 +22,14 @@ export const THIEF: Outfit = { jacket: "#1fa59a", pants: "#4a3f5a", boots: "#3a2
 export const KID: Outfit = { jacket: "#ffc23a", vest: "#9a5c34", pants: "#3b5b9a", boots: "#5a3b2a", hat: "cap", cap: "#e0503a", skin: "#f8cda4", noButtons: true, build: "kid", armInk: true };
 /** ... after it worked: the master's burgundy apron and a gold medal */
 export const KID_WON: Outfit = { ...KID, vest: "#a82f4e", whistle: "#ffd24a" };
+/** ... and the mayor's top hat */
+export const KID_TOP: Outfit = { ...KID_WON, hat: "tophat", hatBand: "#2f5fc0" };
 /** the proud master minter: tall, bald, a big curled moustache, burgundy coat with gold buttons */
 export const MINTER: Outfit = { jacket: "#b03050", pants: "#3a3a4a", boots: "#2a2430", hat: "bald", hair: "#5a4034", moustache: "#5a4034", bushy: true, skin: "#f2c8a0", buttons: "#ffd24a", build: "tall", armInk: true };
 export const MINTER_RED: Outfit = { ...MINTER, skin: "#f08a70" };
 export const MAYOR: Outfit = { jacket: "#2f5fc0", pants: "#3a3a4a", boots: INK, hat: "tophat", sash: "#ffc83a", moustache: "#fbf6ea", bushy: true, skin: "#f6bc9c", buttons: "#ffd24a", whistle: "#ffd24a", build: "stout", armInk: true };
 export const BAKER: Outfit = { jacket: "#fffaf0", pants: "#5a6a8a", boots: "#5a3b2a", hat: "toque", moustache: "#8a4a24", bushy: true, skin: "#f0b888", buttons: "#e0403a", build: "stout", armInk: true };
-export const GUARD = (v: number): Outfit => ({ jacket: "#e03a3a", pants: "#4a4f62", boots: INK, hat: "shako", belt: "#fbf6ea", buttons: "#ffd24a", skin: v ? "#c99067" : "#f6d3b0", moustache: v ? "#2a201a" : undefined, build: "adult", armInk: true });
+export const GUARD = (v: number): Outfit => ({ jacket: "#e03a3a", pants: "#4a4f62", boots: INK, hat: "shako", belt: "#fbf6ea", buttons: "#f2f7fc", skin: v ? "#c99067" : "#f6d3b0", moustache: v ? "#2a201a" : undefined, build: "adult", armInk: true });
 export const LADY: Outfit = { jacket: "#ffd8e2", pants: "#3b3f52", boots: "#7a4f33", hat: "bonnet", dress: "#9a62d8", skin: "#f6d3b0", armInk: true };
 /** today's kid with the coin */
 export const TODAY: Outfit = { jacket: "#ff8a3a", pants: "#2f4f7a", boots: "#f4f0e8", hat: "cap", cap: "#3a7ae0", skin: "#d99c6c", noButtons: true, build: "kid", armInk: true };
@@ -187,7 +189,7 @@ export const calendar = (p: Pen, flip: number, n = 1) => {
   for (const x of [110, 310]) { p.ell(x, 44, 17, 17, "#3a3446", 0); p.line([[x, 10], [x, 60]], "#d8dde4", 11); }
   const page = (n: string, w: string) => { txt(p, n, 210, 300, 230, "#2a2438"); txt(p, w, 210, 446, 58, "#e0403a", { maxW: 340 }); };
   txt(p, "FIX IT!", 210, 94, 62, "#fff6e0");
-  page(String(n), n === 1 ? "DAY LEFT" : "DAYS LEFT");
+  if (n) page(String(n), n === 1 ? "DAY LEFT" : "DAYS LEFT"); else { p.stroke([[110, 300], [180, 370], [316, 210]], 62, INK); p.stroke([[110, 300], [180, 370], [316, 210]], 38, "#3ab86a"); txt(p, "FIXED!", 210, 450, 64, "#3a9a5a", { maxW: 340 }); }
   if (n === 1 && flip < 0.98) {
     const g = p.g; g.save(); g.translate(0, 138); g.transform(1, -0.25 * flip, 0.35 * flip, 1 - 0.85 * flip, 60 * flip, -50 * flip); g.translate(0, -138);
     p.poly([[26, 142], [394, 142], [394, 490], [26, 490]], flip > 0.5 ? "#e4dac2" : "#f8f2e2", 10);
@@ -195,19 +197,31 @@ export const calendar = (p: Pen, flip: number, n = 1) => {
     g.restore();
   }
 };
-/** the fairground ticket, 900 x 420: whole at k 0, its stub torn off and dropping away at k 1 */
-export const ticket = (p: Pen, k: number) => {
-  p.ol = 13; const jag = (x: number, s: number): P2[] => Array.from({ length: 9 }, (_, i) => [x + (i % 2 ? 13 : -9) * s, 60 + i * 37.5] as P2);
-  const main: P2[] = [[40, 60], ...jag(640, 1), [40, 360]], g = p.g;
-  p.poly(main, "#f2c23a", 13);
-  p.clip(main, () => { p.poly([[70, 90], [600, 90], [600, 330], [70, 330]], null, 8); txt(p, "ADMIT ONE", 336, 180, 98, "#8a2f2a", { maxW: 480 }); txt(p, "★  KEEP IT WHOLE  ★", 336, 276, 48, "#8a2f2a", { maxW: 470 }); });
-  p.poly(main, null, 13);
-  for (const y of [130, 210, 290]) p.ell(40, y, 20, 20, "#7a5a3a", 0, -90, 90);
-  g.save(); g.translate(150 * k, 130 * k * k); g.translate(750, 210); g.rotate(0.5 * k); g.translate(-750, -210);
-  const stub: P2[] = [...jag(646, 1), [860, 360], [860, 60]];
-  p.poly(stub, "#f2c23a", 13); txt(p, "STUB", 756, 212, 64, "#8a2f2a", { rot: Math.PI / 2 });
-  g.restore();
+/** a big chocolate-chip cookie, 900 x 900 (centre 450, 450; r 340); n 0 = whole, 1.. = the bite is out, crumbs flying */
+export const cookie = (p: Pen, n: number) => {
+  const g = p.g, R = 340, C = 450, edge: P2[] = [], B: [number, number, number][] = [[742, 250, 96], [640, 196, 92], [764, 372, 92]];
+  for (let i = 0; i < 72; i++) { const a = (i / 72) * 6.2832, r = R * (1 + 0.016 * Math.sin(a * 7) + 0.012 * Math.sin(a * 11 + 2)); edge.push([C + r * Math.cos(a), C + r * Math.sin(a)]); }
+  p.poly(edge, "#e0a052", 20);
+  p.clip(edge, () => {
+    p.ell(C - 30, C - 36, R * 0.9, R * 0.88, "#f0b868", 0); p.ell(C - 90, C - 110, R * 0.5, R * 0.36, "#f8cc84", 0, 0, 360, -24);
+    for (let i = 0; i < 26; i++) { const a = hh(i, 41) * 6.28, r = R * 0.9 * Math.sqrt(hh(i, 42)); p.ell(C + r * Math.cos(a), C + r * Math.sin(a), 7 + 6 * hh(i, 43), 5 + 4 * hh(i, 44), "#cf8a3e", 0); }
+    for (const [x, y, s] of [[330, 300, 46], [500, 420, 52], [300, 520, 50], [480, 620, 46], [620, 560, 48], [400, 180, 38], [210, 400, 40], [640, 330, 44], [350, 700, 38], [560, 250, 36]]) { p.poly(rot(rr(x - s, y - s * 0.84, x + s, y + s * 0.84, s * 0.5), hh(x) * 1.2, x, y), "#5a3220", 10); p.ell(x - s * 0.28, y - s * 0.3, s * 0.3, s * 0.18, "#8a5638", 0, 0, 360, -24); }
+  });
+  p.poly(edge, null, 20);
+  if (!n) return;
+  g.save(); g.globalCompositeOperation = "destination-out"; for (const [x, y, r] of B) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } g.beginPath(); g.moveTo(690, 230); g.lineTo(900, 60); g.lineTo(900, 420); g.lineTo(760, 330); g.fill(); g.restore();
+  // the ink edge of the bite: the parts of the three arcs that still lie inside the cookie and outside the other two
+  for (const [i, [x, y, r]] of B.entries()) { let run: P2[] = []; const flush = () => { if (run.length > 1) p.stroke(run, 20); run = []; };
+    for (let a = 0; a <= 90; a++) { const t = (a / 90) * 6.2832 - 0.6, X = x + r * Math.cos(t), Y = y + r * Math.sin(t), ok = Math.hypot(X - C, Y - C) < R && !B.some(([u, v, q], j) => j !== i && Math.hypot(X - u, Y - v) < q); if (ok) run.push([X, Y]); else flush(); } flush(); }
+  for (let i = 0; i < 9; i++) { const u = n / 10, a = -1.5 + 1.9 * hh(i, 51), v = 190 + 170 * hh(i, 52), x = 690 + v * u * Math.cos(a), y = 290 + v * u * Math.sin(a) + 420 * u * u, s = (15 + 12 * hh(i, 53)) * (1 - 0.5 * u); if (u < 0.98 && x < 880) p.poly(rot([[x - s, y - s * 0.6], [x + s * 0.8, y - s], [x + s, y + s * 0.5], [x - s * 0.4, y + s]], u * 6 + i, x, y), i % 3 ? "#f0b868" : "#5a3220", 6); }
 };
+/** the broom on its own, 200 x 900 (head at the bottom) */
+export const broomProp = (p: Pen) => {
+  p.band([[100, 24], [100, 770]], "#c98a4a", 22, 9, "round");
+  const hd: P2[] = [[70, 756], [130, 756], [184, 880], [16, 880]]; p.poly(hd, "#f2c24a", 11); for (let k = -2; k <= 2; k++) p.stroke([[100 + k * 14, 780], [100 + k * 34, 868]], 6, "#a06a20"); p.poly([[64, 764], [136, 764], [144, 794], [56, 794]], "#e0403a", 8);
+};
+/** the mayor's top hat on its own, 400 x 400 (brim at y ~318) */
+export const topHat = (p: Pen) => { p.ol = 12; p.poly([[116, 306], [100, 70], [300, 70], [284, 306]], "#2e2a36", 13); p.poly([[113, 262], [287, 262], [284, 306], [116, 306]], "#2f5fc0", 8); p.ell(200, 312, 156, 26, "#2e2a36", 13); p.poly([[124, 90], [150, 90], [156, 250], [134, 250]], "rgba(255,255,255,0.14)", 0); };
 /** the poster in the alley, 420 x 560 */
 export const poster = (p: Pen) => {
   p.ol = 10; p.poly([[20, 24], [400, 14], [406, 540], [14, 546]], "#f2e4c0", 10);

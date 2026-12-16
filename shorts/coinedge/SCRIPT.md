@@ -1,15 +1,14 @@
-# "Why He Wrote on the Edge of Every Coin": draft 2 reviewed, script v2 waiting for the new voice take (2026-12-16)
+# "Why He Wrote on the Edge of Every Coin": draft 3 built on the new take (2026-12-16), waiting for the owner's draft render
 
 - **Type (RETENTION.md §1c):** socks format in a wider world: clever underdog, rival with stakes, real mechanism as the
   twist, one extra beat after the reveal.
 - **Title:** Why He Wrote on the Edge of Every Coin (backup: The Boy Who Saved a Town's Money)
-- **Voice:** the owner's ElevenLabs take (Alex, sped to 1.10x by him), pauses tightened, speed untouched.
-- **Length:** 1870 frames = 62.33 s; speech 62.0 s at 3.45 words/s (`pace_check.py coinedge --story`: inside the 65 s story
-  limit, above the usual 45-55 s). One gate line fails: longest gap 0.72 s (limit 0.7) at 20.28 s; that is the
-  narrator's [laughs] between lines 5 and 6, not silence.
+- **Voice:** the owner's ElevenLabs take of script v2 (Alex, 1.15x by him); pauses cut to 0.18 s, speed untouched.
+- **Length:** 1793 frames = 59.77 s; speech 59.4 s at 3.74 words/s. `pace_check.py coinedge --story`: all PASS (0 gaps over
+  0.4 s). Still above the 53 s target: the script has 222 words.
 - **Frame 1:** a sneaky thief in a moonlit alley, face in frame, tiny shears already shaving a shiny silver coin; the
   heap of silver dust grows.
-- **KC cameo:** KC's face struck on one coin in the shaved pile, f862-904 (28.7-30.1 s, 1.4 s).
+- **KC cameo:** KC's face struck on one coin in the shaved pile, f831-876 (27.7-29.2 s, 1.5 s); then the coin topples face down.
 - **Loop:** a modern hand flips a ridged coin -> it lands in the thief's fingers -> line 1.
 
 ## Facts and sources
@@ -31,8 +30,7 @@
 - [x] Family-safe: the thief is comic, no violence, and he loses. Shaving coins is shown as useless.
 - [x] No real brands, currency or portraits; nothing off-putting in the first 3 s.
 
-## Lines (v2, 2026-12-16, waiting for the new take)
-222 words; target about 53 s, generated at speed 1.15. The build and timings below are still draft 2 (the v1 take).
+## Lines (v2, 2026-12-16)
 1. Every night, someone in this town was making the money smaller.
 2. [shouting] "This coin's lighter than yesterday!" the baker yells, and nobody trusts the money.
 3. The mayor storms into the mint. [shouting] "Fix it in a week, or I shut you down!"
@@ -63,30 +61,30 @@ Shared rig additions (`video/src/shared/actor/toon.ts`, nothing existing changed
 
 | Shot | Frames | Place | What happens |
 |---|---|---|---|
-| 1 | 0-99 | alley, night | the thief shaves the coin; the dust heap grows, coins in a row get smaller |
-| 2 | 99-218 | bakery | the coin is too light on the scale -> the baker frowns -> he waves her coin away |
-| 3 | 218-269 | street | the mayor marches into the TOWN MINT |
-| 4 | 269-740 | mint | "Fix it in a week" -> the minter puffs up -> THUD, the fat coin -> two guards -> the kid with the broom -> his finger on the plain rim -> the minter laughs |
-| 5 | 740-862 | street, night | the guards march, the thief tiptoes behind them |
-| 6 | 862-998 | mint | the shaved pile (KC) -> jaw drop -> 1 DAY LEFT -> the kid cranks the machine |
-| 7 | 998-1039 | die close-up | ridges and letters rolled into the rim |
-| 8 | 1039-1081 | mint | the kid holds up the finished coin |
-| 9 | 1081-1130 | alley, day | the thief shaves one |
-| 10 | 1130-1264 | bakery | he strolls in, pays; the baker looks at the edge and slides it back |
-| 11 | 1264-1298 | mint | the kid in the minter's apron shows both coins; the minter sweeps behind him |
-| 12 | 1298-1370 | macro | the plain rim hides the cut, the patterned rim shows it |
-| 13 | 1370-1404 | alley, day | one sliver off |
-| 14 | 1404-1477 | macro | the lines are gone -> the torn ticket |
-| 15 | 1477-1554 | street | the baker, then the flower seller, spot it |
-| 16 | 1554-1740 | bakery | the sack -> the glass cover comes down over the bun -> he pours out dust -> the broom |
-| 17 | 1740-1783 | street | swept out of the door in a cloud of silver dust |
-| 18 | 1783-1870 | a town today | a hand flips a ridged coin, which lands where the thief's coin sits in frame 0 |
+| 1 | 0-102 | alley, night | the thief shaves the coin; the dust heap grows, coins in a row get smaller |
+| 2 | 102-226 | bakery | the baker shouts (lip-sync) at his tipping scale -> he waves her coin away |
+| 3 | 226-271 | street | the mayor storms into the TOWN MINT |
+| 4 | 271-669 | mint | "Fix it in a week" -> the minter puffs up -> THUD, the fat coin -> two guards -> the kid -> "letters on the edge" -> the laugh |
+| 5 | 669-831 | street, night | the guards march; the thief creeps up and snips three silver buttons off the rear guard's coat (f787, 798, 812); they ping onto the cobbles, the guards march on |
+| 6 | 831-960 | mint | the shaved pile (KC) -> jaw drop -> 1 DAY LEFT -> the kid cranks the machine |
+| 7 | 960-991 | die close-up | ridges and letters rolled into the rim |
+| 8 | 991-1029 | mint | the kid holds up the finished coin |
+| 9 | 1029-1073 | alley, day | the thief shaves one |
+| 10 | 1073-1195 | bakery | he strolls in, pays; the baker looks at the edge and slides it back |
+| 11 | 1195-1229 | mint | the kid shows both coins; the minter still doubts it, arms crossed |
+| 12 | 1229-1295 | macro | the plain rim hides the cut, the patterned rim shows it |
+| 13 | 1295-1325 | alley, day | one sliver off |
+| 14 | 1325-1409 | macro | the lines are gone -> a cookie, CRUNCH, a bite missing |
+| 15 | 1409-1568 | bakery | the sack -> the glass cover over the bun -> he pours out dust -> the broom |
+| 16 | 1568-1608 | street | swept out of the door |
+| 17 | 1608-1708 | mint | the mayor hands the minter the broom -> the top hat spins in and lands on the kid, the minter sweeps and sulks behind |
+| 18 | 1708-1793 | a town today | a kid flips a ridged coin, which lands where the thief's coin sits in frame 0 |
 
 - **Signs:** TOWN MINT; 100% SILVER; the DAYS LEFT calendar; HONEST WEIGHT / OUR DAILY BREAD; WANTED: COIN THIEF.
 - **FX:** sweat, shock lines, anger mark, stars (one each); no word bursts. Caption accent: "pattern".
 
 ## Sound
-`shorts/coinedge/audio/make_audio.py` (cuts from `node shorts/coinedge/audio/cuts.mjs`) -> mix.wav (62.333 s, -14.0 LUFS,
+`shorts/coinedge/audio/make_audio.py` (cuts from `node shorts/coinedge/audio/cuts.mjs`) -> mix.wav (59.767 s, -14.1 LUFS,
 -1.1 dBTP), stems, cues.md. Tiptoe caper for the thief, a march for the mayor and the minter, a music box for the kid,
 a hit on "pattern"; the last bar's pickup lands on the frame-0 hit. No synthesized laughs or voices.
 
@@ -139,3 +137,11 @@ Draft 2 measured: brightness 144 and 12 % dark samples (both pass), 5 % near-sta
 Own review of draft 2, fixed already: the silver dust heap rendered black (its outline shell was inside out); the lantern
 halos washed over the guards' faces; a nail head showed above the calendar. To fix in the re-time: the mint stands empty
 for about 10 frames before the guards walk in (f455-465).
+
+## Draft 3 (2026-12-16)
+All five points above are built, re-timed to the new take. Also changed: the "any shopkeeper" street shot went with its
+line; in L12 the kid no longer wears the master's apron and the minter no longer sweeps, so L15 is the first time the
+viewer sees the swap; the mint's calendar shows a green tick (FIXED!) in L15; the guards are in frame as soon as their
+shot starts; KC is back under 1.5 s (draft 2 held him about 2.4 s). One more cut became a camera move (the kid -> the laugh).
+- [x] tsc clean, framing_check 0 FAIL, all 1793 frames posed without errors, rig regression 56 poses unchanged.
+- [ ] motion_check (draft 2: 21 hard cuts, limit about 20) and look_check on the owner's render.

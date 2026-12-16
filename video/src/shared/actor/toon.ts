@@ -52,6 +52,8 @@ export type Outfit = {
   armInk?: boolean;
   /** a big two-lobed moustache with an outline instead of the thin tapered one */
   bushy?: boolean;
+  /** the colour of the top hat's band (default: the jacket's) */
+  hatBand?: string;
 };
 type P2 = [number, number];
 
@@ -585,7 +587,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const yb = crown + 0.22 * HH, ht = 0.8 * HH, wb = 0.31 * W, wt = 0.33 * W, col = "#2e2a36";
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
     p.shadedFill(body, col, mul(col, SH_FELT), light, wt, 0.4);
-    p.clip(body, () => p.band(R([[cx - wt - 4 * u, yb - 0.13 * HH], [cx + wt + 4 * u, yb - 0.13 * HH]]), shade(o.jacket, 0.9), 0.14 * HH, 0.8 * u));
+    p.clip(body, () => p.band(R([[cx - wt - 4 * u, yb - 0.13 * HH], [cx + wt + 4 * u, yb - 0.13 * HH]]), shade(o.hatBand ?? o.jacket, 0.9), 0.14 * HH, 0.8 * u));
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, (a * 180) / Math.PI);
@@ -1448,6 +1450,8 @@ export type Foot = { x: number; h: number; stance: boolean; s: number };
 export type Feet = { near: Foot; far: Foot; amp: number; air: number };
 
 export type SideOpts = {
+  /** 2026-12-16: leave the near arm out (the short draws a reaching arm itself) */
+  noNearArm?: boolean;
   /** exact foot placement from acting.gait: replaces `phase` for walk / run (the planted way; use it for every
    *  character the viewer can see walking). `phase` + `amp` stay for crowds and marching columns. */
   feet?: Feet;
@@ -1615,8 +1619,8 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
-  armPaint(p, curve(near[0], near[1], near[2]), 5.2 * u, armCol, o, skin);
-  {
+  if (!opts.noNearArm) armPaint(p, curve(near[0], near[1], near[2]), 5.2 * u, armCol, o, skin);
+  if (!opts.noNearArm) {
     const [hx0, hy0] = near[2];
     if (o.armInk) skinHand(p, hx0, hy0, u, skin, String(nearHand), nearDir ?? [hx0 - near[1][0], hy0 - near[1][1]]);
     else if (nearHand === "finger") {

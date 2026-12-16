@@ -366,8 +366,8 @@ const buildMacro = (R: THREE.Object3D) => {
   stageRoom(R, b, X + 0.8, "ceMac", "#3fa4e0", "#58b6ec", "rgba(190,236,255,0.75)", "#ffe2a0", 1.4);
   const plinth = sm("cePlinth", ashlarRelief("cePlinthP", ["#ffffff", "#f6f2ea", "#fffdf6"], { cols: 2, rows: 2 }), 1, 1);
   for (const c of [S.GPLAIN, S.GEDGE]) { b.add(lathe([[0, 0], [0.52, 0], [0.52, 0.1], [0.42, 0.16], [0.36, 0.26], [0.34, 0.6], [0.4, 0.66], [0.4, 0.74], [0, 0.74]], 30), plinth, T4(c[0], 0, c[2] - 0.05)); }
-  // the ticket's easel
-  const T = S.TICKET; for (const s of [-1, 1]) b.add(new THREE.CylinderGeometry(0.025, 0.03, 1.9, 8).rotateZ(s * 0.22).translate(T[0] + s * 0.36, 0.92, T[2] - 0.16), col("ceEasel", "#a86c3c")); bevel(b, T[0] - 0.7, T[1] - 0.42, T[2] - 0.14, T[0] + 0.8, T[1] - 0.36, T[2] - 0.02, col("ceEasel", "#a86c3c"), 0.01);
+  // the cookie's own pedestal, like the coins'
+  b.add(lathe([[0, 0], [0.46, 0], [0.46, 0.1], [0.37, 0.16], [0.31, 0.26], [0.29, 0.6], [0.35, 0.66], [0.35, 0.74], [0, 0.74]], 30), plinth, T4(S.TICKET[0], 0, S.TICKET[2] - 0.02));
   // big soft shapes far behind: an arch of stacked coins
   const gold = (j: number) => metal("ceGold" + (j % 2), null, j % 2 ? "#ffb92e" : "#ffd65a");
   for (let k = 0; k < 8; k++) { const x = X - 4.6 + k * 1.25, n = [5, 8, 3, 6, 9, 4, 7, 5][k]; for (let j = 0; j < n; j++) b.add(new THREE.CylinderGeometry(0.42, 0.42, 0.13, 30).translate(x + 0.04 * Math.sin(j * 2.1 + k), 0.065 + j * 0.14, -2.7 - 0.5 * (k % 2)), gold(j + k)); }
@@ -548,8 +548,8 @@ export class World {
     } else if (at === "BAKERY") {
       const B = this.bakery, b = S.beamAt(fs);
       B.beam.rotation.z = -b; B.panL.position.set(...panAt(-1, fs)); B.panR.position.set(...panAt(1, fs));
-      B.cover.position.y = S.BUN[1] + 0.11 + S.coverY(fs); B.cover.visible = id === 16 && fs > S.PULL - 12;
-      const hk = S.heapK(id, fs); B.heap.visible = id === 16 && hk > 0.02; B.heap.scale.setScalar(Math.max(0.02, 1.6 * hk));
+      B.cover.position.y = S.BUN[1] + 0.11 + S.coverY(fs); B.cover.visible = id === 15 && fs > S.PULL - 12;
+      const hk = S.heapK(id, fs); B.heap.visible = id === 15 && hk > 0.02; B.heap.scale.setScalar(Math.max(0.02, 1.6 * hk));
     } else if (at === "MINT") {
       const a = id === 6 ? S.crankAt(fs) : id === 8 ? 7 : 0;
       this.mint.wheel.rotation.z = -a; this.mint.die.rotation.y = -a; this.mint.fly.rotation.y = 0.5 + 0.5 * Math.sin(t * 0.9);

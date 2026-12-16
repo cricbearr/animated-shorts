@@ -148,7 +148,7 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
 // ---------------- people ----------------
 type Who = { seed: number; o: Outfit; okey: string; hy: number };
 const W = (seed: number, o: Outfit, okey: string, hy: number): Who => ({ seed, o, okey, hy });
-const THIEF = W(17, D.THIEF, "thief", S.HY.thief), KID = W(31, D.KID, "kid", S.HY.kid), KID_WON = W(31, D.KID_WON, "kidWon", S.HY.kid);
+const THIEF = W(17, D.THIEF, "thief", S.HY.thief), KID = W(31, D.KID, "kid", S.HY.kid), KID_WON = W(31, D.KID_WON, "kidWon", S.HY.kid), KID_TOP = W(31, D.KID_TOP, "kidTop", S.HY.kid);
 const MINTER = W(43, D.MINTER, "minter", S.HY.minter), MINTER_RED = W(43, D.MINTER_RED, "minterRed", S.HY.minter);
 const MAYOR = W(59, D.MAYOR, "mayor", S.HY.mayor), BAKER = W(5, D.BAKER, "baker", S.HY.baker);
 const G1 = W(67, D.GUARD(0), "g1", S.HY.guard), G2 = W(73, D.GUARD(1), "g2", S.HY.guard), LADY = W(83, D.LADY, "lady", S.HY.lady), TODAY = W(31, D.TODAY, "today", S.HY.kid);
@@ -262,6 +262,12 @@ const limb = (out: Stage, cam: CamInfo, key: string, who: Who, base: V3, side: 0
   const c = cam.pos.clone().addScaledVector(cam.fwd, d0).addScaledVector(cam.right, cx).addScaledVector(cam.up, cy);
   out.fx.push({ key: `limb${key}${hand}${pa}|${pb}|${pe}|${Math.round(pw)}`, cw: n, ch: n, draw: (p) => D.limb(p, pa, pb, pe, pw, o2.jacket, o2.skin!, hand), x: c.x, y: c.y, z: c.z, w: sz, h: sz });
 };
+/** the same outlined arm from any world point (side-view walkers, whose card has no fixed front shoulder) */
+const limbFrom = (out: Stage, cam: CamInfo, key: string, A: V3, H: V3, who: Who, elbow: [number, number], w = 0.036) => {
+  const c = new THREE.Vector3((A[0] + H[0]) / 2, (A[1] + H[1]) / 2, (A[2] + H[2]) / 2), P = (v: V3): [number, number] => { const d = new THREE.Vector3(...v).sub(c); return [d.dot(cam.right), d.dot(cam.up)]; };
+  const a = P(A), b = P(H), sz = 0.9, n = 800, px = (v: [number, number]): [number, number] => [Math.round((v[0] / sz + 0.5) * n), Math.round((0.5 - v[1] / sz) * n)], pa = px(a), pb = px(b), pe = px([(a[0] + b[0]) / 2 + elbow[0], (a[1] + b[1]) / 2 + elbow[1]]), pw = (w / sz) * n;
+  out.fx.push({ key: `limb${key}${pa}|${pb}|${pe}`, cw: n, ch: n, draw: (p) => D.limb(p, pa, pb, pe, pw, who.o.jacket, who.o.skin!, "none"), x: c.x - cam.fwd.x * 0.03, y: c.y - cam.fwd.y * 0.03, z: c.z - cam.fwd.z * 0.03, w: sz, h: sz });
+};
 const FLAT = -Math.PI / 2;
 
 // ---------------- per frame ----------------
@@ -317,10 +323,10 @@ const stageBakery = (out: Stage, cam: CamInfo, id: number, f: number, t: number)
   if (id === 2) {
     const pan = panAt(1, f), d = clamp01((f - (S.DROP2 - 9)) / 9);
     out.coins.push({ at: [pan[0], pan[1] + 0.052 + 0.17 * (1 - d * d), pan[2]], r: 0.1, t: 0.03, kind: "plain", pitch: FLAT + 0.42 + 0.5 * (1 - d), cut: { c: 200, hw: 24, k: 1 } });
-    if (f < F.so - 3) {
+    if (f < F.and - 4) {
       const B = S.BAKER_S, drop: V3 = [pan[0] + 0.04, pan[1] + 0.3, pan[2]], rest: V3 = [B[0] + 0.5, 0.97, 0.36], k = ramp(f, S.DROP2 - 8, S.DROP2 + 8);
       const R: V3 = [drop[0] + (rest[0] - drop[0]) * k, drop[1] + (rest[1] - drop[1]) * k, drop[2] + (rest[2] - drop[2]) * k];
-      holder(out, cam, BAKER, B, { R, L: [B[0] - 0.46, 0.97, 0.36] }, { expr: f < F.weighs ? "doubt" : f < F.than ? "wow" : "grump", look: f < F.than ? 0.7 : 0, headTilt: f < F.weighs ? 4 : -5 });
+      holder(out, cam, BAKER, B, { R, L: [B[0] - 0.46, 0.97, 0.36] }, { expr: f < S.DROP2 ? "doubt" : "angry", talk: talkOf(S.BAKER_Q), look: 0.6, tilt: 5 * ramp(f, F.lighter - 6, F.lighter) + 1.2 * Math.sin(f * 1.1) * ramp(f, F.lighter - 4, F.lighter) * (1 - ramp(f, F.yells, F.yells + 8)), headTilt: f < S.DROP2 ? 4 : 5 });
     } else {
       // he waves her coin away; she looks at it again
       const C = S.BAKER_C, L = S.CUST, c: V3 = [BX + 0.6, 1.14, 0.42], s = 0.02 * Math.sin(t * 7);
@@ -356,16 +362,16 @@ const stageBakery = (out: Stage, cam: CamInfo, id: number, f: number, t: number)
     }
     return;
   }
-  // id 16: the sack, the bun, the dust
+  // id 15: the sack, the bun, the dust
   const C = S.BAKER_16, T = S.CUST, sx = BX + 0.38, sz = 0.6;
   const land = f >= S.SACK, dy = land ? 0 : 0.2 * (1 - smooth((f - S.SACK + 6) / 6)), sq = land ? q(Math.exp(-(f - S.SACK) / 4) * Math.cos((f - S.SACK) * 0.9), 12) : 0, sw = 0.44;
-  if (f < F.so_4 + 2) {
+  if (f < F.so + 2) {
     out.fx.push({ key: `sack${sq}`, cw: 560, ch: 560, draw: (p) => D.sack(p, sq), x: sx, y: S.COUNTER.top + sw / 2 - 0.018 + dy, z: sz, w: sw, h: sw, face: true });
     // coins spilling out when it lands
     if (land) for (let i = 0; i < 3; i++) { const u = clamp01((f - S.SACK - i * 2) / 13), a = [-0.5, 0.15, 0.6][i]; out.coins.push({ at: [sx - 0.05 + 0.2 * a + 0.22 * a * u, S.COUNTER.top + 0.014 + 0.3 * u * (1 - u), sz + 0.1 + 0.1 * u], r: 0.055, t: 0.018, kind: "edge", pitch: FLAT + 5 * (1 - u), spin: i, cut }); }
     const gk = f < S.SACK + 4;
     if (gk) holder(out, cam, THIEF, T, { L: [sx + 0.03, S.COUNTER.top + 0.33 + dy, sz - 0.05], R: [sx + 0.11, S.COUNTER.top + 0.28 + dy, sz - 0.05] }, { expr: "joy", look: -0.5 });
-    else if (f < F.and_7) stand(out, cam, THIEF, T, { expr: "joy", gesture: pose("hips"), look: -0.5, headTilt: 4 });
+    else if (f < S.WANT) stand(out, cam, THIEF, T, { expr: "joy", gesture: pose("hips"), look: -0.5, headTilt: 4 });
     else holder(out, cam, THIEF, T, { hide: 0 }, { expr: f < S.PULL ? "joy" : "worry", look: -0.7, headTilt: 4 });
     if (f < S.PULL - 14) stand(out, cam, BAKER, C, { expr: "doubt", gesture: pose("cross"), look: 0.7 });
     else holder(out, cam, BAKER, C, { hide: 0 }, { expr: f < S.PULL ? "doubt" : "smug", look: f < S.PULL ? 0.5 : 0.8, headTilt: 3 });
@@ -373,14 +379,14 @@ const stageBakery = (out: Stage, cam: CamInfo, id: number, f: number, t: number)
   // the bun under his nose: the hand creeps in, the glass cover comes down on "one"
   const bt = q(t % 1, 12);
   out.fx.push({ key: `bun${bt}`, cw: 400, ch: 300, draw: (p) => D.bun(p, bt), x: S.BUN[0], y: S.BUN[1] + 0.195, z: S.BUN[2], w: 0.26, h: 0.195, face: true });
-  if (f >= F.and_7 && f < F.so_4 + 4) {
+  if (f >= S.WANT && f < F.so + 4) {
     // his whole arm reaches for the bun; the baker's other arm brings the glass cover down by its knob
-    const inn = ramp(f, F.and_7 + 4, S.PULL - 2), off = ramp(f, S.PULL + 1, S.PULL + 9), x = S.BUN[0] + 0.72 - 0.46 * inn + 0.14 * off;
-    if (f < F.so_4 + 2) limb(out, cam, "want", THIEF, T, 0, [x, S.BUN[1] + 0.24, S.BUN[2] + 0.12], "point", [0.0, 0.1], 0.05, 0.036);
+    const inn = ramp(f, S.WANT + 4, S.PULL - 2), off = ramp(f, S.PULL + 1, S.PULL + 9), x = S.BUN[0] + 0.72 - 0.46 * inn + 0.14 * off;
+    if (f < F.so + 2) limb(out, cam, "want", THIEF, T, 0, [x, S.BUN[1] + 0.24, S.BUN[2] + 0.12], "point", [0.0, 0.1], 0.05, 0.036);
     const dn = S.coverY(f), on = ramp(f, S.PULL - 24, S.PULL - 12), K: V3 = [S.BUN[0], S.BUN[1] + 0.375 + dn, S.BUN[2] + 0.02], r0: V3 = [C[0] - 0.36, 0.97, 0.36];
-    if (f >= S.PULL - 14 && f < F.so_4 + 2) limb(out, cam, "cover", BAKER, C, 0, [r0[0] + (K[0] - r0[0]) * on, r0[1] + (K[1] - r0[1]) * on, r0[2] + (K[2] - r0[2]) * on], "flat", [-0.02, 0.1], 0.03, 0.042);
+    if (f >= S.PULL - 14 && f < F.so + 2) limb(out, cam, "cover", BAKER, C, 0, [r0[0] + (K[0] - r0[0]) * on, r0[1] + (K[1] - r0[1]) * on, r0[2] + (K[2] - r0[2]) * on], "flat", [-0.02, 0.1], 0.03, 0.042);
   }
-  if (f >= F.so_4 + 2) {
+  if (f >= F.so + 2) {
     // one more try: the silver dust
     const k = q(Math.min(ramp(f, S.POUR0, S.POUR0 + 6), 1 - ramp(f, S.POUR1, S.POUR1 + 6)), 10), px = BX + 0.5, hx: V3 = [px + 0.06, 1.22, 0.5], tq = q(t % 5, 30);
     out.fx.push({ key: `pouch${k ? tq : 0}|${k}`, cw: 400, ch: 600, draw: (p) => D.pouch(p, tq, k), x: px, y: S.COUNTER.top + 0.22, z: 0.58, w: 0.32, h: 0.48, face: true });
@@ -397,21 +403,28 @@ const staffAt = (out: Stage, p: V3, ahead: number, glow: number, lift = 0) => ou
 const stageStreet = (out: Stage, cam: CamInfo, id: number, f: number, t: number) => {
   if (id === 3) { walk(out, cam, MAYOR, S.mayorWalk, f, S.SEG[2] - 9, F.fix - 4, { expr: "angry" }, 0.8); return; }
   if (id === 5) {
-    for (const [who, at] of [[G1, S.g1At], [G2, S.g2At]] as const) { const p = walk(out, cam, who, at, f, S.NIGHT0, S.NIGHT1, { expr: "grump", gesture: { name: "palm", k: 1, t } }, 0.72), lf = 0.02 * Math.abs(Math.sin(t * 5)); staffAt(out, p, 0.3, 1, lf); near(out, cam, [p[0] + 0.3, 1.71 + lf, p[2] + 0.06], 0, 0, "halo", 200, 200, 0.95, 0.95, (pp) => D.halo(pp), { soft: true, toward: -0.3 }); }
-    // he walks in their footsteps, knees high, bent forward
-    walk(out, cam, THIEF, S.tipAt, f, S.NIGHT0, S.NIGHT1, { expr: "scheme", gesture: { name: "up", k: 0.35 + 0.12 * Math.sin(t * 6), t }, stomp: 1.6 }, 0.55, { roll: -0.1 });
+    for (const [who, at] of [[G1, S.g1At], [G2, S.g2At]] as const) { const p = walk(out, cam, who, at, f, S.NIGHT0, S.NIGHT1, { expr: who === G2 && f > F.them ? "smug" : "grump", gesture: { name: "palm", k: 1, t } }, 0.72), lf = 0.02 * Math.abs(Math.sin(t * 5)); staffAt(out, p, 0.3, 1, lf); near(out, cam, [p[0] + 0.3, 1.71 + lf, p[2] + 0.06], 0, 0, "halo", 200, 200, 0.95, 0.95, (pp) => D.halo(pp), { soft: true, toward: -0.3 }); }
+    // three big silver buttons down the back of the rear guard's coat: each one is snipped, drops, bounces on the cobbles
+    // and stays there while the guards march on
+    const G = S.g2At(f), R = 0.052;
+    S.BTN.forEach((o, i) => {
+      const f0 = S.SNIPS[i] + 1;
+      if (f < f0) { out.coins.push({ at: [G[0] + o[0], o[1], G[2] + o[2]], r: R, t: 0.02, kind: "plain", yaw: 0.1 }); return; }
+      const g0 = S.g2At(f0), u = (f - f0) / FPS, v0 = 1.5, fall = (v0 + Math.sqrt(v0 * v0 + 2 * 7.5 * o[1])) / 7.5, y = u < fall ? o[1] + v0 * u - 3.75 * u * u : Math.abs(Math.sin((u - fall) * 11)) * 0.16 * Math.exp(-(u - fall) * 5);
+      out.coins.push({ at: [g0[0] + o[0] - 0.5 * Math.min(u, fall + 0.3), Math.max(0.02, y), g0[2] + o[2] + 0.28 * Math.min(1, u / fall)], r: R, t: 0.02, kind: "plain", yaw: 0.4 * i, pitch: u < fall + 0.35 ? 14 * u : FLAT });
+      sparkle(out, cam, [G[0] + o[0], o[1], G[2] + 0.1], 0, 0, f, f0 - 1, 0.2, 9);
+    });
+    // he walks in their footsteps, knees high, bent forward, the shears out in front of him at the next button
+    const reachK = ramp(f, S.CREEP0 + 4, S.CREEP1 + 2), tp = S.tipAt(f), n = S.SNIPS.findIndex((x) => f < x + 4), b = S.BTN[n < 0 ? 2 : n], nx = S.SNIPS[n < 0 ? 2 : n];
+    walk(out, cam, THIEF, S.tipAt, f, S.NIGHT0, S.NIGHT1, { expr: "scheme", gesture: reachK > 0.02 ? undefined : { name: "up", k: 0.35 + 0.12 * Math.sin(t * 6), t }, noNearArm: reachK > 0.02, stomp: 1.6 }, 0.55, { roll: -0.1 });
+    if (reachK > 0.02) {
+      const o = q(f < nx - 6 ? 1 : f < nx ? 1 - smooth((f - nx + 6) / 6) : 0.1, 10), tipX = G[0] + b[0] - 0.02, y = 0.9 + (b[1] - 0.9) * reachK, w = 0.4, x = tp[0] + 0.1 + (tipX - 0.5 * w * 0.84 - tp[0] - 0.1) * reachK;
+      near(out, cam, [x, y, tp[2] + 0.1], 0, 0, `shears${o}`, 500, 400, -w, w * 0.8, (p) => D.shears(p, o), { toward: 0.06, rot: 0.0 });
+      limbFrom(out, cam, "snip", [tp[0] + 0.02, 1.0, tp[2] + 0.06], [x - 0.3 * w * 0.9, y + 0.0, tp[2] + 0.1], THIEF, [0.0, -0.09]);
+    }
     return;
   }
-  if (id === 15) {
-    // any shopkeeper, one look at the rim, no thanks
-    const B = S.BAKER_D, L = S.LADY_D, cb: V3 = [B[0] + 0.34, 1.3, B[2] + 0.2], cl: V3 = [L[0] - 0.3, 1.2, L[2] + 0.2], cut = { c: 0, hw: 20, k: 1 };
-    const shake = (f0: number) => (f > f0 ? 7 * Math.sin((f - f0) * 0.5) * Math.exp(-(f - f0) / 40) : 0);
-    out.coins.push({ at: cb, r: 0.13, t: 0.045, kind: "edge", yaw: -1.0, pitch: 0.1, spin: 0.15 * Math.sin(t * 2), cut }, { at: cl, r: 0.13, t: 0.045, kind: "edge", yaw: -1.0, pitch: 0.1, spin: 0.15 * Math.sin(t * 2.3 + 1), cut });
-    holder(out, cam, BAKER, B, { R: [cb[0] + 0.02, cb[1] - 0.13, cb[2]] }, { expr: f < F.shopkeeper ? "doubt" : "grump", look: f < F.shopkeeper ? 0.8 : 0, headTilt: shake(F.shopkeeper) });
-    holder(out, cam, LADY, L, { L: [cl[0] - 0.02, cl[1] - 0.13, cl[2]], R: f >= F.in_3 ? [L[0] + 0.34, 1.42 + 0.03 * Math.sin(t * 20), L[2] + 0.1] : undefined }, { expr: f < F.it_4 ? "joy" : "grump", look: f < F.it_4 ? -0.8 : 0, headTilt: shake(F.it_4) });
-    return;
-  }
-  // id 17: out of the door in a cloud of silver and flour; he lands sitting, the sack lands beside him
+  // id 16: out of the door in a cloud of silver and flour; he lands sitting, the sack lands beside him
   const D0 = S.DOORB, u = clamp01((f - S.OUT) / 19), land = u >= 1, b = land ? Math.abs(Math.sin((f - S.OUT - 19) * 0.5)) * Math.exp(-(f - S.OUT - 19) / 6) * 0.12 : 0;
   const p: V3 = [D0[0] + 0.1 + 0.62 * u, 1.5 * u * (1 - u) + 0.25 * (1 - u) + b, D0[2] + 0.1 + 1.75 * u];
   if (f >= S.OUT - 4) {
@@ -429,7 +442,7 @@ const stageStreet = (out: Stage, cam: CamInfo, id: number, f: number, t: number)
 // ---------------- MINT ----------------
 const stageMint = (out: Stage, cam: CamInfo, id: number, f: number, t: number) => {
   const calendar = (fl: number, n = 1) => out.fx.push({ key: `cal${fl}|${n}`, cw: 420, ch: 520, draw: (p) => D.calendar(p, fl, n), x: S.CAL[0], y: S.CAL[1], z: S.CAL[2], w: 0.6, h: 0.743, fixed: 0 });
-  if (id !== 6) calendar(1, id === 4 ? 7 : 1);
+  if (id !== 6) calendar(1, id === 4 ? 7 : id === 17 ? 0 : 1);
   if (id === 4) return stageMeeting(out, cam, f, t);
   if (id === 6) {
     // the morning pile: every thick coin has a bite out of it; one of them is struck with KC's face
@@ -437,7 +450,7 @@ const stageMint = (out: Stage, cam: CamInfo, id: number, f: number, t: number) =
       const a = hh(i, 1) * 6.28, ring = i < 7 ? 0.2 : 0.08, lv = i < 7 ? 0 : 1, x = S.PILE[0] + ring * Math.cos(i * 0.9 + 0.3), z = S.PILE[2] + 0.6 * ring * Math.sin(i * 0.9 + 0.3);
       out.coins.push({ at: [x, S.PILE[1] + 0.03 + 0.056 * lv + 0.002 * i, z], r: 0.088, t: 0.05, kind: "plain", pitch: FLAT + (lv ? 0.12 * (hh(i, 2) - 0.5) : 0), yaw: a, cut: { c: 60 * i, hw: 30, k: 1 } });
     }
-    out.coins.push({ at: [S.PILE[0] + 0.02, S.PILE[1] + 0.185, S.PILE[2] + 0.1], r: 0.105, t: 0.05, kind: "plain", face: "kc", pitch: -0.5, yaw: -0.05, roll: 0.05 * Math.sin(t * 3), cut: { c: 25, hw: 26, k: 1 } });
+    out.coins.push({ at: [S.PILE[0] + 0.02, S.PILE[1] + 0.185 - 0.05 * smooth((f - S.KC1) / 7), S.PILE[2] + 0.1 + 0.06 * smooth((f - S.KC1) / 7)], r: 0.105, t: 0.05, kind: "plain", face: "kc", pitch: -0.5 + 1.95 * smooth((f - S.KC1) / 7), yaw: -0.05, roll: 0.05 * Math.sin(t * 3), cut: { c: 25, hw: 26, k: 1 } });
     const M = S.MINTER_B, sh = f >= F.shaved - 2, up = gestureK(f, F.shaved - 6, 9999);
     if (f < S.FLIP_CAL) { stand(out, cam, MINTER, M, { expr: sh ? "shock" : "smug", gesture: pose(sh ? "up" : "hips", 1, sh ? up : 1), look: 0, headTilt: sh ? -4 : 0 }); if (sh) emo(out, cam, M, MINTER.hy, "shock", t); }
     const fl = q(ramp(f, S.FLIP_CAL, S.FLIP_CAL + 13), 20);
@@ -450,16 +463,34 @@ const stageMint = (out: Stage, cam: CamInfo, id: number, f: number, t: number) =
   if (id === 8) {
     const K = S.KID_W, c: V3 = [K[0] + 0.3, 0.98 + 0.03 * Math.sin(t * 3), K[2] + 0.24], sp = (f - S.A(8)) * 0.07;
     out.coins.push({ at: c, r: 0.19, t: 0.075, kind: "edge", yaw: -0.95, pitch: 0.12, spin: sp });
-    sparkle(out, cam, c, 0.1, 0.13, f, F.every_3, 0.3); sparkle(out, cam, c, 0.02, -0.1, f, F.rim - 2, 0.22, 12);
+    sparkle(out, cam, c, 0.1, 0.13, f, F.every_2, 0.3); sparkle(out, cam, c, 0.02, -0.1, f, F.rim - 2, 0.22, 12);
     holder(out, cam, KID, K, { R: [c[0], c[1] - 0.19, c[2]], L: [c[0] - 0.17, c[1] - 0.12, c[2]] }, { expr: "joy", look: 0.7, headTilt: 5 });
     return;
   }
-  // id 11: one coin in each hand; behind him the master minter has the broom now
+  if (id === 17) return stagePayoff(out, cam, f, t);
+  // id 11: one coin in each hand; behind him the master minter still doubts it
   const K: V3 = [MX + 0.3, 0, 0.45], bob = 0.02 * Math.sin(t * 4), a: V3 = [K[0] - 0.33, 0.86 + bob, K[2] + 0.2], b: V3 = [K[0] + 0.33, 0.86 - bob, K[2] + 0.2];
   const lift = ramp(f, F.plain - 6, F.plain + 4) * 0.1;
   out.coins.push({ at: [a[0], a[1] + lift, a[2]], r: 0.145, t: 0.055, kind: "plain", yaw: 0.95, pitch: 0.1, spin: t }, { at: b, r: 0.145, t: 0.055, kind: "edge", yaw: -0.95, pitch: 0.1, spin: t });
-  holder(out, cam, KID_WON, K, { L: [a[0], a[1] + lift - 0.15, a[2]], R: [b[0], b[1] - 0.15, b[2]] }, { expr: f < F.plain - 4 ? "joy" : "smug", look: f < F.plain - 4 ? 0 : -0.6, headTilt: -4 });
-  holder(out, cam, MINTER, [MX + 0.98, 0, -0.95], { broom: Math.sin(t * 5) }, { expr: "grump", look: -0.6, tilt: 3 * Math.sin(t * 5) });
+  holder(out, cam, KID, K, { L: [a[0], a[1] + lift - 0.15, a[2]], R: [b[0], b[1] - 0.15, b[2]] }, { expr: f < F.plain - 4 ? "joy" : "smug", look: f < F.plain - 4 ? 0 : -0.6, headTilt: -4 });
+  stand(out, cam, MINTER, [MX + 0.98, 0, -0.95], { expr: "doubt", gesture: pose("cross"), look: -0.6 });
+};
+
+/** L15: the mayor hands the master minter the broom; the top hat lands on the kid, the minter sweeps and sulks behind him */
+const stagePayoff = (out: Stage, cam: CamInfo, f: number, t: number) => {
+  if (f < F.and_9 - 5) {
+    const M = S.MAYOR_P, N = S.MINTER_P, k = ramp(f, S.GIVE0, S.GIVE1), got = f >= S.GIVE1 - 4, x = M[0] + 0.36 + (N[0] - 0.34 - M[0] - 0.36) * k, z = 0.04, sag = got ? ramp(f, S.GIVE1, S.GIVE1 + 14) : 0;
+    out.fx.push({ key: "broom", cw: 200, ch: 900, draw: (p) => D.broomProp(p), x, y: 0.72 + 0.05 * Math.sin(Math.PI * k), z, w: 0.3, h: 1.35, face: true, rot: -0.1 * Math.sin(Math.PI * k) });
+    holder(out, cam, MAYOR, M, f < S.GIVE1 + 5 ? { R: [x - 0.01, 1.06, z] } : {}, { expr: f < S.GIVE0 ? "angry" : "smug", look: 0.7, headTilt: 3 });
+    holder(out, cam, MINTER, N, got ? { L: [x + 0.01, 1.0, z] } : {}, { expr: f < S.GIVE0 + 10 ? "smug" : got ? "grump" : "wow", look: got ? -0.5 : -0.8, headTilt: got ? -7 * sag : 0, tilt: -2 * sag });
+    return;
+  }
+  const K = S.KID_P, d = clamp01((f - S.HAT + 13) / 13), land = d >= 1, sq = land ? 0.06 * Math.exp(-(f - S.HAT) / 4) * Math.cos((f - S.HAT) * 0.9) : 0;
+  // the mayor's hat spins in from his side and lands on the kid's head
+  if (!land && d > 0) out.fx.push({ key: "tophat", cw: 400, ch: 400, draw: (p) => D.topHat(p), x: K[0] - 0.85 * (1 - d), y: S.HY.kid + 0.36 + 0.62 * (1 - d) + 0.3 * Math.sin(Math.PI * d), z: K[2] + 0.05, w: 0.58, h: 0.58, face: true, rot: 5.2 * (1 - d) });
+  stand(out, cam, land ? KID_TOP : KID_WON, K, { expr: land ? "joy" : "wow", gesture: land ? pose("hips", 1, gestureK(f, S.HAT + 2, 9999)) : undefined, look: land ? 0 : -0.5, headTilt: land ? -4 : -6 }, { scale: 1 - sq * 0.5 });
+  if (land) sparkle(out, cam, [K[0], S.HY.kid + 0.45, K[2]], 0.2, 0.06, f, S.HAT + 3, 0.28, 14);
+  holder(out, cam, MINTER, S.MINTER_S, { broom: 0.7 * Math.sin(t * 5) }, { expr: "grump", look: -0.8, tilt: 3 * Math.sin(t * 5), headTilt: -6 });
 };
 
 /** L3b-L6: the mayor's week, thicker coins, more guards, the kid's idea, the laugh */
@@ -490,7 +521,7 @@ const stageMeeting = (out: Stage, cam: CamInfo, f: number, t: number) => {
     staffAt(out, st, 0, 0, 0);
     holder(out, cam, who, p, sd < 0 ? { L: [st[0], 1.1, st[2]] } : { R: [st[0], 1.1, st[2]] }, { expr: "grump", look: 0 });
   }
-  if (f >= sKid - 6 && f < sLaugh) {
+  if (f >= sKid - 6 && f < sLaugh + 24) {
     const K = S.KID_M, talk = f >= F.says - 6, up = ramp(f, F.says - 4, F.lets - 2), c: V3 = [K[0] + 0.3, 0.72 + 0.25 * up, K[2] + 0.16];
     if (!talk) holder(out, cam, KID, K, { broom: Math.sin(t * 5.5) }, { expr: f < F.kid ? "smug" : "doubt", look: f < F.kid ? -0.6 : 0.2, tilt: 3 * Math.sin(t * 5.5) });
     else {
@@ -499,14 +530,14 @@ const stageMeeting = (out: Stage, cam: CamInfo, f: number, t: number) => {
       sparkle(out, cam, c, 0.07, 0.1, f, F.edge + 2, 0.26); sparkle(out, cam, c, 0.09, -0.06, f, F.edge + 14, 0.2, 14);
     }
   }
-  if (f >= sLaugh) {
+  if (f >= sLaugh - 2) {
     const nob = f >= F.nobody_2 - 6, j = Math.abs(Math.sin(t * 13)), g = gest(f, F.nobody_2 + 4, 9999, "wag", 1);
     stand(out, cam, nob ? MINTER : MINTER_RED, S.MINTER_M, { expr: nob ? "angry" : "laugh", talk: talkOf(S.NOBODY_Q), gesture: nob ? g ?? pose("chest", 1) : pose("chest", 1), tilt: nob ? 0 : 5 * Math.sin(t * 6.5), headTilt: nob ? 0 : 6 * j, look: nob ? 0.2 : -0.4 });
     stand(out, cam, G1, S.LAUGH_G, { expr: "laugh", gesture: pose("chest", -1), tilt: -5 * Math.sin(t * 7.3), headTilt: -6 * Math.abs(Math.sin(t * 12)) });
   }
 };
 
-// ---------------- MACRO: the cut on a plain rim and on a patterned one; the torn ticket ----------------
+// ---------------- MACRO: the cut on a plain rim and on a patterned one; the bitten cookie ----------------
 /** the middle of the rim that faces the lens on a giant coin */
 export const rimFront = (c: V3): V3 => [c[0], c[1] - S.GR * Math.cos(S.GTILT), c[2] - S.GR * Math.sin(S.GTILT)];
 const stageMacro = (out: Stage, cam: CamInfo, id: number, f: number) => {
@@ -527,8 +558,8 @@ const stageMacro = (out: Stage, cam: CamInfo, id: number, f: number) => {
     giant(S.GPLAIN, "plain", 0, 0, 15); giant(S.GEDGE, "edge", 0, -0.12 + 0.005 * (f - S.A(14)), 16);
     const k = q(ramp(f, F.lines_2 - 4, F.gone + 2), 20), r = rimFront(S.GEDGE);
     if (k > 0 && f < F.like + 8) near(out, cam, r, 0.62 * Math.sin(-0.12 + 0.005 * (f - S.A(14))), 0, `ring${k}`, 500, 400, 0.6, 0.48, (p) => D.ring(p, k), { toward: 0.1 });
-    const tk = q(ramp(f, S.TEAR, S.TEAR + 12), 14);
-    out.fx.push({ key: `ticket${tk}`, cw: 1060, ch: 560, draw: (p) => { p.g.translate(40, 30); D.ticket(p, tk); }, x: S.TICKET[0] + 0.1, y: S.TICKET[1] - 0.06, z: S.TICKET[2], w: 1.5, h: 0.79, face: true, rot: 0.03 * Math.sin(f * 0.1) });
+    const bt = f < S.BITE_AT ? 0 : 1 + Math.min(9, Math.floor((f - S.BITE_AT) / 2));
+    out.fx.push({ key: `cookie${bt}`, cw: 900, ch: 900, draw: (p) => D.cookie(p, bt), x: S.TICKET[0], y: S.TICKET[1], z: S.TICKET[2] + 0.1, w: 1.2, h: 1.2, face: true, rot: f < S.BITE_AT ? 0 : 0.07 * Math.exp(-(f - S.BITE_AT) / 6) * Math.cos((f - S.BITE_AT) * 0.8) });
   }
 };
 
