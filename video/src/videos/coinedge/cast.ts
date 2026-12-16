@@ -366,7 +366,7 @@ const stageBakery = (out: Stage, cam: CamInfo, id: number, f: number, t: number)
   }
   // id 15: the sack, the bun, the dust
   const C = S.BAKER_16, T = S.CUST, sx = BX + 0.38, sz = 0.6;
-  const land = f >= S.SACK, dy = land ? 0 : 0.2 * (1 - smooth((f - S.SACK + 6) / 6)), sq = land ? q(Math.exp(-(f - S.SACK) / 4) * Math.cos((f - S.SACK) * 0.9), 12) : 0, sw = 0.44;
+  const land = f >= S.SACK, dy = land ? 0 : 0.02 + 0.2 * Math.sin(Math.PI * clamp01((f - S.SACK + 12) / 12)), sq = land ? q(Math.exp(-(f - S.SACK) / 4) * Math.cos((f - S.SACK) * 0.9), 12) : 0, sw = 0.44;
   if (f < F.so + 2) {
     out.fx.push({ key: `sack${sq}`, cw: 560, ch: 560, draw: (p) => D.sack(p, sq), x: sx, y: S.COUNTER.top + sw / 2 - 0.018 + dy, z: sz, w: sw, h: sw, face: true });
     // coins spilling out when it lands

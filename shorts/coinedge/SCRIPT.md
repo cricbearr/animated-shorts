@@ -1,4 +1,4 @@
-# "Why He Wrote on the Edge of Every Coin": draft 4 built (2026-12-16), waiting for the owner's draft render
+# "Why He Wrote on the Edge of Every Coin": draft 4 passes every gate (2026-12-16), waiting for the owner's approval to render the final
 
 - **Type (RETENTION.md §1c):** socks format in a wider world: clever underdog, rival with stakes, real mechanism as the
   twist, one extra beat after the reveal.
@@ -162,4 +162,7 @@ shot starts; KC is back under 1.5 s (draft 2 held him about 2.4 s). One more cut
 - **Sound:** re-timed; a deeper music dip under shaved / rim / sweeps / minter / thicker. "rim" is now heard right. Whisper
   still hears "shaped", "sleeps" and "mentor" even with the music 11 dB lower there, so that is the take, not the mix.
 - [x] tsc clean, framing_check 0 FAIL, all 1793 frames posed without errors, pace_check all PASS.
-- [ ] motion_check and look_check on the owner's render.
+- [x] Owner's render measured, all PASS: 16 hard cuts = 0.27 /s, near-static 4 %, median change 21, no frozen runs;
+  brightness 141, dark 14 % (night scenes only); -14.1 LUFS.
+- Own frame review: no blocking faults. Three small ones fixed after it, for the final: the empty bun stand in the corner of
+  the baker's close-up, a lamp post cutting the right edge of the last frames, the sack held in front of the baker's face.

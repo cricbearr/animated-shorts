@@ -179,7 +179,7 @@ const buildAlley = (R: THREE.Object3D): AlleyRig => {
 };
 
 // ---------------- BAKERY ----------------
-type BakeryRig = { beam: THREE.Group; panL: THREE.Group; panR: THREE.Group; cover: THREE.Group; heap: THREE.Group };
+type BakeryRig = { beam: THREE.Group; panL: THREE.Group; panR: THREE.Group; cover: THREE.Group; heap: THREE.Group; stand: THREE.Group };
 const loafShape = (b: Batch, x: number, y: number, z: number, len: number, crust: string, yaw = 0) => {
   const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z), c = col("ceLoaf" + crust, crust);
   b.add(new THREE.SphereGeometry(0.5, 14, 10).scale(len, 0.2, 0.2).translate(0, 0.085, 0), c, m);
@@ -230,14 +230,15 @@ const buildBakery = (R: THREE.Object3D): BakeryRig => {
   const panL = pan(true), panR = pan(false);
   // ---- the bun's little stand with its sign, the glass cover ----
   const Bn = S.BUN;
-  b.add(lathe([[0, 0], [0.09, 0], [0.09, 0.015], [0.03, 0.03], [0.025, 0.08], [0.16, 0.095], [0.165, 0.11], [0, 0.11]], 24), col("ceStand", "#5ab0d8"), T4(...Bn));
-  picture(R, "ceBunSign", 520, 150, (p) => board(p, 520, 150, ["1 BUN = 1 WHOLE COIN"], "#fff6dc", "#c8323a", 0.36), [Bn[0], Bn[1] + 0.045, Bn[2] + 0.185], 0.34, 0.098);
+  const stand = new THREE.Group(), stb = new Batch(); R.add(stand); // only in L14: an empty stand filled the corner of the baker's close-up
+  stb.add(lathe([[0, 0], [0.09, 0], [0.09, 0.015], [0.03, 0.03], [0.025, 0.08], [0.16, 0.095], [0.165, 0.11], [0, 0.11]], 24), col("ceStand", "#5ab0d8"), T4(...Bn)); stb.build(stand);
+  picture(stand, "ceBunSign", 520, 150, (p) => board(p, 520, 150, ["1 BUN = 1 WHOLE COIN"], "#fff6dc", "#c8323a", 0.36), [Bn[0], Bn[1] + 0.045, Bn[2] + 0.185], 0.34, 0.098);
   const cover = new THREE.Group(), glass = new THREE.MeshLambertMaterial({ color: "#dff4ff", transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(0.17, 26, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 1.25, 1), glass); dome.layers.set(NOINK); dome.renderOrder = 3; cover.add(dome);
   const cb = new Batch(); cb.add(new THREE.SphereGeometry(0.025, 12, 8).translate(0, 0.232, 0), br); cb.add(new THREE.TorusGeometry(0.17, 0.006, 6, 30).rotateX(Math.PI / 2), br); cb.build(cover); cover.position.set(Bn[0], Bn[1] + 0.11, Bn[2]); R.add(cover);
   b.build(R);
   for (const G of [beam, panL, panR, cover]) G.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; });
-  return { beam, panL, panR, cover, heap: heap(R, S.HEAP_B) };
+  return { beam, panL, panR, cover, heap: heap(R, S.HEAP_B), stand };
 };
 
 // ---------------- MINT: the coin hall ----------------
@@ -415,8 +416,7 @@ const buildModern = (R: THREE.Object3D) => {
   bevel(b, X - 9, -0.2, -6.2, X + 9, 0.02, -5.0, col("ceKerb", "#f4efe4"), 0.03);
   picture(R, "ceShopA", 900, 1000, (p) => shop(p, "#ffd98a", "#f2c46a", "#c8423a", "HONEST WEIGHT", "bread"), [X - 1.55, 1.78, -6.0], 3.15, 3.5, 0, 0xffffff);
   picture(R, "ceShopB", 900, 1000, (p) => shop(p, "#a8dcc4", "#8cc8ae", "#2f7ac0", "COIN LAUNDRY", "wash"), [X + 1.68, 1.78, -6.0], 3.15, 3.5, 0, 0xffffff);
-  // a lamp post and a young tree in a tub on the near pavement
-  b.add(new THREE.CylinderGeometry(0.035, 0.05, 3.2, 10).translate(X + 0.72, 1.6, -1.0), col("ceIron", "#34303e")); b.add(new THREE.CylinderGeometry(0.09, 0.12, 0.2, 12).translate(X + 0.72, 0.1, -1.0), col("ceIron", "#34303e"));
+  // a young tree in a tub on the near pavement
   b.add(lathe([[0, 0], [0.2, 0], [0.25, 0.36], [0.2, 0.36], [0, 0.33]], 20), col("ceTub", "#e0704a"), T4(X - 1.2, 0, -0.95)); b.add(new THREE.CylinderGeometry(0.035, 0.045, 0.7, 8).translate(X - 1.2, 0.66, -0.95), col("ceTrunk", "#8a5a34"));
   for (const [x, y, r] of [[0, 1.25, 0.34], [-0.22, 1.08, 0.25], [0.22, 1.1, 0.25]]) b.add(new THREE.SphereGeometry(r, 18, 14).translate(X - 1.2 + x, y, -0.95), col("ceLeafT", "#62c46e"));
   b.build(R);
@@ -564,6 +564,7 @@ export class World {
       const B = this.bakery, b = S.beamAt(fs);
       B.beam.rotation.z = -b; B.panL.position.set(...panAt(-1, fs)); B.panR.position.set(...panAt(1, fs));
       B.cover.position.y = S.BUN[1] + 0.11 + S.coverY(fs); B.cover.visible = id === 15 && fs > S.PULL - 12;
+      B.stand.visible = id === 15;
       const hk = S.heapK(id, fs); B.heap.visible = id === 15 && hk > 0.02; B.heap.scale.setScalar(Math.max(0.02, 1.6 * hk));
     } else if (at === "MINT") {
       const a = id === 6 ? S.crankAt(fs) : id === 8 ? 7 : 0;
