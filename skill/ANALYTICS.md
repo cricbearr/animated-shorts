@@ -24,8 +24,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | Claps, "Why Babies Get Claps, Grandpas Get Sighs" (`claps`) | 2026-12-11 | socks format (everyday paradox, social/psychology reason) | 0:51 | 1.93K (48 h) | 61.7 % | — | Starts ~140 %, ~100 % at 5 s, ~65 % by 12 s, ~52 % mid, ends ~40 % | 27 | +4 | "He cheers Grandpa's three wobbly steps like a baby's first walk." | KC peeks from the curtain, 23.1–24.4 s | First socks-format miss: back at the plateau. Shorts feed 1.8K, search 46; 9.7 h watch time. Posted Dec 11, not the planned Dec 18–20 |
 | Sticks, "The Stick That Caught a Thief" (`sticks`) | 2026-12-12 | trickster folk tale (Birbal, variation) | 0:49 | 2.52K (48 h) | 68.1 % | — | Starts ~150 %, ~84 % by 12 s, ~70 % mid, ends ~60 % | 15 | +1 | "He gave every servant the same stick, and told them the thief's would grow overnight." | KC peeks from a post, 35.1–36.4 s | Two test waves (~1.2K, then ~2.5K at ~5 h), then flat. Shorts feed 2.4K, search 44; 14.4 h watch time. Likes 0.6 % of views, the lowest |
 | Bread, "Why He Freezes His Bread" (`bread`) | 2026-12-13 | socks format (everyday paradox, hero vs doubter) | 0:52 | **10.23K (48 h)** | **74.3 %** | — | Starts ~163 %, ~105 % by 12 s, ~90 % mid, ~65 % at 50 s, drops to ~42 % in the last second | 135 | +16 | "He freezes his bread rock solid to keep it soft." | KC peeks out of the bread bin, ~20–22 s | Third socks-format hit; a steady climb over 48 h. Shorts feed 95 %, search 2 %; 81.5 h watch time. Geography US 30 %, India 25 %. Best subs so far (+16) |
+| AC in winter, "Why He Runs the AC in Winter" (`acwinter`) | 2026-12-14 | socks format (everyday paradox, hero vs doubter) | 0:52 | 3.19K (48 h) | 70.1 % | — | Starts ~136 %, ~84 % by 12 s, ~78 % mid, ~62 % at 40 s, ~42 % at 50 s | 52 | +2 | "He turns on the AC in the middle of winter, to clear his foggy windshield." | KC under a red umbrella across the drive | Just over the gate, one test wave, then a slow climb. Shorts feed 96 %, search 2 %; 21.2 h watch time. Geography India 49 %, US 15 % (bread: US 30 %, India 25 %) |
 
-## Takeaways so far (updated 2026-12-15)
+## Takeaways so far (updated 2026-12-16)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
 - **Every short plateaus at about 1.3–1.5K:** YouTube's test audience. Breaking out needs about 70 %+ stayed to watch.
 - **The best opening is a human paradox** ("his own funeral"); the worst is an off-putting creature (rats).
@@ -70,3 +71,8 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - The three hits share a physical everyday thing you can test at home (feet, phone, bread), the question in line 1 and a light tone.
   - The curve held ~90 % mid, the best middle yet. It drops in the last second, so the loop line may be cutting off early: check the final frame and voice tail in the next short.
   - +16 subs and 135 likes (1.3 % of views) are the best conversion so far. The new logo and banner went up during its run.
+- **AC in winter (2026-12-16):** 3.19K views, 70.1 % stayed, so it just cleared the gate but didn't break out. The socks format is now 3 of 5 breakouts.
+  - The curve slid through the second half (~78 % mid, ~42 % at 50 s), against bread's ~90 % mid and ~65 % near the end. The reveal (AC dries the air) is more technical than "cold makes bread stale".
+  - The audience flipped to India 49 % / US 15 %. A car topic is narrower than feet, phones or bread, since not every viewer drives, and "AC on for fog" is a known driving tip.
+  - It went up a day after bread, so the two may have split the same test audience.
+  - Next topics: prefer things every viewer touches daily (food, body, home, phone) over things only drivers, owners or one country know. Space uploads at least 2 days apart.
