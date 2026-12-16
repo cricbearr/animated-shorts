@@ -17,18 +17,20 @@ const rot = (pts: P2[], a: number, cx: number, cy: number): P2[] => pts.map(([x,
 
 // ---------------- the cast (all invented) ----------------
 /** the thief: a lean man in a teal hood with a thin curled moustache */
-export const THIEF: Outfit = { jacket: "#2f9a94", pants: "#4a3f5a", boots: "#3a2a30", hat: "hood", cap: "#237f7a", moustache: "#2a1e1a", skin: "#f2cfae", noButtons: true, build: "lean" };
-/** the apprentice: a kid with a messy red-brown quiff, a yellow shirt and a leather apron */
-export const KID: Outfit = { jacket: "#f2b02a", vest: "#8a5a34", pants: "#3b5b9a", boots: "#5a3b2a", hat: "quiff", hair: "#8a3f1e", skin: "#f5c9a0", noButtons: true, build: "kid" };
+export const THIEF: Outfit = { jacket: "#1fa59a", pants: "#4a3f5a", boots: "#3a2a30", hat: "hood", cap: "#178a80", moustache: "#2a1e1a", skin: "#f6d3b0", noButtons: true, build: "lean", armInk: true };
+/** the apprentice: a kid in a red flat cap, a yellow shirt and a leather apron */
+export const KID: Outfit = { jacket: "#ffc23a", vest: "#9a5c34", pants: "#3b5b9a", boots: "#5a3b2a", hat: "cap", cap: "#e0503a", skin: "#f8cda4", noButtons: true, build: "kid", armInk: true };
 /** ... after it worked: the master's burgundy apron and a gold medal */
-export const KID_WON: Outfit = { ...KID, vest: "#9a2f4a", whistle: "#e8c45a" };
-/** the proud master minter: tall, bald, curled moustache, burgundy coat with gold buttons */
-export const MINTER: Outfit = { jacket: "#9a2f4a", pants: "#3a3a4a", boots: "#2a2430", hat: "bald", hair: "#4a3a34", moustache: "#4a3a34", skin: "#eec39a", buttons: "#e8c45a", build: "tall" };
-export const MINTER_RED: Outfit = { ...MINTER, skin: "#e58a70" };
-export const MAYOR: Outfit = { jacket: "#2f4f9a", pants: "#3a3a4a", boots: INK, hat: "tophat", sash: "#e8b83a", moustache: "#efeae0", skin: "#f0b394", buttons: "#e8c45a", whistle: "#e8c45a", build: "stout" };
-export const BAKER: Outfit = { jacket: "#fbf6ea", pants: "#5a6a8a", boots: "#5a3b2a", hat: "toque", moustache: "#7a4a2a", skin: "#e8b084", buttons: "#c8323a", gamchha: { col: "#e8423a", check: "#fbf6ea" }, build: "stout" };
-export const GUARD = (v: number): Outfit => ({ jacket: "#c8323a", pants: "#4a4f62", boots: INK, hat: "shako", belt: "#f1efe6", buttons: "#e8c45a", skin: v ? "#c99067" : "#f2cfae", moustache: v ? "#2a201a" : undefined, build: "adult" });
-export const LADY: Outfit = { jacket: "#f4d6de", pants: "#3b3f52", boots: "#7a4f33", hat: "bonnet", dress: "#8a5ac0", skin: "#f2d0b0" };
+export const KID_WON: Outfit = { ...KID, vest: "#a82f4e", whistle: "#ffd24a" };
+/** the proud master minter: tall, bald, a big curled moustache, burgundy coat with gold buttons */
+export const MINTER: Outfit = { jacket: "#b03050", pants: "#3a3a4a", boots: "#2a2430", hat: "bald", hair: "#5a4034", moustache: "#5a4034", bushy: true, skin: "#f2c8a0", buttons: "#ffd24a", build: "tall", armInk: true };
+export const MINTER_RED: Outfit = { ...MINTER, skin: "#f08a70" };
+export const MAYOR: Outfit = { jacket: "#2f5fc0", pants: "#3a3a4a", boots: INK, hat: "tophat", sash: "#ffc83a", moustache: "#fbf6ea", bushy: true, skin: "#f6bc9c", buttons: "#ffd24a", whistle: "#ffd24a", build: "stout", armInk: true };
+export const BAKER: Outfit = { jacket: "#fffaf0", pants: "#5a6a8a", boots: "#5a3b2a", hat: "toque", moustache: "#8a4a24", bushy: true, skin: "#f0b888", buttons: "#e0403a", build: "stout", armInk: true };
+export const GUARD = (v: number): Outfit => ({ jacket: "#e03a3a", pants: "#4a4f62", boots: INK, hat: "shako", belt: "#fbf6ea", buttons: "#ffd24a", skin: v ? "#c99067" : "#f6d3b0", moustache: v ? "#2a201a" : undefined, build: "adult", armInk: true });
+export const LADY: Outfit = { jacket: "#ffd8e2", pants: "#3b3f52", boots: "#7a4f33", hat: "bonnet", dress: "#9a62d8", skin: "#f6d3b0", armInk: true };
+/** today's kid with the coin */
+export const TODAY: Outfit = { jacket: "#ff8a3a", pants: "#2f4f7a", boots: "#f4f0e8", hat: "cap", cap: "#3a7ae0", skin: "#d99c6c", noButtons: true, build: "kid", armInk: true };
 /** the customer / the flower seller is the same drawing */
 
 // ---------------- arms that reach a point (FrontOpts.over, canvas units) ----------------
@@ -40,12 +42,12 @@ export const reach = (p: Pen, g: OverInfo, side: 0 | 1, H: P2, hand = true) => {
   let nx = -dy / d, ny = dx / d;
   if (ny * 1.0 + nx * out * 0.8 < 0) { nx = -nx; ny = -ny; }
   const E: P2 = [(S[0] + H[0]) / 2 + nx * b, (S[1] + H[1]) / 2 + ny * b];
-  p.stroke(bez(S, E, H), 5.2 * g.u, g.armCol);
+  const c = bez(S, E, H); p.stroke(c, 10.4 * g.u, INK); p.stroke(c, 6.2 * g.u, g.armCol);
   if (hand) fist(p, H, g.u, g.skin);
 };
 export const fist = (p: Pen, H: P2, u: number, skin: string) => {
-  p.ell(H[0], H[1], 8.6 * u, 7.8 * u, skin, 2.4 * u);
-  for (const k of [-1, 0, 1]) p.stroke([[H[0] + k * 4 * u, H[1] - 1 * u], [H[0] + k * 4 * u, H[1] + 5 * u]], 1.3 * u);
+  p.ell(H[0], H[1], 10.5 * u, 9.6 * u, skin, 2.6 * u);
+  for (const k of [-1, 0, 1]) p.stroke([[H[0] + k * 4.6 * u, H[1] - 1 * u], [H[0] + k * 4.6 * u, H[1] + 6 * u]], 1.4 * u);
 };
 /** the broom held in both hands; s = the sweep, -1 .. 1 (the head swings along the floor) */
 export const broomHeld = (p: Pen, g: OverInfo, s: number, lift = 0) => {
@@ -88,21 +90,39 @@ export const reachArm = (p: Pen, kind: "point" | "flat", sleeve: string, sleeveS
   }
 };
 /** the thief's shears seen from the side, 500 x 400: blades to the left (tip (40, 200)), pivot (230, 200), his fist on the
- *  grips, the teal sleeve running off to the right; open 0..1 */
-export const shears = (p: Pen, open: number, sleeve = THIEF.jacket, skin = THIEF.skin!) => {
+ *  grips; open 0..1. arm = the forearm running off to the right on a 1500 x 400 card (macro shots: it leaves the frame);
+ *  otherwise the arm is drawn by `limb` so it joins his shoulder */
+export const shears = (p: Pen, open: number, arm = false, sleeve = THIEF.jacket, skin = THIEF.skin!) => {
   const a = 0.42 * open, c: P2 = [230, 200];
-  // the sleeve and the wrist, behind the grips
-  p.poly([[360, 150], [500, 118], [500, 292], [360, 252]], sleeve, 10);
-  p.poly([[352, 146], [384, 140], [384, 262], [352, 256]], "#1d6a66", 8);
+  if (arm) { p.poly([[400, 150], [1500, 60], [1500, 420], [400, 254]], sleeve, 11); p.poly([[372, 142], [420, 134], [420, 268], [372, 260]], "#178a80", 9); for (const x of [620, 860, 1100]) p.stroke([[x, 190], [x + 40, 236], [x + 96, 226]], 8, "#12746c"); }
   for (const s of [-1, 1]) {
-    p.poly(rot([[40, 200], [130, 200 - s * 30], [244, 200 - s * 20], [244, 200 + s * 8]], s * a, c[0], c[1]), s > 0 ? "#dfe6ee" : "#b4bfcd", 8);
-    p.line(rot([[236, 200], [300, 200 + s * 34], [342, 200 + s * 30]], -s * a * 0.8, c[0], c[1]), "#c8423a", 17);
+    p.poly(rot([[40, 200], [130, 200 - s * 30], [244, 200 - s * 20], [244, 200 + s * 8]], s * a, c[0], c[1]), s > 0 ? "#f2f7fc" : "#c2cfde", 8);
+    p.line(rot([[236, 200], [300, 200 + s * 34], [342, 200 + s * 30]], -s * a * 0.8, c[0], c[1]), "#e0403a", 17);
   }
-  p.ell(c[0], c[1], 15, 15, "#e8c45a", 6);
+  p.ell(c[0], c[1], 15, 15, "#ffd24a", 6);
   // the fist round the grips
-  p.poly(rr(292, 138, 372, 264, 34), skin, 9);
-  for (const y of [166, 198, 230]) p.stroke([[296, y], [336, y]], 6);
-  p.poly(rr(318, 112, 374, 152, 18), skin, 8);
+  p.poly(rr(292, 138, 384, 264, 36), skin, 9);
+  for (const y of [166, 198, 230]) p.stroke([[296, y], [338, y]], 6);
+  p.poly(rr(318, 112, 378, 154, 19), skin, 8);
+};
+/** an arm in front of everything, from a shoulder S to a hand at H (canvas px): outline, sleeve, cuff, hand.
+ *  hand: "flat" = four fingers pressing down along the arm's direction, "point" = the index finger out, "none" */
+export const limb = (p: Pen, S: P2, H: P2, E: P2, w: number, sleeve: string, skin: string, hand: "flat" | "point" | "none") => {
+  const c = bez(S, E, H, 18), n = c.length, d: P2 = [c[n - 1][0] - c[n - 3][0], c[n - 1][1] - c[n - 3][1]], l = Math.hypot(d[0], d[1]) || 1, ux = d[0] / l, uy = d[1] / l;
+  const at = (a: number, b: number): P2 => [H[0] + (ux * a - uy * b) * w, H[1] + (uy * a + ux * b) * w];
+  p.stroke(c, w * 1.6, INK); p.stroke(c, w, sleeve);
+  const cf: P2[] = [at(-0.5, -0.74), at(0.12, -0.74), at(0.12, 0.74), at(-0.5, 0.74)];
+  if (hand === "none") return;
+  if (hand === "flat") {
+    for (let k = 0; k < 4; k++) { const b = -0.54 + 0.36 * k, L = [1.45, 1.75, 1.7, 1.4][k]; p.stroke([at(0.6, b), at(L, b * 1.1)], w * 0.62, INK); }
+    p.ell(...at(0.55, 0), w * 0.82, w * 0.82, skin, w * 0.13);
+    for (let k = 0; k < 4; k++) { const b = -0.54 + 0.36 * k, L = [1.45, 1.75, 1.7, 1.4][k]; p.stroke([at(0.5, b), at(L, b * 1.1)], w * 0.36, skin); }
+    p.stroke([at(0.35, 0.6), at(0.85, 1.12)], w * 0.6, INK); p.stroke([at(0.3, 0.5), at(0.85, 1.12)], w * 0.34, skin);
+  } else {
+    p.stroke([at(0.6, -0.2), at(1.95, -0.2)], w * 0.68, INK); p.ell(...at(0.55, 0), w * 0.8, w * 0.8, skin, w * 0.13);
+    p.stroke([at(0.5, -0.2), at(1.95, -0.2)], w * 0.42, skin); for (const b of [0.14, 0.44]) p.stroke([at(0.7, b), at(1.12, b)], w * 0.09);
+  }
+  p.poly(cf, mix(sleeve, INK, 0.14), w * 0.15);
 };
 /** the left hand's thumb and fingertips pinching the coin's near edge, 200 x 200 */
 export const pinch = (p: Pen, skin = THIEF.skin!) => {
@@ -160,15 +180,15 @@ export const bun = (p: Pen, t: number) => {
 
 // ---------------- paper ----------------
 /** the mint's wall calendar, 420 x 520: the big number of days left, the top page peeling away (flip 0..1) */
-export const calendar = (p: Pen, flip: number) => {
+export const calendar = (p: Pen, flip: number, n = 1) => {
   p.ol = 12;
   p.poly(rr(20, 40, 400, 500, 18), "#f8f2e2", 12);
   p.poly([[20, 44], [400, 44], [400, 138], [20, 138]], "#c8323a", 12);
   for (const x of [110, 310]) { p.ell(x, 44, 17, 17, "#3a3446", 0); p.line([[x, 10], [x, 60]], "#d8dde4", 11); }
-  const page = (n: string, w: string) => { txt(p, n, 210, 300, 230, "#2a2438"); txt(p, w, 210, 446, 58, "#c8323a"); };
+  const page = (n: string, w: string) => { txt(p, n, 210, 300, 230, "#2a2438"); txt(p, w, 210, 446, 58, "#e0403a", { maxW: 340 }); };
   txt(p, "FIX IT!", 210, 94, 62, "#fff6e0");
-  page("1", "DAY LEFT");
-  if (flip < 0.98) {
+  page(String(n), n === 1 ? "DAY LEFT" : "DAYS LEFT");
+  if (n === 1 && flip < 0.98) {
     const g = p.g; g.save(); g.translate(0, 138); g.transform(1, -0.25 * flip, 0.35 * flip, 1 - 0.85 * flip, 60 * flip, -50 * flip); g.translate(0, -138);
     p.poly([[26, 142], [394, 142], [394, 490], [26, 490]], flip > 0.5 ? "#e4dac2" : "#f8f2e2", 10);
     if (flip <= 0.5) { txt(p, "2", 210, 300, 230, "#2a2438"); txt(p, "DAYS LEFT", 210, 446, 58, "#c8323a", { maxW: 340 }); }
@@ -228,16 +248,23 @@ export const flipHand = (p: Pen, k: number) => {
   p.poly(rot(rr(128, 52, 190, 208, 30), -0.12 + 0.62 * (1 - k), 158, 196), skin, 10);
   p.poly(rot(rr(142, 60, 176, 98, 14), -0.12 + 0.62 * (1 - k), 158, 196), "rgba(255,238,226,0.95)", 0);
 };
-/** the street behind it, 1200 x 1600: today's city in flat colours */
+/** the street behind it, 1200 x 1600: today's city in soft flat colours without ink lines, so the kid and the coin stand out */
 export const city = (p: Pen) => {
-  const g = p.g, gr = g.createLinearGradient(0, 0, 0, 1600); gr.addColorStop(0, "#5fb2ee"); gr.addColorStop(0.75, "#c6e6fa"); g.fillStyle = gr; g.fillRect(0, 0, 1200, 1600); p.ol = 9;
-  for (const [x, y, s] of [[230, 260, 1], [860, 420, 1.25], [560, 130, 0.8]]) for (const [dx, dy, r] of [[-80, 10, 56], [0, -24, 78], [84, 8, 60], [0, 22, 70]]) p.ell(x + dx * s, y + dy * s, r * s * 1.2, r * s * 0.8, "#ffffff", 0);
-  const B: [number, number, number, string][] = [[0, 620, 250, "#f29a6a"], [230, 480, 220, "#8ac0e8"], [430, 720, 230, "#f6d36a"], [640, 540, 230, "#b8a0e0"], [850, 660, 200, "#f2b0b8"], [1030, 500, 190, "#7ac8b0"]];
-  for (const [x, y, w, c] of B) { p.poly([[x, y], [x + w, y], [x + w, 1600], [x, 1600]], c, 10); for (let j = 0; y + 50 + j * 92 < 1330; j++) for (let i = 0; i < Math.floor(w / 72); i++) p.poly([[x + 24 + i * 68, y + 46 + j * 92], [x + 62 + i * 68, y + 46 + j * 92], [x + 62 + i * 68, y + 102 + j * 92], [x + 24 + i * 68, y + 102 + j * 92]], (i + j) % 3 ? "#eaf6ff" : "#fff2b8", 5); }
-  p.poly([[0, 1370], [1200, 1370], [1200, 1600], [0, 1600]], "#8a90a0", 0); p.poly([[0, 1330], [1200, 1330], [1200, 1376], [0, 1376]], "#e4e0d8", 9);
-  for (const x of [100, 1080]) { p.line([[x, 1340], [x, 1120]], "#7a5a3a", 24); p.ell(x, 1060, 110, 120, "#4fa85a", 10); }
-  // a bus and a traffic light
-  p.poly(rr(330, 1180, 820, 1420, 34), "#e8423a", 12); for (let i = 0; i < 5; i++) p.poly(rr(362 + i * 90, 1216, 434 + i * 90, 1296, 12), "#dff2ff", 7); for (const x of [440, 720]) { p.ell(x, 1424, 46, 46, "#2a2430", 0); p.ell(x, 1424, 20, 20, "#c9ced8", 0); }
-  p.line([[930, 1380], [930, 1080]], "#4a4f62", 20); p.poly(rr(892, 930, 968, 1110, 22), "#2f3446", 9); [["#ff5a4a", 966], ["#ffce4a", 1020], ["#5ae08a", 1074]].forEach(([c, y]) => p.ell(930, y as number, 20, 20, c as string, 0));
+  const g = p.g, gr = g.createLinearGradient(0, 0, 0, 1600); gr.addColorStop(0, "#4ab0f4"); gr.addColorStop(0.7, "#c4eaff"); g.fillStyle = gr; g.fillRect(0, 0, 1200, 1600);
+  const sun = g.createRadialGradient(960, 250, 20, 960, 250, 420); sun.addColorStop(0, "rgba(255,246,200,1)"); sun.addColorStop(0.22, "rgba(255,240,180,0.9)"); sun.addColorStop(0.25, "rgba(255,240,190,0.4)"); sun.addColorStop(1, "rgba(255,240,190,0)"); g.fillStyle = sun; g.fillRect(0, 0, 1200, 800);
+  for (const [x, y, s] of [[230, 300, 1.1], [700, 470, 1.2], [470, 130, 0.8]]) for (const [dx, dy, r] of [[-80, 10, 56], [0, -24, 78], [84, 8, 60], [0, 22, 70]]) p.ell(x + dx * s, y + dy * s, r * s * 1.2, r * s * 0.8, "#ffffff", 0);
+  for (const [x, y, w, c] of [[-20, 700, 190, "#a8cdea"], [150, 600, 200, "#9cc4e6"], [520, 660, 180, "#a8cdea"], [820, 580, 210, "#9cc4e6"], [1010, 690, 220, "#a8cdea"]] as [number, number, number, string][]) p.poly([[x, y], [x + w, y], [x + w, 1600], [x, 1600]], c, 0);
+  const B: [number, number, number, string, string][] = [[0, 860, 240, "#ffb08a", "#f09a74"], [250, 780, 210, "#8fd0f0", "#78bde0"], [470, 900, 220, "#ffe08a", "#f0cc70"], [700, 800, 220, "#c8b0f0", "#b49ae0"], [930, 880, 270, "#a0e0c0", "#88ccaa"]];
+  for (const [x, y, w, c, d] of B) { p.poly([[x, y], [x + w, y], [x + w, 1600], [x, 1600]], c, 0); p.poly([[x + w * 0.8, y], [x + w, y], [x + w, 1600], [x + w * 0.8, 1600]], d, 0); for (let j = 0; y + 50 + j * 96 < 1330; j++) for (let i = 0; i < Math.floor((w * 0.78) / 62); i++) p.poly(rr(x + 20 + i * 60, y + 40 + j * 96, x + 56 + i * 60, y + 96 + j * 96, 6), (i + j) % 3 ? "#f4fbff" : "#fff6cc", 0); }
+  p.poly([[0, 1370], [1200, 1370], [1200, 1600], [0, 1600]], "#9aa4b8", 0); p.poly([[0, 1330], [1200, 1330], [1200, 1376], [0, 1376]], "#f0ece2", 0);
+  for (const [x, r] of [[70, 120], [420, 90], [1120, 130]]) { p.line([[x, 1345], [x, 1180]], "#9a7048", 0); p.poly([[x - 11, 1150], [x + 11, 1150], [x + 13, 1345], [x - 13, 1345]], "#9a7048", 0); for (const [dx, dy, k] of [[0, 0, 1], [-0.6, 0.35, 0.7], [0.6, 0.35, 0.7]]) p.ell(x + dx * r, 1110 + dy * r, r * k, r * k, "#62c46e", 0); p.ell(x - 0.3 * r, 1080, r * 0.5, r * 0.4, "#86dc8c", 0); }
 };
+/** two-tone rays behind the giant coins, 1024 x 1024 */
+export const rays = (p: Pen, a: string, b: string, glow: string) => {
+  const g = p.g; g.fillStyle = a; g.fillRect(0, 0, 1024, 1024); g.fillStyle = b;
+  for (let i = 0; i < 16; i++) { const t = (i / 16) * Math.PI * 2; g.beginPath(); g.moveTo(512, 560); g.lineTo(512 + 1200 * Math.cos(t), 560 + 1200 * Math.sin(t)); g.lineTo(512 + 1200 * Math.cos(t + 0.196), 560 + 1200 * Math.sin(t + 0.196)); g.fill(); }
+  const r = g.createRadialGradient(512, 560, 10, 512, 560, 420); r.addColorStop(0, glow); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 1024, 1024);
+};
+/** the halo round a carried lantern, 200 x 200 */
+export const halo = (p: Pen) => { const g = p.g, r = g.createRadialGradient(100, 100, 4, 100, 100, 98); r.addColorStop(0, "rgba(255,214,120,0.85)"); r.addColorStop(0.3, "rgba(255,196,90,0.4)"); r.addColorStop(1, "rgba(255,180,80,0)"); g.fillStyle = r; g.fillRect(0, 0, 200, 200); };
 void mix;

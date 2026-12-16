@@ -157,7 +157,7 @@ export class GradeEffect extends Effect {
 export const GRADE_DAY2: GradeParams = {
   // bread (RETENTION.md 4f, 2026-12-13): brighter curve, no tint, vignette 0.1
   ky: [0, 0.115, 0.31, 0.63, 0.855, 0.955, 1],
-  sat: [1.0, 1.05, 1.0],
+  sat: [1.0, 1.08, 1.04],
   tintS: [0, 0], tintM: [0, 0], tintH: [0, 0],
   vig: [0.08, 0.5],
 };
@@ -169,11 +169,11 @@ export const GRADE_GOLDEN2: GradeParams = {
 };
 // socks short: night (warm highlights, blue shadows, deep vignette) and cold dawn (blue-shifted, slightly lifted)
 export const GRADE_NIGHT: GradeParams = {
-  // coinedge: moonlit but clear, nearly the day curve and no tint (RETENTION.md 4f: brightness >= 130)
-  ky: [0, 0.105, 0.295, 0.615, 0.85, 0.955, 1],
-  sat: [1.0, 1.04, 1.02],
+  // coinedge draft 2: the dark stays dark (no lifted curve), a light vignette
+  ky: [0, 0.1, 0.262, 0.535, 0.79, 0.93, 1],
+  sat: [1.0, 1.08, 1.02],
   tintS: [0, 0], tintM: [0, 0], tintH: [0, 0],
-  vig: [0.08, 0.5],
+  vig: [0.16, 0.45],
 };
 export const GRADE_COLD: GradeParams = {
   // acwinter: the rainy morning, as bright as day with no tint (RETENTION.md 4f)

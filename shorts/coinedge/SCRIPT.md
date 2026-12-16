@@ -1,4 +1,4 @@
-# "Why He Wrote on the Edge of Every Coin": draft 1 built (2026-12-16), waiting for the owner's draft render
+# "Why He Wrote on the Edge of Every Coin": draft 2 built (2026-12-16), waiting for the owner's draft render
 
 - **Type (RETENTION.md §1c):** socks format in a wider world: clever underdog, rival with stakes, real mechanism as the
   twist, one extra beat after the reveal.
@@ -98,3 +98,27 @@ a hit on "pattern"; the last bar's pickup lands on the frame-0 hit. No synthesiz
 - [ ] pace_check: all PASS except the 0.72 s laugh (see Length).
 - [ ] motion_check.py and look_check.py on the owner's draft render. Nothing was rendered here: colour, light and motion
       are unjudged until then.
+
+## Draft 2 (owner review of draft 1 + own frame-by-frame review, 2026-12-16)
+Draft 1 measured: brightness 143 (pass), dark samples 0 %, motion 2 % static (pass), hard cuts 25 = 0.40 /s (FAIL, limit
+0.33). Owner: night doesn't feel like night; the baker's hand looks cut when he slides the coin; low appeal overall.
+- **Night:** draft 1's "bright night" (nearly the day curve, to please look_check) is gone: deep-blue light, navy sky with
+  stars and a moon, lit windows, lantern halos; signs, cards and coins now darken with the scene too. The alley wall ends
+  right of the thief and the march starts left of the mint, so the sky is in both night shots.
+- **Cut hands:** loose forearm cards are gone. `limb` (cast.ts) draws a whole arm from the figure's own shoulder to the
+  point it works on, in front of everything: the thief's shears, the coin slide, the reach for the bun, the glass cover.
+- **Why it looked dull (measured on the render):** every indoor wall is in shade, and the `day` shade factor of 0.33 turned
+  the mint's #a9d6de paint into #8ba8b2. Day shade is now 0.72 indoors (0.55 outdoors) and the sun key 1.3 (was 1.58), so
+  no more grey walls and no orange burn on lit edges.
+- **Faces:** big white eyes with pupils and eight new expressions (scheme, grump, doubt, joy, wow, angry, smug, worry);
+  draft 1's thief looked asleep in frame 1. Arms are outlined in the sleeve colour with skin hands (`Outfit.armInk`), the
+  baker, mayor and minter have real moustaches (`bushy`), the kid wears a red cap. All opt-in: older outfits draw
+  pixel-identical (56 poses compared).
+- **Props:** coins are polished metal (matcap) instead of flat grey; the silver dust was black wireframe (ink lines on
+  every facet) and is now a shiny mound; the macro has blue rays and gold stacks instead of mustard and brown; the
+  edging machine has a bright backdrop and a detailed front; specks, pebbles and dust motes are gone.
+- **Staging:** the thief's face stays in frame when the coins shrink; the guards walk in instead of dropping from the air;
+  coin, sack and pouch no longer cover faces; the calendar (7 days, then 1) hangs in every mint shot and clears the
+  captions; the stray finger on the rim is gone (the kid turns the coin); the ending is a kid of today flipping the coin.
+- **Cuts:** the fastest camera glides are longer (18-26 f) and one setup is gone. Whether hard cuts now pass 0.33 /s is only
+  measurable on the next render.

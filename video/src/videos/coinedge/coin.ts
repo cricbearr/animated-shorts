@@ -8,7 +8,6 @@
 //                 only exist inside it)
 import * as THREE from "three";
 import { ctex } from "./paint";
-import { twoTone } from "./shade";
 import { NOINK } from "./ink";
 import { Pen } from "./toon";
 import { txt } from "./ftoon";
@@ -31,13 +30,13 @@ const inLetters = (deg: number) => { const m = (((deg % 90) + 90) % 90) - 45; re
 
 const faceTex = () => ctex("ceFace", 1024, 1024, (g) => {
   const p = new Pen(g); p.ol = 14;
-  g.fillStyle = "#aeb9c8"; g.fillRect(0, 0, 1024, 1024);
-  p.ell(512, 512, 500, 500, "#b9c4d2", 0); p.ell(512, 512, 470, 470, null, 20); p.ell(512, 512, 400, 400, "#a3afc0", 10);
-  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; p.ell(512 + 435 * Math.cos(a), 512 + 435 * Math.sin(a), 15, 15, "#dbe4ee", 5); }
+  g.fillStyle = "#e2eaf3"; g.fillRect(0, 0, 1024, 1024);
+  p.ell(512, 512, 500, 500, "#eef3f9", 0); p.ell(512, 512, 470, 470, null, 20); p.ell(512, 512, 400, 400, "#ccd8e6", 10);
+  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; p.ell(512 + 435 * Math.cos(a), 512 + 435 * Math.sin(a), 15, 15, "#ffffff", 5); }
   // a smiling sun: wavy rays and a round face
   for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), n = 0.16;
-    p.poly([[512 + 205 * Math.cos(a - n), 512 + 205 * Math.sin(a - n)], [512 + (i % 2 ? 300 : 360) * c, 512 + (i % 2 ? 300 : 360) * s], [512 + 205 * Math.cos(a + n), 512 + 205 * Math.sin(a + n)]], "#d3dce8", 12); }
-  p.ell(512, 512, 205, 205, "#d3dce8", 16);
+    p.poly([[512 + 205 * Math.cos(a - n), 512 + 205 * Math.sin(a - n)], [512 + (i % 2 ? 300 : 360) * c, 512 + (i % 2 ? 300 : 360) * s], [512 + 205 * Math.cos(a + n), 512 + 205 * Math.sin(a + n)]], "#ffffff", 12); }
+  p.ell(512, 512, 205, 205, "#ffffff", 16);
   for (const s of [-1, 1]) { p.ell(512 + s * 72, 480, 17, 26, "#2a2438", 0); p.stroke([[512 + s * 108, 424], [512 + s * 46, 414]], 13); }
   p.arc(512, 520, 92, 76, 20, 160, 15);
   // a soft diagonal shine
@@ -45,9 +44,9 @@ const faceTex = () => ctex("ceFace", 1024, 1024, (g) => {
 });
 const kcTex = () => ctex("ceFaceKC", 1024, 1024, (g) => {
   const p = new Pen(g); p.ol = 14;
-  g.fillStyle = "#aeb9c8"; g.fillRect(0, 0, 1024, 1024);
-  p.ell(512, 512, 470, 470, null, 20); p.ell(512, 512, 400, 400, "#a3afc0", 10);
-  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; p.ell(512 + 435 * Math.cos(a), 512 + 435 * Math.sin(a), 15, 15, "#dbe4ee", 5); }
+  g.fillStyle = "#e2eaf3"; g.fillRect(0, 0, 1024, 1024);
+  p.ell(512, 512, 470, 470, null, 20); p.ell(512, 512, 400, 400, "#ccd8e6", 10);
+  for (let i = 0; i < 36; i++) { const a = (i / 36) * Math.PI * 2; p.ell(512 + 435 * Math.cos(a), 512 + 435 * Math.sin(a), 15, 15, "#ffffff", 5); }
   // KC's head and shoulders struck into the coin: the mascot drawing, washed with silver so it reads as metal
   g.save(); g.beginPath(); g.arc(512, 512, 392, 0, 7); g.clip(); g.translate(512 - 300 * 1.9, 512 - 262 * 1.9); g.scale(1.9, 1.9); drawMascot(g, { pose: "hero", expr: "wink" }); g.restore();
   g.save(); g.beginPath(); g.arc(512, 512, 396, 0, 7); g.clip(); g.fillStyle = "rgba(186,198,214,0.38)"; g.fillRect(0, 0, 1024, 1024); g.restore();
@@ -55,34 +54,44 @@ const kcTex = () => ctex("ceFaceKC", 1024, 1024, (g) => {
 /** the patterned rim, 8192 x 256: u = angle / 360, v = along the thickness */
 const rimTex = () => ctex("ceRim", 8192, 256, (g) => {
   const p = new Pen(g), px = 8192 / 360;
-  g.fillStyle = "#b9c4d2"; g.fillRect(0, 0, 8192, 256);
+  g.fillStyle = "#e2eaf3"; g.fillRect(0, 0, 8192, 256);
   for (let d = 0; d < 360; d += PITCH) {
     if (inLetters(d + PITCH / 2)) continue;
-    g.fillStyle = "#dfe7f0"; g.fillRect(d * px, 0, PITCH * px * 0.5, 256);
-    g.fillStyle = "#59637a"; g.fillRect((d + PITCH * 0.5) * px, 0, PITCH * px * 0.5, 256);
+    g.fillStyle = "#ffffff"; g.fillRect(d * px, 0, PITCH * px * 0.5, 256);
+    g.fillStyle = "#66738f"; g.fillRect((d + PITCH * 0.5) * px, 0, PITCH * px * 0.5, 256);
   }
   for (let k = 0; k < 4; k++) {
     const c = (45 + 90 * k) * px, hw = (LET - 1.2) * px;
-    g.fillStyle = "#d3dce8"; g.fillRect(c - hw, 14, 2 * hw, 228); g.strokeStyle = "#3a4258"; g.lineWidth = 10; g.strokeRect(c - hw, 18, 2 * hw, 220);
+    g.fillStyle = "#f4f8fc"; g.fillRect(c - hw, 14, 2 * hw, 228); g.strokeStyle = "#3a4258"; g.lineWidth = 10; g.strokeRect(c - hw, 18, 2 * hw, 220);
     txt(p, WORDS4[k], c, 134, 186, "#2a2f44", { maxW: 2 * hw - 50 });
   }
   g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(0, 0, 8192, 16); g.fillStyle = "rgba(60,66,90,0.4)"; g.fillRect(0, 240, 8192, 16);
 });
 const plainRim = () => ctex("ceRimPlain", 1024, 128, (g) => {
-  g.fillStyle = "#bcc7d5"; g.fillRect(0, 0, 1024, 128);
+  g.fillStyle = "#e6edf5"; g.fillRect(0, 0, 1024, 128);
   for (let i = 0; i < 10; i++) { g.fillStyle = `rgba(255,255,255,${0.1 + 0.16 * ((i * 0.37) % 1)})`; g.fillRect((i * 331) % 1024, 0, 24 + ((i * 53) % 60), 128); }
   g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(0, 0, 1024, 10); g.fillStyle = "rgba(60,66,90,0.35)"; g.fillRect(0, 118, 1024, 10);
 });
 const cutTex = () => ctex("ceCut", 256, 128, (g) => {
-  g.fillStyle = "#eef3f8"; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 128);
   for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(120,132,156,${0.25 + 0.3 * ((i * 0.61) % 1)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 8 + i * 9); g.lineTo(256, 2 + i * 9); g.stroke(); }
 });
-const mats = new Map<string, THREE.Material>();
-const metal = (key: string, map: () => THREE.Texture, shine = 60) => {
+const mats = new Map<string, THREE.MeshMatcapMaterial>();
+/** polished metal: a painted reflection ball (bright sky above, a dark horizon band, a light floor), so a turning coin
+ *  flashes and its rim shines whatever the scene light does (draft 1's lit coin went flat grey in shade) */
+const ballTex = () => ctex("ceBall", 512, 512, (g) => {
+  const gr = g.createLinearGradient(90, 0, 420, 512);
+  for (const [o, c] of [[0, "#ffffff"], [0.3, "#f2f7fd"], [0.46, "#dbe6f2"], [0.56, "#fbfdff"], [0.66, "#a9bbd2"], [0.78, "#8296b6"], [0.9, "#c3d2e4"], [1, "#e4edf7"]] as [number, string][]) gr.addColorStop(o, c);
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+});
+const TINT = new THREE.Color(1, 1, 1);
+export const metal = (key: string, map: (() => THREE.Texture) | null, c = "#ffffff") => {
   let m = mats.get(key);
-  if (!m) { m = twoTone(new THREE.MeshPhongMaterial({ map: map(), specular: "#8f9bb0", shininess: shine, side: THREE.DoubleSide })); mats.set(key, m); }
+  if (!m) { m = new THREE.MeshMatcapMaterial({ matcap: ballTex(), map: map ? map() : null, side: THREE.DoubleSide }); m.userData.base = new THREE.Color(c).multiplyScalar(1.06); m.name = key; mats.set(key, m); m.color.copy(m.userData.base).multiply(TINT); }
   return m;
 };
+/** moonlight / daylight on every metal (world.ts, once per frame) */
+export const tintMetal = (r: number, g: number, b: number) => { if (TINT.r === r && TINT.g === g && TINT.b === b) return; TINT.setRGB(r, g, b); for (const m of mats.values()) m.color.copy(m.userData.base).multiply(TINT); };
 const HULL = new THREE.MeshBasicMaterial({ color: "#2a1e2e", side: THREE.BackSide });
 
 type GeoKey = { r: number; t: number; kind: CoinKind; cut?: CoinPlace["cut"]; stamped?: [number, number] };
@@ -164,7 +173,7 @@ export class CoinMesh {
   set(c: CoinPlace) {
     const e = build({ r: c.r, t: c.t, kind: c.kind, cut: c.cut && c.cut.k > 0 ? c.cut : undefined, stamped: c.stamped });
     this.body.geometry = e.body; this.hull.geometry = e.hull;
-    this.body.material = [c.face === "kc" ? metal("ceKC", kcTex, 30) : metal("ceFaceM", faceTex), metal("cePlainM", plainRim), metal("ceRimM", rimTex), metal("ceCutM", cutTex, 110)];
+    this.body.material = [c.face === "kc" ? metal("ceKC", kcTex) : metal("ceFaceM", faceTex), metal("cePlainM", plainRim), metal("ceRimM", rimTex), metal("ceCutM", cutTex)];
     this.body.castShadow = !c.noShadow;
     this.g.position.set(...c.at); this.g.rotation.set(c.pitch ?? 0, c.yaw ?? 0, c.roll ?? 0);
     this.g.rotateZ(c.spin ?? 0);

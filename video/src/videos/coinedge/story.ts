@@ -40,12 +40,14 @@ export const ROW: { at: V3; r: number }[] = [0.088, 0.073, 0.058, 0.043].map((r,
 // ---------------- BAKERY ----------------
 export const BX = 200;
 export const COUNTER = { x0: BX - 1.8, x1: BX + 0.64, z0: 0.3, z1: 0.86, top: 0.92 };
-export const SCALE: V3 = [BX - 0.75, COUNTER.top, 0.56];
-export const BAKER_S: V3 = [BX - 0.75, 0, -0.22];          // behind the scale (L2)
+export const SCALE: V3 = [BX - 1.25, COUNTER.top, 0.56];
+export const BAKER_S: V3 = [BX - 1.25, 0, -0.22];          // behind the scale (L2)
 export const BAKER_C: V3 = [BX + 0.1, 0, -0.15];           // behind the counter's end (the selling spot)
+/** behind the counter in L14-L15: a step back from the sack */
+export const BAKER_16: V3 = [BX - 0.08, 0, -0.15];
 export const CUST: V3 = [BX + 0.94, 0, 0.3];               // the customer's side
 export const SPOT: V3 = [BX + 0.24, COUNTER.top, 0.6];     // where coins are put down
-export const BUN: V3 = [BX - 0.12, COUNTER.top, 0.58];     // the bun on its little stand
+export const BUN: V3 = [BX - 0.58, COUNTER.top, 0.58];     // the bun on its little stand
 
 // ---------------- MINT ----------------
 export const MX = 400;
@@ -55,13 +57,15 @@ export const PILE: V3 = [MX + 2.8, BENCH.top, 0.02];
 export const MINTER_B: V3 = [MX + 2.8, 0, -0.72];
 export const CAL: V3 = [MX - 1.3, 1.62, -2.93];
 export const WHEEL: V3 = [MX - 1.72, 1.0, -0.12], WHEEL_R = 0.27;
-export const KID_W: V3 = [MX - 1.12, 0, -0.2];
+export const KID_W: V3 = [MX - 1.3, 0, -0.2];
 /** the coin lying on the edging machine */
 export const ONMACH: V3 = [MX - 2.12, 1.165, -0.1];
 export const LAUGH_G: V3 = [MX - 0.28, 0, -0.25];
 
 // ---------------- STREET ----------------
 export const MINT_Z = -4;
+/** the moon over the alley / the square */
+export const MOON_A: V3 = [AX + 2.32, 7.3, -24], MOON_S: V3 = [-36.8, 45, -80];
 export const DOORB: V3 = [9.5, 0, -3.2];                   // the bakery's front door
 export const BAKER_D: V3 = [9.5, 0, -2.45], LADY_D: V3 = [10.75, 0, -2.2];
 
@@ -129,13 +133,15 @@ export const beamAt = (f: number) => { // + = the coin's pan (screen right) goes
   if (f < DROP2) return -0.2;
   const t = (f - DROP2) / FPS; return -0.17 + 0.2 * Math.exp(-t * 2.6) * Math.cos(t * 13) * Math.min(1, t * 8);
 };
+/** L4: the guards stomp in from both sides */
+export const guardIn = (sd: number) => moveAt([MX + sd * 1.75, 0, -0.5], [MX + sd * 0.44, 0, -0.5], GUARD_IN - 5, GUARD_IN + 17);
 export const mayorWalk = moveAt([-2.35, 0, -1.5], [-0.3, 0, -3.15], seg(2) - 6, F.fix - 4);
 export const THUD = F.coins - 1;                            // L4 the fat coin lands
 export const GUARD_IN = F.more - 4;
 /** L7: the watch walks on at a steady pace; the second guard and the thief keep their distance */
 export const NIGHT0 = seg(6) - 30, NIGHT1 = seg(7) + 30;
 const march = (x: number) => moveAt([x, 0, -1.35], [x + 1.15 * (NIGHT1 - NIGHT0) / FPS, 0, -1.35], NIGHT0, NIGHT1, 0.02);
-export const g1At = march(-2.4), g2At = march(-3.22), tipAt = march(-4.3);
+export const g1At = march(-5.5), g2At = march(-6.32), tipAt = march(-7.4);
 /** L8 */
 export const FLIP_CAL = F.one - 2;                          // the calendar page goes
 export const CRANK0 = F.apprentice_2 - 8;
@@ -151,7 +157,7 @@ export const TEAR = F.torn + 2;
 /** L14-L15 */
 export const SACK = F.sack + 1, PULL = F.one_5 - 2, POUR0 = F.silver - 10, POUR1 = F.and_8 + 4, SWISH = F.baker_2 + 4, OUT = A(17) + 3;
 /** the glass cover over the bun: how high it hangs above the stand (m) */
-export const coverY = (f: number) => (f < PULL - 12 ? 0.6 : 0.6 * (1 - smooth((f - PULL + 8) / 8)));
+export const coverY = (f: number) => (f < PULL - 12 ? 0.34 : 0.34 * (1 - smooth((f - PULL + 8) / 8)));
 /** the silver dust heaps: on the barrel (L1, L10, L13) and on the bakery counter (L15) */
 export const HEAP_B: V3 = [BX + 0.46, COUNTER.top, 0.6];
 export const heapK = (id: number, f: number) => (id === 1 || id > 18 ? 0.45 + 0.55 * ramp(f, 0, F.smaller + 10) : id === 16 ? ramp(f, POUR0 + 4, POUR1) : 0.8);
@@ -159,7 +165,7 @@ export const heapK = (id: number, f: number) => (id === 1 || id > 18 ? 0.45 + 0.
 export const FLIP = F.thats + 2;
 export const flipCoin = (f: number): { at: V3; yaw: number; pitch: number; spin: number } => {
   const x = f - FLIP, up = 1 - (1 - clamp01(x / 46)) ** 2.4, end = ramp(f, TOTAL - 16, TOTAL - 3);
-  const y = FHAND[1] + 0.535 + 1.65 * up - 0.06 * ramp(f, FLIP + 46, TOTAL);
+  const y = FHAND[1] + 0.535 + 0.5 * up - 0.04 * ramp(f, FLIP + 46, TOTAL);
   // two and a half fast turns that slow down to the rim-on view, then it settles at frame 0's angle
   const show = -1.2 + 0.2 * Math.sin((f - F.still) / 16);
   return { at: [CX - 0.02, y, 0.1], yaw: x < 0 ? 0.2 : (show + (WORK_YAW - show) * end), pitch: x < 0 ? -1.35 : -1.35 + (1.35 - 0.12 + 6 * Math.PI) * easeOut(x / 52), spin: x < 0 ? 0 : 0.06 * x * (1 - end) };
@@ -208,43 +214,43 @@ const face = (f: number, p: V3, hy: number, az: number, o: Partial<Setup> = {}):
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
-    { f: 0, box: bx([AX + 0.07, 1.14, 0.2], 0.86, 1.02, 0.3), az: 6, lens: P, fill: 0.95, fillH: 0.66, rise: 0.06, lift: 0.1, rate: 0.0026, orbit: 7, keepHeight: true, note: "frame 1: the thief shaving a silver coin" },
-    { f: F.making - 8, dur: 24, box: bx([AX + 0.03, 0.69, 0.72], 0.62, 0.16, 0.36), az: 9, lens: N, fill: 0.9, rise: 0.46, lift: 0.1, rate: 0.004, orbit: 10, keepHeight: true, note: "the money smaller: the coins shrink, the dust heap grows" },
+    { f: 0, box: bx([AX + 0.07, 1.14, 0.2], 0.86, 1.02, 0.3), az: 6, lens: P, fill: 0.95, fillH: 0.66, rise: 0.06, lift: 0.1, rate: 0.0026, orbit: 3, keepHeight: true, note: "frame 1: the thief shaving a silver coin" },
+    { f: F.making - 8, dur: 26, box: bx([AX + 0.05, 1.08, 0.45], 0.9, 1.1, 0.4), az: 12, lens: P, fill: 0.95, fillH: 0.78, rise: 0.22, lift: 0.0, rate: 0.003, orbit: 8, keepHeight: true, note: "the money smaller: the coins shrink, the dust heap grows" },
   ],
   2: [
     { f: A(2) - 6, box: bx([SCALE[0], 1.24, 0.25], 0.94, 0.94, 0.4), az: 8, lens: N, fill: 0.95, fillH: 0.64, rise: 0.22, lift: 0.0, rate: 0.003, orbit: -8, keepHeight: true, p0: DROP2, punch: 0.005, note: "a coin on the baker's scale" },
     face(F.than - 4, BAKER_S, HY.baker, 4, { dur: 20, box: bx([BAKER_S[0], 1.5, BAKER_S[2]], 0.82, 0.94, 0.2), note: "the baker frowns" }),
-    { f: F.so - 3, box: bx([BX + 0.52, 1.28, 0.1], 1.32, 0.98, 0.3), az: 24, lens: N, fill: 0.95, rise: 0.06, lift: 0.04, rate: 0.003, orbit: -12, keepHeight: true, note: "nobody trusts the money: he waves her coin away" },
+    { f: F.so - 3, box: bx([BX + 0.52, 1.3, 0.1], 1.24, 0.92, 0.3), az: 24, lens: N, fill: 0.95, rise: 0.06, lift: 0.04, rate: 0.003, orbit: -12, keepHeight: true, note: "nobody trusts the money: he waves her coin away" },
   ],
   3: [
-    { f: A(3) - 6, box: (f) => { const p = mayorWalk(f); return bx([p[0] + 0.06, 1.08, p[2]], 0.9, 2.1, 0.4); }, az: 20, lens: N, fill: 0.9, fillH: 0.8, lift: -0.06, rate: 0.002, orbit: -14, note: "the mayor marches into the mint" },
+    { f: A(3) - 6, box: (f) => { const p = mayorWalk(f); return bx([p[0] + 0.06, 1.1, p[2]], 0.94, 2.16, 0.4); }, az: 16, lens: N, fill: 0.9, fillH: 0.8, lift: -0.06, rate: 0.002, orbit: -14, note: "the mayor marches into the mint" },
   ],
   4: [
     { f: A(4) - 6, box: bx([MAYOR_M[0] + 0.09, 1.44, MAYOR_M[2]], 0.86, 1.0, 0.2), az: 10, lens: P, fill: 0.95, fillH: 0.7, rise: -0.05, lift: 0.06, rate: 0.003, orbit: 6, keepHeight: true, note: "Fix it in a week" },
     { f: F.or - 4, dur: 16, box: bx([MX - 0.08, 1.35, 0.1], 1.34, 1.1, 0.3), az: -26, lens: N, fill: 0.95, fillH: 0.7, rise: 0.02, lift: 0.02, rate: 0.003, p0: F.down, punch: 0.006, orbit: 8, keepHeight: true, note: "or I shut you down!" },
-    { f: SEG[3] - 4, dur: 18, box: bx([MINTER_M[0], 1.05, MINTER_M[2]], 0.95, 1.8, 0.3), az: 12, lens: N, fill: 0.9, fillH: 0.8, lift: -0.06, rate: 0.003, orbit: 12, note: "the proud master minter puffs up" },
+    { f: SEG[3] - 4, dur: 18, box: bust(MINTER_M, HY.minter, 1.02, 1.14), az: 12, lens: N, fill: 0.9, fillH: 0.7, rise: -0.1, keepHeight: true, lift: 0.04, rate: 0.003, orbit: 12, note: "the proud master minter puffs up" },
     face(F.easy - 7, MINTER_M, HY.minter, 4, { dur: 14, box: bust(MINTER_M, HY.minter, 0.84, 0.92, 0.03), note: "Easy!" }),
     { f: F.thicker - 4, box: bx([PILE[0], BENCH.top + 0.1, PILE[2] + 0.08], 0.56, 0.24, 0.2), az: -14, lens: N, fill: 0.94, rise: 0.3, lift: 0.0, rate: 0.004, p0: THUD, punch: 0.006, orbit: 8, keepHeight: true, note: "thicker coins" },
-    { f: GUARD_IN, box: bx([MX, 1.08, -0.5], 1.46, 2.1, 0.2), az: -6, lens: N, fill: 0.95, fillH: 0.8, lift: -0.06, rate: 0.003, orbit: 8, note: "and more guards" },
+    { f: GUARD_IN, box: bx([MX, 1.28, -0.5], 1.5, 1.5, 0.2), az: -6, lens: N, fill: 0.97, fillH: 0.78, rise: -0.15, keepHeight: true, lift: 0.0, rate: 0.003, orbit: 8, note: "and more guards" },
     { f: SEG[4] - 7, dur: 20, box: bx([KID_M[0] + 0.06, 0.74, KID_M[2]], 0.86, 1.4, 0.3), az: 14, lens: N, fill: 0.92, fillH: 0.78, rise: -0.1, lift: -0.04, rate: 0.0028, orbit: -12, keepHeight: true, note: "his apprentice, the kid who sweeps the floor" },
-    face(F.says - 4, KID_M, HY.kid, -6, { dur: 16, box: bx([KID_M[0] + 0.11, 1.02, KID_M[2] + 0.05], 0.78, 0.84, 0.2), blur: 0, note: "Let's write on the edge" }),
-    { f: F.edge - 9, dur: 14, box: bx([KID_M[0] + 0.3, 0.97, KID_M[2] + 0.12], 0.5, 0.42, 0.1), az: -10, lens: P, fill: 0.86, rise: 0.05, lift: 0.1, rate: 0.004, keepHeight: true, note: "the edge: his finger on the plain rim" },
+    face(F.says - 4, KID_M, HY.kid, -6, { dur: 22, box: bx([KID_M[0] + 0.11, 1.02, KID_M[2] + 0.05], 0.78, 0.84, 0.2), blur: 0, note: "Let's write on the edge" }),
+    { f: F.edge - 14, dur: 24, box: bx([KID_M[0] + 0.1, 1.04, KID_M[2] + 0.08], 0.8, 0.7, 0.1), az: -8, lens: P, fill: 0.95, rise: 0.04, lift: 0.1, rate: 0.003, keepHeight: true, note: "the edge: he turns the plain rim to us" },
     { f: SEG[5] - 4, box: bx([MX + 0.08, 1.3, -0.15], 1.28, 1.08, 0.2), az: 18, lens: N, fill: 0.95, fillH: 0.7, rise: -0.02, lift: 0.04, rate: 0.003, orbit: -12, keepHeight: true, note: "the whole mint cracks up" },
     face(F.nobody_2 - 8, MINTER_M, HY.minter, 8, { dur: 16, box: bust(MINTER_M, HY.minter, 0.84, 0.92, 0.03), p0: F.edge_2 - 4, punch: 0.004, note: "Nobody looks at the edge!" }),
   ],
   5: [
-    { f: A(5) - 6, box: (f) => { const a = g1At(f), b = g2At(f); return bx([(a[0] + b[0]) / 2 + 0.05, 1.08, a[2]], 1.5, 2.1, 0.2); }, az: -14, lens: N, fill: 0.95, fillH: 0.8, lift: -0.06, rate: 0.001, orbit: 10, note: "the guards march out with lanterns" },
-    { f: F.and_2 - 3, dur: 24, box: (f) => { const p = tipAt(f); return bx([p[0] + 0.12, 0.9, p[2]], 0.96, 1.7, 0.3); }, az: 12, lens: N, fill: 0.9, fillH: 0.76, lift: -0.04, rate: 0.0022, orbit: -8, note: "the thief tiptoes right behind them" },
+    { f: A(5) - 6, box: (f) => { const a = g1At(f), b = g2At(f); return bx([(a[0] + b[0]) / 2 + 0.05, 1.12, a[2]], 1.5, 2.16, 0.2); }, az: 14, lens: N, fill: 0.95, fillH: 0.8, lift: -0.06, rate: 0.001, orbit: 10, note: "the guards march out with lanterns" },
+    { f: F.and_2 - 3, dur: 26, box: (f) => { const p = tipAt(f); return bx([p[0] + 0.12, 0.9, p[2]], 0.96, 1.7, 0.3); }, az: 10, lens: N, fill: 0.9, fillH: 0.76, lift: -0.04, rate: 0.0022, orbit: -8, note: "the thief tiptoes right behind them" },
     { f: F.right + 2, dur: 18, box: (f) => { const p = tipAt(f); return bx([p[0] + 0.1, 1.22, p[2]], 0.86, 0.94, 0.3); }, az: 4, lens: P, fill: 0.9, fillH: 0.64, rise: 0.02, lift: 0.1, rate: 0.002, keepHeight: true, note: "thief close, grinning" },
   ],
   6: [
-    { f: A(6) - 6, box: bx([PILE[0], BENCH.top + 0.1, PILE[2] + 0.06], 0.6, 0.26, 0.3), az: -8, lens: N, fill: 0.95, rise: 0.4, lift: 0.0, rate: 0.004, orbit: 10, keepHeight: true, note: "the shaved pile (KC's coin)" },
+    { f: A(6) - 6, box: bx([PILE[0], BENCH.top + 0.36, PILE[2] - 0.2], 0.86, 0.96, 0.3), az: -8, lens: N, fill: 0.95, fillH: 0.72, rise: 0.22, lift: 0.04, rate: 0.004, orbit: 10, keepHeight: true, note: "the shaved pile (KC's coin)" },
     face(F.are - 4, MINTER_B, HY.minter, 6, { dur: 18, box: bust(MINTER_B, HY.minter, 0.92, 0.96), note: "the minter's jaw drops" }),
-    { f: F.with - 4, box: bx(CAL, 0.62, 0.78, 0.05), az: 8, lens: P, fill: 0.95, fillH: 0.74, rise: -0.08, lift: 0.04, rate: 0.004, orbit: -8, keepHeight: true, note: "one day left" },
+    { f: F.with - 4, box: bx(CAL, 0.62, 0.78, 0.05), az: 8, lens: P, fill: 0.95, fillH: 0.56, rise: -0.08, lift: 0.15, rate: 0.004, orbit: -8, keepHeight: true, note: "one day left" },
     { f: F.apprentice_2 - 12, dur: 20, box: bx([MX - 1.46, 0.92, -0.15], 1.14, 1.26, 0.3), az: 12, lens: N, fill: 0.95, fillH: 0.74, rise: -0.08, lift: -0.02, rate: 0.004, orbit: -8, keepHeight: true, note: "the apprentice cranks the edging machine" },
   ],
   7: [
-    { f: A(7) - 6, box: bx([DX - 0.16, DCOIN[1], 0.42], 1.34, 0.5, 0.4), az: 10, lens: N, fill: 0.95, rise: 0.5, lift: 0.0, rate: 0.006, orbit: -16, keepHeight: true, note: "lines and letters rolled into the rim" },
+    { f: A(7) - 6, box: bx([DX - 0.14, DCOIN[1], 0.3], 1.86, 0.5, 0.4), az: 10, lens: N, fill: 0.95, rise: 0.5, lift: 0.0, rate: 0.006, orbit: -16, keepHeight: true, note: "lines and letters rolled into the rim" },
   ],
   8: [
     face(A(8) - 6, KID_W, HY.kid, 6, { box: bx([KID_W[0] + 0.13, 1.05, KID_W[2] + 0.08], 0.8, 0.84, 0.2), blur: 0, rate: 0.005, orbit: -14, note: "all around every rim: he holds it up" }),
@@ -254,9 +260,9 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   10: [
     { f: A(10) - 6, box: (f) => bx([BX + 0.1 + 0.46 * (strollIn(f)[0] - BX), 1.26, 0.1], 1.34, 1.0, 0.3), az: 24, lens: N, fill: 0.95, rise: 0.04, lift: 0.04, rate: 0.003, orbit: -10, keepHeight: true, note: "he strolls in to buy bread" },
-    face(F.baker - 8, BAKER_C, HY.baker, -4, { dur: 16, box: bx([BAKER_C[0] + 0.06, 1.5, BAKER_C[2]], 0.86, 0.94, 0.3), note: "the baker just looks at the edge" }),
-    { f: F.slides - 7, dur: 14, box: bx([BX + 0.2, COUNTER.top + 0.06, 0.62], 0.58, 0.2, 0.3), az: 16, lens: N, fill: 0.94, rise: 0.5, lift: 0.0, rate: 0.004, keepHeight: true, note: "slides it right back" },
-    face(F.right_2 - 4, CUST, HY.thief, 6, { dur: 14, box: bust(CUST, HY.thief, 0.86, 0.9), note: "the thief's face falls" }),
+    face(F.baker - 8, BAKER_C, HY.baker, -4, { dur: 22, box: bx([BAKER_C[0] + 0.1, 1.5, BAKER_C[2]], 0.9, 0.94, 0.3), note: "the baker just looks at the edge" }),
+    { f: F.slides - 10, dur: 20, box: bx([BX + 0.2, 1.22, 0.3], 0.96, 0.92, 0.3), az: 12, lens: N, fill: 0.95, rise: 0.3, lift: 0.02, rate: 0.004, keepHeight: true, note: "slides it right back" },
+    face(F.right_2 - 4, CUST, HY.thief, 6, { dur: 18, box: bust(CUST, HY.thief, 0.86, 0.9), note: "the thief's face falls" }),
   ],
   11: [
     { f: A(11) - 6, box: bx([MX + 0.3, 0.98, 0.45], 1.02, 0.94, 0.3), az: -12, lens: P, fill: 0.92, fillH: 0.62, rise: 0.02, lift: 0.1, rate: 0.004, orbit: 10, keepHeight: true, note: "a plain edge (the kid, the minter sweeping behind)" },
@@ -270,25 +276,24 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   14: [
     { f: A(14) - 6, box: bx([GEDGE[0], GEDGE[1] - 0.08, GR], 0.86, 0.36, 0.1), az: 10, lens: P, fill: 0.92, rise: 0.08, lift: 0.08, rate: 0.005, orbit: -12, keepHeight: true, note: "the lines are gone" },
-    { f: F.like - 4, dur: 16, box: bx([TICKET[0] + 0.08, TICKET[1] - 0.06, TICKET[2]], 1.36, 0.72, 0.1), az: -6, lens: N, fill: 0.92, rise: 0.02, lift: 0.1, rate: 0.004, orbit: 6, keepHeight: true, note: "like a torn ticket" },
+    { f: F.like - 4, dur: 16, box: bx([TICKET[0] + 0.08, TICKET[1] - 0.06, TICKET[2]], 1.36, 0.72, 0.1), az: -6, lens: N, fill: 0.92, rise: 0.02, lift: 0.06, rate: 0.004, orbit: 6, keepHeight: true, note: "like a torn ticket" },
   ],
   15: [
     { f: A(15) - 6, box: bust(BAKER_D, HY.baker, 0.98, 1.08, 0.06), az: -10, lens: P, fill: 0.92, fillH: 0.66, rise: 0.02, lift: 0.06, rate: 0.003, orbit: 8, keepHeight: true, note: "any shopkeeper: the baker" },
     { f: F.spots - 6, dur: 16, box: bust(LADY_D, HY.lady, 0.98, 0.98, 0.06), az: 8, lens: P, fill: 0.92, fillH: 0.64, rise: 0.02, lift: 0.1, rate: 0.003, orbit: -6, keepHeight: true, note: "the flower seller spots it in one second" },
   ],
   16: [
-    { f: A(16) - 6, box: bx([BX + 0.62, 1.2, 0.35], 1.1, 1.04, 0.3), az: 12, lens: N, fill: 0.95, fillH: 0.66, rise: 0.1, lift: 0.02, rate: 0.003, p0: SACK, punch: 0.005, orbit: -10, keepHeight: true, note: "a whole sack of coins" },
-    { f: F.cant - 5, dur: 18, box: bx([BUN[0] + 0.08, BUN[1] + 0.19, BUN[2]], 0.54, 0.42, 0.2), az: -8, lens: N, fill: 0.94, rise: 0.22, lift: 0.0, rate: 0.004, orbit: 10, keepHeight: true, note: "it can't buy one bun" },
-    { f: F.so_4 - 4, dur: 18, box: bx([BX + 0.62, 1.16, 0.35], 1.06, 1.06, 0.3), az: 16, lens: N, fill: 0.95, fillH: 0.66, rise: 0.1, lift: 0.02, rate: 0.004, orbit: -12, keepHeight: true, note: "he pours out silver dust" },
-    face(F.dust + 4, BAKER_C, HY.baker, -4, { dur: 16, box: bx([BAKER_C[0] + 0.02, 1.48, BAKER_C[2]], 0.9, 0.98, 0.3), note: "the baker has had enough" }),
+    { f: A(16) - 6, box: bx([BX + 0.5, 1.22, 0.3], 1.24, 1.06, 0.3), az: 12, lens: N, fill: 0.95, fillH: 0.66, rise: 0.1, lift: 0.02, rate: 0.003, p0: SACK, punch: 0.005, orbit: -10, keepHeight: true, note: "a whole sack of coins" },
+    { f: F.cant - 7, dur: 22, box: bx([BUN[0] + 0.3, 1.27, 0.3], 1.0, 0.88, 0.2), az: -6, lens: N, fill: 0.95, rise: 0.16, lift: 0.08, rate: 0.004, orbit: 10, keepHeight: true, note: "it can't buy one bun" },
+    { f: F.so_4 - 4, dur: 22, box: bx([BX + 0.48, 1.2, 0.3], 1.22, 1.04, 0.3), az: 14, lens: N, fill: 0.95, fillH: 0.66, rise: 0.1, lift: 0.02, rate: 0.004, orbit: -12, keepHeight: true, note: "he pours out silver dust" },
+    face(F.dust + 4, BAKER_16, HY.baker, -4, { dur: 22, box: bx([BAKER_16[0] + 0.1, 1.46, BAKER_16[2]], 0.98, 0.98, 0.3), note: "the baker has had enough" }),
   ],
   17: [
     { f: A(17) - 6, box: bx([DOORB[0] + 0.32, 0.98, -1.9], 1.5, 1.95, 0.6), az: 8, lens: N, fill: 0.95, fillH: 0.8, lift: -0.1, rate: 0.004, orbit: -8, note: "swept out of the door in a cloud of dust" },
   ],
   18: [
-    { f: A(18) - 6, box: bx([CX + 0.02, 0.98, 0.05], 0.62, 0.86, 0.2), az: 4, lens: P, fill: 0.8, fillH: 0.6, rise: 0.02, lift: 0.04, rate: 0.002, keepHeight: true, note: "today: a hand, a coin" },
-    { f: FLIP - 5, dur: 18, box: (f) => bx(flipCoin(f).at, 0.46, 0.46, 0.1), az: 0, lens: P, fill: 0.8, rise: -0.1, lift: 0.08, rate: 0.004, keepHeight: true, note: "the coin spins up" },
-    { f: F.still - 8, dur: 20, box: (f) => bx(flipCoin(f).at, 0.36, 0.36, 0.1), az: 8, lens: P, fill: 0.82, rise: 0.02, lift: 0.08, rate: 0.003, keepHeight: true, note: "still has ridges" },
+    { f: A(18) - 6, box: bx([CX - 0.22, 1.12, -0.1], 1.02, 0.98, 0.2), az: 6, lens: P, fill: 0.95, fillH: 0.7, rise: -0.04, lift: 0.1, rate: 0.002, orbit: -6, blur: 5, keepHeight: true, note: "today: a kid flips a coin" },
+    { f: F.still - 8, dur: 20, box: (f) => bx(flipCoin(f).at, 0.36, 0.36, 0.1), az: 8, lens: P, blur: 8, fill: 0.82, rise: 0.02, lift: 0.08, rate: 0.003, keepHeight: true, note: "still has ridges" },
     { f: TOTAL - 16, dur: 14, box: (f) => bx(flipCoin(f).at, 0.36, 0.36, 0.1), az: 6, lens: P, cam: () => loopCam(), keepHeight: true, note: "the coin lands where the thief's coin sits in frame 0" },
   ],
   19: [

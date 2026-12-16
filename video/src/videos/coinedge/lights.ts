@@ -7,6 +7,8 @@ export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;      // world two-tone (shade.ts)
   charTint: C3; charShade: number; charGrad: number; bodyGrad: number; sideTint: C3; // character cards (cast.ts)
+  charGain?: number; charTintK?: number;                                             // card brightness / tint share (default 1.03 / .55)
+  flat?: C3;                                                                         // unlit cards and signs are multiplied by this
   blob: C3; actorShadow: boolean;                                                    // contact blobs / card shadows
   top: string; hor: string; skyCurve: C3; fog: string; fogNear: number; fogFar: number; sunDisc: string; // depth.md 6.5
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
@@ -16,7 +18,7 @@ export type LightName = "day" | "golden" | "night" | "cold";
 export const LIGHTS: Record<LightName, LightPreset> = {
   day: {
     az: 75, el: 48,
-    lit: [1.58, 1.5, 1.33], shade: [0.33, 0.32, 0.34], lift: [0.08, 0.08, 0.09], lambert: 0.35, sideK: 0.84, term: 0.2,
+    lit: [1.3, 1.25, 1.14], shade: [0.72, 0.7, 0.72], lift: [0.03, 0.03, 0.035], lambert: 0.35, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.94, 0.92], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.90, 0.96],
     blob: [0.62, 0.58, 0.58], actorShadow: true,
     top: "#3e7fd2", hor: "#b8d0ec", skyCurve: [0.0, 0.5, 0.6], fog: "#b8d0ec", fogNear: 60, fogFar: 1500, sunDisc: "#000000",
@@ -32,15 +34,16 @@ export const LIGHTS: Record<LightName, LightPreset> = {
     sunCol: "#ffab5e", sunI: 5.5, sky: "#d8b0b8", ground: "#8a6a60", hemiI: 0.5,
     bias: -0.0006, normalBias: 0.03,
   },
-  // coinedge: a clear, bright moonlit night (RETENTION.md 4f: night only where the script says so, and still readable):
-  // cool moon key, mid-blue shade, near-neutral characters
+  // coinedge draft 2: a real night (the owner: draft 1 "doesn't feel like night"): deep blue, moonlit, lit windows and
+  // lanterns as the only warm colour; the faces stay readable
   night: {
     az: 55, el: 40,
-    lit: [1.2, 1.26, 1.5], shade: [0.32, 0.36, 0.56], lift: [0.08, 0.1, 0.18], lambert: 0.35, sideK: 0.86, term: 0.18,
-    charTint: [0.96, 0.97, 1.05], charShade: 0.87, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.9, 0.92, 1.0],
+    lit: [0.31, 0.44, 0.9], shade: [0.11, 0.17, 0.4], lift: [0.008, 0.016, 0.055], lambert: 0.35, sideK: 0.86, term: 0.18,
+    charTint: [0.74, 0.86, 1.2], charShade: 0.84, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.8, 0.86, 1.05],
+    charGain: 0.62, charTintK: 1, flat: [0.4, 0.5, 0.86],
     blob: [0.62, 0.64, 0.78], actorShadow: true,
-    top: "#2c468c", hor: "#6f8fd0", skyCurve: [0.0, 0.5, 0.7], fog: "#6f8fd0", fogNear: 60, fogFar: 1200, sunDisc: "#000000",
-    sunCol: "#dfe8ff", sunI: 2.6, sky: "#b4c6f4", ground: "#6a6a8c", hemiI: 0.55,
+    top: "#101c44", hor: "#2e4f96", skyCurve: [0.0, 0.5, 0.7], fog: "#22397a", fogNear: 60, fogFar: 1200, sunDisc: "#000000",
+    sunCol: "#dfe8ff", sunI: 1.2, sky: "#6a86d0", ground: "#30305a", hemiI: 0.35,
     bias: -0.0004, normalBias: 0.02,
   },
   // acwinter: a cold, rainy (bright overcast) morning: soft cool key, light grey shade, pale sky (RETENTION.md 4f: bright,
@@ -84,11 +87,11 @@ export const LOOK: Record<LightName, WorldLook> = {
     sat: 1.1,
   },
   night: {
-    sky: { c: ["#7c9ad8", "#6584c8", "#4c6ab2", "#3a569c", "#2c468c"], e: [0, 4, 10, 20, 40] },
+    sky: { c: ["#3a5fae", "#2c4c96", "#20397a", "#17295e", "#0f1c44"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#355f96", far: "#1a2550", crest: "#8aa0d0", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
     cloud: { lit: "#8a96c8", mid: "#5a6698", shade: "#3a4478" },
-    bounce: [0.03, 0.02, 0.0],
-    sat: 1.08,
+    bounce: [0, 0, 0],
+    sat: 0.8,
   },
   cold: {
     // overcast: pale grey-blue all the way up (bright, so the rainy scenes pass look_check)
