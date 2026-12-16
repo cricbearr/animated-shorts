@@ -397,7 +397,7 @@ const staffAt = (out: Stage, p: V3, ahead: number, glow: number, lift = 0) => ou
 const stageStreet = (out: Stage, cam: CamInfo, id: number, f: number, t: number) => {
   if (id === 3) { walk(out, cam, MAYOR, S.mayorWalk, f, S.SEG[2] - 9, F.fix - 4, { expr: "angry" }, 0.8); return; }
   if (id === 5) {
-    for (const [who, at] of [[G1, S.g1At], [G2, S.g2At]] as const) { const p = walk(out, cam, who, at, f, S.NIGHT0, S.NIGHT1, { expr: "grump", gesture: { name: "palm", k: 1, t } }, 0.72), lf = 0.02 * Math.abs(Math.sin(t * 5)); staffAt(out, p, 0.3, 1, lf); near(out, cam, [p[0] + 0.3, 1.71 + lf, p[2] + 0.06], 0, 0, "halo", 200, 200, 0.95, 0.95, (pp) => D.halo(pp), { soft: true, toward: -0.03 }); }
+    for (const [who, at] of [[G1, S.g1At], [G2, S.g2At]] as const) { const p = walk(out, cam, who, at, f, S.NIGHT0, S.NIGHT1, { expr: "grump", gesture: { name: "palm", k: 1, t } }, 0.72), lf = 0.02 * Math.abs(Math.sin(t * 5)); staffAt(out, p, 0.3, 1, lf); near(out, cam, [p[0] + 0.3, 1.71 + lf, p[2] + 0.06], 0, 0, "halo", 200, 200, 0.95, 0.95, (pp) => D.halo(pp), { soft: true, toward: -0.3 }); }
     // he walks in their footsteps, knees high, bent forward
     walk(out, cam, THIEF, S.tipAt, f, S.NIGHT0, S.NIGHT1, { expr: "scheme", gesture: { name: "up", k: 0.35 + 0.12 * Math.sin(t * 6), t }, stomp: 1.6 }, 0.55, { roll: -0.1 });
     return;

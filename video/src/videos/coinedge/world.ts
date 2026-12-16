@@ -132,7 +132,7 @@ const moonAt = (R: THREE.Object3D, at: V3, r: number): THREE.Object3D[] => {
 };
 const heap = (R: THREE.Object3D, at: V3) => { // the pile of silver dust: a smooth lumpy mound with an outline and bright grains
   const hAt = (u: number) => 0.088 * Math.max(0, Math.cos((Math.min(1, u) * Math.PI) / 2)) ** 1.25;
-  const g = new THREE.LatheGeometry(Array.from({ length: 17 }, (_, i) => new THREE.Vector2(Math.max((0.13 * i) / 16, 1e-4), hAt(i / 16))), 40), p = g.attributes.position as THREE.BufferAttribute;
+  const g = new THREE.LatheGeometry(Array.from({ length: 17 }, (_, i) => new THREE.Vector2(Math.max((0.13 * (16 - i)) / 16, 1e-4), hAt((16 - i) / 16))), 40), p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + 0.06 * Math.sin(3 * a + 1) + 0.04 * Math.sin(7 * a); p.setXYZ(i, x * k, p.getY(i) * (1 + 0.07 * Math.sin(5 * a)), z * k); }
   g.computeVertexNormals();
   const G = new THREE.Group(), o = new THREE.Mesh(g, HULL), m = new THREE.Mesh(g, metal("ceDust", null, "#dfe8f2")); o.scale.set(1.07, 1.09, 1.07); m.castShadow = true;
@@ -297,7 +297,6 @@ const buildMint = (R: THREE.Object3D): MintRig => {
   bevel(b, Wh[0] - 0.06, 0.76, Wh[2] - 0.06, Wh[0] + 0.02, Wh[1] + 0.05, Wh[2] - 0.02, red, 0.015); bevel(b, X - 1.95, 0.76, -0.2, Wh[0] + 0.02, 0.82, 0.02, red, 0.015);
   const wheel = crankWheel(S.WHEEL_R); wheel.position.set(...Wh); R.add(wheel);
   const die = dieWheel(0.16, 0.06); die.position.set(O[0] - 0.315, O[1] - 0.005, O[2]); R.add(die);
-  bevel(b, S.CAL[0] - 0.02, S.CAL[1] + 0.36, zb, S.CAL[0] + 0.02, S.CAL[1] + 0.4, zb + 0.08, col("ceNail", "#34303e"), 0.01);
   // a shelf of coin jars under the calendar
   bevel(b, S.CAL[0] - 0.42, 1.1, zb, S.CAL[0] + 0.42, 1.14, zb + 0.22, oak, 0.01);
   for (let k = 0; k < 4; k++) for (let j = 0; j < 2 + ((k * 3) % 4); j++) b.add(new THREE.CylinderGeometry(0.062, 0.062, 0.02, 18).translate(S.CAL[0] - 0.3 + k * 0.2, 1.152 + j * 0.0215, zb + 0.12), metal("ceStackM" + (j % 2), null, j % 2 ? "#c4d0de" : "#eef3f9"));

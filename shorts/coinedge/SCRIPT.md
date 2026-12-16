@@ -1,4 +1,4 @@
-# "Why He Wrote on the Edge of Every Coin": draft 2 built (2026-12-16), waiting for the owner's draft render
+# "Why He Wrote on the Edge of Every Coin": draft 2 reviewed, script v2 waiting for the new voice take (2026-12-16)
 
 - **Type (RETENTION.md §1c):** socks format in a wider world: clever underdog, rival with stakes, real mechanism as the
   twist, one extra beat after the reveal.
@@ -31,27 +31,28 @@
 - [x] Family-safe: the thief is comic, no violence, and he loses. Shaving coins is shown as useless.
 - [x] No real brands, currency or portraits; nothing off-putting in the first 3 s.
 
-## Lines
+## Lines (v2, 2026-12-16, waiting for the new take)
+222 words; target about 53 s, generated at speed 1.15. The build and timings below are still draft 2 (the v1 take).
 1. Every night, someone in this town was making the money smaller.
-2. You see, every coin weighs less than yesterday, so nobody trusts the money.
-3. The mayor marches into the mint. [shouting] "Fix it in a week, or I shut you down!"
-4. The proud master minter puffs up. "Easy! Thicker coins, and more guards!"
-5. But his apprentice, the kid who sweeps the floor, says, "Let's write on the edge."
-6. [laughs] The whole mint cracks up. "Nobody looks at the edge!"
-7. So that night, the guards march out, and the thief tiptoes right behind them.
-8. By morning, the thick coins are shaved too.
-9. With one day left, the apprentice stamps tiny lines and letters all around every rim.
-10. Next day, the thief shaves one, and tries to buy bread.
-11. But the baker just looks at the edge, and slides it right back.
-12. [excited] You see, a plain edge hides the cut, but a pattern shows it!
-13. Shave off one sliver, and the lines are gone, like a torn ticket, so any shopkeeper spots it in one second.
-14. Now the thief has a whole sack of coins, and it can't buy one bun.
-15. So he tries paying with the silver dust, and the baker sweeps it out the door.
+2. [shouting] "This coin's lighter than yesterday!" the baker yells, and nobody trusts the money.
+3. The mayor storms into the mint. [shouting] "Fix it in a week, or I shut you down!"
+4. The proud master minter puffs up. "Easy. Thicker coins and more guards!"
+5. But the kid who sweeps the floor says, "Let's put letters on the edge."
+6. The whole mint cracks up. "Nobody looks at the edge!"
+7. That night, the guards march out, and the thief tiptoes right behind them, snipping off their silver buttons.
+8. By morning, even the thick coins are shaved.
+9. One day left. The kid stamps tiny lines and letters all around every rim.
+10. Next day, the thief shaves one and tries to buy bread.
+11. The baker just looks at the edge and slides it right back.
+12. [excited] You see, a plain edge hides the cut, but a pattern shows it.
+13. Shave off one sliver and the lines are gone, like a cookie with a bite missing.
+14. Now the thief has a whole sack of coins that can't buy one bun, so he pays with silver dust, and the baker sweeps him out the door.
+15. The mayor hands the master minter the broom, and the kid gets the top hat.
 16. And that's why the coin in your pocket still has ridges.
 
-## ElevenLabs v3 paste (model Eleven v3, voice Alex; one block)
+## ElevenLabs v3 paste (model Eleven v3, voice Alex, speed 1.15; one block)
 ```
-Every night, someone in this town was making the money smaller. You see, every coin weighs less than yesterday, so nobody trusts the money. The mayor marches into the mint. [shouting] "Fix it in a week, or I shut you down!" The proud master minter puffs up. "Easy! Thicker coins, and more guards!" But his apprentice, the kid who sweeps the floor, says, "Let's write on the edge." [laughs] The whole mint cracks up. "Nobody looks at the edge!" So that night, the guards march out, and the thief tiptoes right behind them. By morning, the thick coins are shaved too. With one day left, the apprentice stamps tiny lines and letters all around every rim. Next day, the thief shaves one, and tries to buy bread. But the baker just looks at the edge, and slides it right back. [excited] You see, a plain edge hides the cut, but a pattern shows it! Shave off one sliver, and the lines are gone, like a torn ticket, so any shopkeeper spots it in one second. Now the thief has a whole sack of coins, and it can't buy one bun. So he tries paying with the silver dust, and the baker sweeps it out the door. And that's why the coin in your pocket still has ridges.
+Every night, someone in this town was making the money smaller. [shouting] "This coin's lighter than yesterday!" the baker yells, and nobody trusts the money. The mayor storms into the mint. [shouting] "Fix it in a week, or I shut you down!" The proud master minter puffs up. "Easy. Thicker coins and more guards!" But the kid who sweeps the floor says, "Let's put letters on the edge." The whole mint cracks up. "Nobody looks at the edge!" That night, the guards march out, and the thief tiptoes right behind them, snipping off their silver buttons. By morning, even the thick coins are shaved. One day left. The kid stamps tiny lines and letters all around every rim. Next day, the thief shaves one and tries to buy bread. The baker just looks at the edge and slides it right back. [excited] You see, a plain edge hides the cut, but a pattern shows it. Shave off one sliver and the lines are gone, like a cookie with a bite missing. Now the thief has a whole sack of coins that can't buy one bun, so he pays with silver dust, and the baker sweeps him out the door. The mayor hands the master minter the broom, and the kid gets the top hat. And that's why the coin in your pocket still has ridges.
 ```
 
 ## Build (composition `CoinedgeShort`, cover still `CoinedgeCover`)
@@ -122,3 +123,19 @@ Draft 1 measured: brightness 143 (pass), dark samples 0 %, motion 2 % static (pa
   captions; the stray finger on the rim is gone (the kid turns the coin); the ending is a kid of today flipping the coin.
 - **Cuts:** the fastest camera glides are longer (18-26 f) and one setup is gone. Whether hard cuts now pass 0.33 /s is only
   measurable on the next render.
+
+## Draft 3 plan (owner review of draft 2 against the §1c hits, 2026-12-16)
+Draft 2 measured: brightness 144 and 12 % dark samples (both pass), 5 % near-static (pass), 21 hard cuts = 0.34 /s
+(limit 0.33). Keep everything from draft 2 except:
+1. **Pace:** 62 s at 3.45 words/s is too slow; new script and take, target about 53 s at 3.8-4.3. Re-time every shot to it.
+   The [laughs] tag is dropped (it made the one gap that failed pace_check).
+2. **Clear words:** "write on the edge" (heard as "ride") -> "put letters on the edge"; "torn ticket" (heard as "thorn")
+   -> "a cookie with a bite missing". The ticket insert is redrawn as a cookie with a bite out of it.
+3. **Line 2:** close-up of the baker shouting (lip-sync) at his tipping scale. "You see" is kept for the reveal only.
+4. **Line 7, the big failure:** the thief tiptoes behind the marching guards and snips the silver buttons off their coats;
+   buttons drop one by one, the guards march on, oblivious.
+5. **Line 15, the rival's payoff:** two shots, so there are never more than two people: the mayor hands the minter the
+   broom (sulky face), then the top hat lands on the kid (grin), the minter sweeping behind him.
+Own review of draft 2, fixed already: the silver dust heap rendered black (its outline shell was inside out); the lantern
+halos washed over the guards' faces; a nail head showed above the calendar. To fix in the re-time: the mint stands empty
+for about 10 frames before the guards walk in (f455-465).
