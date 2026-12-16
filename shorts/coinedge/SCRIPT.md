@@ -3,6 +3,8 @@
 - **Type (RETENTION.md §1c):** socks format in a wider world: clever underdog, rival with stakes, real mechanism as the
   twist, one extra beat after the reveal.
 - **Title:** Why He Wrote on the Edge of Every Coin (backup: The Boy Who Saved a Town's Money)
+- **Description:** Every night, someone shaves a little silver off this town's money. The kid who sweeps the mint has a fix, and everyone laughs at it. #shorts #story #animation
+- **Cover:** `thumbnail/cover.png` (SHAVING MONEY?).
 - **Voice:** the owner's ElevenLabs take of script v2 (Alex, 1.15x by him); pauses cut to 0.18 s, speed untouched.
 - **Length:** 1793 frames = 59.77 s; speech 59.4 s at 3.74 words/s. `pace_check.py coinedge --story`: all PASS (0 gaps over
   0.4 s). Still above the 53 s target: the script has 222 words.

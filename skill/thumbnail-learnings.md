@@ -8,6 +8,11 @@
 - 2026-12-15 (alienzoo): the seated pose lets the head fill ~42 % of the width with the ground still in frame; a standing
   figure at that size loses the ground.
 
+- 2026-12-16 (coinedge): giving the hero prop a face (a scared coin) makes object + villain read as a story without text. A smooth
+  white heap reads as powder at phone size: draw shavings.
+- 2026-12-16 (coinedge): the cover can be drawn flat in Canvas2D from the short's own rig and props (shorts/coinedge/thumbnail/
+  make_cover.ts), so it doesn't wait for a plate from the owner's Mac.
+
 ## Light
 - 2026-12-13 (bread): wavy vapour lines read as steam (hot) whatever colour they are; for cold, use frost glints,
   icicles and rime, never squiggles.
