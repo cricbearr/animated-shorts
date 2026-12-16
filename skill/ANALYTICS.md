@@ -74,5 +74,5 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 - **AC in winter (2026-12-16):** 3.19K views, 70.1 % stayed, so it just cleared the gate but didn't break out. The socks format is now 3 of 5 breakouts.
   - The curve slid through the second half (~78 % mid, ~42 % at 50 s), against bread's ~90 % mid and ~65 % near the end. The reveal (AC dries the air) is more technical than "cold makes bread stale".
   - The audience flipped to India 49 % / US 15 %. A car topic is narrower than feet, phones or bread, since not every viewer drives, and "AC on for fog" is a known driving tip.
-  - It went up a day after bread, so the two may have split the same test audience.
-  - Next topics: prefer things every viewer touches daily (food, body, home, phone) over things only drivers, owners or one country know. Space uploads at least 2 days apart.
+  - It went up a day after bread. That is a weak guess, not a finding: Shorts are tested one by one, and bread kept climbing alongside it. Keep the daily schedule.
+  - Next topics: prefer things every viewer touches daily (food, body, home, phone) over things only drivers, owners or one country know.
