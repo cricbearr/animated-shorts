@@ -273,6 +273,28 @@ export const city = (p: Pen) => {
   p.poly([[0, 1370], [1200, 1370], [1200, 1600], [0, 1600]], "#9aa4b8", 0); p.poly([[0, 1330], [1200, 1330], [1200, 1376], [0, 1376]], "#f0ece2", 0);
   for (const [x, r] of [[70, 120], [420, 90], [1120, 130]]) { p.line([[x, 1345], [x, 1180]], "#9a7048", 0); p.poly([[x - 11, 1150], [x + 11, 1150], [x + 13, 1345], [x - 13, 1345]], "#9a7048", 0); for (const [dx, dy, k] of [[0, 0, 1], [-0.6, 0.35, 0.7], [0.6, 0.35, 0.7]]) p.ell(x + dx * r, 1110 + dy * r, r * k, r * k, "#62c46e", 0); p.ell(x - 0.3 * r, 1080, r * 0.5, r * 0.4, "#86dc8c", 0); }
 };
+/** a red city bus seen from the side, driving left, 1400 x 640 (wheels touch the bottom edge) */
+export const bus = (p: Pen) => {
+  p.ol = 12;
+  p.poly([...rr(20, 40, 1380, 540, 70)], "#e8503e", 14); p.poly([[26, 400], [1374, 400], [1374, 452], [26, 452]], "#fff2d0", 8);
+  p.poly(rr(48, 110, 190, 370, 30), "#bfe6fa", 10); for (let i = 0; i < 5; i++) p.poly(rr(400 + i * 190, 110, 560 + i * 190, 320, 24), "#bfe6fa", 10);
+  p.poly(rr(222, 110, 366, 520, 20), "#a9d8f2", 10); p.line([[294, 116], [294, 514]], "#e8503e", 8);
+  for (let i = 0; i < 5; i++) p.poly([[430 + i * 190, 312], [480 + i * 190, 118], [512 + i * 190, 118], [462 + i * 190, 312]], "rgba(255,255,255,0.55)", 0);
+  p.ell(54, 470, 20, 24, "#ffe27a", 8); for (const x of [470, 1130]) { p.ell(x, 540, 92, 92, "#3a3446", 12); p.ell(x, 540, 44, 44, "#dfe6ef", 9); }
+};
+/** one shop front of today's street, 900 x 1000: the painted upper floor, the sign, a big window, a door; kind picks the window */
+export const shop = (p: Pen, wall: string, wallSh: string, awn: string, name: string, kind: "bread" | "wash") => {
+  const g = p.g; p.ol = 12; p.poly([[6, 6], [894, 6], [894, 994], [6, 994]], wall, 12); p.poly([[12, 12], [888, 12], [888, 54], [12, 54]], wallSh, 0);
+  for (const x of [130, 370, 610]) { p.poly(rr(x, 90, x + 160, 280, 10), "#fff8ea", 10); p.poly(rr(x + 20, 110, x + 140, 262, 4), "#9fd4f2", 7); p.line([[x + 80, 112], [x + 80, 260]], "#fff8ea", 7); }
+  p.poly(rr(40, 330, 860, 450, 18), awn, 12); txt(p, name, 450, 392, 78, "#fff6dc", { maxW: 760 });
+  for (let i = 0; i < 10; i++) p.poly([[40 + i * 82, 462], [122 + i * 82, 462], [122 + i * 82, 530], [81 + i * 82, 552], [40 + i * 82, 530]], i % 2 ? "#fff6e4" : awn, 8);
+  p.poly(rr(60, 560, 600, 880, 10), "#fff3cf", 12);
+  if (kind === "bread") for (const y of [700, 840]) { p.line([[66, y], [594, y]], "#a86c3c", 12); for (let i = 0; i < 4; i++) p.ell(130 + i * 132, y - 40, 52, 30, i % 2 ? "#d9953f" : "#e8ac58", 8); }
+  else for (let i = 0; i < 3; i++) { p.poly(rr(84 + i * 170, 650, 236 + i * 170, 872, 12), "#f4f8fc", 9); p.ell(160 + i * 170, 772, 52, 52, "#7cc4ec", 10); p.ell(148 + i * 170, 760, 18, 14, "rgba(255,255,255,0.8)", 0); p.line([[104 + i * 170, 682], [150 + i * 170, 682]], "#e0503a", 9); }
+  g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.moveTo(130, 876); g.lineTo(250, 566); g.lineTo(310, 566); g.lineTo(190, 876); g.fill();
+  p.poly(rr(650, 560, 840, 990, 10), awn, 12); p.poly(rr(684, 600, 806, 800, 8), "#bfe6fa", 9); p.ell(670, 800, 9, 22, "#ffd24a", 6);
+  p.poly([[12, 892], [640, 892], [640, 990], [12, 990]], wallSh, 8);
+};
 /** two-tone rays behind the giant coins, 1024 x 1024 */
 export const rays = (p: Pen, a: string, b: string, glow: string) => {
   const g = p.g; g.fillStyle = a; g.fillRect(0, 0, 1024, 1024); g.fillStyle = b;

@@ -31,10 +31,10 @@ DROP2, THUD, GUARD_IN = SEG[1] + 9, F["coins_2"] - 1, F["more"] - 4
 FLIP_CAL, CRANK0 = F["one"] - 2, F["kid_2"] - 8
 PUT10, PICK11, SLIDE11 = F["bread"] - 2, F["baker_2"] - 4, F["slides"]
 CUT_P, CUT_E, BITE_AT = F["cut"] - 6, F["pattern"] + 4, F["bite"]
-SNIPS = [F["snipping"] + 5, F["their"] - 1, F["silver"] + 8]
+SNIPS = [F["them"] + 2, F["off"] - 6, F["their"] + 1, F["buttons"] + 3]
 SACK, PULL, POUR0, POUR1, SWISH, OUT = F["sack"] + 1, F["one_4"] - 2, F["silver_2"] - 10, F["and_8"] + 4, F["baker_3"] + 4, SHOT[16] + 3
-GIVE0, GIVE1, HAT = F["hands"] - 3, F["broom"] - 18, F["top"]
-FLIP = F["thats"] + 2
+GIVE0, GIVE1, HAT = F["hands"] - 3, F["broom"] - 18, F["top"] - 3
+FLIP = F["thats"] + 8
 cues = []
 def cue(t, name): cues.append((t, name))
 
@@ -160,10 +160,10 @@ put(glock(m2f(91), 0.5, R, 0.9), fr(F["edge"]), -15, 0.2, "glint on the edge")
 for k in range(int((SHOT[6] - SHOT[5]) / 13)): put(boot(rng(150 + k), 0.75), fr(SHOT[5] + 6 + 13 * k), -16, 0.25, "the night watch marches" if k == 0 else None)
 for k in range(9):
     t0 = F["thief"] - 2 + 7 * k
-    if t0 < F["snipping"] - 8: put(pluck(m2f(86 + 3 * (k % 2)), 0.5, R, 0.16, 0.6), fr(t0), -17, -0.35, "tiptoe, tiptoe" if k == 0 else None)
+    if t0 < F["them"] - 6: put(pluck(m2f(86 + 3 * (k % 2)), 0.5, R, 0.16, 0.6), fr(t0), -17, -0.35, "tiptoe, tiptoe" if k == 0 else None)
 for k, s0 in enumerate(SNIPS):
-    put(snip(rng(160 + k), 1.4), fr(s0) - 0.15, -6, 0.1, ["SNIP: a silver button", "SNIP: another one", "SNIP: the last one"][k])
-    put(coin(rng(163 + k), 3300 + 250 * k, 0.4), fr(s0) + 0.62, -11, 0.0, "the buttons ping on the cobbles" if k == 0 else None); put(coin(rng(166 + k), 3500 + 250 * k, 0.25), fr(s0) + 0.88, -17, -0.1)
+    put(snip(rng(160 + k), 1.4), fr(s0) - 0.15, -6, 0.1, ["SNIP: a silver button", "SNIP: another one", "SNIP: and another", "SNIP: the last one"][k])
+    put(coin(rng(163 + k), 3300 + 250 * k, 0.4), fr(s0) + 0.55, -11, 0.0, "the buttons ping on the cobbles" if k == 0 else None); put(coin(rng(166 + k), 3500 + 250 * k, 0.25), fr(s0) + 0.81, -17, -0.1)
 # L8 the pile; the page; L9 the crank and the die
 put(coins(rng(170), 7, 0.4), fr(F["morning"]), -15, 0.0, "the shaved coins clink in the pile")
 put(boing(rng(171), 320, 0.3), fr(SHOT[6]) + 0.25, -23, -0.2)
@@ -171,7 +171,7 @@ put(page(rng(172), 0.35), fr(FLIP_CAL), -11, -0.4, "RIP: one day left")
 put(ratchet(rng(173), fr(SHOT[7] - CRANK0), 11), fr(CRANK0), -15, -0.3, "the crank ratchets")
 put(rolling(rng(174), fr(SHOT[8] - SHOT[7])), fr(SHOT[7]), -10, 0.0, "the rim rolls through the die: tick-tick-tick")
 put(ratchet(rng(175), fr(F["rim"] - SHOT[8]), 11), fr(SHOT[8]), -17, -0.2)
-put(coin(rng(176), 2900, 0.7), fr(F["rim"]), -12, 0.1, "a finished coin rings")
+put(coin(rng(176), 2900, 0.7), fr(F["rim"]) + 0.32, -12, 0.1, "a finished coin rings")
 # L10 the thief shaves one; L10b strolls in, pays
 shears(SHOT[9] + 2, SHOT[10] - 4, 2000, -11)
 for k in range(5): put(stroll_step(rng(180 + k)), fr(SHOT[10] + 2 + 6 * k), -17, 0.4 - 0.05 * k, "he strolls in" if k == 0 else None)
@@ -199,10 +199,11 @@ put(dust(rng(209), 0.6), fr(OUT + 10), -16, 0.2)
 # L15 the broom changes hands; the top hat spins in and lands
 put(whoosh(0.45, rng(220), 0.2, 250, 1600), fr(GIVE0), -17, -0.1); put(thump(rng(221), 150, 0.16, 0.8), fr(GIVE1), -11, 0.1, "the broom lands in the minter's hand")
 put(boing(rng(222), 120, 0.5), fr(GIVE1 + 8), -16, 0.2, "he sags")
-put(whoosh(0.5, rng(223), 0.25, 400, 2600), fr(HAT - 13), -13, -0.2, "the top hat spins in"); put(thump(rng(224), 110, 0.2, 1.0), fr(HAT), -8, 0.0, "POMF: it lands on the kid"); put(glock(m2f(96), 0.6, R, 1.0), fr(HAT + 4), -13, 0.15, "sparkle")
+put(whoosh(0.7, rng(223), 0.35, 400, 2600), fr(HAT - 20), -13, -0.2, "the top hat spins in"); put(thump(rng(224), 110, 0.2, 1.0), fr(HAT), -8, 0.0, "POMF: it lands on the kid"); put(glock(m2f(96), 0.6, R, 1.0), fr(HAT + 4), -13, 0.15, "sparkle")
 for k in range(2): put(broom(rng(225 + k), 0.36), fr(F["kid_3"] + 18 * k), -18, 0.35, "the minter sweeps" if k == 0 else None)
 # L16 the modern coin
 put(coin(rng(210), 3150, 0.9), fr(FLIP), -9, 0.0, "PING: the coin flip"); put(spin_ring(rng(211), 1.5), fr(FLIP), -11, 0.0, "the spinning coin rings")
+put(whoosh(1.5, rng(212), 0.7, 120, 700), fr(FLIP + 2), -15, 0.0, "a bus goes by")
 put(glock(m2f(96), 0.5, R, 0.9), fr(F["ridges"]), -15, 0.1, "glint on the ridges")
 
 # ---------------------------------------------------------------- music (112 bpm)
@@ -278,6 +279,12 @@ for w in words:
 key = np.convolve(key, np.ones(ns(0.12)) / ns(0.12), "same")
 mus *= dbg(-5.0 * key)[None, :]
 sfx *= dbg(-3.0 * key)[None, :]
+# the words the music covered in draft 3 (Whisper heard "shaped", "room", "sleeps", "mentor"): a deeper dip under each
+deep = np.zeros(N)
+for w in words:
+    if w["w"].strip('".,!?').lower() in ("shaved", "rim", "sweeps", "minter", "thicker"): deep[ns(max(0, w["s"] - 0.15)):ns(min(DUR, w["e"] + 0.1))] = 1
+deep = np.convolve(deep, np.ones(ns(0.1)) / ns(0.1), "same")
+mus *= dbg(-6.0 * deep)[None, :]; sfx *= dbg(-7.0 * deep)[None, :]
 
 # ---------------------------------------------------------------- mix (music and SFX well under the voice), -14 LUFS
 vl = integrated(voice)

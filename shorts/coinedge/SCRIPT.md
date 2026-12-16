@@ -1,4 +1,4 @@
-# "Why He Wrote on the Edge of Every Coin": draft 3 built on the new take (2026-12-16), waiting for the owner's draft render
+# "Why He Wrote on the Edge of Every Coin": draft 4 built (2026-12-16), waiting for the owner's draft render
 
 - **Type (RETENTION.md §1c):** socks format in a wider world: clever underdog, rival with stakes, real mechanism as the
   twist, one extra beat after the reveal.
@@ -62,11 +62,11 @@ Shared rig additions (`video/src/shared/actor/toon.ts`, nothing existing changed
 | Shot | Frames | Place | What happens |
 |---|---|---|---|
 | 1 | 0-102 | alley, night | the thief shaves the coin; the dust heap grows, coins in a row get smaller |
-| 2 | 102-226 | bakery | the baker shouts (lip-sync) at his tipping scale -> he waves her coin away |
+| 2 | 102-226 | bakery | the coin drops on the scale -> close-up of the baker shouting (lip-sync, fist up) -> he waves her coin away |
 | 3 | 226-271 | street | the mayor storms into the TOWN MINT |
 | 4 | 271-669 | mint | "Fix it in a week" -> the minter puffs up -> THUD, the fat coin -> two guards -> the kid -> "letters on the edge" -> the laugh |
-| 5 | 669-831 | street, night | the guards march; the thief creeps up and snips three silver buttons off the rear guard's coat (f787, 798, 812); they ping onto the cobbles, the guards march on |
-| 6 | 831-960 | mint | the shaved pile (KC) -> jaw drop -> 1 DAY LEFT -> the kid cranks the machine |
+| 5 | 669-831 | street, night | the guards march; the thief creeps up and snips four silver buttons off the back of the rear guard's coat (f773, 786, 800, 815); they ping onto the cobbles, the guards march on |
+| 6 | 831-960 | mint | the shaved pile (KC), two ragged coins upright in front, silver dust -> jaw drop -> 1 DAY LEFT -> the kid cranks the machine |
 | 7 | 960-991 | die close-up | ridges and letters rolled into the rim |
 | 8 | 991-1029 | mint | the kid holds up the finished coin |
 | 9 | 1029-1073 | alley, day | the thief shaves one |
@@ -77,8 +77,8 @@ Shared rig additions (`video/src/shared/actor/toon.ts`, nothing existing changed
 | 14 | 1325-1409 | macro | the lines are gone -> a cookie, CRUNCH, a bite missing |
 | 15 | 1409-1568 | bakery | the sack -> the glass cover over the bun -> he pours out dust -> the broom |
 | 16 | 1568-1608 | street | swept out of the door |
-| 17 | 1608-1708 | mint | the mayor hands the minter the broom -> the top hat spins in and lands on the kid, the minter sweeps and sulks behind |
-| 18 | 1708-1793 | a town today | a kid flips a ridged coin, which lands where the thief's coin sits in frame 0 |
+| 17 | 1608-1715 | mint | the mayor hands the minter the broom -> the top hat tumbles in (f1668-1688) and lands on the kid, who throws his arms up, the minter sweeps and sulks behind |
+| 18 | 1715-1793 | a town today | shops across the road, a bus goes by, a kid flips a ridged coin, which lands where the thief's coin sits in frame 0 |
 
 - **Signs:** TOWN MINT; 100% SILVER; the DAYS LEFT calendar; HONEST WEIGHT / OUR DAILY BREAD; WANTED: COIN THIEF.
 - **FX:** sweat, shock lines, anger mark, stars (one each); no word bursts. Caption accent: "pattern".
@@ -144,4 +144,22 @@ line; in L12 the kid no longer wears the master's apron and the minter no longer
 viewer sees the swap; the mint's calendar shows a green tick (FIXED!) in L15; the guards are in frame as soon as their
 shot starts; KC is back under 1.5 s (draft 2 held him about 2.4 s). One more cut became a camera move (the kid -> the laugh).
 - [x] tsc clean, framing_check 0 FAIL, all 1793 frames posed without errors, rig regression 56 poses unchanged.
-- [ ] motion_check (draft 2: 21 hard cuts, limit about 20) and look_check on the owner's render.
+- [x] Owner's render measured: brightness 142, dark 14 %, near-static 6 %, median change 20 (all pass); 21 hard cuts = 0.35 /s (FAIL).
+
+## Draft 4 (2026-12-16, from the frame-by-frame review of draft 3 against the recorded channel metrics)
+- **L2:** the scale is lower and beside him, so the beam no longer crosses his mouth; a real close-up on the quote; the
+  counter sign is smaller and moved left (it was cut off in most bakery shots).
+- **L7:** real domed buttons sewn onto the coat (they read as coins floating behind him), four snips over 1.4 s instead of
+  three in 0.8 s, both figures whole in frame.
+- **L8:** coins with three chunks missing (`cuts` in coin.ts), two of them upright to the lens, a dust heap; the pile sits
+  above the captions.
+- **L14:** the thief's arm is gone from the bun close-up (its owner was out of frame).
+- **L15:** the hat is in the air for 20 f and the grin holds about 0.9 s (was 0.5 s); arms up.
+- **L16:** a 3D street (paving, road, HONEST WEIGHT and COIN LAUNDRY shops, tree, lamp post, a passing bus); the coin comes
+  toward the lens and the kid cheers.
+- **Cuts:** five glides that the gate counted as cuts are 24-30 f long now; the calendar -> crank glide flew through the
+  kid's head and is a plain cut.
+- **Sound:** re-timed; a deeper music dip under shaved / rim / sweeps / minter / thicker. "rim" is now heard right. Whisper
+  still hears "shaped", "sleeps" and "mentor" even with the music 11 dB lower there, so that is the take, not the mix.
+- [x] tsc clean, framing_check 0 FAIL, all 1793 frames posed without errors, pace_check all PASS.
+- [ ] motion_check and look_check on the owner's render.

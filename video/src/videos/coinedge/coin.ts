@@ -14,12 +14,12 @@ import { txt } from "./ftoon";
 import { drawMascot } from "../../shared/mascot";
 
 export type CoinKind = "plain" | "edge";
-export type CoinFace = "sun" | "kc";
+export type CoinFace = "sun" | "kc" | "button";
 export type CoinPlace = {
   at: [number, number, number]; r: number; t: number; kind: CoinKind; face?: CoinFace;
   /** world orientation: yaw (about y), pitch (about x), then the spin about the coin's own axis (radians) */
   yaw?: number; pitch?: number; roll?: number; spin?: number;
-  cut?: { c: number; hw: number; k: number }; stamped?: [number, number]; noShadow?: boolean;
+  cut?: { c: number; hw: number; k: number }; /** more finished cuts (a coin shaved all round) */ cuts?: { c: number; hw: number }[]; stamped?: [number, number]; noShadow?: boolean;
 };
 const D = Math.PI / 180;
 export const WORDS4 = ["DO NOT", "SHAVE", "THIS", "COIN"];
@@ -50,6 +50,12 @@ const kcTex = () => ctex("ceFaceKC", 1024, 1024, (g) => {
   // KC's head and shoulders struck into the coin: the mascot drawing, washed with silver so it reads as metal
   g.save(); g.beginPath(); g.arc(512, 512, 392, 0, 7); g.clip(); g.translate(512 - 300 * 1.9, 512 - 262 * 1.9); g.scale(1.9, 1.9); drawMascot(g, { pose: "hero", expr: "wink" }); g.restore();
   g.save(); g.beginPath(); g.arc(512, 512, 396, 0, 7); g.clip(); g.fillStyle = "rgba(186,198,214,0.38)"; g.fillRect(0, 0, 1024, 1024); g.restore();
+});
+/** a domed coat button: a raised rim, a shiny dome and four thread holes */
+const btnTex = () => ctex("ceBtnT", 256, 256, (g) => {
+  const p = new Pen(g); g.fillStyle = "#dfe8f2"; g.fillRect(0, 0, 256, 256);
+  p.ell(128, 128, 88, 88, "#f6faff", 11); for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) p.ell(128 + 26 * x, 128 + 26 * y, 15, 15, "#2a2438", 0);
+  p.stroke([[102, 102], [154, 154]], 9, "#e03a3a"); p.stroke([[154, 102], [102, 154]], 9, "#e03a3a");
 });
 /** the patterned rim, 8192 x 256: u = angle / 360, v = along the thickness */
 const rimTex = () => ctex("ceRim", 8192, 256, (g) => {
@@ -94,30 +100,31 @@ export const metal = (key: string, map: (() => THREE.Texture) | null, c = "#ffff
 export const tintMetal = (r: number, g: number, b: number) => { if (TINT.r === r && TINT.g === g && TINT.b === b) return; TINT.setRGB(r, g, b); for (const m of mats.values()) m.color.copy(m.userData.base).multiply(TINT); };
 const HULL = new THREE.MeshBasicMaterial({ color: "#2a1e2e", side: THREE.BackSide });
 
-type GeoKey = { r: number; t: number; kind: CoinKind; cut?: CoinPlace["cut"]; stamped?: [number, number] };
+type GeoKey = { r: number; t: number; kind: CoinKind; cut?: CoinPlace["cut"]; cuts?: CoinPlace["cuts"]; stamped?: [number, number] };
 const geos = new Map<string, { body: THREE.BufferGeometry; hull: THREE.BufferGeometry }>();
 const q = (v: number, n = 60) => Math.round(v * n) / n;
 
 /** the radius at local angle `deg` (unit coin): the chord of the cut, then the ridges */
-const radiusAt = (deg: number, k: GeoKey, ridges: boolean): { r: number; cut: boolean } => {
-  let r = 1, cut = false;
+const radiusAt = (deg: number, k: GeoKey, ridges: boolean): { r: number; cut: boolean; by?: { c: number; hw: number } } => {
+  let r = 1, cut = false, by: { c: number; hw: number } | undefined = k.cut;
   if (k.cut && k.cut.k > 0) {
     let d = ((deg - k.cut.c + 540) % 360) - 180;
     if (d > -k.cut.hw && d < -k.cut.hw + 2 * k.cut.hw * k.cut.k) { const rc = Math.cos(k.cut.hw * D) / Math.cos(d * D); if (rc < r) { r = rc; cut = true; } }
   }
+  for (const c of k.cuts ?? []) { const d = ((deg - c.c + 540) % 360) - 180; if (Math.abs(d) < c.hw) { const rc = Math.cos(c.hw * D) / Math.cos(d * D); if (rc < r) { r = rc; cut = true; by = c; } } }
   if (!cut && ridges) {
     const m = ((deg % 360) + 360) % 360;
     if (!inLetters(Math.floor(m / PITCH) * PITCH + PITCH / 2) && (m % PITCH) >= PITCH * 0.5) r = 0.962;
   }
-  return { r, cut };
+  return { r, cut, by };
 };
 const inArc = (deg: number, a?: [number, number]) => { if (!a) return true; const w = a[1] - a[0]; return w >= 360 || (((deg - a[0]) % 360) + 360) % 360 < w; };
 
 const build = (k: GeoKey) => {
-  const key = `${k.r}|${k.t}|${k.kind}|${k.cut ? `${k.cut.c},${k.cut.hw},${q(k.cut.k)}` : ""}|${k.stamped ? k.stamped.map((v) => Math.round(v)).join(",") : ""}`;
+  const key = `${k.r}|${k.t}|${k.kind}|${k.cut ? `${k.cut.c},${k.cut.hw},${q(k.cut.k)}` : ""}|${k.stamped ? k.stamped.map((v) => Math.round(v)).join(",") : ""}${k.cuts ? "|" + k.cuts.map((c) => `${c.c},${c.hw}`).join(";") : ""}`;
   let e = geos.get(key);
   if (e) return e;
-  const step = k.kind === "edge" || k.cut ? PITCH / 2 : 5, N = Math.round(360 / step), h = k.t / 2;
+  const step = k.kind === "edge" || k.cut || k.cuts ? PITCH / 2 : 5, N = Math.round(360 / step), h = k.t / 2;
   const pos: number[] = [], nor: number[] = [], uv: number[] = [];
   const groups: { mat: number; idx: number[] }[] = [{ mat: 0, idx: [] }, { mat: 1, idx: [] }, { mat: 2, idx: [] }, { mat: 3, idx: [] }];
   const vert = (x: number, y: number, z: number, n: [number, number, number], u: number, v: number) => { pos.push(x, y, z); nor.push(...n); uv.push(u, v); return pos.length / 3 - 1; };
@@ -128,10 +135,10 @@ const build = (k: GeoKey) => {
     const pat = k.kind === "edge" && inArc(mid, k.stamped);
     const s = radiusAt(mid, k, pat);
     // the two ends of this slice: a flat chord keeps its own radius at each end, a ridge is one flat step
-    const r0 = s.cut ? Math.min(1, Math.cos(k.cut!.hw * D) / Math.cos((((d0 - k.cut!.c + 540) % 360) - 180) * D)) : s.r;
-    const r1 = s.cut ? Math.min(1, Math.cos(k.cut!.hw * D) / Math.cos((((d1 - k.cut!.c + 540) % 360) - 180) * D)) : s.r;
+    const r0 = s.cut ? Math.min(1, Math.cos(s.by!.hw * D) / Math.cos((((d0 - s.by!.c + 540) % 360) - 180) * D)) : s.r;
+    const r1 = s.cut ? Math.min(1, Math.cos(s.by!.hw * D) / Math.cos((((d1 - s.by!.c + 540) % 360) - 180) * D)) : s.r;
     const [x0, y0] = at(d0, r0), [x1, y1] = at(d1, r1);
-    const na = s.cut ? k.cut!.c : mid, nn: [number, number, number] = [Math.cos(na * D), Math.sin(na * D), 0];
+    const na = s.cut ? s.by!.c : mid, nn: [number, number, number] = [Math.cos(na * D), Math.sin(na * D), 0];
     const g = s.cut ? 3 : pat ? 2 : 1;
     const u0 = s.cut ? 0.1 : d0 / 360, u1 = s.cut ? 0.9 : d1 / 360;
     quadI(g, vert(x0, y0, -h, nn, u0, 0), vert(x1, y1, -h, nn, u1, 0), vert(x1, y1, h, nn, u1, 1), vert(x0, y0, h, nn, u0, 1));
@@ -171,9 +178,9 @@ export class CoinMesh {
     this.g.rotation.order = "YXZ"; this.g.visible = false; parent.add(this.g);
   }
   set(c: CoinPlace) {
-    const e = build({ r: c.r, t: c.t, kind: c.kind, cut: c.cut && c.cut.k > 0 ? c.cut : undefined, stamped: c.stamped });
+    const e = build({ r: c.r, t: c.t, kind: c.kind, cut: c.cut && c.cut.k > 0 ? c.cut : undefined, cuts: c.cuts, stamped: c.stamped });
     this.body.geometry = e.body; this.hull.geometry = e.hull;
-    this.body.material = [c.face === "kc" ? metal("ceKC", kcTex) : metal("ceFaceM", faceTex), metal("cePlainM", plainRim), metal("ceRimM", rimTex), metal("ceCutM", cutTex)];
+    this.body.material = [c.face === "kc" ? metal("ceKC", kcTex) : c.face === "button" ? metal("ceBtn", btnTex) : metal("ceFaceM", faceTex), metal("cePlainM", plainRim), metal("ceRimM", rimTex), metal("ceCutM", cutTex)];
     this.body.castShadow = !c.noShadow;
     this.g.position.set(...c.at); this.g.rotation.set(c.pitch ?? 0, c.yaw ?? 0, c.roll ?? 0);
     this.g.rotateZ(c.spin ?? 0);

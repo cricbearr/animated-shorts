@@ -16,7 +16,7 @@ import { CoinMesh, metal, tintMetal } from "./coin";
 import { CARD_K } from "./cardshade";
 import { Pen } from "./toon";
 import { txt } from "./ftoon";
-import { board, poster, city, rays } from "./stoon";
+import { board, poster, city, rays, shop } from "./stoon";
 import * as S from "./story";
 import { SHOTS, camAt, ShotDef, V3, AX, BX, MX, GX, DX, CX } from "./story";
 
@@ -199,7 +199,7 @@ const buildBakery = (R: THREE.Object3D): BakeryRig => {
   bevel(b, C.x0, 0, C.z0 + 0.05, C.x1 - 0.04, C.top - 0.06, C.z1 - 0.05, red, 0.02); bevel(b, C.x0 - 0.04, C.top - 0.07, C.z0, C.x1, C.top, C.z1, sm("ceTopB", planksRelief("ceTopBP", ["#e8c68e", "#dfba80", "#efd09c"], { rows: 4 }), 2, 1), 0.02);
   for (let k = 0; k < 4; k++) { const x = C.x0 + 0.1 + k * 0.58; bevel(b, x, 0.14, C.z1 - 0.06, x + 0.48, C.top - 0.16, C.z1 - 0.025, red, 0.02); }
   hullBox(R, C.x0 - 0.04, C.top - 0.07, C.z0, C.x1, C.top, C.z1, 0.02, 0.012);
-  picture(R, "ceCountSign", 900, 300, (p) => board(p, 900, 300, ["OUR DAILY BREAD", "1 BUN, 1 COIN"], "#fff6dc", "#a8422e", 0.56), [X - 0.6, 0.44, C.z1 - 0.018], 1.5, 0.5, 0, 0xf4f4f4);
+  picture(R, "ceCountSign", 900, 300, (p) => board(p, 900, 300, ["OUR DAILY BREAD", "1 BUN, 1 COIN"], "#fff6dc", "#a8422e", 0.56), [X - 1.1, 0.47, C.z1 - 0.018], 0.98, 0.327, 0, 0xf4f4f4);
   // the bread shelves (right of centre) and the brick oven (left) with its fire
   const shelf = sm("ceShelfB", woodPanel("ceShelfBP", "#a86c3c", { panels: 1 }), 1, 1), crusts = ["#d9953f", "#c47c30", "#e8ac58", "#b06a2a"];
   for (const y of [1.28, 1.74, 2.2]) { bevel(b, X - 0.35, y - 0.04, zb, X + 1.75, y, zb + 0.36, shelf, 0.01); for (let k = 0; k < 5; k++) loafShape(b, X - 0.1 + k * 0.41, y, zb + 0.18, 0.34, crusts[(k + Math.round(y * 7)) % 4], 0.1 * (hh(k, y) - 0.5)); }
@@ -216,8 +216,8 @@ const buildBakery = (R: THREE.Object3D): BakeryRig => {
   for (const [x, s] of [[X - 2.55, 1], [X + 2.55, 0.9]]) b.add(new THREE.SphereGeometry(0.34 * s, 16, 12).scale(1, 1.25, 0.85).translate(x, 0.36 * s, -0.7), col("ceFlour", "#f1e6cc"));
   // ---- the brass scale: base, column, a moving beam, two hanging pans, the iron weight ----
   const Sc = S.SCALE, br = brass();
-  b.add(lathe([[0, 0], [0.15, 0], [0.15, 0.025], [0.06, 0.05], [0.022, 0.09], [0.018, 0.34], [0.032, 0.36], [0, 0.4]], 20), br, T4(...Sc));
-  const beam = new THREE.Group(), bb = new Batch(); bevel(bb, -0.28, -0.011, -0.011, 0.28, 0.014, 0.011, br, 0.01); bb.add(new THREE.SphereGeometry(0.026, 12, 8), br); bb.add(new THREE.ConeGeometry(0.012, 0.11, 8).translate(0, 0.06, 0), col("ceNeedle", "#c8323a")); bb.build(beam); beam.position.set(Sc[0], Sc[1] + 0.345, Sc[2] + 0.02); R.add(beam);
+  b.add(lathe([[0, 0], [0.15, 0], [0.15, 0.025], [0.06, 0.05], [0.022, 0.09], [0.018, 0.29], [0.032, 0.31], [0, 0.35]], 20), br, T4(...Sc));
+  const beam = new THREE.Group(), bb = new Batch(); bevel(bb, -0.28, -0.011, -0.011, 0.28, 0.014, 0.011, br, 0.01); bb.add(new THREE.SphereGeometry(0.026, 12, 8), br); bb.add(new THREE.ConeGeometry(0.012, 0.11, 8).translate(0, 0.06, 0), col("ceNeedle", "#c8323a")); bb.build(beam); beam.position.set(Sc[0], Sc[1] + 0.295, Sc[2] + 0.02); R.add(beam);
   const pan = (weight: boolean) => {
     const G = new THREE.Group(), pb = new Batch();
     pb.add(lathe([[0, 0], [0.09, 0.003], [0.125, 0.022], [0.128, 0.028], [0.09, 0.011], [0, 0.008]], 24), br);
@@ -241,7 +241,7 @@ const buildBakery = (R: THREE.Object3D): BakeryRig => {
 };
 
 // ---------------- MINT: the coin hall ----------------
-type MintRig = { wheel: THREE.Group; die: THREE.Group; fly: THREE.Group };
+type MintRig = { wheel: THREE.Group; die: THREE.Group; fly: THREE.Group; heap: THREE.Group };
 const crankWheel = (r: number) => {
   const G = new THREE.Group(), b = new Batch(), red = gloss("ceWheelRed", "#d8452f"), br = brass();
   b.add(new THREE.TorusGeometry(r, 0.024, 12, 40), red); b.add(new THREE.CylinderGeometry(0.045, 0.045, 0.08, 16).rotateX(Math.PI / 2), br);
@@ -301,7 +301,7 @@ const buildMint = (R: THREE.Object3D): MintRig => {
   bevel(b, S.CAL[0] - 0.42, 1.1, zb, S.CAL[0] + 0.42, 1.14, zb + 0.22, oak, 0.01);
   for (let k = 0; k < 4; k++) for (let j = 0; j < 2 + ((k * 3) % 4); j++) b.add(new THREE.CylinderGeometry(0.062, 0.062, 0.02, 18).translate(S.CAL[0] - 0.3 + k * 0.2, 1.152 + j * 0.0215, zb + 0.12), metal("ceStackM" + (j % 2), null, j % 2 ? "#c4d0de" : "#eef3f9"));
   b.build(R);
-  return { wheel, die, fly };
+  return { wheel, die, fly, heap: heap(R, [S.PILE[0] + 0.03, S.BENCH.top, S.PILE[2] + 0.215]) };
 };
 
 // ---------------- STREET: the town square ----------------
@@ -405,7 +405,22 @@ const buildDie = (R: THREE.Object3D): DieRig => {
 };
 
 // ---------------- MODERN ----------------
-const buildModern = (R: THREE.Object3D) => { picture(R, "ceCity", 1200, 1600, city, [CX, 3.0, -5.5], 8.4, 11.2, 0, 0xffffff); };
+/** a real street of today: paving and a kerb under the kid, the road, two shops across it, the city in the haze */
+const buildModern = (R: THREE.Object3D) => {
+  const b = new Batch(), X = CX;
+  picture(R, "ceCity", 1200, 1600, city, [X, 3.6, -13], 15, 20, 0, 0xffffff);
+  b.add(floorQ(X - 8, X + 8, -1.15, 5, 0, 8, 3), sm("cePave", ashlarRelief("cePaveP", ["#e6dfd2", "#dad2c4", "#efe9dd"], { cols: 2, rows: 2 }), 1, 1));
+  bevel(b, X - 8, -0.2, -1.36, X + 8, 0.02, -1.14, col("ceKerb", "#f4efe4"), 0.03);
+  b.add(floorQ(X - 9, X + 9, -5.0, -1.3, -0.1, 4, 1), col("ceRoad", "#8d97ae")); for (let k = -5; k < 6; k++) bevel(b, X + k * 1.5 - 0.42, -0.1, -2.5, X + k * 1.5 + 0.42, -0.09, -2.36, col("ceDash", "#fbf6e6"), 0.004);
+  bevel(b, X - 9, -0.2, -6.2, X + 9, 0.02, -5.0, col("ceKerb", "#f4efe4"), 0.03);
+  picture(R, "ceShopA", 900, 1000, (p) => shop(p, "#ffd98a", "#f2c46a", "#c8423a", "HONEST WEIGHT", "bread"), [X - 1.55, 1.78, -6.0], 3.15, 3.5, 0, 0xffffff);
+  picture(R, "ceShopB", 900, 1000, (p) => shop(p, "#a8dcc4", "#8cc8ae", "#2f7ac0", "COIN LAUNDRY", "wash"), [X + 1.68, 1.78, -6.0], 3.15, 3.5, 0, 0xffffff);
+  // a lamp post and a young tree in a tub on the near pavement
+  b.add(new THREE.CylinderGeometry(0.035, 0.05, 3.2, 10).translate(X + 0.72, 1.6, -1.0), col("ceIron", "#34303e")); b.add(new THREE.CylinderGeometry(0.09, 0.12, 0.2, 12).translate(X + 0.72, 0.1, -1.0), col("ceIron", "#34303e"));
+  b.add(lathe([[0, 0], [0.2, 0], [0.25, 0.36], [0.2, 0.36], [0, 0.33]], 20), col("ceTub", "#e0704a"), T4(X - 1.2, 0, -0.95)); b.add(new THREE.CylinderGeometry(0.035, 0.045, 0.7, 8).translate(X - 1.2, 0.66, -0.95), col("ceTrunk", "#8a5a34"));
+  for (const [x, y, r] of [[0, 1.25, 0.34], [-0.22, 1.08, 0.25], [0.22, 1.1, 0.25]]) b.add(new THREE.SphereGeometry(r, 18, 14).translate(X - 1.2 + x, y, -0.95), col("ceLeafT", "#62c46e"));
+  b.build(R);
+};
 
 export class World {
   root = new THREE.Group();
@@ -553,6 +568,7 @@ export class World {
     } else if (at === "MINT") {
       const a = id === 6 ? S.crankAt(fs) : id === 8 ? 7 : 0;
       this.mint.wheel.rotation.z = -a; this.mint.die.rotation.y = -a; this.mint.fly.rotation.y = 0.5 + 0.5 * Math.sin(t * 0.9);
+      this.mint.heap.visible = id === 6; this.mint.heap.scale.setScalar(0.8);
     } else if (at === "STREET") {
       for (const g of this.street.night) g.visible = dark;
     } else if (at === "DIE") {

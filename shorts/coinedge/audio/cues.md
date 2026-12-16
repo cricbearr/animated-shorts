@@ -28,17 +28,18 @@ The mix ends right after "ridges." (no tail); the last bar's pickup lands on the
 -  22.30 s (f669): night: crickets
 -  22.50 s (f675): the night watch marches
 -  24.27 s (f728): tiptoe, tiptoe
--  26.08 s (f783): SNIP: a silver button
--  26.45 s (f794): SNIP: another one
--  26.85 s (f806): the buttons ping on the cobbles
--  26.92 s (f808): SNIP: the last one
+-  25.62 s (f768): SNIP: a silver button
+-  26.05 s (f782): SNIP: another one
+-  26.32 s (f790): the buttons ping on the cobbles
+-  26.52 s (f796): SNIP: and another
+-  27.02 s (f811): SNIP: the last one
 -  27.70 s (f831): the mint: room tone, slow gears
 -  27.83 s (f835): the shaved coins clink in the pile
 -  29.90 s (f897): RIP: one day left
 -  29.90 s (f897): bright: the crank and the die
 -  30.93 s (f928): the crank ratchets
 -  32.00 s (f960): the rim rolls through the die: tick-tick-tick
--  33.87 s (f1016): a finished coin rings
+-  34.19 s (f1026): a finished coin rings
 -  34.30 s (f1029): caper: he tries to buy bread
 -  34.30 s (f1029): the alley by day: birds
 -  34.37 s (f1031): shears: snip, snip; silver dust trickles
@@ -68,12 +69,13 @@ The mix ends right after "ridges." (no tail); the last bar's pickup lands on the
 -  53.60 s (f1608): the mint: room tone, slow gears
 -  54.57 s (f1637): the broom lands in the minter's hand
 -  54.83 s (f1645): he sags
+-  55.60 s (f1668): the top hat spins in
 -  55.77 s (f1673): the minter sweeps
--  55.93 s (f1678): the top hat spins in
--  56.37 s (f1691): POMF: it lands on the kid
--  56.50 s (f1695): sparkle
--  56.93 s (f1708): a town today: birds
--  57.20 s (f1716): PING: the coin flip
--  57.20 s (f1716): the spinning coin rings
+-  56.27 s (f1688): POMF: it lands on the kid
+-  56.40 s (f1692): sparkle
+-  57.17 s (f1715): a town today: birds
+-  57.40 s (f1722): PING: the coin flip
+-  57.40 s (f1722): the spinning coin rings
+-  57.47 s (f1724): a bus goes by
 -  58.96 s (f1769): pickup A-B-C# + snare roll into the loop's downbeat
 -  59.10 s (f1773): glint on the ridges
