@@ -25,8 +25,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | Sticks, "The Stick That Caught a Thief" (`sticks`) | 2026-12-12 | trickster folk tale (Birbal, variation) | 0:49 | 2.52K (48 h) | 68.1 % | — | Starts ~150 %, ~84 % by 12 s, ~70 % mid, ends ~60 % | 15 | +1 | "He gave every servant the same stick, and told them the thief's would grow overnight." | KC peeks from a post, 35.1–36.4 s | Two test waves (~1.2K, then ~2.5K at ~5 h), then flat. Shorts feed 2.4K, search 44; 14.4 h watch time. Likes 0.6 % of views, the lowest |
 | Bread, "Why He Freezes His Bread" (`bread`) | 2026-12-13 | socks format (everyday paradox, hero vs doubter) | 0:52 | **10.23K (48 h)** | **74.3 %** | — | Starts ~163 %, ~105 % by 12 s, ~90 % mid, ~65 % at 50 s, drops to ~42 % in the last second | 135 | +16 | "He freezes his bread rock solid to keep it soft." | KC peeks out of the bread bin, ~20–22 s | Third socks-format hit; a steady climb over 48 h. Shorts feed 95 %, search 2 %; 81.5 h watch time. Geography US 30 %, India 25 %. Best subs so far (+16) |
 | AC in winter, "Why He Runs the AC in Winter" (`acwinter`) | 2026-12-14 | socks format (everyday paradox, hero vs doubter) | 0:52 | 3.19K (48 h) | 70.1 % | — | Starts ~136 %, ~84 % by 12 s, ~78 % mid, ~62 % at 40 s, ~42 % at 50 s | 52 | +2 | "He turns on the AC in the middle of winter, to clear his foggy windshield." | KC under a red umbrella across the drive | Just over the gate, one test wave, then a slow climb. Shorts feed 96 %, search 2 %; 21.2 h watch time. Geography India 49 %, US 15 % (bread: US 30 %, India 25 %) |
+| Humans as pets, "Humans As Pets?" (`alienzoo`, v3 space version) | 2026-12-15 | what-if (FICTION, §1b A) | 1:03 | 1.47K (48 h) | 64.6 % | — | Starts ~150 %, ~96 % by 12 s, ~85 % mid, ~62 % at 50 s, ~43 % at the end | 17 | 0 | "Humans are the hardest pet in the galaxy to keep alive." | — | One test wave, then flat. Shorts feed 95 %, search 3 %; 12.1 h watch time. The pitch (Earth as an alien zoo) changed into an eight-step "build Earth" list |
 
-## Takeaways so far (updated 2026-12-16)
+## Takeaways so far (updated 2026-12-17)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
 - **Every short plateaus at about 1.3–1.5K:** YouTube's test audience. Breaking out needs about 70 %+ stayed to watch.
 - **The best opening is a human paradox** ("his own funeral"); the worst is an off-putting creature (rats).
@@ -76,3 +77,8 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - The audience flipped to India 49 % / US 15 %. A car topic is narrower than feet, phones or bread, since not every viewer drives, and "AC on for fog" is a known driving tip.
   - It went up a day after bread. That is a weak guess, not a finding: Shorts are tested one by one, and bread kept climbing alongside it. Keep the daily schedule.
   - Next topics: prefer things every viewer touches daily (food, body, home, phone) over things only drivers, owners or one country know.
+- **Humans as pets, the first what-if (2026-12-17):** 1.47K views, 64.6 % stayed, 0 subs.
+  - Viewers who stayed held well (~85 % mid), so the loss was at the door: 35.4 % swiped, with a small man on a dark starfield in frame 1.
+  - The script turned into a list of school facts (air, rain, day and night, Moon): no surprise and no question pulling to the end.
+  - 63 s, mostly one repeated shot (a tiny man on a ball in space), and a thumbnail ("HUMANS AS PETS?") that promised something else.
+  - Next what-if: a strange premise with an answer people don't know, one big reacting character, a new place every few lines, ≤55 s, a thumbnail that matches. The §1c story lane comes first.
