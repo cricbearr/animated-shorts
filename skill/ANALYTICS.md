@@ -26,8 +26,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | Bread, "Why He Freezes His Bread" (`bread`) | 2026-12-13 | socks format (everyday paradox, hero vs doubter) | 0:52 | **10.23K (48 h)** | **74.3 %** | — | Starts ~163 %, ~105 % by 12 s, ~90 % mid, ~65 % at 50 s, drops to ~42 % in the last second | 135 | +16 | "He freezes his bread rock solid to keep it soft." | KC peeks out of the bread bin, ~20–22 s | Third socks-format hit; a steady climb over 48 h. Shorts feed 95 %, search 2 %; 81.5 h watch time. Geography US 30 %, India 25 %. Best subs so far (+16) |
 | AC in winter, "Why He Runs the AC in Winter" (`acwinter`) | 2026-12-14 | socks format (everyday paradox, hero vs doubter) | 0:52 | 3.19K (48 h) | 70.1 % | — | Starts ~136 %, ~84 % by 12 s, ~78 % mid, ~62 % at 40 s, ~42 % at 50 s | 52 | +2 | "He turns on the AC in the middle of winter, to clear his foggy windshield." | KC under a red umbrella across the drive | Just over the gate, one test wave, then a slow climb. Shorts feed 96 %, search 2 %; 21.2 h watch time. Geography India 49 %, US 15 % (bread: US 30 %, India 25 %) |
 | Humans as pets, "Humans As Pets?" (`alienzoo`, v3 space version) | 2026-12-15 | what-if (FICTION, §1b A) | 1:03 | 1.47K (48 h) | 64.6 % | — | Starts ~150 %, ~96 % by 12 s, ~85 % mid, ~62 % at 50 s, ~43 % at the end | 17 | 0 | "Humans are the hardest pet in the galaxy to keep alive." | — | One test wave, then flat. Shorts feed 95 %, search 3 %; 12.1 h watch time. The pitch (Earth as an alien zoo) changed into an eight-step "build Earth" list |
+| Coin, "Why He Wrote on the Edge of Every Coin" (`coin`) | 2026-12-16 | §1c story lane (clever underdog, rival with stakes, real mechanism, extra beat) | 0:59 | **25.5K (48 h)** | **85.9 %** | 87.2 % | Starts ~147 %, ~95 % by 12 s, ~85 % mid, ~78 % at 50 s, ~57 % at the end | 576 | +26 | "Every night, someone in this town was making the money smaller." | — | Best stayed and avg % viewed so far. Every view came in ~10 h of test waves (up to ~5K an hour), then ~0 for the next 30 h. Shorts feed 97 %. US 26 %, India 12 %, UK 9 %; mostly men 25–34. Advanced mode (day 1): **shares 1, comments 2**, engaged views 15.2K, views per viewer 1.0 |
 
-## Takeaways so far (updated 2026-12-17)
+## Takeaways so far (updated 2026-12-18)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
 - **Every short plateaus at about 1.3–1.5K:** YouTube's test audience. Breaking out needs about 70 %+ stayed to watch.
 - **The best opening is a human paradox** ("his own funeral"); the worst is an off-putting creature (rats).
@@ -82,3 +83,12 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - The script turned into a list of school facts (air, rain, day and night, Moon): no surprise and no question pulling to the end.
   - 63 s, mostly one repeated shot (a tiny man on a ball in space), and a thumbnail ("HUMANS AS PETS?") that promised something else.
   - Next what-if: a strange premise with an answer people don't know, one big reacting character, a new place every few lines, ≤55 s, a thumbnail that matches. The §1c story lane comes first.
+- **Coin, the first §1c story-lane short (2026-12-18):** 25.5K views, 85.9 % stayed, 87.2 % average viewed (typical 64–69 %), 576 likes. The story lane works on watching.
+  - It stopped dead after ~10 h even so. The gap is sharing and talking: **1 share and 2 comments** on day 1 for 25K views, and 1.0 views per viewer (nobody rewatched).
+  - Watch-time numbers get a short through the test waves. To reach the big pools, people also have to send it to someone or argue in the comments.
+  - Next shorts: build in a share or comment trigger. Ideas:
+    - an ending that asks the viewer to pick a side ("would you have trusted the kid?")
+    - a fact people want to show a friend ("check your coin's edge")
+    - a final twist good enough to rewatch
+    - a pinned question comment at upload
+  - Track shares and comments in Advanced mode for every short from now on.
