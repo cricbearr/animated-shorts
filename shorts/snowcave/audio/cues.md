@@ -1,0 +1,51 @@
+# Why He Dug Into the Snow to Stay Warm - sound cues
+
+Length 57.333 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+The mix ends 0.35 s after "digging."; the last bar's pickup lands on the frame-0 hit when the short loops.
+
+-   0.00 s (f0): SHFF, SHFF: he digs into the drift, snow flies and plops on the pile
+-   0.00 s (f0): music: downbeat hit + plucky caper (the storm, the dig)
+-   0.00 s (f0): the blizzard howls
+-   6.20 s (f186): ZZZIP: the tent door
+-   6.67 s (f200): the flaps fall open
+-   6.88 s (f206): a soft whoosh on every cut and place change
+-   7.20 s (f216): ding: the price tag
+-   8.13 s (f244): his boots crunch in the snow
+-  14.65 s (f439): CRUNCH: the pole through the drift's roof
+-  15.03 s (f451): a little sparkle on the hole
+-  16.40 s (f492): march: -30, the helicopter, the brag
+-  17.43 s (f523): the thermometer slides down
+-  17.90 s (f537): frost crackles on it
+-  18.97 s (f569): thwp-thwp-thwp: the helicopter, it sputters and turns back
+-  22.28 s (f668): ta-da: RATED FOR EVEREST
+-  23.73 s (f712): inside the tent: the storm muffled
+-  24.00 s (f720): click: the heater's button
+-  24.73 s (f742): the heater hums
+-  25.23 s (f757): hushed pad: midnight and the frost
+-  25.23 s (f757): midnight: the storm at full force
+-  25.43 s (f763): WHUMP, WHUMP: the tent pounds in the wind
+-  27.70 s (f831): BOOM: like a drum
+-  28.20 s (f846): frost crackles over his eyebrows
+-  29.90 s (f897): clack-clack-clack: chattering teeth
+-  32.07 s (f962): KHH-KHH: the heater coughs
+-  32.60 s (f978): ...and dies
+-  33.30 s (f999): inside the snow: the storm far away
+-  33.30 s (f999): music box: tea in the snow cave
+-  33.30 s (f999): the candle crackles
+-  34.80 s (f1044): a slurp of hot tea
+-  37.03 s (f1111): hit + bright glock: why it works
+-  37.03 s (f1111): shimmer: into the snow crystals
+-  38.07 s (f1142): bubbles of trapped air
+-  39.10 s (f1173): fwump: the blanket wraps round
+-  44.50 s (f1335): the stale warm air whooshes out of the vent
+-  45.53 s (f1366): fresh cold air flows in
+-  46.43 s (f1393): caper: 2 a.m., he begs
+-  46.47 s (f1394): tick, tock: 2:00 AM
+-  47.80 s (f1434): SLAP: a frozen mitten on the lip
+-  48.27 s (f1448): he scrabbles up out of the tunnel
+-  54.07 s (f1622): hit: rent's due
+-  54.12 s (f1624): KA-CHING: rent's due
+-  54.37 s (f1631): next winter: a calm breeze
+-  54.37 s (f1631): next winter: the rich man digs, SHFF SHFF
+-  54.40 s (f1632): bright bounce: next winter
+-  56.53 s (f1696): pickup A-B-C# + snare roll into the loop's downbeat
