@@ -141,7 +141,7 @@ export const tentDoor = (p: Pen, zip: number, open: number, glow: number) => {
       p.clip(poly, () => {
         const gr = g.createLinearGradient(300, 0, 300 + s * (R + 40), 0); gr.addColorStop(0, "rgba(150,80,0,0.28)"); gr.addColorStop(0.35, "rgba(255,240,190,0.18)"); gr.addColorStop(1, "rgba(150,80,0,0.12)");
         g.fillStyle = gr; g.fillRect(0, 0, 600, 720);
-        for (const k of [0.35, 0.7]) { const x0 = 300 + s * (w * 0.6 + (R - w * 0.6) * k); p.stroke([[x0 - s * 30, top + 60], [x0 + s * 10, top + 260], [x0 - s * 14, 500], [x0 + s * 18, 700]], 7, "rgba(170,95,10,0.32)"); p.stroke([[x0 - s * 22, top + 70], [x0 + s * 18, top + 270], [x0 - s * 6, 505]], 4, "rgba(255,245,210,0.45)"); }
+        for (const k of [0.35, 0.7]) { const x0 = 300 + s * (w * 0.6 + (R - w * 0.6) * k); p.stroke([[x0 - s * 30, top + 60], [x0 + s * 10, top + 260], [x0 - s * 14, 500], [x0 + s * 18, 700]], 5, "rgba(170,95,10,0.18)"); p.stroke([[x0 - s * 22, top + 70], [x0 + s * 18, top + 270], [x0 - s * 6, 505]], 4, "rgba(255,245,210,0.45)"); }
       });
     });
   }

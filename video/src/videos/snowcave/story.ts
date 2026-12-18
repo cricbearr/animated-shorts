@@ -224,7 +224,7 @@ export const SETUPS: Record<number, Setup[]> = {
     face(F.climber_2 - 12, RICH_E, HY.rich, -4, { dur: 26, note: "the climber brags" }),
   ],
   3: [
-    { f: A(3) - 3, box: bx([TX + 0.24, 0.56, -0.72], 1.32, 1.12, 0.6), az: 10, lens: W, fill: 0.92, fillH: 0.7, rise: 0.2, lift: 0.06, rate: 0.004, orbit: 8, keepHeight: true, note: "he switches on his fancy heater" },
+    { f: A(3) - 3, box: bx([TX + 0.22, 0.62, -0.72], 1.1, 0.9, 0.6), az: 10, lens: N, fill: 0.92, fillH: 0.7, rise: 0.06, lift: 0.02, rate: 0.005, orbit: 10, keepHeight: true, note: "he switches on his fancy heater" },
   ],
   4: [
     { f: A(4) - 3, box: bx([1.5, 0.75, -0.9], 3.2, 1.5, 2.2), az: -4, lens: N, fill: 0.93, fillH: 0.62, rise: -0.2, lift: 0.04, rate: 0.003, orbit: 8, keepHeight: true, note: "midnight: the tent glowing and shaking, the dark drift beside it" },
@@ -233,7 +233,7 @@ export const SETUPS: Record<number, Setup[]> = {
   5: [
     face(A(5) - 3, RICH_T, SIT_HY, 4, { box: faceB(RICH_T, SIT_HY, 0.66, 0.7), rate: 0.004, orbit: 12, note: "frost creeps over his eyebrows" }),
     face(F.teeth - 12, RICH_T, SIT_HY, -4, { dur: 26, box: faceB(RICH_T, SIT_HY, 0.6, 0.64), p0: F.chattering, punch: 0.004, orbit: -10, note: "his teeth start chattering" }),
-    { f: F.and_4 - 10, dur: 28, box: bx([TX + 0.28, 0.5, -0.66], 1.24, 1.0, 0.6), az: 18, lens: W, fill: 0.92, fillH: 0.7, rise: 0.25, lift: 0.04, rate: 0.003, orbit: 8, keepHeight: true, note: "the heater coughs and dies" },
+    { f: F.and_4 - 10, dur: 28, box: bx([TX + 0.22, 0.62, -0.7], 1.06, 0.86, 0.6), az: 18, lens: N, fill: 0.92, fillH: 0.7, rise: 0.06, lift: 0.02, rate: 0.006, orbit: 16, keepHeight: true, note: "the heater coughs and dies" },
   ],
   6: [
     { f: A(6) - 4, box: bx([CVX + 0.1, 0.9, -0.85], 1.36, 1.3, 0.6), az: 8, lens: W, fill: 0.92, fillH: 0.72, rise: 0.0, lift: 0.06, rate: 0.003, orbit: -8, keepHeight: true, note: "inside the snow: the guide on his bench, the candle" },

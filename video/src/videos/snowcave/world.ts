@@ -98,8 +98,10 @@ const holeDecal = (R: THREE.Object3D, at: V3, n: THREE.Vector3, rx: number, ry: 
   const G = new THREE.Group(), disc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: holeTex(seed), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   disc.scale.set(rx, ry, 1); disc.layers.set(NOINK); disc.renderOrder = 2; G.add(disc);
   const lb = new Batch(), lm = snowM("scLip", 1, 1, false, "#f6f9ff");
-  for (let i = 0; i < 11; i++) { const a = (i / 11) * Math.PI * 2 + 0.3 * hh(i, seed), r = 0.98 + 0.12 * hh(i, seed + 1), s2 = 0.1 + 0.09 * hh(i, seed + 2);
-    lb.add(new THREE.SphereGeometry(1, 10, 7).scale(s2 * 1.5, s2, s2 * 0.8), lm, new THREE.Matrix4().makeRotationZ(a).setPosition(rx * r * Math.cos(a), ry * r * Math.sin(a), 0.02)); }
+  // draft 3: small, flattened, irregular crumbs sized to the hole, mostly along its top (a regular ring of big lumps read as a flower)
+  const m0 = Math.min(rx, ry);
+  for (let i = 0; i < 8; i++) { if (hh(i, seed + 5) < 0.25) continue; const a = Math.PI * (0.05 + 0.9 * ((i + 0.5 * hh(i, seed)) / 8)) * (i % 3 === 2 ? -0.5 : 1), r = 1.0 + 0.18 * hh(i, seed + 1), s2 = m0 * (0.14 + 0.16 * hh(i, seed + 2));
+    lb.add(new THREE.DodecahedronGeometry(1, 1).scale(s2 * 1.6, s2 * 0.9, s2 * 0.45), lm, new THREE.Matrix4().makeRotationZ(a + hh(i, seed + 3)).setPosition(rx * r * Math.cos(a), ry * r * Math.sin(a), 0.01)); }
   lb.build(G); G.children.forEach((c) => { if (c !== disc) { (c as THREE.Mesh).scale.set(1, 1, 1); } });
   G.position.set(...at); G.lookAt(at[0] + n.x, at[1] + n.y, at[2] + n.z); G.position.addScaledVector(n, 0.012); R.add(G);
   return G;
@@ -150,7 +152,9 @@ const buildRidge = (R: THREE.Object3D): RidgeRig => {
   // far peaks in the haze, a near ridge line of snow, pines in the middle distance
   [[-70, -150, 46, 70], [-20, -175, 60, 92], [35, -160, 50, 78], [85, -190, 62, 96], [-115, -185, 52, 80], [140, -170, 48, 66]].forEach(([x, z, r, h], i) => peak(far, x, z, r, h, i));
   for (let i = 0; i < 8; i++) far.add(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(14 + 8 * hh(i, 3), 3 + 3 * hh(i, 4), 8), snowM("scRidge", 3, 1), T4(-60 + i * 17, 0, -48 - 8 * hh(i, 5)));
-  far.build(R, false);
+  { const fg2 = new THREE.Group(); far.build(fg2, false); fg2.traverse((o) => { (o as THREE.Mesh).receiveShadow = false; }); R.add(fg2); }
+  // low snow drifts near the lens: they dress the bottom of the frame on the ledge
+  for (const [x, z, w2, h2] of [[-1.8, 1.7, 0.7, 0.22], [-0.2, 2.3, 0.5, 0.16], [1.1, 1.9, 0.6, 0.2], [3.3, 1.6, 0.8, 0.26], [4.4, 0.4, 0.6, 0.22]]) b.add(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(w2, h2, w2 * 0.7), snowM("scFore", 1, 1, false, "#f2f6fd"), T4(x, 0, z));
   [[-6.5, -9, 4.6], [-9, -13, 5.8], [-3.5, -16, 5.2], [5.5, -11, 5.0], [8.5, -15, 6.4], [12, -9.5, 4.4], [-13, -8, 5.4], [16, -13, 5.8], [-17, -17, 6], [21, -18, 5.6], [-4.8, -5.8, 3.2], [6.8, -6.5, 3.6]].forEach(([x, z, h], i) => pine(b, x, 0, z, h, i));
   rock(b, -4.2, -2.6, 0.7, 1); rock(b, 4.6, -3.2, 0.9, 2); rock(b, -5.6, 0.8, 0.5, 3); rock(b, 5.2, 0.6, 0.45, 4);
   // ---- the snowdrift (hero prop): a big rounded mound, blue-white, outlined ----

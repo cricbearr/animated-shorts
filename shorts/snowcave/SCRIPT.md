@@ -85,3 +85,12 @@ In a howling blizzard, a mountain guide digs straight into a snowdrift to stay w
 - motion_check on draft 1 failed (27 "hard cuts": 6-8 f crossfades and 12-18 f glides read as cuts; 4 frozen runs at the
   hole insert, the frost close-up and both cutaways) -> 18 f crossfades, glides >= 24 f, push + orbit on those holds.
   look_check passed (brightness 172, dark 2 %).
+
+## Draft 2 review (2026-12-18, owner: "looks fine, do a review")
+- Gates on the owner's draft-2 render: motion_check near-static 11 %, median change 19, 11 hard cuts (PASS), 1 frozen run
+  (31.5-32.5 s, the heater shot); look_check brightness 161, dark 3 % (PASS).
+- Fixed after the review: the snow lumps round the holes read as a flower ring and hid the tiny vent (now small, flat,
+  irregular crumbs sized to each hole, mostly on the top lip); the heater shot was frozen with purple floor filling the
+  bottom 40 % (tighter, lower lens, push + orbit; same for the switch-on shot); shadow-map stair steps on the distant peaks
+  (peaks no longer receive shadows); empty snow in the bottom of the ledge mediums (low drifts near the lens); the door's
+  fold lines softened.
