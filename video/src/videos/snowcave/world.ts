@@ -27,12 +27,19 @@ const glowTex = () => ctex("softGlow", 256, 256, (g) => {
   const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.35, "rgba(255,255,255,0.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 });
-/** a dark hole in snow: deep navy in the middle, blue-grey at the rim */
-const holeTex = () => ctex("scHole", 256, 256, (g) => {
-  const gr = g.createRadialGradient(128, 150, 6, 128, 128, 128); gr.addColorStop(0, "#0c1430"); gr.addColorStop(0.55, "#1c2a58"); gr.addColorStop(0.85, "#5f7bb0"); gr.addColorStop(1, "rgba(150,175,215,0)");
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+/** a dark hole dug into snow (draft 2: rough, broken edges, not a circle): deep navy inside, a ragged blue-white rim */
+const holeTex = (seed: number) => ctex("scHole" + seed, 512, 512, (g) => {
+  g.clearRect(0, 0, 512, 512);
+  const ring = (k: number, j: number) => { const pts: [number, number][] = []; for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2, r = 236 * k * (0.8 + 0.2 * Math.sin(3 * a + seed) * 0.6 + 0.2 * (Math.sin(i * 12.9898 + seed * 78.233 + j) * 43758.5453 % 1 + 1) % 1 * 0.9); pts.push([256 + r * Math.cos(a), 262 + r * 0.92 * Math.sin(a)]); } return pts; };
+  const fill = (pts: [number, number][], c: string | CanvasGradient) => { g.fillStyle = c; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
+  fill(ring(1.0, 1), "#a9c0e2");
+  const gr = g.createRadialGradient(256, 290, 10, 256, 262, 210); gr.addColorStop(0, "#0a1230"); gr.addColorStop(0.55, "#16234c"); gr.addColorStop(1, "#4a66a0");
+  fill(ring(0.84, 2), gr);
+  g.strokeStyle = "#241726"; g.lineWidth = 9; g.lineJoin = "round"; g.beginPath(); ring(0.84, 2).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke();
+  // broken crumbs of snow along the top lip and a few chips fallen in
+  for (let i = 0; i < 14; i++) { const a = -Math.PI * (0.1 + 0.8 * ((i * 0.618 + seed * 0.1) % 1)), r = 200 + 30 * ((i * 0.37) % 1); g.fillStyle = "#f4f8ff"; g.beginPath(); g.ellipse(256 + r * Math.cos(a), 262 + r * 0.92 * Math.sin(a), 14 + 10 * ((i * 0.53) % 1), 9 + 6 * ((i * 0.29) % 1), a, 0, 7); g.fill(); g.strokeStyle = "#241726"; g.lineWidth = 4; g.stroke(); }
+  for (let i = 0; i < 5; i++) { g.fillStyle = "rgba(200,220,245,0.85)"; g.beginPath(); g.ellipse(200 + 25 * i, 410 - 12 * (i % 2), 10, 6, 0, 0, 7); g.fill(); }
 });
-
 // ---------------- materials ----------------
 const col = (key: string, c: string) => lam(key, () => ({ color: c }));
 const sm = (key: string, s: Surface, ru: number, rv: number, extra: THREE.MeshLambertMaterialParameters = {}) => lam(key, () => surf(surfRep(s, ru, rv), extra));
@@ -86,11 +93,14 @@ const halfDome = (rx: number, ry: number, rz: number, lump = 0.03, seed = 1, seg
   g.computeVertexNormals(); return g;
 };
 const ellN = (e: { c: V3; rx: number; ry: number; rz: number }, p: V3) => new THREE.Vector3((p[0] - e.c[0]) / e.rx ** 2, p[1] / e.ry ** 2, (p[2] - e.c[2]) / e.rz ** 2).normalize();
-/** a dark hole decal on a curved snow surface, with a soft lip of snow round it */
-const holeDecal = (R: THREE.Object3D, at: V3, n: THREE.Vector3, rx: number, ry: number) => {
-  const G = new THREE.Group(), disc = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ map: holeTex(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
+/** a dark, rough-edged hole on a curved snow surface, with uneven lumps of snow piled round its lip */
+const holeDecal = (R: THREE.Object3D, at: V3, n: THREE.Vector3, rx: number, ry: number, seed = 1) => {
+  const G = new THREE.Group(), disc = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: holeTex(seed), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 }));
   disc.scale.set(rx, ry, 1); disc.layers.set(NOINK); disc.renderOrder = 2; G.add(disc);
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(1, 0.12, 8, 36), snowM("scLip", 1, 1)); lip.scale.set(rx * 1.02, ry * 1.02, rx * 0.7); G.add(lip);
+  const lb = new Batch(), lm = snowM("scLip", 1, 1, false, "#f6f9ff");
+  for (let i = 0; i < 11; i++) { const a = (i / 11) * Math.PI * 2 + 0.3 * hh(i, seed), r = 0.98 + 0.12 * hh(i, seed + 1), s2 = 0.1 + 0.09 * hh(i, seed + 2);
+    lb.add(new THREE.SphereGeometry(1, 10, 7).scale(s2 * 1.5, s2, s2 * 0.8), lm, new THREE.Matrix4().makeRotationZ(a).setPosition(rx * r * Math.cos(a), ry * r * Math.sin(a), 0.02)); }
+  lb.build(G); G.children.forEach((c) => { if (c !== disc) { (c as THREE.Mesh).scale.set(1, 1, 1); } });
   G.position.set(...at); G.lookAt(at[0] + n.x, at[1] + n.y, at[2] + n.z); G.position.addScaledVector(n, 0.012); R.add(G);
   return G;
 };
@@ -133,7 +143,7 @@ const aimPole = (G: THREE.Object3D, a: V3, b: V3) => {
 };
 
 // ---------------- RIDGE ----------------
-type RidgeRig = { tent: THREE.Group; gold: THREE.MeshPhongMaterial; mouth: THREE.Group; vent: THREE.Group; pole: THREE.Group; pile: THREE.Group; night: THREE.Object3D[]; doorGlow: THREE.Object3D; ventGlow: THREE.Object3D; summer: THREE.Object3D[] };
+type RidgeRig = { tent: THREE.Group; gold: THREE.MeshPhongMaterial; mouth: THREE.Group; vent: THREE.Group; pole: THREE.Group; pile: THREE.Group; night: THREE.Object3D[]; doorGlow: THREE.Object3D; ventGlow: THREE.Object3D; summer: THREE.Object3D[]; lantern: THREE.Object3D[] };
 const buildRidge = (R: THREE.Object3D): RidgeRig => {
   const b = new Batch(), far = new Batch();
   b.add(floorQ(-70, 70, -80, 40, 0, 140 / 4, 120 / 4), snowM("scGround", 1, 1, true));
@@ -148,8 +158,10 @@ const buildRidge = (R: THREE.Object3D): RidgeRig => {
   b.add(dg, snowM("scDrift", 3, 2, false, "#f4f8ff"), dm); hullOf(R, dg, dm, 0.012);
   // snow lumps along its foot and round the camp
   for (let i = 0; i < 9; i++) { const a = -0.2 + i * 0.42, x = D.c[0] + D.rx * 1.02 * Math.cos(a), z = D.c[2] + D.rz * 1.02 * Math.sin(a); b.add(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(0.38 + 0.2 * hh(i, 1), 0.18 + 0.1 * hh(i, 2), 0.3), snowM("scLump", 1, 1), T4(x, 0, z)); }
-  const mouth = holeDecal(R, S.MOUTH, ellN(D, S.MOUTH), 0.4, 0.36);
-  const vent = holeDecal(R, S.HOLE, ellN(D, S.HOLE), 0.07, 0.07);
+  const mouth = holeDecal(R, S.MOUTH, ellN(D, S.MOUTH), 0.44, 0.4, 3);
+  const vent = holeDecal(R, S.HOLE, ellN(D, S.HOLE), 0.08, 0.075, 7);
+  // snow chunks dug out and dropped at the mouth's foot
+  for (let i = 0; i < 7; i++) b.add(new THREE.DodecahedronGeometry(0.07 + 0.06 * hh(i, 31), 1).scale(1.3, 0.8, 1), snowM("scChunk", 1, 1, false, "#f2f6fd"), T4(S.MOUTH[0] - 0.35 + 0.12 * i + 0.05 * hh(i, 32), 0.04, S.MOUTH[2] + 0.25 + 0.25 * hh(i, 33)));
   const pile = new THREE.Group(), pg = halfDome(0.55, 0.32, 0.45, 0.12, 7, 32); pile.add(new THREE.Mesh(pg, snowM("scPile", 1, 1, false, "#f8fbff"))); pile.position.set(...S.PILE); R.add(pile);
   // ---- the gold dome tent (hero prop): glossy panels with seams, black poles over it, the porch with the door ----
   const T = S.TENT, tent = new THREE.Group(); tent.position.set(...T.c); R.add(tent);
@@ -182,7 +194,7 @@ const buildRidge = (R: THREE.Object3D): RidgeRig => {
   tent.children.forEach((c) => { (c as THREE.Mesh).matrixAutoUpdate = true; });
   // the RATED FOR EVEREST patch sewn on the dome's front-left
   { const x = -0.78, y = 0.7, z = T.rz * Math.sqrt(Math.max(0, 1 - (x / T.rx) ** 2 - (y / T.ry) ** 2)), n = V(x / T.rx ** 2, y / T.ry ** 2, z / T.rz ** 2).normalize();
-    const m = picture(tent, "scEverest", 600, 360, (pp) => { pp.ol = 10; pp.poly([[20, 20], [580, 20], [580, 340], [20, 340]], "#c8323a", 12); pp.poly([[50, 270], [170, 110], [230, 190], [300, 70], [420, 270]], "#ffffff", 8); pp.poly([[260, 130], [300, 70], [340, 130], [320, 140], [300, 120], [280, 142]], "#c8e4ff", 0); txt(pp, "RATED FOR", 430, 130, 58, "#ffffff", { maxW: 270 }); txt(pp, "EVEREST", 300, 300, 74, "#ffe066", { maxW: 520 }); }, [x + n.x * 0.015, y + n.y * 0.015, z + n.z * 0.015], 0.5, 0.3);
+    const m = picture(tent, "scEverest", 600, 360, (pp) => { pp.ol = 10; pp.poly([[20, 20], [580, 20], [580, 340], [20, 340]], "#c8323a", 12); pp.poly([[50, 270], [170, 110], [230, 190], [300, 70], [420, 270]], "#ffffff", 8); pp.poly([[260, 130], [300, 70], [340, 130], [320, 140], [300, 120], [280, 142]], "#c8e4ff", 0); txt(pp, "RATED FOR", 430, 130, 58, "#ffffff", { maxW: 270 }); txt(pp, "EVEREST", 300, 300, 74, "#ffe066", { maxW: 520 }); }, [x + n.x * 0.015, y + n.y * 0.015, z + n.z * 0.015], 0.66, 0.4);
     m.quaternion.setFromUnitVectors(V(0, 0, 1), n); }
   // ---- the thermometer on its stake (the face is a live card, cast.ts) ----
   const Th = S.THERMO, wood = sm("scStakeW", woodPanel("scStakeWP", "#a8703c", { panels: 1 }), 1, 1);
@@ -192,10 +204,18 @@ const buildRidge = (R: THREE.Object3D): RidgeRig => {
   // ---- camp gear: the guide's red pack and skis by the drift, the rich man's gold suitcase by the tent ----
   bevel(b, -3.15, 0, -0.1, -2.6, 0.62, 0.22, gloss("scPack", "#d8402a", 20), 0.08); bevel(b, -3.08, 0.5, -0.12, -2.67, 0.72, 0.2, gloss("scPackL", "#b83420", 20), 0.06);
   for (const [dx, a] of [[0, 0.08], [0.16, -0.06]]) b.add(new RoundedBoxGeometry(0.09, 1.7, 0.03, 2, 0.015), gloss("scSki", dx ? "#2f8ad8" : "#2f8ad8", 70), new THREE.Matrix4().makeRotationZ(a).setPosition(-3.55 + dx, 0.78, -0.55));
-  bevel(b, 3.0, 0, -0.75, 3.55, 0.42, -0.5, gloss("scCase", "#ffd24a", 90, "#fff2c0"), 0.04); bevel(b, 3.18, 0.42, -0.64, 3.37, 0.48, -0.6, col("scCaseH", "#3a2a5a"), 0.01);
+  bevel(b, 3.35, 0, -0.35, 3.9, 0.42, -0.1, gloss("scCase", "#ffd24a", 90, "#fff2c0"), 0.04); bevel(b, 3.53, 0.42, -0.24, 3.72, 0.48, -0.2, col("scCaseH", "#3a2a5a"), 0.01);
+  // a camp lantern on a stake beside the porch
+  const LS: V3 = [S.PORCH.x0 - 0.28, 0, S.PORCH.z1 + 0.05];
+  b.add(new THREE.CylinderGeometry(0.015, 0.015, 1.3, 6).translate(LS[0], 0.65, LS[2]), col("scIronS", "#2e2a36"));
+  b.add(new THREE.TorusGeometry(0.09, 0.008, 6, 16, Math.PI).translate(LS[0] + 0.09, 1.3, LS[2]), col("scIronS", "#2e2a36"));
+  b.add(new THREE.CylinderGeometry(0.07, 0.08, 0.03, 10).translate(LS[0] + 0.18, 1.17, LS[2]), col("scIronS", "#2e2a36"));
+  b.add(new THREE.ConeGeometry(0.09, 0.07, 10).translate(LS[0] + 0.18, 1.04 + 0.2, LS[2]), col("scIronS", "#2e2a36"));
   b.build(R);
   // ---- moving / per-shot parts ----
   const pole = skiPole(); R.add(pole);
+  const lbulb = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.12, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.5, 0.7) })); lbulb.position.set(LS[0] + 0.18, 1.1, LS[2]); lbulb.layers.set(NOINK); R.add(lbulb);
+  const lantern = [lbulb, glowSprite(R, [LS[0] + 0.18, 1.1, LS[2] + 0.05], 1.2, [1.0, 0.68, 0.3], 0.75), flatGlow(R, [LS[0] + 0.2, 0.015, LS[2] + 0.4], 2.2, 1.8, [0.5, 0.3, 0.1], 0.9)];
   const night: THREE.Object3D[] = [], doorGlow = flatGlow(R, [T.c[0], 0.02, S.PORCH.z1 + 0.7], 2.6, 1.8, [0.7, 0.42, 0.14], 1);
   night.push(doorGlow, glowSprite(R, [T.c[0], 0.6, T.c[2] + 0.2], 3.4, [0.7, 0.42, 0.14], 0.5));
   const ventGlow = glowSprite(R, [S.HOLE[0], S.HOLE[1] + 0.15, S.HOLE[2]], 0.9, [0.6, 0.45, 0.25], 0.55);
@@ -205,14 +225,16 @@ const buildRidge = (R: THREE.Object3D): RidgeRig => {
     for (const [x, z] of [[-0.25, -0.2], [0.25, -0.2], [-0.25, 0.2], [0.25, 0.2]]) cb.add(new THREE.CylinderGeometry(0.015, 0.015, 0.5, 6).translate(C[0] + x, 0.25, C[2] + z), fr);
     bevel(cb, C[0] - 0.27, 0.42, C[2] - 0.22, C[0] + 0.27, 0.46, C[2] + 0.22, cl, 0.02); bevel(cb, C[0] - 0.27, 0.45, C[2] - 0.26, C[0] + 0.27, 0.95, C[2] - 0.22, cl, 0.02);
     const g = new THREE.Group(); cb.build(g); R.add(g); summer.push(g); }
-  return { tent, gold, mouth, vent, pole, pile, night, doorGlow, ventGlow, summer };
+  return { tent, gold, mouth, vent, pole, pile, night, doorGlow, ventGlow, summer, lantern };
 };
 
 // ---------------- TENT (inside) ----------------
 type TentRig = { grill: THREE.MeshBasicMaterial; heatGlow: THREE.Object3D[]; frost: THREE.MeshBasicMaterial; lamp: THREE.Object3D[] };
 const buildTentIn = (R: THREE.Object3D): TentRig => {
   const b = new Batch(), D = S.DOME_T;
-  b.add(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2).scale(D.rx, 1, D.rz).translate(D.c[0], 0, D.c[2]), sm("scRugT", rugRelief("scRugTP", "#6a3fb0", "#ffc93a", "#e8322e"), 1, 1));
+  // the floor: a plain plush carpet in deep purple with one gold border ring (draft 2: the striped rug was noise)
+  const carpet = ctex("scCarpet", 1024, 1024, (g) => { g.fillStyle = "#5a3a9a"; g.fillRect(0, 0, 1024, 1024); for (let i = 0; i < 9000; i++) { g.fillStyle = i % 2 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.06)"; g.fillRect(hh(i, 51) * 1024, hh(i, 52) * 1024, 3, 3); } g.strokeStyle = "#ffc93a"; g.lineWidth = 34; g.beginPath(); g.arc(512, 512, 430, 0, 7); g.stroke(); g.strokeStyle = "#b88a1a"; g.lineWidth = 8; g.beginPath(); g.arc(512, 512, 395, 0, 7); g.stroke(); });
+  b.add(new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2).scale(D.rx, 1, D.rz).translate(D.c[0], 0, D.c[2]), lam("scCarpetM", () => ({ map: carpet })));
   const inner = halfDome(D.rx, D.ry, D.rz, 0, 1, 48); inner.translate(...D.c);
   const fab = surfRep(quiltRelief("scQuiltT", ["#ffcf4a", "#f6c23a", "#ffd866", "#efba30"], { n: 6 }), 6, 2);
   const wall = new THREE.Mesh(inner, twoTone(new THREE.MeshLambertMaterial({ ...surf(fab), side: THREE.BackSide }))); wall.receiveShadow = true; R.add(wall);
@@ -221,10 +243,11 @@ const buildTentIn = (R: THREE.Object3D): TentRig => {
   frostT.wrapS = frostT.wrapT = THREE.RepeatWrapping; frostT.repeat.set(3, 1);
   const frost = new THREE.MeshBasicMaterial({ map: frostT, transparent: true, opacity: 0, depthWrite: false, side: THREE.BackSide });
   { const fg = halfDome(D.rx * 0.985, D.ry * 0.985, D.rz * 0.985, 0, 1, 48); fg.translate(...D.c); const fm = new THREE.Mesh(fg, frost); fm.layers.set(NOINK); fm.renderOrder = 2; R.add(fm); }
-  // the sleeping bag (shiny purple) round his legs, a gold pillow behind him, the gold suitcase
-  const Rt = S.RICH_T;
-  b.add(new THREE.CapsuleGeometry(0.27, 0.8, 8, 20).rotateX(Math.PI / 2).scale(1.15, 0.85, 1).translate(Rt[0], 0.24, Rt[2] + 0.48), gloss("scBag", "#7a4ac8", 80, "#e8dcff"));
-  b.add(new THREE.TorusGeometry(0.3, 0.07, 10, 24, Math.PI).translate(Rt[0], 0.24, Rt[2] - 0.02), gloss("scBagH", "#6a3fb0", 80, "#e8dcff"));
+  // the sleeping bag round his legs (draft 2: a real quilted bag, not a capsule): a flat rounded body with sewn channels,
+  // the open top folded back at his waist, a gold pillow behind him
+  const Rt = S.RICH_T, quilt = ctex("scBagQ", 512, 1024, (g) => { g.fillStyle = "#7a4ac8"; g.fillRect(0, 0, 512, 1024); for (let y = 0; y < 1024; y += 128) { const gr = g.createLinearGradient(0, y, 0, y + 128); gr.addColorStop(0, "rgba(255,255,255,0.16)"); gr.addColorStop(0.5, "rgba(255,255,255,0)"); gr.addColorStop(1, "rgba(40,10,80,0.28)"); g.fillStyle = gr; g.fillRect(0, y, 512, 128); g.fillStyle = "#4a2a8a"; g.fillRect(0, y + 124, 512, 6); } g.fillStyle = "#ffc93a"; g.fillRect(440, 0, 14, 1024); });
+  { const bg = new RoundedBoxGeometry(0.78, 0.26, 1.25, 4, 0.12), m = T4(Rt[0], 0.13, Rt[2] + 0.5); b.add(bg, twoTone(new THREE.MeshPhongMaterial({ map: quilt, specular: "#e8dcff", shininess: 60 })), m); hullOf(R, bg, m, 0.02); }
+  bevel(b, Rt[0] - 0.4, 0.2, Rt[2] - 0.02, Rt[0] + 0.4, 0.34, Rt[2] + 0.18, gloss("scBagH", "#9a6ae0", 60, "#f0e8ff"), 0.06);
   b.add(new THREE.SphereGeometry(0.3, 18, 12).scale(1.4, 0.7, 0.5).translate(Rt[0] - 0.05, 0.3, Rt[2] - 0.42), gloss("scPillow", "#ffd24a", 60, "#fff2c0"));
   bevel(b, D.c[0] - 1.35, 0, D.c[2] - 0.9, D.c[0] - 0.75, 0.46, D.c[2] - 0.55, gloss("scCase", "#ffd24a", 90, "#fff2c0"), 0.04);
   // ---- the fancy heater (hero prop): a gold dome on feet, a round grill that glows, a big red button ----
@@ -237,7 +260,9 @@ const buildTentIn = (R: THREE.Object3D): TentRig => {
   const grill = new THREE.MeshBasicMaterial({ color: new THREE.Color("#3a2a2a") });
   { const gr = new THREE.Mesh(new THREE.CircleGeometry(0.17, 32), grill); gr.position.set(H[0], 0.3, H[2] + 0.272); gr.layers.set(NOINK); R.add(gr);
     const bars = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.015, 6, 32), gm); bars.position.copy(gr.position); bars.position.z += 0.005; R.add(bars);
-    for (let k = -2; k <= 2; k++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.32 * Math.sqrt(1 - (k / 3) ** 2), 0.012), gm); bar.position.set(H[0] + k * 0.06, 0.3, H[2] + 0.28); R.add(bar); } }
+    for (let k = -2; k <= 2; k++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.32 * Math.sqrt(1 - (k / 3) ** 2), 0.012), gloss("scChrome", "#d8dce8", 110, "#ffffff")); bar.position.set(H[0] + k * 0.06, 0.3, H[2] + 0.28); R.add(bar); }
+    // the coils behind the bars glow with the grill
+    for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.05 + 0.04 * k, 0.008, 6, 28), grill); c.position.set(H[0], 0.3, H[2] + 0.276); c.layers.set(NOINK); R.add(c); } }
   const heatGlow = [glowSprite(R, [H[0], 0.3, H[2] + 0.35], 0.9, [1.0, 0.45, 0.12], 0.8), flatGlow(R, [H[0] - 0.2, 0.012, H[2] + 0.4], 1.6, 1.3, [0.6, 0.28, 0.08], 1)];
   // the lantern hanging from the apex
   const L: V3 = [D.c[0] - 0.1, D.ry - 0.32, D.c[2] - 0.2];
@@ -245,6 +270,10 @@ const buildTentIn = (R: THREE.Object3D): TentRig => {
   b.add(new THREE.CylinderGeometry(0.06, 0.07, 0.025, 10).translate(L[0], L[1] + 0.08, L[2]), col("scLanternT", "#3a2a5a"));
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.2, 1.7, 0.9) })); bulb.position.set(...L); bulb.layers.set(NOINK); R.add(bulb);
   const lamp = [bulb, glowSprite(R, L, 1.2, [1.0, 0.8, 0.45], 0.7)];
+  // a string of warm fairy lights looping round the dome
+  for (let i = 0; i < 40; i++) { const a = Math.PI * (0.15 + 0.7 * (i / 39)) + Math.PI, sag = 0.08 * Math.abs(Math.sin(i * 0.9)), yy = 1.15 - sag, k = Math.sqrt(Math.max(0, 1 - (yy / D.ry) ** 2)) * 0.97;
+    const x = D.c[0] + D.rx * k * Math.cos(a), z = D.c[2] + D.rz * k * Math.sin(a), m = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(...(i % 3 ? [2.0, 1.4, 0.6] : [2.0, 0.8, 0.6])) }));
+    m.position.set(x, yy, z); m.layers.set(NOINK); R.add(m); lamp.push(m); }
   b.build(R);
   return { grill, heatGlow, frost, lamp };
 };
@@ -255,16 +284,16 @@ const buildCave = (R: THREE.Object3D): CaveRig => {
   const b = new Batch(), D = S.DOME_C, P = S.PIT;
   // the floor: packed snow with the round tunnel pit at front-left
   const fl = new THREE.Shape(); fl.moveTo(D.c[0] - D.rx - 0.2, -(D.c[2] + D.rz + 0.3)); fl.lineTo(D.c[0] + D.rx + 0.2, -(D.c[2] + D.rz + 0.3)); fl.lineTo(D.c[0] + D.rx + 0.2, -(D.c[2] - D.rz - 0.3)); fl.lineTo(D.c[0] - D.rx - 0.2, -(D.c[2] - D.rz - 0.3)); fl.closePath();
-  const h = new THREE.Path(); h.absellipse(P.c[0], -P.c[2], P.r, P.r * 0.9, 0, Math.PI * 2, true); fl.holes.push(h);
+  const h = new THREE.Path(); for (let i = 0; i <= 22; i++) { const a = -(i / 22) * Math.PI * 2, r = P.r * (0.9 + 0.12 * hh(i % 22, 41)); const x = P.c[0] + r * Math.cos(a), y = -P.c[2] + r * 0.9 * Math.sin(a); if (i) h.lineTo(x, y); else h.moveTo(x, y); } fl.holes.push(h);
   const fg = new THREE.ShapeGeometry(fl, 40); fg.rotateX(-Math.PI / 2);
   { const uv = fg.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.6, uv.getY(i) / 1.6); }
-  b.add(fg, snowM("scCaveFloor", 1, 1, false, "#e8f0fb"));
+  b.add(fg, snowM("scCaveFloor", 1, 1, true, "#e8f0fb"));
   // the pit: a dark shaft going down, the lip ring
   const pit = new THREE.Mesh(new THREE.CylinderGeometry(P.r, P.r * 0.9, 1.7, 30, 1, true), new THREE.MeshLambertMaterial({ color: "#3a4f86", side: THREE.BackSide })); pit.scale.z = 0.9; pit.position.set(P.c[0], -0.85, P.c[2]); R.add(pit);
   { const bot = new THREE.Mesh(new THREE.CircleGeometry(P.r, 30), new THREE.MeshBasicMaterial({ color: "#0c1430" })); bot.rotation.x = -Math.PI / 2; bot.position.set(P.c[0], -1.6, P.c[2]); bot.layers.set(NOINK); R.add(bot);
     const sh = new THREE.Mesh(new THREE.CylinderGeometry(P.r * 0.99, P.r * 0.9, 1.6, 30, 1, true), new THREE.MeshBasicMaterial({ map: ctex("scPitShade", 32, 256, (g) => { const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, "rgba(10,16,40,0)"); gr.addColorStop(1, "rgba(10,16,40,0.95)"); g.fillStyle = gr; g.fillRect(0, 0, 32, 256); }), transparent: true, depthWrite: false, side: THREE.BackSide }));
     sh.scale.z = 0.9; sh.position.set(P.c[0], -0.81, P.c[2]); sh.layers.set(NOINK); R.add(sh); }
-  b.add(new THREE.TorusGeometry(P.r + 0.02, 0.06, 8, 32).rotateX(Math.PI / 2).scale(1, 1, 0.9).translate(P.c[0], 0.02, P.c[2]), snowM("scLip", 1, 1));
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + 0.2 * hh(i, 43), r = P.r * (1.06 + 0.1 * hh(i, 44)), s2 = 0.07 + 0.06 * hh(i, 45); b.add(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(s2 * 1.6, s2 * 0.9, s2 * 1.2), snowM("scLip", 1, 1, false, "#f6f9ff"), T4(P.c[0] + r * Math.cos(a), 0, P.c[2] + r * 0.9 * Math.sin(a))); }
   // the dome: carved snow, blue-white, with shovel scoops
   const dg = halfDome(D.rx, D.ry, D.rz, 0.025, 4, 56); dg.translate(...D.c);
   const scoops = ctex("scScoops", 1024, 512, (g) => { g.fillStyle = "#eef4fc"; g.fillRect(0, 0, 1024, 512); for (let i = 0; i < 160; i++) { const x = hh(i, 1) * 1024, y = hh(i, 2) * 512, w = 50 + 60 * hh(i, 3); const gr = g.createRadialGradient(x, y, 0, x, y, w); gr.addColorStop(0, "rgba(160,185,225,0.32)"); gr.addColorStop(0.7, "rgba(190,210,240,0.12)"); gr.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gr; g.fillRect(x - w, y - w, 2 * w, 2 * w); g.strokeStyle = "rgba(255,255,255,0.7)"; g.lineWidth = 3; g.beginPath(); g.arc(x, y + w * 0.3, w * 0.8, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); } });
@@ -272,7 +301,23 @@ const buildCave = (R: THREE.Object3D): CaveRig => {
   const wall = new THREE.Mesh(dg, twoTone(new THREE.MeshLambertMaterial({ map: scoops, side: THREE.BackSide }))); wall.receiveShadow = true; R.add(wall);
   // the bench: a raised snow block, an orange foam pad, his red sleeping bag rolled up at the back
   const Bn = S.BENCH;
-  bevel(b, Bn.x0, 0, Bn.z0, Bn.x1, Bn.top, Bn.z1, snowM("scBench", 1, 1, false, "#f2f7fd"), 0.08);
+  bevel(b, Bn.x0, 0, Bn.z0, Bn.x1, Bn.top, Bn.z1, snowM("scBenchC", 1, 1, false, "#d6e4f6"), 0.08);
+  { const g = new RoundedBoxGeometry(Bn.x1 - Bn.x0, Bn.top, Bn.z1 - Bn.z0, 3, 0.08), m = T4((Bn.x0 + Bn.x1) / 2, Bn.top / 2, (Bn.z0 + Bn.z1) / 2); hullOf(R, g, m, 0.012); }
+  // a plaid wool blanket thrown over the bench's left end
+  { const plaid = ctex("scPlaid", 256, 256, (g) => { g.fillStyle = "#2f6a4a"; g.fillRect(0, 0, 256, 256); for (let k = 0; k < 4; k++) { g.fillStyle = "rgba(232,64,44,0.75)"; g.fillRect(k * 64 + 20, 0, 18, 256); g.fillRect(0, k * 64 + 20, 256, 18); g.fillStyle = "rgba(255,220,120,0.6)"; g.fillRect(k * 64 + 50, 0, 4, 256); g.fillRect(0, k * 64 + 50, 256, 4); } });
+    bevel(b, Bn.x0 + 0.05, Bn.top + 0.01, Bn.z0 + 0.4, Bn.x0 + 0.75, Bn.top + 0.07, Bn.z1 + 0.03, lam("scPlaidM", () => ({ map: plaid })), 0.03);
+    bevel(b, Bn.x0 + 0.05, 0.05, Bn.z1 + 0.0, Bn.x0 + 0.75, Bn.top + 0.07, Bn.z1 + 0.05, lam("scPlaidM", () => ({ map: plaid })), 0.02); }
+  // icicles hanging from the roof round the vent and along the walls
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2, rr = i < 8 ? 0.25 + 0.15 * hh(i, 61) : 0.55 + 0.25 * hh(i, 62), x = (i < 8 ? S.VENT[0] : D.c[0]) + D.rx * rr * Math.cos(a) * (i < 8 ? 0.4 : 1), z = (i < 8 ? S.VENT[2] : D.c[2]) + D.rz * rr * Math.sin(a) * (i < 8 ? 0.3 : 1);
+    const y = D.ry * Math.sqrt(Math.max(0.02, 1 - ((x - D.c[0]) / D.rx) ** 2 - ((z - D.c[2]) / D.rz) ** 2)) - 0.02, L = 0.08 + 0.16 * hh(i, 63);
+    b.add(new THREE.ConeGeometry(0.018 + 0.012 * hh(i, 64), L, 6).rotateX(Math.PI).translate(x, y - L / 2, z), lam("scIcicle", () => ({ color: "#cfe9ff" })));
+  }
+  // a carved ledge in the back wall with a tin mug, a little book and a coil of rope
+  bevel(b, CVX - 0.9, 0.95, D.c[2] - D.rz * 0.86, CVX + 0.2, 1.02, D.c[2] - D.rz * 0.86 + 0.32, snowM("scLedge", 1, 1, false, "#e2ecf8"), 0.04);
+  b.add(new THREE.CylinderGeometry(0.045, 0.04, 0.09, 14).translate(CVX - 0.6, 1.065, D.c[2] - D.rz * 0.86 + 0.16), gloss("scTin", "#5a8ad8", 80));
+  bevel(b, CVX - 0.38, 1.02, D.c[2] - D.rz * 0.86 + 0.08, CVX - 0.18, 1.06, D.c[2] - D.rz * 0.86 + 0.24, col("scBook", "#c8323a"), 0.01);
+  b.add(new THREE.TorusGeometry(0.07, 0.022, 8, 20).rotateX(Math.PI / 2).translate(CVX + 0.02, 1.045, D.c[2] - D.rz * 0.86 + 0.16), col("scRope", "#e8b84a"));
   bevel(b, Bn.x0 + 0.25, Bn.top, Bn.z0 + 0.35, Bn.x1 - 0.25, Bn.top + 0.035, Bn.z1 - 0.06, col("scPad", "#ff8a1e"), 0.015);
   b.add(new THREE.CylinderGeometry(0.17, 0.17, 0.9, 18).rotateZ(Math.PI / 2).translate(CVX - 0.55, Bn.top + 0.2, Bn.z0 + 0.6), gloss("scBagC", "#d8402a", 30));
   // the candle in its niche (the warm light of the cave), a red thermos, his backpack on the floor
@@ -286,7 +331,7 @@ const buildCave = (R: THREE.Object3D): CaveRig => {
   bevel(b, CVX + 0.85, 0, -0.25, CVX + 1.3, 0.55, 0.1, gloss("scPack", "#d8402a", 20), 0.08);
   // the vent: a small hole at the top with the ski pole poking through it
   const V0 = S.VENT;
-  { const d = new THREE.Mesh(new THREE.CircleGeometry(0.07, 24), new THREE.MeshBasicMaterial({ map: holeTex(), transparent: true, depthWrite: false })); d.rotation.x = Math.PI / 2; d.position.set(V0[0], V0[1] - 0.012, V0[2]); d.layers.set(NOINK); R.add(d); }
+  { const d = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 0.18), new THREE.MeshBasicMaterial({ map: holeTex(11), transparent: true, depthWrite: false })); d.rotation.x = Math.PI / 2; d.position.set(V0[0], V0[1] - 0.04, V0[2]); d.layers.set(NOINK); R.add(d); }
   const pole = skiPole(); aimPole(pole, [V0[0] - 0.02, V0[1] - 0.18, V0[2] + 0.01], [V0[0] + 0.1, V0[1] + 2, V0[2] - 0.1]); R.add(pole);
   // the thermometer on a stake planted in the bench (L11a; the face is a live card)
   bevel(b, S.CTHERMO[0] - 0.025, Bn.top, S.CTHERMO[2] - 0.06, S.CTHERMO[0] + 0.025, S.CTHERMO[1] - 0.2, S.CTHERMO[2] - 0.01, sm("scStakeW", woodPanel("scStakeWP", "#a8703c", { panels: 1 }), 1, 1), 0.01);
@@ -347,8 +392,8 @@ const flakeShape = (seed: number) => {
   sh.setFromPoints(pts); return sh;
 };
 const buildMacro = (R: THREE.Object3D): MacroRig => {
-  picture(R, "scMacroBack", 512, 512, (p) => { const g = p.g, gr = g.createRadialGradient(256, 256, 20, 256, 256, 360); gr.addColorStop(0, "#e6f3ff"); gr.addColorStop(1, "#8ab8ea"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); }, [MAX, 0, -6], 14, 14, 0, 0xffffff, true);
-  const b = new Batch(), wm = col("scFlake", "#ffffff"), bm = col("scFlakeB", "#d6e8fb");
+  picture(R, "scMacroBack", 512, 512, (p) => { const g = p.g, gr = g.createRadialGradient(256, 256, 20, 256, 256, 360); gr.addColorStop(0, "#7ab4ec"); gr.addColorStop(1, "#2f5fae"); g.fillStyle = gr; g.fillRect(0, 0, 512, 512); }, [MAX, 0, -6], 14, 14, 0, 0xffffff, true);
+  const b = new Batch(), wm = new THREE.MeshBasicMaterial({ color: "#ffffff" }), bm = new THREE.MeshBasicMaterial({ color: "#dcefff" });
   for (let i = 0; i < 34; i++) {
     const s = 0.22 + 0.32 * hh(i, 1), x = MAX + (hh(i, 2) - 0.5) * 3.4, y = (hh(i, 3) - 0.5) * 4.4, z = 0.4 - 4.6 * hh(i, 4);
     const g = new THREE.ExtrudeGeometry(flakeShape(i), { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02, bevelSegments: 1 });
@@ -358,7 +403,7 @@ const buildMacro = (R: THREE.Object3D): MacroRig => {
   b.build(R, false);
   const bubbles: THREE.Sprite[] = [];
   const bt = ctex("scBubble", 128, 128, (g) => { g.clearRect(0, 0, 128, 128); g.fillStyle = "rgba(120,190,255,0.45)"; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.fill(); g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineWidth = 8; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.fillStyle = "rgba(255,255,255,0.95)"; g.beginPath(); g.arc(46, 44, 12, 0, 7); g.fill(); });
-  for (let i = 0; i < 26; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, transparent: true, depthWrite: false })); s.position.set(MAX + (hh(i, 12) - 0.5) * 3, (hh(i, 13) - 0.5) * 3.6, 0.2 - 4 * hh(i, 14)); s.scale.setScalar(0.12 + 0.12 * hh(i, 15)); s.layers.set(NOINK); R.add(s); bubbles.push(s); }
+  for (let i = 0; i < 40; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: bt, transparent: true, depthWrite: false })); s.position.set(MAX + (hh(i, 12) - 0.5) * 3, (hh(i, 13) - 0.5) * 3.6, 0.2 - 4 * hh(i, 14)); s.scale.setScalar(0.18 + 0.16 * hh(i, 15)); s.layers.set(NOINK); R.add(s); bubbles.push(s); }
   return { bubbles };
 };
 
@@ -482,7 +527,8 @@ export class World {
     untone(Lp.fog, this.fog.color); this.fog.near = storm ? 8 : Lp.fogNear; this.fog.far = storm ? 120 : Lp.fogFar;
     scene.fog = this.fog; scene.background = null;
     const nt = light === "night", fl = Lp.flat ?? [1, 1, 1];
-    for (const m of this.clouds) { m.visible = !nt; m.lookAt(cam.position.x, m.position.y, cam.position.z); }
+    const cc = light === "evening" ? [1.05, 0.86, 0.84] : [1.0, 1.0, 1.04];
+    for (const m of this.clouds) { m.visible = !nt; m.lookAt(cam.position.x, m.position.y, cam.position.z); (m.material as THREE.MeshBasicMaterial).color.setRGB(cc[0], cc[1], cc[2]); }
     this.stars.visible = nt && !storm; this.stars.position.copy(cam.position);
     for (const p of PICS) p.m.color.setRGB(p.base.r * fl[0], p.base.g * fl[1], p.base.b * fl[2]);
     CARD_K.uGain.value = Lp.charGain ?? 1.03; CARD_K.uTintK.value = Lp.charTintK ?? 0.55;
@@ -513,6 +559,7 @@ export class World {
       for (const g of Rg.night) g.visible = glowK > 0;
       Rg.ventGlow.visible = nt;
       for (const g of Rg.summer) g.visible = next;
+      for (const g of Rg.lantern) g.visible = !next;
     } else if (at === "TENT") {
       const T = this.tentIn, h = S.heatAt(id, fs);
       T.grill.color.setRGB(0.23 + 2.2 * h, 0.16 + 0.75 * h, 0.16 + 0.1 * h);

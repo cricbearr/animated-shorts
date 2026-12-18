@@ -1,4 +1,4 @@
-# "Why He Dug Into the Snow to Stay Warm": draft 1 built (2026-12-18), waiting for the owner's draft render
+# "Why He Dug Into the Snow to Stay Warm": draft 2 built (2026-12-18), waiting for the owner's draft render
 
 - **Type (RETENTION.md §1c):** story lane in a wider world (a mountain in a blizzard): clever underdog (the guide),
   rival with stakes (the rich climber, -30 night, no rescue till morning), real mechanism, extra beat after the
@@ -67,3 +67,21 @@ In a howling blizzard, a mountain guide digs straight into a snowdrift to stay w
 - FX moments: shiver (L8, L11b, L13), sweat (L16). No word bursts.
 - Gates: `framing_check.mjs` 0 FAIL (33 WARN, push-ins); headless `video/scripts/snowcave_check.ts` runs every frame's
   update() with 0 errors (no rendering); mix -14.06 LUFS, -1.18 dBTP. motion_check / look_check wait for the owner's render.
+
+## Draft 2 (2026-12-18): the owner's notes on draft 1 + own frame review
+- Owner: start in the evening -> new `evening` light (stormy dusk, low warm side sun, lilac shade, peach-violet sky) on
+  L1-L6; then night, the lamp-lit interiors, day next winter.
+- Owner: "ten feet" didn't read -> the tent moved to the guide's depth, its door 2.85 m (about 9.4 ft) to his right; "Ten feet
+  away" is now a sideways truck from the guide to the door (the distance is travelled on screen); the far over-shoulder
+  two-shot on "Enjoy your ice box!" is gone.
+- Owner: rough holes -> the cave mouth, the vent and the cave's tunnel pit have ragged edges with lumps of snow round the
+  lip and dug-out chunks at the mouth's foot.
+- Owner: more detail -> cave: icicles, a carved ledge (tin mug, book, rope), a plaid blanket, outlined bench, footprints;
+  tent: plain purple carpet with a gold ring (the striped rug was noise), a real quilted sleeping bag (was a purple
+  capsule), chrome bars and glowing coils in the heater, fairy lights; ledge: a camp lantern by the porch; door: nylon flaps
+  with soft folds and webbing trim (read as wooden planks); bigger RATED FOR EVEREST patch.
+- Own review: helicopter was tiny (KC unreadable) -> closer and bigger; snow crystals read as grey metal -> unlit white on a
+  deeper blue; cutaways framed tighter; breath puffs moved off the faces.
+- motion_check on draft 1 failed (27 "hard cuts": 6-8 f crossfades and 12-18 f glides read as cuts; 4 frozen runs at the
+  hole insert, the frost close-up and both cutaways) -> 18 f crossfades, glides >= 24 f, push + orbit on those holds.
+  look_check passed (brightness 172, dark 2 %).

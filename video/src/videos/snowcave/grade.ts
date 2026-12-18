@@ -189,13 +189,20 @@ export const GRADE_LAMP: GradeParams = {
   tintS: [0, 0], tintM: [0, 0], tintH: [0, 0],
   vig: [0.1, 0.48],
 };
-export const GRADES: Record<"day" | "golden" | "night" | "cold" | "lamp", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, cold: GRADE_COLD, lamp: GRADE_LAMP };
+// snowcave draft 2: the stormy dusk: a gentle S, a touch of warmth in the highlights, no wash over the faces
+export const GRADE_EVENING: GradeParams = {
+  ky: [0, 0.1, 0.28, 0.58, 0.83, 0.95, 1],
+  sat: [1.0, 1.08, 1.06],
+  tintS: [0, 0], tintM: [0, 0], tintH: [-0.006, 0.006],
+  vig: [0.1, 0.48],
+};
+export const GRADES: Record<"day" | "golden" | "night" | "cold" | "lamp" | "evening", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, cold: GRADE_COLD, lamp: GRADE_LAMP, evening: GRADE_EVENING };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<"day" | "golden" | "night" | "cold" | "lamp", number> = { day: 1, golden: 1, night: 1, cold: 1, lamp: 1 };
+export const GRADE_STRENGTH: Record<"day" | "golden" | "night" | "cold" | "lamp" | "evening", number> = { day: 1, golden: 1, night: 1, cold: 1, lamp: 1, evening: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
-export function gradeFor(fx: GradeEffect, light: "day" | "golden" | "night" | "cold" | "lamp") {
+export function gradeFor(fx: GradeEffect, light: "day" | "golden" | "night" | "cold" | "lamp" | "evening") {
   const tag = fx as unknown as { _light?: string };
   if (tag._light !== light) { fx.set(GRADES[light]); tag._light = light; }
   fx.amount = GRADE_STRENGTH[light];

@@ -14,7 +14,7 @@ export type LightPreset = {
   sunCol: string; sunI: number; sky: string; ground: string; hemiI: number;         // three lights (unpatched mats only)
   bias: number; normalBias: number;
 };
-export type LightName = "day" | "golden" | "night" | "cold" | "lamp";
+export type LightName = "day" | "golden" | "night" | "cold" | "lamp" | "evening";
 export const LIGHTS: Record<LightName, LightPreset> = {
   day: {
     az: 75, el: 48,
@@ -56,6 +56,18 @@ export const LIGHTS: Record<LightName, LightPreset> = {
     top: "#9fb2c8", hor: "#e6ebf0", skyCurve: [0.0, 0.5, 0.6], fog: "#d8e0e8", fogNear: 30, fogFar: 260, sunDisc: "#000000",
     sunCol: "#f4f6fa", sunI: 2.1, sky: "#e8eef6", ground: "#9a9a98", hemiI: 0.75,
     bias: -0.0003, normalBias: 0.015,
+  },
+  // snowcave draft 2 (the owner: start in the evening): a stormy dusk: a low warm sun from the side through the snow,
+  // lilac-blue shade, a peach-to-violet sky; still bright enough for look_check
+  evening: {
+    az: 62, el: 14,
+    lit: [1.46, 1.12, 0.86], shade: [0.5, 0.5, 0.76], lift: [0.05, 0.05, 0.09], lambert: 0.32, sideK: 0.86, term: 0.16,
+    charTint: [1.0, 0.9, 0.84], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.2, sideTint: [0.86, 0.84, 0.98],
+    charGain: 1.0, charTintK: 0.6,
+    blob: [0.6, 0.58, 0.74], actorShadow: true,
+    top: "#5a5aa0", hor: "#f2b896", skyCurve: [0.0, 0.5, 0.7], fog: "#d8b8c4", fogNear: 20, fogFar: 300, sunDisc: "#000000",
+    sunCol: "#ffc89a", sunI: 3.0, sky: "#d8c4dc", ground: "#9a88a8", hemiI: 0.6,
+    bias: -0.0004, normalBias: 0.02,
   },
   // snowcave: a lamp-lit interior (the tent, the snow cave): bright warm key from the lamp, soft cool shade from the snow
   lamp: {
@@ -110,6 +122,13 @@ export const LOOK: Record<LightName, WorldLook> = {
     cloud: { lit: "#f4f6f8", mid: "#dfe4ea", shade: "#c4ccd8" },
     bounce: [0.02, 0.02, 0.02],
     sat: 0.98,
+  },
+  evening: {
+    sky: { c: ["#f6c0a0", "#e8a8a6", "#c896b0", "#9a86b8", "#6a6aa8"], e: [0, 4, 10, 20, 40] },
+    water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
+    cloud: { lit: "#ffd6c0", mid: "#d8b0c4", shade: "#a894bc" },
+    bounce: [0.03, 0.015, 0.0],
+    sat: 1.06,
   },
   lamp: {
     sky: { c: ["#e8ecf0", "#dde3ea", "#cfd8e2", "#c2cdda", "#b4c2d2"], e: [0, 3, 8, 16, 40] },

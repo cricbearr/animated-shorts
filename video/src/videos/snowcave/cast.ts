@@ -218,7 +218,7 @@ const sweat = (out: Stage, cam: CamInfo, p: V3, hy: number, t: number) => { cons
 /** a cold breath puff from a mouth every ~1.3 s; side = which way it drifts on screen */
 const breath = (out: Stage, cam: CamInfo, p: V3, hy: number, t: number, seed: number, side: -1 | 1 = 1) => {
   const u = ((t + 0.37 * seed) % 1.3) / 1.3; if (u > 0.75) return; const uq = q(u / 0.75, 12);
-  near(out, cam, [p[0], p[1] + hy - 0.14, p[2]], side * (0.12 + 0.12 * uq), 0, `breath${uq}`, 300, 240, side * 0.36, 0.29, (pp) => D.fxBreath(pp, uq), { soft: true, toward: 0.2 });
+  near(out, cam, [p[0], p[1] + hy - 0.16, p[2]], side * (0.3 + 0.14 * uq), -0.02, `breath${uq}`, 300, 240, side * 0.3, 0.24, (pp) => D.fxBreath(pp, uq), { soft: true, toward: 0.05 });
 };
 /** the storm: wind streaks and flakes in three depth layers riding with the camera */
 const blizzard = (out: Stage, cam: CamInfo, t: number, k: number) => {
@@ -299,7 +299,7 @@ const stageRidge = (out: Stage, cam: CamInfo, id: number, f: number, t: number) 
     therm(S.tempAt(2, f), ramp(f, F.drops, F.thirty + 10));
     if (f >= S.HELI_IN - 2 && f < S.HELI_OUT + 4) {
       const h = S.heliAt(f), turned = f >= S.HELI_TURN, spin = q((f * 0.9) % (Math.PI * 2), 12);
-      out.fx.push({ key: `heli${spin}|${turned ? 1 : 0}`, cw: 1000, ch: 600, draw: (p) => D.helicopter(p, spin, turned ? "grin" : "shock", turned ? 1 : 0), x: h.at[0], y: h.at[1], z: h.at[2], w: h.mirror ? -4.4 : 4.4, h: 2.64, face: true, rot: h.tilt });
+      out.fx.push({ key: `heli${spin}|${turned ? 1 : 0}`, cw: 1000, ch: 600, draw: (p) => D.helicopter(p, spin, turned ? "grin" : "shock", turned ? 1 : 0), x: h.at[0], y: h.at[1], z: h.at[2], w: h.mirror ? -4.8 : 4.8, h: 2.88, face: true, rot: h.tilt });
     }
     if (f >= F.my - 8) {
       const Rp = S.RICH_E, brag = f >= F.climber_2 - 4;

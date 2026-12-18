@@ -135,12 +135,21 @@ export const tentDoor = (p: Pen, zip: number, open: number, glow: number) => {
       flap.push([edge, y]);
     }
     const poly: P2[] = [...flap, [300 + s * (R + 40), 716], [300 + s * (R + 40), top - 20]];
-    p.clip(out, () => p.poly(poly, "#e8a92a", 9));
-    p.clip(out, () => { for (let k = 1; k < 4; k++) p.stroke([[300 + s * (w * 0.5 + 40 * k), top + 30 * k], [300 + s * (w * 0.4 + 42 * k), 712]], 4, "rgba(150,90,10,0.35)"); });
+    // nylon flap: a soft gradient toward the seam and two curved folds (draft 2: the straight lines read as wooden planks)
+    p.clip(out, () => {
+      p.poly(poly, "#f2b432", 9);
+      p.clip(poly, () => {
+        const gr = g.createLinearGradient(300, 0, 300 + s * (R + 40), 0); gr.addColorStop(0, "rgba(150,80,0,0.28)"); gr.addColorStop(0.35, "rgba(255,240,190,0.18)"); gr.addColorStop(1, "rgba(150,80,0,0.12)");
+        g.fillStyle = gr; g.fillRect(0, 0, 600, 720);
+        for (const k of [0.35, 0.7]) { const x0 = 300 + s * (w * 0.6 + (R - w * 0.6) * k); p.stroke([[x0 - s * 30, top + 60], [x0 + s * 10, top + 260], [x0 - s * 14, 500], [x0 + s * 18, 700]], 7, "rgba(170,95,10,0.32)"); p.stroke([[x0 - s * 22, top + 70], [x0 + s * 18, top + 270], [x0 - s * 6, 505]], 4, "rgba(255,245,210,0.45)"); }
+      });
+    });
   }
   if (open > 0.5) p.ell(300, top + 34, R * open, 30, "#d8961e", 8);
   // the zipper and its slider
   if (zip < 0.99 || open < 0.05) { p.stroke([[300, top + 6], [300, 712]], 6, "#7a4a10"); p.poly(rr(286, zy - 20, 314, zy + 20, 7), "#c8ccd8", 5); p.stroke([[300, zy + 18], [300, zy + 52]], 6, "#c8ccd8"); }
+  // the webbing trim round the door, with a stitched line
+  g.save(); p.path(out.slice(0, out.length), false); g.lineWidth = 34; g.strokeStyle = "#3a2a5a"; g.stroke(); g.setLineDash([12, 10]); g.lineWidth = 3; g.strokeStyle = "#ffd24a"; g.stroke(); g.restore();
   p.poly(out, null, 12);
 };
 /** the thermometer's face, 300 x 760: +10 at the top to -40 at the bottom, the red column, the reading on top;
