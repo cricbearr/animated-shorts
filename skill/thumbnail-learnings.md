@@ -13,6 +13,9 @@
 - 2026-12-16 (coinedge): the cover can be drawn flat in Canvas2D from the short's own rig and props (shorts/coinedge/thumbnail/
   make_cover.ts), so it doesn't wait for a plate from the owner's Mac.
 
+- 2026-12-19 (eyecows): the rig's reach arm is a thin hose at cover scale; draw the held prop and a whole forearm by hand.
+  A cow's tail across a painted eye kills the read: keep it in the cleft.
+
 ## Light
 - 2026-12-13 (bread): wavy vapour lines read as steam (hot) whatever colour they are; for cold, use frost glints,
   icicles and rime, never squiggles.
