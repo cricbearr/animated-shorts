@@ -18,6 +18,7 @@ import { AcwinterShort, ACWINTER_FRAMES, AcwinterCover } from "./videos/acwinter
 import { AlienzooShort, AlienzooSpaceShort, ALIENZOO_FRAMES, AlienzooCover } from "./videos/alienzoo/Alienzoo";
 import { CoinedgeShort, COINEDGE_FRAMES, CoinedgeCover } from "./videos/coinedge/Coinedge";
 import { SnowcaveShort, SNOWCAVE_FRAMES, SnowcaveCover } from "./videos/snowcave/Snowcave";
+import { EyecowsShort, EYECOWS_FRAMES, EyecowsCover } from "./videos/eyecows/Eyecows";
 import { ClapsShort, CLAPS_FRAMES, ClapsCover } from "./videos/claps/Claps";
 import { SticksShort, STICKS_FRAMES, SticksCover } from "./videos/sticks/Sticks";
 
@@ -53,6 +54,8 @@ export const Root: React.FC = () => (
     <Still id="CoinedgeCover" component={CoinedgeCover} width={1080} height={1920} />
     <Composition id="SnowcaveShort" component={SnowcaveShort} durationInFrames={SNOWCAVE_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="SnowcaveCover" component={SnowcaveCover} width={1080} height={1920} />
+    <Composition id="EyecowsShort" component={EyecowsShort} durationInFrames={EYECOWS_FRAMES} fps={30} width={1080} height={1920} />
+    <Still id="EyecowsCover" component={EyecowsCover} width={1080} height={1920} />
     <Composition id="ClapsShort" component={ClapsShort} durationInFrames={CLAPS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="ClapsCover" component={ClapsCover} width={1080} height={1920} />
     <Composition id="SticksShort" component={SticksShort} durationInFrames={STICKS_FRAMES} fps={30} width={1080} height={1920} />

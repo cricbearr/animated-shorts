@@ -1,4 +1,4 @@
-# "Why He Painted Eyes on His Cows' Butts": script v2 (2026-12-19), waiting for the owner's voice take
+# "Why He Painted Eyes on His Cows' Butts": draft 1 built (2026-12-19), waiting for the owner's draft render
 
 - **Type (RETENTION.md §1c):** story lane: underdog farmer vs a laughing neighbour (rival with stakes), real mechanism
   as the twist, an extra beat after the reveal (the neighbour's bad copy), plus a comment hook before the loop.
@@ -7,7 +7,10 @@
 - **Pinned comment (share/comment trigger, ANALYTICS coin note):** Would you paint eyes on the back of your head walking home at night?
 - **Frame 1:** the farmer's face beside a cow's rear, brush mid-stroke on a giant cartoon eye; the cow turns its head,
   unimpressed; two glowing eyes (no body) blink in the tall grass behind.
-- **KC cameo (plan):** peeks over the thorn fence while the village laughs, about 20-22 s, <= 1.5 s.
+- **KC cameo:** peeks up from behind the MISSING board, f247-281 (8.2-9.4 s, 1.1 s).
+- **Voice:** the owner's ElevenLabs take of script v2 (Alex, 1.2x by him); pauses cut to 0.16 s, speed untouched. Whisper skipped
+  29-40 s in one pass (re-run on that stretch and merged). It hears "moos" as "moves" (the take); captions say "moos".
+- **Length:** 1911 frames = 63.70 s; speech 63.1 s, 226 words at 3.58 words/s. `pace_check.py eyecows --story`: all PASS (0 gaps over 0.4 s).
 - **Loop:** last shot is the farmer painting the next cow, which cuts into frame 1.
 - **Places / light:** pasture (day), neighbour's thorn-fence kraal (day), village at sunset, pasture at night (only eyes and a shadow until the reveal,
   <= 25 % of runtime), a kitchen for the cookie analogy (day), the neighbour's kraal next morning.
@@ -59,3 +62,42 @@ a dark shape under the fence, a gap and an empty spot in the pen. The neighbour 
 ```
 He paints two giant eyes on his cow's butt. The cow turns around, totally unimpressed, and behind them, something blinks in the tall grass. Three cows have vanished from this village this month, without a sound. So his neighbour piles up a giant thorn fence, taller than his hut. [sarcastic] "Paint won't stop a thief, buddy!" By sunset, the whole village gathers to laugh at the painted herd. The neighbour cracks up. [shouting] "Your cows have more eyes than brains!" A little kid even moos right at one. Then that night, something slips under the thorn fence, and one of the neighbour's cows is gone. Then it creeps up behind the painted herd, belly low, and freezes, eye to eye with a cow's butt. It stares, and slowly backs away into the dark. By morning, his whole herd is still there. [excited] You see, the thief was a lion, and lions hunt by surprise. The moment they think they've been spotted, they give up. It's like sneaking a cookie and freezing the second Mom turns around. And these eyes never blink. So the next night, the neighbour sneaks over with a paintbrush. By morning, his cows have the worst eyes ever: one cross-eyed, one winking. And the lion just sits there, staring, totally confused. So would you paint eyes on the back of your head walking home at night?
 ```
+
+## Build (composition `EyecowsShort`, cover still `EyecowsCover`)
+`video/src/videos/eyecows/`: `story.ts` (shots, cameras, timing), `animals.ts` (our own cows from behind / from the side with
+painted, cross-eyed and winking eyes; the lion stalking, sitting, lying; the night "something" with glowing eyes), `stoon.ts`
+(cast outfits, brush, branch, bucket, MISSING board, KEEP OUT sign, KC peek, the explainer card), `cast.ts` (staging),
+`world.ts` (savanna village edge with a thorn-fence ring, two round huts, acacias, swaying grass; the kitchen; the map).
+No change to shared files. Design sheets (2D, not renders): `video/scripts/eyecows_sheet.ts`, `eyecows_cast.ts`.
+
+| Shot | Frames | Light | What happens |
+|---|---|---|---|
+| 1 | 0-475 | day | the farmer paints the second eye; the cow turns, unimpressed; glowing eyes blink in the grass; MISSING: 3 COWS (KC peeks); the snapped rope and a bell; the neighbour heaves thorn branches, the lens cranes up past his hut; "Paint won't stop a thief, buddy!" |
+| 2 | 475-739 | evening | the village laughs (wide, 2 s); the painted herd from behind; the neighbour cracks up, "more eyes than brains"; the kid moos at a rump |
+| 3 | 739-1142 | night | a dark hump with glowing eyes slips under the fence; inside the ring a cow is gone (a bell on the ground); it creeps up on the herd; reverse shots: the painted eyes / the glowing eyes; they back away and go out |
+| 4 | 1142-1301 | day | morning: the farmer counts three; the reveal: a lion lying at the grass edge, licking a paw; stalking low through the grass |
+| 5 | 1301-1365 | - | the explainer (top view): the painted eyes "watch" the blind spot, the lion is spotted and turns away |
+| 6 | 1365-1457 | lamp | a kid's hand in the cookie jar; Mom turns round; he freezes |
+| 7 | 1457-1510 | day | the cow's real eyes blink twice, the painted ones never |
+| 8 | 1510-1588 | night | the neighbour tiptoes over with a brush and a bucket |
+| 9 | 1588-1911 | day | he's proud; one cross-eyed rump, one winking; the lion sits there, confused (?); the farmer at his cow again, a sly glance on "would you", painting into the loop |
+
+- **Culprit hidden** until "the thief was a lion" (owner's note): before that only eyes, a shapeless dark hump and a gap.
+- **Signs:** MISSING: 3 COWS; KEEP OUT, THIEVES!; PAINT on the bucket; COOKIES. **FX:** sweat, shock lines, ? (3); no word bursts. Caption accent: "spotted,".
+- **Cuts:** 14 hard cuts (0.22 /s) + 8 crossfades of 12-16 f.
+
+## Sound
+`shorts/eyecows/audio/make_audio.py` (cuts from `node shorts/eyecows/audio/cuts.mjs`) -> mix.wav (63.70 s, -14.1 LUFS, -1.2 dBTP),
+stems, cues.md. Suspense score in D minor (the owner asked for intense, suspenseful music): pizzicato ostinato + tremolo strings,
+a heartbeat that speeds up as it creeps and stops dead on the freeze, a big hit on "lion" and a drum pulse, sneaky pizzicato
+for the cookie and the night visit, comic stings for the bad eyes and the confused lion; a pickup and snare roll into the
+frame-0 hit. No synthesized laughs, voices, moos or growls. Whisper on the mix hears every line (still "moves" for "moos").
+
+## QA (RETENTION.md §8) for draft 1
+- [x] pace_check PASS (63.1 s with --story, 3.58 w/s, 0 gaps > 0.4 s).
+- [x] Frame 1: the farmer's face and the half-painted eye on the rump, the brush already moving; line 1 is the strange action.
+- [x] framing_check: 0 FAIL, 28 WARN (tight framing). tsc clean. `scripts/eyecows_check.ts`: every frame posed, 0 errors; no
+      camera inside geometry; one setup flagged on purpose (the shape slipping under the fence is covered by it).
+- [x] KC once, 1.1 s, not in the first 3 s. Night 487 of 1911 f (25 %). <= 2 people in every shot over 1.5 s except the 2 s crowd wide.
+- [x] -14 LUFS; safety ticked above.
+- [ ] motion_check.py and look_check.py on the owner's draft render. Nothing was rendered here.
