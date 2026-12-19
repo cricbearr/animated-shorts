@@ -36,14 +36,16 @@ export const LIGHTS: Record<LightName, LightPreset> = {
   },
   // coinedge draft 2: a real night (the owner: draft 1 "doesn't feel like night"): deep blue, moonlit, lit windows and
   // lanterns as the only warm colour; the faces stay readable
+  // eyecows draft 2: a bright, clear moonlit night (draft 1's night measured 65-87 brightness and failed look_check):
+  // silver-blue key, lifted shade, faces and the painted eyes readable
   night: {
     az: 55, el: 40,
-    lit: [0.31, 0.44, 0.9], shade: [0.11, 0.17, 0.4], lift: [0.008, 0.016, 0.055], lambert: 0.35, sideK: 0.86, term: 0.18,
-    charTint: [0.74, 0.86, 1.2], charShade: 0.84, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.8, 0.86, 1.05],
-    charGain: 0.62, charTintK: 1, flat: [0.4, 0.5, 0.86],
+    lit: [0.62, 0.76, 1.22], shade: [0.3, 0.38, 0.66], lift: [0.03, 0.045, 0.1], lambert: 0.35, sideK: 0.86, term: 0.18,
+    charTint: [0.82, 0.92, 1.18], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.84, 0.9, 1.05],
+    charGain: 0.86, charTintK: 1, flat: [0.66, 0.76, 1.0],
     blob: [0.62, 0.64, 0.78], actorShadow: true,
-    top: "#101c44", hor: "#2e4f96", skyCurve: [0.0, 0.5, 0.7], fog: "#22397a", fogNear: 60, fogFar: 1200, sunDisc: "#000000",
-    sunCol: "#dfe8ff", sunI: 1.2, sky: "#6a86d0", ground: "#30305a", hemiI: 0.35,
+    top: "#1f3470", hor: "#5577bc", skyCurve: [0.0, 0.5, 0.7], fog: "#4a68aa", fogNear: 60, fogFar: 1200, sunDisc: "#000000",
+    sunCol: "#dfe8ff", sunI: 1.6, sky: "#8aa4e0", ground: "#4a4a7a", hemiI: 0.45,
     bias: -0.0004, normalBias: 0.02,
   },
   // acwinter: a cold, rainy (bright overcast) morning: soft cool key, light grey shade, pale sky (RETENTION.md 4f: bright,
@@ -109,7 +111,7 @@ export const LOOK: Record<LightName, WorldLook> = {
     sat: 1.1,
   },
   night: {
-    sky: { c: ["#3a5fae", "#2c4c96", "#20397a", "#17295e", "#0f1c44"], e: [0, 4, 10, 20, 40] },
+    sky: { c: ["#6a8ed0", "#5577bc", "#3f60a4", "#2c4888", "#1f3470"], e: [0, 4, 10, 20, 40] },
     water: { near: "#1e3a6e", mid: "#355f96", far: "#1a2550", crest: "#8aa0d0", trough: "#16294f", glint: "#ffe2b0", shade: [0.42, 0.46, 0.72] },
     cloud: { lit: "#8a96c8", mid: "#5a6698", shade: "#3a4478" },
     bounce: [0, 0, 0],

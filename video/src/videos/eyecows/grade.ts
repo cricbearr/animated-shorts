@@ -169,11 +169,11 @@ export const GRADE_GOLDEN2: GradeParams = {
 };
 // socks short: night (warm highlights, blue shadows, deep vignette) and cold dawn (blue-shifted, slightly lifted)
 export const GRADE_NIGHT: GradeParams = {
-  // coinedge draft 2: the dark stays dark (no lifted curve), a light vignette
-  ky: [0, 0.1, 0.262, 0.535, 0.79, 0.93, 1],
-  sat: [1.0, 1.08, 1.02],
+  // eyecows draft 2: a lifted moonlit curve (draft 1's night failed look_check), a light vignette
+  ky: [0.02, 0.15, 0.33, 0.61, 0.84, 0.95, 1],
+  sat: [1.0, 1.06, 1.02],
   tintS: [0, 0], tintM: [0, 0], tintH: [0, 0],
-  vig: [0.16, 0.45],
+  vig: [0.1, 0.48],
 };
 export const GRADE_COLD: GradeParams = {
   // acwinter: the rainy morning, as bright as day with no tint (RETENTION.md 4f)

@@ -1,8 +1,5 @@
-# Sound for "Why He Painted Eyes on His Cows' Butts": voice (gain only) + an original suspense score in D minor (the owner
-# asked for intense, suspenseful music): a low pizzicato ostinato over a tremolo string pad for the mystery, a heartbeat
-# that speeds up as the "something" creeps in the dark and stops dead on the freeze, a big reveal hit and a driving pulse
-# for "You see", sneaky pizzicato for the cookie and the neighbour's night visit, comic stings for the bad eyes and the
-# confused lion; ducked under the speech. Synthesized SFX: the brush on the hide, the rope creak, the dull bell, thorn
+# Sound for "Why He Painted Eyes on His Cows' Butts": voice (gain only) + an original score (draft 2: sneaky detective
+# jazz in D minor, after the owner turned down draft 1's suspense score), ducked under the speech. Synthesized SFX: the brush on the hide, the rope creak, the dull bell, thorn
 # branches crashing and rustling, crickets and night wind, grass rustling under something moving, hooves shuffling, the
 # jar lid, blinks, the bucket. No synthesized laughs, voices, moos or growls.
 # All times come from audio/beats.json (../beats.py) and audio/cuts.json (`node cuts.mjs`).
@@ -165,104 +162,91 @@ put(glock(m2f(96), 0.6, R, 1.0), fr(F["winking"] + 2), -14, 0.2, "ting: winking"
 put(slide_up(rng(222)), fr(F["confused"] - 4), -14, 0.0, "a slide whistle: totally confused")
 for k in range(3): put(stroke(rng(230 + k), 0.38, 1.0), fr(F["walking"] + 12 * k), -14, -0.2, "SHHF: the brush starts the next eye (into the loop)" if k == 0 else None)
 
-# ---------------------------------------------------------------- music (96 bpm, D minor)
-BPM = 96; BEAT = 60 / BPM
+# ---------------------------------------------------------------- music: sneaky detective jazz (draft 2, 104 bpm swing, D minor)
+# The owner didn't like draft 1's suspense score. This one is a cartoon-mystery jazz combo: a walking upright bass, swung
+# brushes and a ride, muted vibes comping, a muted horn line on the big moments; sparse and eerie at night, stopping dead on
+# the freeze; a full-band hit on "lion"; tiptoe bass for the cookie and the neighbour's night visit.
+BPM = 104; BEAT = 60 / BPM; SW = 2 / 3   # swing: the off-beat eighth lands 2/3 through the beat
 mus = np.zeros((2, N + ns(4))); MR = rng(87)
 def mput(x, t, g=1.0, p=0.0): place(mus, pan(x, p) if np.asarray(x).ndim == 1 else x, t, g)
-OST = [0, 0, 3, 0, 2, 0, -2, 0, 0, 0, 3, 0, 5, 3, 2, -2]   # semitones over D2, eighth notes (two bars)
-def ostinato(t0, t1, vel=0.7, root=38, accent=True):
-    i, t = 0, t0
+PROG = [(38, [50, 53, 57, 60]), (34, [50, 53, 57, 58]), (31, [50, 53, 55, 58]), (33, [49, 52, 55, 57])]  # Dm7 Bbmaj7 Gm7 A7
+def bar_at(t0, i): return PROG[i % len(PROG)]
+def walk(t0, t1, vel=0.75, start=0, stac=False):  # walking bass, quarter notes, chromatic approach into each bar
+    t, i = t0, start
+    while t < t1 - 0.05:
+        root, ch = bar_at(t, i); nxt = bar_at(t, i + 1)[0]
+        notes = [root, root + (3 if (ch[1] - ch[0]) == 3 else 4), root + 7, nxt + (1 if (i % 2) else -1)]
+        for k, n in enumerate(notes):
+            tk = t + k * BEAT
+            if tk < t1: mput(pluck(m2f(n), vel * (1.0 if k == 0 else 0.82), MR, 0.22 if stac else 0.55, 0.28, 0.13), tk, 1.0, -0.12)
+        t += 4 * BEAT; i += 1
+def drums(t0, t1, vel=0.6, ride=True):  # swung brushes: swish on 2 and 4, taps in swing eighths, a ride "ding-da-ding"
+    t, j = t0, 0
     while t < t1 - 0.02:
-        s = OST[i % len(OST)]; a = vel * (1.15 if accent and i % 4 == 0 else 0.85)
-        mput(pluck(m2f(root + s), a, MR, 0.35, 0.35, 0.12), t, 1.0, -0.1)
-        if i % 4 == 2: mput(pluck(m2f(root + 12 + s), 0.35 * vel, MR, 0.25, 0.6), t, 1.0, 0.2)
-        i += 1; t += BEAT / 2
-def trem(rate=8.0, depth=0.5): return lambda t: 1 - depth * (0.5 + 0.5 * np.sin(2 * np.pi * rate * t))
-def strings(t0, t1, chords, vel=0.3, rate=8.0, depth=0.45, warm=1100.0, bars=2):  # tremolo string pad, one chord per `bars` bars
-    t, i = t0, 0
-    while t < t1 - 0.1:
-        d = min(4 * bars * BEAT, t1 - t); mput(pad([m2f(n) for n in chords[i % len(chords)]], d, vel, MR, 0.35, 0.6, warm, 9.0, trem(rate, depth)), t, 1.0); t += 4 * bars * BEAT; i += 1
-def hit(t, notes=(38, 45, 50, 53), lo=26, g=1.0, cym=True):
-    mput(timpani(m2f(lo), 0.95 * g, MR, 2.0), t)
-    for n in notes: mput(brass(m2f(n), 0.9, 0.55 * g, MR, kind="horn" if n > 45 else "tuba", rel=0.3), t, 0.6, 0.1)
-    if cym: mput(st(cymbal(0.35 * g, MR, 2.4, 0.8)), t, 0.5)
-def dun(t, g=0.7):  # a low "dun-dun" tension hit
-    mput(timpani(m2f(26), 0.8 * g, MR, 1.2), t); mput(timpani(m2f(26), 0.6 * g, MR, 1.2), t + BEAT / 2)
-    mput(brass(m2f(38), 0.6, 0.45 * g, MR, kind="tuba", rel=0.2), t, 0.7)
-def pulse(t0, t1, vel=0.6):  # driving drums for the reveal: kick on the beats, snare on 2 and 4, hats in eighths
-    t, i = t0, 0
-    while t < t1 - 0.02:
-        if i % 2 == 0: mput(timpani(m2f(31), 0.55 * vel, MR, 0.5), t)
-        if i % 4 == 2: mput(snare(0.5 * vel, MR, 0.25), t, 0.8, 0.05)
-        mput(brush(0.12 * vel, MR, 0.15), t, 1.0, 0.2)
-        i += 1; t += BEAT / 2
-def sneaky(t0, t1, vel=0.6, root=50):  # tiptoe pizzicato: short staccato steps up and down a minor scale
-    steps = [0, 3, 5, 7, 8, 7, 5, 3, 0, -2, 0, 3, 7, 5, 3, 0]
-    t, i = t0, 0
-    while t < t1 - 0.02:
-        mput(pluck(m2f(root + steps[i % len(steps)]), vel * (1.0 if i % 2 == 0 else 0.6), MR, 0.18, 0.6, 0.2), t, 1.0, 0.25 if i % 2 else -0.15)
-        i += 1; t += BEAT / 2
-def creepy_glock(t0, t1, notes=(86, 85, 86, 82), vel=0.18):  # far, high, slow notes over the night
-    t, i = t0, 0
-    while t < t1 - 0.2: mput(glock(m2f(notes[i % len(notes)]), vel, MR, 1.6), t, 1.0, 0.4 * (1 if i % 2 else -1)); t += 2 * BEAT; i += 1
+        if j % 2 == 1: mput(brush(0.22 * vel, MR, 0.35, swish=True), t, 1.0, 0.05)
+        else: mput(brush(0.12 * vel, MR, 0.2), t, 1.0, 0.05)
+        if ride:
+            mput(clink(MR, 6200, 0.25, 1.6) * 0.16 * vel, t, 1.0, 0.3)
+            if j % 2 == 1: mput(clink(MR, 6000, 0.18, 1.6) * 0.1 * vel, t + SW * BEAT, 1.0, 0.3)
+        t += BEAT; j += 1
+def comp(t0, t1, vel=0.5, start=0):  # muted vibes stabs on the "and" of 2 and on 4
+    t, i = t0, start
+    while t < t1 - 0.05:
+        _, ch = bar_at(t, i)
+        for off in (1 + SW, 3):
+            if t + off * BEAT < t1:
+                for n in ch: mput(vibes(m2f(n + 12), 0.16 * vel, MR, 0.35, damp=0.12, trem_depth=0.0), t + off * BEAT, 1.0, 0.25)
+        t += 4 * BEAT; i += 1
+def horn(t0, phrase, vel=0.5):  # a muted horn line: (beat offset, midi, length in beats)
+    for off, n, L in phrase: mput(brass(m2f(n), L * BEAT * 0.9, vel, MR, kind="soft", rel=0.12), t0 + off * BEAT, 0.8, 0.15)
+THEME = [(0, 62, 1.5), (1 + SW, 65, 0.5), (2, 64, 0.5), (2 + SW, 62, 0.5), (3, 61, 1.0), (4, 62, 2.0), (6.5, 57, 0.5), (7, 60, 1.0)]
+def sting(t, notes=(50, 57, 60, 65), g=0.8):  # a band hit: bass, kick, vibes cluster, horn stab
+    mput(timpani(m2f(26), 0.7 * g, MR, 1.4), t); mput(pluck(m2f(38), 0.9 * g, MR, 1.0, 0.3), t, 1.0, -0.1)
+    for n in notes: mput(vibes(m2f(n + 12), 0.3 * g, MR, 1.4, damp=0.6), t, 1.0, 0.2)
+    for n in notes[1:]: mput(brass(m2f(n), 0.35, 0.45 * g, MR, kind="stab", rel=0.2), t, 0.6, 0.1)
+def eerie(t0, t1, vel=0.18):  # far vibes with tremolo over the night
+    t, k = t0, 0
+    while t < t1 - 0.3:
+        mput(vibes(m2f([86, 84, 81, 85][k % 4]), vel, MR, 2.0, trem=6.5, trem_depth=0.5), t, 1.0, 0.4 * (1 if k % 2 else -1)); t += 2 * BEAT; k += 1
 
-# the downbeat hit on frame 0 (the loop lands here); the mystery: ostinato + tremolo strings
-hit(0.0, (38, 45, 50, 53), 26, 0.7, cym=False)
-ostinato(0.0, fr(SEG[5] - 3), 0.62)
-strings(0.0, fr(SEG[5] - 3), [(50, 53, 57), (46, 50, 53), (48, 52, 55), (45, 49, 52)], 0.22)
-dun(fr(BLINK2), 0.8); cue(fr(BLINK2), "DUN-DUN: something blinks in the grass")
-dun(fr(F["three"]), 0.6)
-hit(fr(HEAVE1 + 4), (41, 48, 53), 29, 0.45, cym=False)
-# sunset mockery: the ostinato lighter, a mocking brass "wah-wah" under the laugh
-ostinato(fr(SEG[5] - 3), fr(SEG[8] - 3), 0.45)
-strings(fr(SEG[5] - 3), fr(SEG[8] - 3), [(50, 53, 58), (48, 52, 57)], 0.16, 6.0, 0.35)
-for k, n in enumerate((45, 44, 43)): mput(brass(m2f(n), 0.4 if k < 2 else 0.8, 0.45, MR, kind="tuba", fall=(-2.0 if k == 2 else 0.0)), fr(F["cracks"]) + 0.4 * k, 0.7, -0.1)
-# night: a deep drone, far high notes, a heartbeat that speeds up as it creeps in, then stops dead on the freeze
-strings(fr(SEG[8] - 3), fr(FREEZE), [(38, 45, 50), (38, 44, 50)], 0.26, 11.0, 0.55, 700.0)
-creepy_glock(fr(SEG[8] - 3), fr(FREEZE))
-dun(fr(F["gone"]), 0.9); cue(fr(F["gone"]), "DUN-DUN: a cow is gone")
-t = fr(F["creeps"]); bpm = 66
-while t < fr(FREEZE) - 0.3:
-    mput(heartbeat(MR, 0.8), t, 1.0); t += 60 / bpm; bpm = min(126, bpm * 1.09)
-cue(fr(F["creeps"]), "a heartbeat speeds up as it creeps in")
-mput(cymbal(0.3, MR, 1.6, 0.6), fr(FREEZE) - 0.6, 0.5, 0.0)
-# the freeze: everything stops; one held high cluster and two slow heartbeats
-mput(pad([m2f(n) for n in (74, 75, 81)], fr(F["backs"] - FREEZE), 0.16, MR, 0.05, 0.4, 2400.0, 12.0, trem(14.0, 0.3)), fr(FREEZE), 1.0)
-for k in range(3): mput(heartbeat(MR, 0.9 - 0.2 * k), fr(FREEZE) + 0.5 + 1.0 * k, 1.0)
-cue(fr(FREEZE), "silence: it freezes; a held high cluster, slow heartbeats")
-for k, n in enumerate((50, 48, 46, 45, 43, 41, 38)): mput(pluck(m2f(n), 0.5, MR, 0.6, 0.3), fr(F["backs"]) + 0.32 * k, 1.0, 0.1)
-cue(fr(F["backs"]), "a falling pizzicato: it backs away")
-# morning relief: a warm F major pad
-strings(fr(SEG[11] - 3), fr(SEG[12] - 3), [(53, 57, 60, 65)], 0.2, 3.0, 0.1, 1400.0)
-# the reveal: a big hit on "lion", then a driving pulse with the ostinato up to the explainer
-hit(fr(F["lion"]), (38, 45, 50, 53, 57), 26, 1.0); cue(fr(F["lion"]), "BIG HIT: the thief was a lion")
-pulse(fr(F["lion"]), fr(SEG[14] - 3), 0.8)
-ostinato(fr(F["lion"]), fr(SEG[14] - 3), 0.7)
-strings(fr(F["lion"]), fr(SEG[14] - 3), [(50, 53, 57), (46, 50, 53, 58)], 0.22, 8.0, 0.4)
-hit(fr(F["spotted"]), (50, 57, 62), 38, 0.5, cym=True)
-# the cookie: sneaky pizzicato, then a frozen stab when Mom turns
-sneaky(fr(SEG[14] - 3), fr(MUM_TURN), 0.55, 62)
-hit(fr(MUM_TURN), (49, 52, 55, 58), 25, 0.55, cym=False); cue(fr(MUM_TURN), "STAB: Mom turns around")
-# these eyes never blink: a held pad, two glock dings on the painted eyes
-strings(fr(SEG[15] - 3), fr(SEG[16] - 3), [(50, 53, 57, 62)], 0.2, 5.0, 0.3)
-for t0 in (F["eyes_3"], F["blink"]): mput(glock(m2f(86), 0.35, MR, 1.2), fr(t0), 1.0, 0.2)
-# the neighbour's night visit: sneaky pizzicato over a low drone
-strings(fr(SEG[16] - 3), fr(SEG[17] - 3), [(38, 45, 50)], 0.2, 10.0, 0.5, 700.0)
-sneaky(fr(SEG[16] - 3), fr(SEG[17] - 3), 0.5, 50)
-# morning: the bad eyes (light, comic), the confused lion
-ostinato(fr(SEG[17] - 3), fr(SEG[19] - 3), 0.35, 50, accent=False)
-strings(fr(SEG[17] - 3), fr(SEG[19] - 3), [(53, 57, 60), (52, 55, 60), (50, 53, 57)], 0.14, 4.0, 0.2, 1400.0, 1)
-# into the loop: the mystery ostinato returns, a snare roll up into the frame-0 hit
-ostinato(fr(SEG[19] - 3), DUR, 0.6)
-strings(fr(SEG[19] - 3), DUR, [(50, 53, 57)], 0.22)
-for k, n in enumerate([45, 47, 49]): mput(pluck(m2f(n), 0.6, MR, 0.3, 0.5), DUR - (3 - k) * BEAT / 2, 1.0, 0.0)
-for t0, vv in snare_roll(DUR - 0.62, DUR - 0.03, 0.1, 0.6, MR): mput(snare(vv, MR, 0.2), t0, 0.6, 0.0)
+S5, S8, S11, S12, S13, S14, S15, S16, S17, S19 = (fr(SEG[i] - 3) for i in (5, 8, 11, 12, 13, 14, 15, 16, 17, 19))
+# day mystery: the combo sneaks in; the horn plays the theme under the hook
+sting(0.0, (50, 57, 60, 65), 0.6)
+walk(0.0, S5, 0.78); drums(0.0, S5, 0.6); comp(0.0, S5, 0.5); horn(0.0, THEME, 0.32)
+cue(0, "music: walking bass + swung brushes + muted vibes, a muted horn theme (sneaky detective jazz)")
+mput(vibes(m2f(81), 0.35, MR, 1.6, trem=7, trem_depth=0.5), fr(BLINK2), 1.0, 0.3); cue(fr(BLINK2), "a trembling vibes note: something blinks")
+sting(fr(HEAVE1 + 4), (41, 48, 53, 57), 0.4)
+# sunset: the groove carries on, lighter (no mocking stings)
+walk(S5, S8, 0.6, 2); drums(S5, S8, 0.45); comp(S5, S8, 0.4, 2)
+# night: bass and eerie vibes only, a brush pulse; everything stops on the freeze
+walk(S8, fr(FREEZE), 0.55, 0, stac=True); drums(S8, fr(FREEZE), 0.3, ride=False); eerie(S8, fr(FREEZE))
+cue(S8, "night: sparse staccato bass, a soft brush pulse, far trembling vibes")
+sting(fr(F["gone"]), (50, 53, 56, 60), 0.45)
+mput(st(cymbal(0.12, MR, 1.2, 0.5)), fr(FREEZE) - 0.4, 0.4)
+mput(vibes(m2f(87), 0.25, MR, 3.0, trem=9, trem_depth=0.6), fr(FREEZE), 1.0, 0.0); cue(fr(FREEZE), "the band stops dead: it freezes")
+for k, n in enumerate((50, 48, 46, 45, 43, 41, 38)): mput(pluck(m2f(n), 0.5, MR, 0.5, 0.3), fr(F["backs"]) + 0.3 * k, 1.0, -0.1)
+cue(fr(F["backs"]), "a falling bass line: it backs away")
+# morning: the groove comes back, relaxed
+walk(S11, S12, 0.55); drums(S11, S12, 0.35); comp(S11, S12, 0.35)
+# the reveal: a band hit on "lion", the full groove with the horn theme up an octave of energy
+sting(fr(F["lion"]), (50, 57, 60, 65), 1.0); cue(fr(F["lion"]), "BAND HIT: the thief was a lion")
+walk(fr(F["lion"]), S14, 0.85); drums(fr(F["lion"]), S14, 0.75); comp(fr(F["lion"]), S14, 0.55); horn(fr(F["lion"]) + BEAT, THEME, 0.45)
+mput(vibes(m2f(93), 0.4, MR, 1.2), fr(F["spotted"]), 1.0, 0.2)
+# the cookie: tiptoe staccato bass, then a hit as Mom turns
+walk(S14, fr(MUM_TURN), 0.6, 1, stac=True); comp(S14, fr(MUM_TURN), 0.35, 1)
+sting(fr(MUM_TURN), (49, 52, 55, 58), 0.6); cue(fr(MUM_TURN), "hit: Mom turns around")
+# never blink: just vibes
+for t0 in (F["eyes_3"], F["blink"]): mput(vibes(m2f(86), 0.3, MR, 1.2), fr(t0), 1.0, 0.2)
+# the neighbour's night visit: tiptoe bass and brushes
+walk(S16, S17, 0.55, 3, stac=True); drums(S16, S17, 0.35, ride=False)
+# morning, the bad eyes and the confused lion: the groove, light
+walk(S17, S19, 0.6, 0); drums(S17, S19, 0.45); comp(S17, S19, 0.4)
+# into the loop: the theme again, a snare pickup landing on the frame-0 hit
+walk(S19, DUR, 0.75, 0); drums(S19, DUR, 0.55); comp(S19, DUR, 0.45); horn(S19, THEME[:5], 0.3)
+for t0, vv in snare_roll(DUR - 0.62, DUR - 0.03, 0.1, 0.5, MR): mput(snare(vv, MR, 0.2), t0, 0.5, 0.0)
 mus = mus[:, :N]
-ir = make_ir(1.1, 3); mus = 0.78 * mus + 0.22 * convolve_st(mus, ir)[:, :N]
-cue(0, "music: downbeat hit + low pizzicato ostinato + tremolo strings (the mystery)"); cue(fr(SEG[5] - 3), "sunset: lighter ostinato, a mocking brass wah-wah")
-cue(fr(SEG[8] - 3), "night: deep tremolo drone, far high glock"); cue(fr(SEG[14] - 3), "sneaky pizzicato: the cookie")
-cue(fr(SEG[16] - 3), "sneaky pizzicato: the neighbour at night"); cue(fr(SEG[17] - 3), "morning: light, comic")
-cue(fr(SEG[19] - 3), "the mystery ostinato returns"); cue(DUR - 1.5 * BEAT, "pickup + snare roll into the loop's downbeat")
+ir = make_ir(0.8, 3); mus = 0.8 * mus + 0.2 * convolve_st(mus, ir)[:, :N]
+cue(DUR - 0.62, "snare pickup into the loop's downbeat")
 
 key = np.zeros(N)
 for w in words:

@@ -223,12 +223,9 @@ const near = (out: Stage, cam: CamInfo, at: V3, dx: number, dy: number, key: str
     x: at[0] + cam.right.x * dx + cam.up.x * dy + c.x * tw, y: at[1] + cam.right.y * dx + cam.up.y * dy + c.y * tw, z: at[2] + cam.right.z * dx + cam.up.z * dy + c.z * tw });
 };
 /** two glowing eyes with a dark hollow round them (the grass at night or in deep shade); blink 0..1, k brightness */
-const eyesIn = (out: Stage, cam: CamInfo, at: V3, size: number, blink: number, k: number, dark = 0.6) => {
-  const bq = q(blink, 4), kq = q(k, 10);
-  near(out, cam, at, 0, 0, `glow|${bq}|${kq}|${q(dark, 5)}`, 400, 200, size * 2, size, (p) => {
-    if (dark > 0) { const g = p.g, gr = g.createRadialGradient(200, 100, 10, 200, 100, 190); gr.addColorStop(0, `rgba(8,10,24,${dark})`); gr.addColorStop(1, "rgba(8,10,24,0)"); g.fillStyle = gr; g.fillRect(0, 0, 400, 200); }
-    An.glowEyes(p, bq, kq);
-  }, { soft: true, toward: 0.02 });
+const eyesIn = (out: Stage, cam: CamInfo, at: V3, size: number, blink: number, k: number, night = true) => {
+  const bq = q(blink, 4), kq = q(k, 10), sw = q(Math.sin(TNOW * 1.6), 6);
+  near(out, cam, at, 0, 0, `glow|${bq}|${kq}|${night ? 1 : 0}|${sw}`, 400, 200, size * 2, size, (p) => An.glowEyes(p, bq, kq, 100, night, sw), { soft: true, toward: -0.05 });
 };
 
 // ---------------- per frame ----------------
@@ -246,15 +243,23 @@ export const stage = (id: number, f0: number, cam: CamInfo): Stage => {
 };
 
 // ---------------- FARM ----------------
+const lerpV = (a: V3, b: V3, k: number): V3 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
 const brushTip = (f: number): V3 => {
-  // the brush runs round the second eye while it's painted, then rests below it
-  const k = S.paintK(f), a = -Math.PI / 2 + k * Math.PI * 2 * 1.1, r = 0.15;
-  return [S.EYE_R[0] + r * 1.08 * Math.cos(a), S.EYE_R[1] + r * 0.9 * Math.sin(a), S.EYE_R[2] + 0.02];
+  // the bristles sit exactly on the end of the wet stroke as it goes round the eye (animals.paintedEye: the outline is
+  // painted over k 0..0.7 from the right-hand side, clockwise on screen), then dab the pupil in the middle
+  const k = S.paintK(f), R = 74 * An.AU, E = S.EYE_R;
+  if (k < 0.7) { const a = (k / 0.7) * Math.PI * 2; return [E[0] + R * 1.08 * Math.cos(a), E[1] - R * 0.9 * Math.sin(a), E[2] + 0.02]; }
+  const d = 0.035 * Math.sin(f * 0.9);
+  return [E[0] + d, E[1] + 0.02 * Math.cos(f * 0.9), E[2] + 0.02];
 };
 /** the farmer painting C1 (frame 1, the loop) */
 const farmerPainting = (out: Stage, cam: CamInfo, f: number, t: number, look = -0.6, expr: FrontOpts["expr"] = "neutral", talkLine?: boolean) => {
-  const Fp = S.FARMER_P, painting = S.paintK(f) < 0.995 && (f < S.F.butt || f >= S.F.so_3);
-  const tip: V3 = painting ? brushTip(f) : [S.EYE_R[0] + 0.32, 0.6 + 0.02 * Math.sin(t * 3), S.EYE_R[2] + 0.12];
+  const Fp = S.FARMER_P, loop = f >= S.F.so_3 - 4, painting = loop ? f >= S.GLANCE1 : S.paintK(f) < 0.995 && f < S.F.butt;
+  const rest: V3 = [S.EYE_R[0] + 0.32, 0.6 + 0.02 * Math.sin(t * 3), S.EYE_R[2] + 0.12];
+  // L20: down into the bucket (a stir), up past the cow while he glances at us, then onto the eye
+  const dipTip: V3 = [S.BUCKET[0] - 0.02 + 0.04 * Math.sin(f * 0.7), 0.3 + 0.02 * Math.cos(f * 0.7), S.BUCKET[2]];
+  const upTip: V3 = [S.EYE_R[0] + 0.28, S.EYE_R[1] + 0.22, S.EYE_R[2] + 0.1];
+  const tip: V3 = painting ? brushTip(f) : loop ? (f < S.DIP1 ? lerpV(rest, dipTip, ramp(f, S.F.so_3 - 4, S.F.so_3 + 6)) : lerpV(dipTip, upTip, ramp(f, S.DIP1, S.DIP1 + 12))) : rest;
   const T = r2(onCard(cam, Fp, tip));
   withOver(out, cam, FARMER, Fp, { expr, look, headTilt: painting ? -4 : 2, tilt: painting ? -3 : 0, talk: talkLine ? null : null }, `brush|${T}`, (pp, g) => {
     D.brushHeld(pp, g, 0, T, 1);
@@ -290,7 +295,7 @@ const farmL1 = (out: Stage, cam: CamInfo, f: number, t: number) => {
   herd(out, cam, ["good", "half", "none"], { paintK: S.paintK(f), head, turn, face: "bored", chew: (t * 1.4) % 1, look: [0, 0.05] });
   if (f < S.F.three) farmerPainting(out, cam, f, t, f >= S.TURN0 && f < S.F.and ? -0.4 : -0.6, f >= S.F.butt ? "smile" : "neutral");
   // L2: something blinks in the tall grass
-  if (f >= S.F.and - 10 && f < S.F.three + 4) eyesIn(out, cam, S.GRASS_EYES, 0.34, f >= S.BLINK2 && f < S.BLINK2 + 4 ? 1 : 0, 0.9 * ramp(f, S.F.and - 10, S.F.something), 0.75);
+  if (f >= S.F.and - 10 && f < S.F.three + 4) eyesIn(out, cam, S.GRASS_EYES, 0.3, f >= S.BLINK2 && f < S.BLINK2 + 4 ? 1 : 0, 0.9 * ramp(f, S.F.and - 10, S.F.something), false);
   // L3: KC peeks out from behind the MISSING board (his cameo, about 1.4 s)
   const k0 = S.F.vanished - 4, k1 = S.F.village + 8;
   if (f >= k0 && f < k1) { const up = q(Math.min(1, (f - k0) / 6, (k1 - f) / 6), 6); out.fx.push({ key: `kc|${up}`, cw: 500, ch: 400, draw: (p) => D.kcPeek(p, up), x: S.BOARD[0] + 0.28, y: 1.96, z: S.BOARD[2] - 0.07, w: 0.8, h: 0.64, fixed: -0.12 }); }
@@ -316,7 +321,7 @@ const farmL6 = (out: Stage, cam: CamInfo, f: number, t: number) => {
   herd(out, cam, ["good", "good", "good"], kidOn ? { tail: 0.6 * Math.sin(t * 7), face: "bored", head: f >= S.F.moos + 6 ? "turn" : "away", turn: ramp(f, S.F.moos + 6, S.F.right + 6), chew: (t * 1.4) % 1 } : {});
   if (f < S.F.laugh + 30) {
     S.CROWD.forEach((p, i) => { const j = Math.abs(Math.sin(t * 10 + i)); stand(out, cam, VILL[i], p, { expr: i % 2 ? "laugh" : "grin", gesture: i % 2 ? pose("point", p[0] < -1 ? 1 : -1, 1) : pose("hips"), look: p[0] < -1 ? 0.6 : -0.6, tilt: 3 * Math.sin(t * 8 + i), headTilt: 6 * j }); });
-    stand(out, cam, FARMER, [-1.95, 0, 0.6], { expr: "smile_closed", gesture: pose("cross"), look: 0.2 });
+    stand(out, cam, FARMER, [-4.3, 0, 0.35], { expr: "smile_closed", gesture: pose("cross"), look: 0.6 });
   }
   if (f >= S.F.the_5 - 8 && f < S.F.a_4 - 6) {
     const Np = S.NEIGH_E, mock = f >= S.F.your - 6, j = Math.abs(Math.sin(t * 12));
@@ -347,14 +352,14 @@ const farmNight = (out: Stage, cam: CamInfo, f: number, t: number) => {
   }
   if (f >= S.F.it_2 - 4) {
     const c = S.creepAt(f), k = 1 - ramp(f, S.F.dark - 6, S.F.dark + 8), bl = (f >= S.F.stares + 8 && f < S.F.stares + 12) ? 1 : 0;
-    eyesIn(out, cam, [c[0] + 0.3, 0.6, c[2]], 0.36, bl, k, 0.8);
+    eyesIn(out, cam, [c[0] + 0.3, 0.55, c[2]], 0.34, bl, k, true);
   }
   void t;
 };
 /** L12-L13 (morning): all three there; the reveal: a lion */
 const farmMorning = (out: Stage, cam: CamInfo, f: number, t: number) => {
-  herd(out, cam, ["good", "good", "good"]);
   if (f < S.F.you - 2) {
+    herd(out, cam, ["good", "good", "good"]);
     stand(out, cam, FARMER, S.FARMER_M, { expr: f > S.F.herd_3 ? "joy" : "smile", gesture: pose("count", 1, gestureK(f, S.F.whole_2 - 6, 9999)), look: -0.5, headTilt: 3 });
     return;
   }
@@ -386,8 +391,8 @@ const farmEnd = (out: Stage, cam: CamInfo, id: number, f: number, t: number) => 
   const cover = id === S.COVER_ID;
   if (cover || f >= S.F.so_3 - 4) {
     herd(out, cam, ["good", "half", "none"], { paintK: S.paintK(cover ? S.COVER_STAGE : f), head: "away", chew: (t * 1.4) % 1 });
-    const glance = f >= S.F.would - 4 && f < S.F.head + 6;
-    farmerPainting(out, cam, cover ? S.COVER_STAGE : f, t, glance ? 0.05 : -0.6, glance ? "sly" : "neutral");
+    const glance = f >= S.DIP1 && f < S.GLANCE1 + 4;
+    farmerPainting(out, cam, cover ? S.COVER_STAGE : f, t, glance ? 0.05 : -0.6, glance ? "sly" : f < S.DIP1 ? "smile" : "neutral");
     return;
   }
   S.NPAINT.forEach((c, i) => cowRear(out, cam, c.p, c.coat, c.eyes, 51 + i * 5, { head: f >= S.F.and_8 - 6 ? "turn" : "away", face: "bored", turn: 1 }));

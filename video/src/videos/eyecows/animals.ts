@@ -101,7 +101,9 @@ const paintedWink = (p: Pen, cx: number, cy: number, r: number) => {
 };
 
 // ---------------- the cow from behind ----------------
-export const REAR_W = 900, REAR_H = 900, REAR_SOLE = 880;
+export const REAR_W = 1000, REAR_H = 900, REAR_SOLE = 880;
+/** the rear drawing is laid out on 900 units; it's shifted right by this so the turned head's far ear fits */
+export const REAR_DX = 50;
 export type CowFace = "bored" | "shock" | "blink" | "chew" | "sleepy";
 export type RearOpts = {
   coat: number; eyes: PaintEyes;
@@ -119,7 +121,7 @@ export type RearOpts = {
 };
 export const cowRear = (p: Pen, o: RearOpts) => {
   const c = COATS[o.coat] ?? COATS[0], L = o.light ?? rad(-120), seed = o.seed ?? 1, br = (o.breath ?? 0) * 6;
-  p.ol = 11;
+  p.ol = 11; p.g.save(); p.g.translate(REAR_DX, 0);
   const base = c.base, dark = mul(base, [0.66, 0.62, 0.7]);
   // the front legs, between and behind the hind legs (in shade)
   for (const x of [392, 508]) part(p, [[x - 26, 700], [x + 26, 700], [x + 24, 842], [x - 24, 842]], dark, L, 60, 9);
@@ -183,6 +185,7 @@ export const cowRear = (p: Pen, o: RearOpts) => {
   const tip = tl[tl.length - 1], ta = Math.atan2(tip[1] - tl[tl.length - 4][1], tip[0] - tl[tl.length - 4][0]);
   const tuft = rotP([[tip[0] - 22, tip[1] - 14], [tip[0] + 22, tip[1] - 14], [tip[0] + 30, tip[1] + 40], [tip[0] + 8, tip[1] + 76], [tip[0] - 4, tip[1] + 56], [tip[0] - 16, tip[1] + 78], [tip[0] - 30, tip[1] + 38]], ta - Math.PI / 2, tip[0], tip[1]);
   p.poly(spline(tuft, true, 3), c.tuft, 9);
+  p.g.restore();
 };
 /** the head turned back over the left shoulder, looking at the lens (3/4 front); turn 0..1 swings it into view */
 const cowHeadBack = (p: Pen, c: Coat, o: RearOpts, L: number) => {
@@ -353,10 +356,26 @@ export const glowEye = (p: Pen, x: number, y: number, r: number, k = 1) => {
   p.ell(x, y, r, r * 0.66 * Math.max(0.08, k), "#fff27a", 0);
   if (k > 0.3) p.ell(x, y, r * 0.22, r * 0.56 * k, "#2a1a10", 0);
 };
-/** two glowing eyes in the dark grass (the "something"), 400 x 200; blink 0..1, k = brightness */
-export const glowEyes = (p: Pen, blink = 0, k = 1, gap = 110) => {
-  const o = 1 - blink;
-  for (const s of [-1, 1]) glowEye(p, 200 + s * gap / 2, 100, 30, k * Math.max(0.06, o));
+/** two glowing eyes in the dark grass (the "something"), 400 x 200; blink 0..1, k = brightness. Small soft glow, almond
+ *  shapes with slit pupils, and grass blades drawn across them (night = blue-grey blades, day = golden) so they sit IN the
+ *  grass instead of floating on top of it */
+export const glowEyes = (p: Pen, blink = 0, k = 1, gap = 100, night = true, sway = 0) => {
+  const o = Math.max(0.06, 1 - blink), g = p.g;
+  for (const s of [-1, 1]) {
+    const x = 200 + s * gap / 2, y = 104;
+    const gr = g.createRadialGradient(x, y, 0, x, y, 46); gr.addColorStop(0, `rgba(255,226,110,${(0.35 * k).toFixed(3)})`); gr.addColorStop(1, "rgba(255,220,90,0)");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, 46, 30, 0, 0, 7); g.fill();
+    const h = 13 * o, w = 22;
+    g.fillStyle = `rgba(255,${Math.round(214 + 30 * k)},${Math.round(80 + 40 * k)},${Math.min(1, 0.4 + 0.6 * k).toFixed(3)})`;
+    g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y - 2 * h * s * 0 - 2 * h, x + w, y + (s > 0 ? -3 : 3)); g.quadraticCurveTo(x, y + 2 * h, x - w, y); g.fill();
+    if (o > 0.3) { g.fillStyle = "rgba(30,18,8,0.9)"; g.beginPath(); g.ellipse(x + 2 * s, y, 3, h * 0.85, 0, 0, 7); g.fill(); }
+  }
+  // blades across the eyes
+  for (let i = 0; i < 11; i++) {
+    const x0 = 40 + 320 * hh(i, 5), lean = (hh(i, 6) - 0.5) * 50 + sway * 12, w = 5 + 4 * hh(i, 7);
+    g.fillStyle = night ? (i % 2 ? "#24304e" : "#2e3c5c") : (i % 2 ? "#b8983e" : "#d0b05a");
+    g.beginPath(); g.moveTo(x0 - w, 200); g.quadraticCurveTo(x0 + lean * 0.3, 110, x0 + lean, 30 + 40 * hh(i, 8)); g.quadraticCurveTo(x0 + lean * 0.3 + w * 0.5, 110, x0 + w, 200); g.fill();
+  }
 };
 
 /** a lion's face, front on (the sitting and lying lions); s = scale, tilt (rad), expr */

@@ -265,8 +265,8 @@ const buildFarm = (R: THREE.Object3D): FarmRig => {
   bevel(b, S.STAKE[0] - 0.05, 0, S.STAKE[2] - 0.05, S.STAKE[0] + 0.05, 0.85, S.STAKE[2] + 0.05, col("ecStake", "#8a5a34"), 0.02);
   b.add(new THREE.TorusGeometry(0.06, 0.018, 6, 14).rotateX(Math.PI / 2).translate(S.STAKE[0], 0.78, S.STAKE[2]), col("ecRope", "#d8b46a"));
   // the neighbour's yard: a wheelbarrow of thorn branches by his hut, a bench
-  bevel(b, 9.1, 0.32, 1.2, 10.1, 0.38, 1.55, col("ecBench", "#9a6a42"), 0.02);
-  for (const x of [9.2, 10.0]) bevel(b, x - 0.04, 0, 1.25, x + 0.04, 0.32, 1.5, col("ecBench", "#9a6a42"), 0.01);
+  bevel(b, 11.9, 0.32, -0.6, 12.9, 0.38, -0.25, col("ecBench", "#9a6a42"), 0.02);
+  for (const x of [12.0, 12.8]) bevel(b, x - 0.04, 0, -0.55, x + 0.04, 0.32, -0.3, col("ecBench", "#9a6a42"), 0.01);
   // ---- the paint bucket (hero prop): a white tin with a blue band, paint inside, a wire handle, outlined ----
   const bucket = new THREE.Group(); bucket.position.set(...S.BUCKET); R.add(bucket);
   { const bb = new Batch(), body = lathe([[0, 0], [0.15, 0], [0.16, 0.02], [0.185, 0.3], [0.19, 0.31], [0, 0.31]], 28);
@@ -292,6 +292,8 @@ const buildFarm = (R: THREE.Object3D): FarmRig => {
     if (clear(x, z)) continue;
     clump(R, grass, x, z, 0.75 + 0.45 * hh(i, 53), i, true);
   }
+  // a few blades in front of the eyes, so they peer out from between them (L2)
+  for (const [dx, dz, h] of [[-0.22, 0.25, 0.62], [0.2, 0.3, 0.55], [0.02, 0.45, 0.42]]) clump(R, grass, S.GRASS_EYES[0] + dx, S.GRASS_EYES[2] + dz, h, 3333 + Math.round(dx * 100), true);
   for (let i = 0; i < 140; i++) {
     const x = -7 + 19 * hh(i, 61), z = -2.6 + 5.6 * hh(i, 62);
     if (Math.hypot(x - S.BOMA.c[0], z - S.BOMA.c[2]) < S.BOMA.r + 0.3) continue;
@@ -314,9 +316,15 @@ type KitchenRig = { steam: THREE.Object3D[] };
 const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   const b = new Batch(), x0 = KX - 2.6, x1 = KX + 2.6, zb = -1.6;
   b.add(floorQ(x0, x1, zb, 3, 0, 5.2 / 1.2, 4.6 / 1.2), sm("ecTiles", tiles("ecTilesS"), 1, 1));
-  const wallS = surfRep(plasterWall("ecKWall", "#f6dc7a", { stripe: "#4ab0a8", stripeW: 0.08 }), 2, 1);
-  b.add(quad(V(x0, 0, zb), V(x1, 0, zb), V(x1, 3.0, zb), V(x0, 3.0, zb), 1, 1), twoTone(new THREE.MeshLambertMaterial({ ...surf(wallS) })));
-  b.add(quad(V(x0, 0, 3), V(x0, 0, zb), V(x0, 3.0, zb), V(x0, 3.0, 3), 1, 1), twoTone(new THREE.MeshLambertMaterial({ ...surf(wallS) })));
+  // draft 2: the walls are painted pictures (draft 1's lit walls came out a dark slate behind the cast): warm yellow
+  // plaster with soft trowel marks, a teal tiled backsplash behind the counter
+  const wallPic = (p: Pen, back: boolean) => { const g = p.g; g.fillStyle = "#f8de86"; g.fillRect(0, 0, 1040, 600);
+    for (let i = 0; i < 70; i++) { const x = hh(i, 81) * 1040, y = hh(i, 82) * 600, r = 30 + 60 * hh(i, 83), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, i % 2 ? "rgba(255,246,200,0.35)" : "rgba(220,180,90,0.18)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+    if (back) { g.fillStyle = "#5ac0b8"; g.fillRect(0, 316, 1040, 112); for (let i = 0; i <= 26; i++) { g.fillStyle = "rgba(255,255,255,0.7)"; g.fillRect(i * 40, 316, 3, 112); } for (const y of [344, 372, 400]) { g.fillRect(0, y, 1040, 3); }
+      g.fillStyle = "#e8a84a"; g.fillRect(0, 500, 1040, 100); }
+    g.fillStyle = "#3a9a94"; g.fillRect(0, 584, 1040, 16); };
+  picture(R, "ecKWallB", 1040, 600, (p) => wallPic(p, true), [KX, 1.5, zb + 0.005], 5.2, 3.0, 0, 0xffffff);
+  picture(R, "ecKWallL", 1040, 600, (p) => wallPic(p, false), [x0 + 0.005, 1.5, 0.7], 4.6, 3.0, Math.PI / 2, 0xffffff);
   b.add(quad(V(x0, 3.0, zb), V(x1, 3.0, zb), V(x1, 3.0, 3), V(x0, 3.0, 3), 2, 2), col("ecCeil", "#fff4d6"));
   // the counter: teal cabinets, a wooden top (the jar's stage, left), the stove (right)
   bevel(b, KX - 1.6, 0, zb, KX + 0.2, 0.86, zb + 0.62, gloss("ecCab", "#2f9aa0", 30), 0.03);

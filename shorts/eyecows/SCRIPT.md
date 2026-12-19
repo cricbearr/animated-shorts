@@ -101,3 +101,24 @@ frame-0 hit. No synthesized laughs, voices, moos or growls. Whisper on the mix h
 - [x] KC once, 1.1 s, not in the first 3 s. Night 487 of 1911 f (25 %). <= 2 people in every shot over 1.5 s except the 2 s crowd wide.
 - [x] -14 LUFS; safety ticked above.
 - [ ] motion_check.py and look_check.py on the owner's draft render. Nothing was rendered here.
+
+## Draft 2 (owner review of draft 1 + own frame-by-frame review, 2026-12-19)
+Draft 1 measured: motion FAIL (41 % near-static, median change 10, 5 frozen runs), 21 cuts = 0.33 /s (pass), look FAIL
+(brightness 119, dark 31 %; night 65-87). Owner: animation too lazy; the brush goes inside the cow; a cow's ear is cut; a weird
+sound before the neighbour's joke; a whitish screen when the thing gets under the fence; the eyes look like a phone screen;
+change the music.
+- **Brush:** the bristles now sit exactly on the end of the wet stroke as it runs round the eye, then dab the pupil.
+- **Ear:** the rear cow card is 100 units wider; the turned head's far ear was off the card edge.
+- **Sound:** the brass "wah-wah" under "cracks up" is gone. New score: sneaky detective jazz (walking bass, swung brushes and
+  ride, muted vibes, a muted horn theme), sparse at night, stopping dead on the freeze, a band hit on "lion".
+- **Whitish screen:** that was the camera inside the fence ring looking at its inner wall. The shot is now from above the
+  front wall, looking down at the two sleeping cows and the empty spot.
+- **Eyes:** no dark box round them; small almond eyes with slit pupils, a soft glow, grass blades drawn across them, in the
+  depth buffer so real clumps in front hide parts of them; a few clumps planted in front of them in L2.
+- **Lazy:** every fitted camera setup pushes in at least 0.35 %/frame and swings 9 degrees unless set; the wides are closer
+  and lower (the sunset crowd now stands right behind the painted rumps); the loop shot dips the brush, glances at us and
+  starts the eye while the lens swings into frame 0's framing.
+- **Own review:** the lion reveal and stalk were hidden behind the herd (herd removed there); the "eye to eye" lens sat in
+  the tall grass (now from the open side); the jar was hidden behind the kid (kid moved left); the kitchen walls rendered dark
+  (now painted pictures); the bench sat in the sneak shot's foreground (moved); the night is a brighter moonlit blue.
+- [x] tsc clean, framing_check 0 FAIL, every frame posed without errors, mix -14.1 LUFS.
