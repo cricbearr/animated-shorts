@@ -133,3 +133,16 @@ Draft 2 measured: near-static 20 % (pass), median change 12 (FAIL, 14), no froze
 - **L2 eyes:** almost invisible by day; bigger, with a soft ragged shadow between the stems (no box).
 - **Motion:** default creep 0.5 %/frame and a 12-degree swing (median change was 12); the loop's opening is less wide.
 - [x] tsc clean, framing_check 0 FAIL, every frame posed without errors.
+
+## Draft 4 (owner review of draft 3 + own review, 2026-12-19)
+Draft 3 measured: near-static 15 %, median change 13 (FAIL, 14), one frozen run (26.75-29.0 s, the gap shot), 9 hard cuts;
+brightness 133, dark 13 % (pass).
+- **"brains" clipped:** Whisper ended the word before its "-ns", so the pause cut took the tail. Every word end before a pause
+  is now extended to where the sound actually stops ("them", "buddy", "sunset", "brains", "morning"), the take re-tightened
+  (63.6 s, 3.56 words/s, pace_check PASS) and everything re-timed from the new words (1924 frames).
+- **Music:** the coin-edge style the owner asked for: tiptoe caper (painting, mystery, night, sneaking), pompous march (the
+  neighbour), bright music-box idea (morning, the reveal, the confused lion), hits on the big moments, pickup into frame 0.
+- **The gap read as a doorway** (straight cut edges) and the shot was frozen: the gap's top is ragged, broken thorn branches
+  hang over it and poke in from the sides, a few lie flattened in front; they keep trembling through the shot; the lens
+  creeps in and swings; the bell is bigger.
+- [x] tsc clean, framing_check 0 FAIL, every frame posed without errors, mix -14.1 LUFS.

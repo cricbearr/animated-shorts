@@ -1,5 +1,5 @@
-# Sound for "Why He Painted Eyes on His Cows' Butts": voice (gain only) + an original score (draft 2: sneaky detective
-# jazz in D minor, after the owner turned down draft 1's suspense score), ducked under the speech. Synthesized SFX: the brush on the hide, the rope creak, the dull bell, thorn
+# Sound for "Why He Painted Eyes on His Cows' Butts": voice (gain only) + an original score (draft 4: the coin-edge
+# style the owner asked for: caper, march and music box), ducked under the speech. Synthesized SFX: the brush on the hide, the rope creak, the dull bell, thorn
 # branches crashing and rustling, crickets and night wind, grass rustling under something moving, hooves shuffling, the
 # jar lid, blinks, the bucket. No synthesized laughs, voices, moos or growls.
 # All times come from audio/beats.json (../beats.py) and audio/cuts.json (`node cuts.mjs`).
@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "audio"))
 from dsp import SR, ns, tt, dbg, rng, lp, hp, bp, fades, place, pan, st, colored, phase, make_ir, convolve_st, read_wav, write_wav, integrated, true_peak, smooth_noise
-from instruments import pluck, vibes, glock, brush, timpani, pad, m2f, snare, snare_roll, brass, cymbal
+from instruments import pluck, vibes, glock, brush, timpani, pad, m2f, snare, snare_roll, brass, cymbal, musicbox
 from sfx_gen import whoosh, breeze, clink, bird_chirps, crickets, creak, stroll_step
 
 B = json.load(open(os.path.join(HERE, "beats.json")))
@@ -162,91 +162,74 @@ put(glock(m2f(96), 0.6, R, 1.0), fr(F["winking"] + 2), -14, 0.2, "ting: winking"
 put(slide_up(rng(222)), fr(F["confused"] - 4), -14, 0.0, "a slide whistle: totally confused")
 for k in range(3): put(stroke(rng(230 + k), 0.38, 1.0), fr(F["walking"] + 12 * k), -14, -0.2, "SHHF: the brush starts the next eye (into the loop)" if k == 0 else None)
 
-# ---------------------------------------------------------------- music: sneaky detective jazz (draft 2, 104 bpm swing, D minor)
-# The owner didn't like draft 1's suspense score. This one is a cartoon-mystery jazz combo: a walking upright bass, swung
-# brushes and a ride, muted vibes comping, a muted horn line on the big moments; sparse and eerie at night, stopping dead on
-# the freeze; a full-band hit on "lion"; tiptoe bass for the cookie and the neighbour's night visit.
-BPM = 104; BEAT = 60 / BPM; SW = 2 / 3   # swing: the off-beat eighth lands 2/3 through the beat
+# ---------------------------------------------------------------- music (draft 4: the coin-edge style, 112 bpm)
+# The owner asked for music like the coin-edge short: a plucky D-minor tiptoe caper (the painting, the mystery, the night,
+# the sneaking), a pompous little march (the neighbour and his fence, the mockery, his proud morning), a bright music-box
+# idea (morning, the reveal, why it works, the loop); hits on the big moments.
+BPM = 112; BEAT = 60 / BPM
 mus = np.zeros((2, N + ns(4))); MR = rng(87)
 def mput(x, t, g=1.0, p=0.0): place(mus, pan(x, p) if np.asarray(x).ndim == 1 else x, t, g)
-PROG = [(38, [50, 53, 57, 60]), (34, [50, 53, 57, 58]), (31, [50, 53, 55, 58]), (33, [49, 52, 55, 57])]  # Dm7 Bbmaj7 Gm7 A7
-def bar_at(t0, i): return PROG[i % len(PROG)]
-def walk(t0, t1, vel=0.75, start=0, stac=False):  # walking bass, quarter notes, chromatic approach into each bar
-    t, i = t0, start
-    while t < t1 - 0.05:
-        root, ch = bar_at(t, i); nxt = bar_at(t, i + 1)[0]
-        notes = [root, root + (3 if (ch[1] - ch[0]) == 3 else 4), root + 7, nxt + (1 if (i % 2) else -1)]
-        for k, n in enumerate(notes):
-            tk = t + k * BEAT
-            if tk < t1: mput(pluck(m2f(n), vel * (1.0 if k == 0 else 0.82), MR, 0.22 if stac else 0.55, 0.28, 0.13), tk, 1.0, -0.12)
-        t += 4 * BEAT; i += 1
-def drums(t0, t1, vel=0.6, ride=True):  # swung brushes: swish on 2 and 4, taps in swing eighths, a ride "ding-da-ding"
-    t, j = t0, 0
-    while t < t1 - 0.02:
-        if j % 2 == 1: mput(brush(0.22 * vel, MR, 0.35, swish=True), t, 1.0, 0.05)
-        else: mput(brush(0.12 * vel, MR, 0.2), t, 1.0, 0.05)
-        if ride:
-            mput(clink(MR, 6200, 0.25, 1.6) * 0.16 * vel, t, 1.0, 0.3)
-            if j % 2 == 1: mput(clink(MR, 6000, 0.18, 1.6) * 0.1 * vel, t + SW * BEAT, 1.0, 0.3)
-        t += BEAT; j += 1
-def comp(t0, t1, vel=0.5, start=0):  # muted vibes stabs on the "and" of 2 and on 4
-    t, i = t0, start
-    while t < t1 - 0.05:
-        _, ch = bar_at(t, i)
-        for off in (1 + SW, 3):
-            if t + off * BEAT < t1:
-                for n in ch: mput(vibes(m2f(n + 12), 0.16 * vel, MR, 0.35, damp=0.12, trem_depth=0.0), t + off * BEAT, 1.0, 0.25)
-        t += 4 * BEAT; i += 1
-def horn(t0, phrase, vel=0.5):  # a muted horn line: (beat offset, midi, length in beats)
-    for off, n, L in phrase: mput(brass(m2f(n), L * BEAT * 0.9, vel, MR, kind="soft", rel=0.12), t0 + off * BEAT, 0.8, 0.15)
-THEME = [(0, 62, 1.5), (1 + SW, 65, 0.5), (2, 64, 0.5), (2 + SW, 62, 0.5), (3, 61, 1.0), (4, 62, 2.0), (6.5, 57, 0.5), (7, 60, 1.0)]
-def sting(t, notes=(50, 57, 60, 65), g=0.8):  # a band hit: bass, kick, vibes cluster, horn stab
-    mput(timpani(m2f(26), 0.7 * g, MR, 1.4), t); mput(pluck(m2f(38), 0.9 * g, MR, 1.0, 0.3), t, 1.0, -0.1)
-    for n in notes: mput(vibes(m2f(n + 12), 0.3 * g, MR, 1.4, damp=0.6), t, 1.0, 0.2)
-    for n in notes[1:]: mput(brass(m2f(n), 0.35, 0.45 * g, MR, kind="stab", rel=0.2), t, 0.6, 0.1)
-def eerie(t0, t1, vel=0.18):  # far vibes with tremolo over the night
-    t, k = t0, 0
-    while t < t1 - 0.3:
-        mput(vibes(m2f([86, 84, 81, 85][k % 4]), vel, MR, 2.0, trem=6.5, trem_depth=0.5), t, 1.0, 0.4 * (1 if k % 2 else -1)); t += 2 * BEAT; k += 1
-
-S5, S8, S11, S12, S13, S14, S15, S16, S17, S19 = (fr(SEG[i] - 3) for i in (5, 8, 11, 12, 13, 14, 15, 16, 17, 19))
-# day mystery: the combo sneaks in; the horn plays the theme under the hook
-sting(0.0, (50, 57, 60, 65), 0.6)
-walk(0.0, S5, 0.78); drums(0.0, S5, 0.6); comp(0.0, S5, 0.5); horn(0.0, THEME, 0.32)
-cue(0, "music: walking bass + swung brushes + muted vibes, a muted horn theme (sneaky detective jazz)")
-mput(vibes(m2f(81), 0.35, MR, 1.6, trem=7, trem_depth=0.5), fr(BLINK2), 1.0, 0.3); cue(fr(BLINK2), "a trembling vibes note: something blinks")
-sting(fr(HEAVE1 + 4), (41, 48, 53, 57), 0.4)
-# sunset: the groove carries on, lighter (no mocking stings)
-walk(S5, S8, 0.6, 2); drums(S5, S8, 0.45); comp(S5, S8, 0.4, 2)
-# night: bass and eerie vibes only, a brush pulse; everything stops on the freeze
-walk(S8, fr(FREEZE), 0.55, 0, stac=True); drums(S8, fr(FREEZE), 0.3, ride=False); eerie(S8, fr(FREEZE))
-cue(S8, "night: sparse staccato bass, a soft brush pulse, far trembling vibes")
-sting(fr(F["gone"]), (50, 53, 56, 60), 0.45)
-mput(st(cymbal(0.12, MR, 1.2, 0.5)), fr(FREEZE) - 0.4, 0.4)
-mput(vibes(m2f(87), 0.25, MR, 3.0, trem=9, trem_depth=0.6), fr(FREEZE), 1.0, 0.0); cue(fr(FREEZE), "the band stops dead: it freezes")
-for k, n in enumerate((50, 48, 46, 45, 43, 41, 38)): mput(pluck(m2f(n), 0.5, MR, 0.5, 0.3), fr(F["backs"]) + 0.3 * k, 1.0, -0.1)
-cue(fr(F["backs"]), "a falling bass line: it backs away")
-# morning: the groove comes back, relaxed
-walk(S11, S12, 0.55); drums(S11, S12, 0.35); comp(S11, S12, 0.35)
-# the reveal: a band hit on "lion", the full groove with the horn theme up an octave of energy
-sting(fr(F["lion"]), (50, 57, 60, 65), 1.0); cue(fr(F["lion"]), "BAND HIT: the thief was a lion")
-walk(fr(F["lion"]), S14, 0.85); drums(fr(F["lion"]), S14, 0.75); comp(fr(F["lion"]), S14, 0.55); horn(fr(F["lion"]) + BEAT, THEME, 0.45)
-mput(vibes(m2f(93), 0.4, MR, 1.2), fr(F["spotted"]), 1.0, 0.2)
-# the cookie: tiptoe staccato bass, then a hit as Mom turns
-walk(S14, fr(MUM_TURN), 0.6, 1, stac=True); comp(S14, fr(MUM_TURN), 0.35, 1)
-sting(fr(MUM_TURN), (49, 52, 55, 58), 0.6); cue(fr(MUM_TURN), "hit: Mom turns around")
-# never blink: just vibes
-for t0 in (F["eyes_3"], F["blink"]): mput(vibes(m2f(86), 0.3, MR, 1.2), fr(t0), 1.0, 0.2)
-# the neighbour's night visit: tiptoe bass and brushes
-walk(S16, S17, 0.55, 3, stac=True); drums(S16, S17, 0.35, ride=False)
-# morning, the bad eyes and the confused lion: the groove, light
-walk(S17, S19, 0.6, 0); drums(S17, S19, 0.45); comp(S17, S19, 0.4)
-# into the loop: the theme again, a snare pickup landing on the frame-0 hit
-walk(S19, DUR, 0.75, 0); drums(S19, DUR, 0.55); comp(S19, DUR, 0.45); horn(S19, THEME[:5], 0.3)
-for t0, vv in snare_roll(DUR - 0.62, DUR - 0.03, 0.1, 0.5, MR): mput(snare(vv, MR, 0.2), t0, 0.5, 0.0)
+CAPER = dict(root=50, bass=[0, 7, 12, 7, 0, 7, 10, 7, 5, 12, 8, 5, 7, 11, 7, -5],
+             stabs=[(0.5, [65, 69, 74]), (1.5, [65, 69, 74]), (2.5, [65, 69, 74]), (4.5, [67, 70, 74]), (5.5, [67, 70, 74]), (6.5, [64, 69, 73])],
+             hook=[(0, 74), (0.5, 76), (1, 77), (1.75, 76), (2.5, 74), (3, 69), (4, 70), (4.5, 74), (5, 79), (6, 73), (7, 69)])
+MARCH = dict(root=43, bass=[0, 7, 0, 7, 5, 0, 5, 0, 7, 2, 7, 2, 0, 7, 0, -5],
+             stabs=[(0.5, [67, 71, 74]), (1.5, [67, 71, 74]), (2.5, [67, 72, 76]), (3.5, [67, 72, 76]), (4.5, [66, 69, 74]), (5.5, [66, 69, 74]), (6.5, [67, 71, 74]), (7.5, [67, 71, 74])],
+             hook=[(0, 74), (0.75, 74), (1, 79), (2, 78), (2.5, 76), (3, 74), (4, 76), (4.75, 76), (5, 74), (6, 71), (7, 67)])
+IDEA = dict(root=53, bass=[0, 7, 12, 7, 5, 12, 9, 5, -2, 5, 10, 5, 0, 7, 4, 7],
+            stabs=[(0.5, [65, 69, 72]), (1.5, [65, 69, 72]), (2.5, [65, 70, 74]), (3.5, [65, 70, 74]), (4.5, [62, 65, 70]), (5.5, [62, 65, 70]), (6.5, [64, 67, 72]), (7.5, [64, 67, 72])],
+            hook=[(0, 77), (0.5, 79), (1, 81), (2, 84), (3, 82), (3.5, 81), (4, 79), (5, 77), (5.5, 79), (6, 81), (7, 76)])
+def section(t0, t1, k, bass=True, chords=True, brushes=True, mel=False, vel=1.0, beat=BEAT, mel_fn="musicbox"):
+    b = t0
+    while b < t1 - 0.05:
+        for i, s in enumerate(k["bass"]):
+            x = b + i * beat / 2
+            if bass and x < t1: mput(pluck(m2f(k["root"] - 12 + s), 0.7 * vel, MR, 0.4, 0.5), x, 1.0, -0.15)
+        if chords:
+            for off, notes in k["stabs"]:
+                if b + off * beat < t1:
+                    for nn in notes: mput(vibes(m2f(nn), 0.2 * vel, MR, 0.4, damp=0.14), b + off * beat, 1.0, 0.25)
+        if brushes:
+            for j in range(8):
+                if b + j * beat < t1: mput(brush(0.17 * vel * (1.2 if j % 2 else 0.8), MR, 0.3, swish=(j % 2 == 1)), b + j * beat, 1.0, 0.05)
+        if mel:
+            for off, nn in k["hook"]:
+                if b + off * beat < t1:
+                    x = musicbox(m2f(nn), 0.3 * vel, MR, 1.0) if mel_fn == "musicbox" else glock(m2f(nn), 0.2 * vel, MR, 0.8) if mel_fn == "glock" else pluck(m2f(nn), 0.32 * vel, MR, 0.7, 0.85)
+                    mput(x, b + off * beat, 1.0, 0.35)
+        b += 8 * beat
+def hit(t, notes=(53, 57, 60, 65), lo=29, g=1.0):
+    mput(timpani(m2f(lo), 0.9 * g, MR, 1.8), t)
+    for n in notes: mput(vibes(m2f(n), 0.45 * g, MR, 1.4), t, 1.0, 0.2)
+SG = lambda i: fr(SEG[i] - 3)
+hit(0.0, (50, 57, 62, 65), 38, 0.85)                                                        # the loop lands here
+section(0.0, SG(3), CAPER, mel=True, vel=0.85, mel_fn="pluck")                              # painting, the eyes, MISSING
+section(SG(3), SG(5), MARCH, mel=True, vel=0.85, mel_fn="glock")                            # the neighbour's fence
+for k in range(12):
+    t0 = SG(3) + k * BEAT
+    if t0 < SG(4): mput(snare(0.26 if k % 2 else 0.15, MR, 0.2), t0, 0.7, 0.1)
+hit(fr(HEAVE1 + 4), (43, 50, 55, 59), 31, 0.6)
+section(SG(5), SG(8), MARCH, mel=True, vel=0.6, chords=False, mel_fn="pluck")               # sunset: the village laughs
+section(SG(8), fr(FREEZE), CAPER, mel=True, vel=0.55, chords=False, mel_fn="pluck")         # night: tiptoe, it creeps
+hit(fr(F["gone"]), (50, 53, 57, 62), 38, 0.5)
+hit(fr(FREEZE), (49, 56, 61, 64), 37, 0.5)                                                  # it freezes; the band stops
+for k, n in enumerate((74, 72, 70, 69, 67, 65, 62)): mput(pluck(m2f(n), 0.4, MR, 0.6, 0.8), fr(F["backs"]) + 0.3 * k, 1.0, 0.3)
+section(SG(11), fr(F["lion"]), IDEA, mel=True, vel=0.6, chords=False)                       # morning, all three there
+hit(fr(F["lion"]), (53, 60, 65, 69), 41, 0.9)                                               # the thief was a lion
+section(fr(F["lion"]), SG(14), IDEA, mel=True, vel=0.95, mel_fn="glock")                    # why it works
+section(SG(14), fr(MUM_TURN), CAPER, mel=True, vel=0.7, chords=False, mel_fn="pluck")       # sneaking a cookie
+hit(fr(MUM_TURN), (49, 52, 55, 58), 37, 0.6)
+section(SG(15), SG(16), IDEA, mel=True, vel=0.6, bass=False)                                 # never blink
+section(SG(16), SG(17), CAPER, mel=True, vel=0.6, chords=False, mel_fn="pluck")             # the neighbour sneaks
+section(SG(17), SG(18), MARCH, mel=True, vel=0.7, mel_fn="glock")                           # his proud morning, the bad eyes
+section(SG(18), SG(19), IDEA, mel=True, vel=0.55, chords=False)                             # the confused lion
+section(SG(19), DUR, CAPER, mel=True, vel=0.8, mel_fn="pluck")                              # back to the brush, into the loop
+for k, n in enumerate([69, 71, 73]): mput(glock(m2f(n + 12), 0.5, MR, 0.6), DUR - (3 - k) * BEAT / 2, 1.0, 0.3)
+for t0, vv in snare_roll(DUR - 0.62, DUR - 0.03, 0.1, 0.6, MR): mput(snare(vv, MR, 0.2), t0, 0.6, 0.0)
 mus = mus[:, :N]
-ir = make_ir(0.8, 3); mus = 0.8 * mus + 0.2 * convolve_st(mus, ir)[:, :N]
-cue(DUR - 0.62, "snare pickup into the loop's downbeat")
+ir = make_ir(0.9, 3); mus = 0.8 * mus + 0.2 * convolve_st(mus, ir)[:, :N]
+cue(0, "music: downbeat hit + tiptoe caper"); cue(SG(3), "march: the neighbour's fence"); cue(SG(8), "caper, soft: the night")
+cue(fr(FREEZE), "hit: it freezes"); cue(fr(F["lion"]), "hit + bright glock idea: the reveal"); cue(SG(14), "caper: the cookie")
+cue(SG(17), "march: his proud morning"); cue(SG(19), "caper into the loop"); cue(DUR - 1.5 * BEAT, "pickup + snare roll into the loop's downbeat")
 
 key = np.zeros(N)
 for w in words:

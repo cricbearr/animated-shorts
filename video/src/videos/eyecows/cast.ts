@@ -337,7 +337,7 @@ const farmNight = (out: Stage, cam: CamInfo, f: number, t: number) => {
   const gone = f >= S.F.and_2 - 6;
   // the neighbour's cows asleep inside the ring
   S.NCOWS.forEach((c, i) => { if (i === 0 && gone) return; cowSide(out, cam, c.p, c.coat, 31 + i * 5, { face: "sleepy", graze: 0.2 }, !!c.mirror); });
-  if (gone) out.fx.push({ key: "bell2", cw: 300, ch: 260, draw: D.cowbell, x: S.GAP[0] + 0.12, y: 0.12, z: S.GAP[2] + 0.35, w: 0.34, h: 0.3, fixed: 0.5 });
+  if (gone) out.fx.push({ key: "bell2", cw: 300, ch: 260, draw: D.cowbell, x: S.GAP[0] + 0.1, y: 0.15, z: S.GAP[2] + 0.4, w: 0.44, h: 0.38, fixed: 0.5 });
   // the farmer's herd standing in the moonlight, painted eyes wide open
   if (f < S.F.it_2 - 4) herd(out, cam, ["good", "good", "good"], { face: "sleepy", head: "away" });
   // L9: the dark shape crossing to the gap and slipping under (it disappears into the ring)

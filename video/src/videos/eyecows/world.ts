@@ -207,8 +207,8 @@ const buildBoma = (R: THREE.Object3D): Boma => {
     const pos: number[] = [], uv: number[] = [];
     for (let i = 0; i < seg; i++) {
       const a0 = (i / seg) * Math.PI * 2, a1 = ((i + 1) / seg) * Math.PI * 2, am = (a0 + a1) / 2;
-      const inGap = Math.abs(Math.atan2(Math.sin(am - gapA), Math.cos(am - gapA))) < 0.17;
-      const y0 = inGap ? 0.62 : 0, top = (a: number, k: number) => Bm.h * (0.9 + 0.1 * Math.sin(a * 7 + k) + 0.06 * hh(Math.round(a * 100), 3));
+      const dg = Math.abs(Math.atan2(Math.sin(am - gapA), Math.cos(am - gapA))), inGap = dg < 0.17;
+      const y0 = inGap ? 0.55 + 0.12 * Math.abs(Math.sin(am * 37)) * (dg / 0.17) : 0, top = (a: number, k: number) => Bm.h * (0.9 + 0.1 * Math.sin(a * 7 + k) + 0.06 * hh(Math.round(a * 100), 3));
       const r = (a: number) => Bm.r * side * (1 + 0.04 * Math.sin(a * 5));
       const P = (a: number, y: number) => [Math.sin(a) * r(a), y, Math.cos(a) * r(a)];
       const q = [P(a0, y0), P(a1, y0), P(a1, top(a1, side)), P(a0, y0), P(a1, top(a1, side)), P(a0, top(a0, side))];
@@ -232,6 +232,21 @@ const buildBoma = (R: THREE.Object3D): Boma => {
     for (let k = 0; k < 3; k++) { const q = p0.clone().addScaledVector(dir, L * (0.35 + 0.22 * k)), side = V(-dir.z, 0.6, dir.x).normalize().multiplyScalar(k % 2 ? 1 : -1);
       near.add(new THREE.ConeGeometry(0.008, 0.11, 4).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), side)).translate(q.x + side.x * 0.05, q.y + side.y * 0.05, q.z + side.z * 0.05), thorn); }
   }
+  // draft 4: the gap is torn, not a doorway: broken branches hang down over its top and poke in from its sides, a few lie
+  // flattened in front of it (they tremble with the `shake` group)
+  { const gc = V(Math.sin(gapA) * Bm.r, 0, Math.cos(gapA) * Bm.r), tx = V(Math.cos(gapA), 0, -Math.sin(gapA)), nrm = V(Math.sin(gapA), 0, Math.cos(gapA));
+    const stick = (p0: THREE.Vector3, dir: THREE.Vector3, L: number, r: number, bt: Batch) => {
+      const d = dir.clone().normalize(), cyl = new THREE.CylinderGeometry(r * 0.4, r, L, 5).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d)), c = p0.clone().addScaledVector(d, L / 2);
+      bt.add(cyl.translate(c.x, c.y, c.z), bark);
+      for (let k = 0; k < 3; k++) { const q = p0.clone().addScaledVector(d, L * (0.3 + 0.25 * k)), sd = V(-d.z + 0.3, 0.7, d.x).normalize().multiplyScalar(k % 2 ? 1 : -1); bt.add(new THREE.ConeGeometry(0.007, 0.1, 4).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), sd)).translate(q.x + sd.x * 0.045, q.y + sd.y * 0.045, q.z + sd.z * 0.045), thorn); }
+    };
+    const gb = new Batch();
+    for (let i = 0; i < 14; i++) { const u = (i / 13 - 0.5) * 0.95, top = 0.62 + 0.08 * hh(i, 91); const p0 = gc.clone().addScaledVector(tx, u).addScaledVector(nrm, 0.05 + 0.1 * hh(i, 92)); p0.y = top + 0.04;
+      stick(p0, V(tx.x * (hh(i, 93) - 0.5) * 0.8 + nrm.x * 0.3, -1, tx.z * (hh(i, 93) - 0.5) * 0.8 + nrm.z * 0.3), 0.18 + 0.3 * hh(i, 94), 0.016, gb); }
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const p0 = gc.clone().addScaledVector(tx, s * (0.5 + 0.05 * hh(i, 95))).addScaledVector(nrm, 0.05); p0.y = 0.08 + 0.09 * i;
+      stick(p0, V(-s * tx.x + nrm.x * 0.2, 0.15 * (hh(i, 96) - 0.5), -s * tx.z + nrm.z * 0.2), 0.25 + 0.2 * hh(i, 97), 0.014, gb); }
+    gb.build(shake);
+    for (let i = 0; i < 5; i++) { const p0 = gc.clone().addScaledVector(tx, (hh(i, 98) - 0.5) * 0.8).addScaledVector(nrm, 0.25 + 0.35 * hh(i, 99)); p0.y = 0.03; stick(p0, V(tx.x + (hh(i, 90) - 0.5), 0.02, tx.z + (hh(i, 90) - 0.5)), 0.35 + 0.2 * hh(i, 89), 0.015, b); } }
   b.build(G); bs.build(shake);
   // the KEEP OUT, THIEVES! sign tied to the front of the ring
   { const a = 0.2, r = Bm.r + 0.05; picture(G, "ecKeepOut", 520, 300, keepOut, [Math.sin(a) * r, 1.35, Math.cos(a) * r], 0.78, 0.45, a); }
@@ -493,7 +508,8 @@ export class World {
       const Fm = this.farm, wind = nt ? 0.7 : 1;
       for (const cl of Fm.grass) { cl.m.rotation.z = cl.amp * wind * Math.sin(t * 1.6 + cl.ph); cl.m.rotation.x = 0.5 * cl.amp * wind * Math.sin(t * 1.1 + cl.ph * 1.7); }
       Fm.boma.G.scale.y = S.fenceK(id, fs);
-      const shk = id === 3 && fs >= S.SHAKE0 && fs < S.SHAKE1 ? Math.sin(fs * 2.3) * (1 - (fs - S.SHAKE0) / (S.SHAKE1 - S.SHAKE0)) : 0;
+      // the thorns shake while it squeezes under, and are still trembling in the gap shot after it
+      const shk = id === 3 && fs >= S.SHAKE0 && fs < S.F.then_2 ? Math.sin(fs * 2.3) * (0.25 + 0.75 * Math.max(0, 1 - (fs - S.SHAKE0) / (S.SHAKE1 - S.SHAKE0))) : 0;
       Fm.boma.shake.position.set(0.03 * shk, 0, 0.02 * shk); Fm.boma.shake.rotation.y = 0.02 * shk;
       Fm.bucket.visible = id === 1 || id === 4 || id === 7 || id === 9 || id === S.COVER_ID;
       for (const g of Fm.lamp) g.visible = nt;

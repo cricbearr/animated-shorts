@@ -196,7 +196,7 @@ const craneCam = (f: number): Cam => {
 /** L9: the lens follows the dark shape low along the grass to the gap under the fence */
 const shapeCam = (f: number): Cam => { const s = shapeAt(f); return { pos: [s[0] - 0.3, 0.55, 4.2], look: [s[0], 0.5, s[2]], fov: N, roll: 0 }; };
 /** L9b: inside the ring, from the back: the empty spot where a cow slept, the bell, the gap behind it */
-const ringCam = (f: number): Cam => { const u = clamp01((f - (F.and_2 - 4)) / 70); return { pos: [5.55 + 0.25 * u, 0.55 + 0.05 * u, 1.75 - 0.45 * u], look: [GAP[0] + 0.05, 0.38, GAP[2]], fov: P, roll: -0.02 + 0.03 * u }; };
+const ringCam = (f: number): Cam => { const u = clamp01((f - (F.and_2 - 4)) / (F.then_2 - F.and_2)); return { pos: [5.3 + 0.55 * u, 0.5 + 0.12 * u, 1.85 - 0.5 * u], look: [GAP[0] + 0.05 - 0.1 * u, 0.36, GAP[2]], fov: P, roll: -0.03 + 0.05 * u }; };
 /** L10: low in the grass, the eyes creeping toward the herd */
 const creepCam = (f: number): Cam => { const c = creepAt(Math.min(f, F.freezes)); return { pos: [c[0] - 3.4, 0.72, c[2] + 3.2], look: [c[0], 0.5, c[2]], fov: N, roll: -0.01 }; };
 /** L11: the eyes back away into the dark (the lens holds, the eyes shrink) */
