@@ -27,8 +27,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 | AC in winter, "Why He Runs the AC in Winter" (`acwinter`) | 2026-12-14 | socks format (everyday paradox, hero vs doubter) | 0:52 | 3.19K (48 h) | 70.1 % | — | Starts ~136 %, ~84 % by 12 s, ~78 % mid, ~62 % at 40 s, ~42 % at 50 s | 52 | +2 | "He turns on the AC in the middle of winter, to clear his foggy windshield." | KC under a red umbrella across the drive | Just over the gate, one test wave, then a slow climb. Shorts feed 96 %, search 2 %; 21.2 h watch time. Geography India 49 %, US 15 % (bread: US 30 %, India 25 %) |
 | Humans as pets, "Humans As Pets?" (`alienzoo`, v3 space version) | 2026-12-15 | what-if (FICTION, §1b A) | 1:03 | 1.47K (48 h) | 64.6 % | — | Starts ~150 %, ~96 % by 12 s, ~85 % mid, ~62 % at 50 s, ~43 % at the end | 17 | 0 | "Humans are the hardest pet in the galaxy to keep alive." | — | One test wave, then flat. Shorts feed 95 %, search 3 %; 12.1 h watch time. The pitch (Earth as an alien zoo) changed into an eight-step "build Earth" list |
 | Coin, "Why He Wrote on the Edge of Every Coin" (`coin`) | 2026-12-16 | §1c story lane (clever underdog, rival with stakes, real mechanism, extra beat) | 0:59 | **25.5K (48 h)** | **85.9 %** | 87.2 % | Starts ~147 %, ~95 % by 12 s, ~85 % mid, ~78 % at 50 s, ~57 % at the end | 576 | +26 | "Every night, someone in this town was making the money smaller." | — | Best stayed and avg % viewed so far. Every view came in ~10 h of test waves (up to ~5K an hour), then ~0 for the next 30 h. Shorts feed 97 %. US 26 %, India 12 %, UK 9 %; mostly men 25–34. Advanced mode (day 1): **shares 1, comments 2**, engaged views 15.2K, views per viewer 1.0 |
+| Snow cave, "Why He Dug Into the Snow" (`snowcave`) | 2026-12-18 | §1c story lane (guide vs rich climber, real mechanism, extra beat) | 0:58 | 1.4K (20 h, provisional) | **58.5 %** | 69.5 % | Not enough data yet | 16 | 0 | "In a howling blizzard, a mountain guide digs straight into a snowdrift to stay warm." | — | The worst stayed so far. One small test wave, then flat. Shorts feed 95 %; 8.2 h watch time; 0 comments. Whisper heard "snow is mostly trapped air" as "no is mostly…" |
 
-## Takeaways so far (updated 2026-12-18)
+## Takeaways so far (updated 2026-12-19)
 - **The opening is the bottleneck:** swipe-away is 34–48 %. Once past about 12 s, the new-formula shorts hold (flat around 58–60 %, ending around 46 %). Wombat, an explainer, kept sliding to about 20 %.
 - **Every short plateaus at about 1.3–1.5K:** YouTube's test audience. Breaking out needs about 70 %+ stayed to watch.
 - **The best opening is a human paradox** ("his own funeral"); the worst is an off-putting creature (rats).
@@ -92,3 +93,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
     - a final twist good enough to rewatch
     - a pinned question comment at upload
   - Track shares and comments in Advanced mode for every short from now on.
+- **Snow cave (2026-12-19):** 58.5 % stayed, against the coin's 85.9 % in the same story lane, so the swipe happened in the first second.
+  - **Known answer:** line 1 says the answer ("digs into a snowdrift **to stay warm**"), and most people already know igloos and snow caves are warm. Nothing in it is surprising.
+  - **Weak frame 1:** a man digging snow on a pale, mostly white set, with no rival and no strange image. The coin opened on a crime in progress.
+  - **Narrow topic:** blizzard survival is something few viewers have lived, especially in India. The coin was in everyone's pocket.
+  - **Execution:** 3.5 words/s is slow, "You see" came too early again (16 s), and the reveal word was unclear ("no is mostly trapped air").
+  - **Lesson:** the story lane only works when the mechanism is surprising **and** the hook hides it. Before scripting, test the hook: would most people already guess the answer from line 1?
