@@ -2,7 +2,7 @@
 
 - **Type (RETENTION.md §1c):** story lane: underdog farmer vs a laughing neighbour (rival with stakes), real mechanism
   as the twist, an extra beat after the reveal (the neighbour's bad copy), plus a comment hook before the loop.
-- **Title:** Why He Painted Eyes on His Cows' Butts (backup: The Farmer Who Painted Eyes on Cows)
+- **Title:** Why Were This Village's Cows Vanishing? (owner's ask: the title asks how/why the cows disappeared; backups: How Did This Village Keep Losing Cows? / Where Did This Village's Cows Go?)
 - **Description:** Cows keep vanishing from the village, and one farmer grabs a paintbrush instead of building a fence. #shorts #story #animation
 - **Pinned comment (share/comment trigger, ANALYTICS coin note):** Would you paint eyes on the back of your head walking home at night?
 - **Frame 1:** the farmer's face beside a cow's rear, brush mid-stroke on a giant cartoon eye; the cow turns its head,
