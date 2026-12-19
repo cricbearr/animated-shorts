@@ -1,4 +1,4 @@
-# "Why He Painted Eyes on His Cows' Butts": draft 1 built (2026-12-19), waiting for the owner's draft render
+# "Why He Painted Eyes on His Cows' Butts": draft 4 approved by the owner (2026-12-19), final render on his Mac
 
 - **Type (RETENTION.md §1c):** story lane: underdog farmer vs a laughing neighbour (rival with stakes), real mechanism
   as the twist, an extra beat after the reveal (the neighbour's bad copy), plus a comment hook before the loop.
@@ -146,3 +146,6 @@ brightness 133, dark 13 % (pass).
   hang over it and poke in from the sides, a few lie flattened in front; they keep trembling through the shot; the lens
   creeps in and swings; the bell is bigger.
 - [x] tsc clean, framing_check 0 FAIL, every frame posed without errors, mix -14.1 LUFS.
+
+- Owner's draft 4 render measured: near-static 13 %, median change 13 (1 short of 14), no frozen runs, 10 hard cuts;
+  brightness 132, dark 15 %. **Approved by the owner on 2026-12-19.**
