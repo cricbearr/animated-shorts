@@ -122,3 +122,14 @@ change the music.
   the tall grass (now from the open side); the jar was hidden behind the kid (kid moved left); the kitchen walls rendered dark
   (now painted pictures); the bench sat in the sneak shot's foreground (moved); the night is a brighter moonlit blue.
 - [x] tsc clean, framing_check 0 FAIL, every frame posed without errors, mix -14.1 LUFS.
+
+## Draft 3 (own frame-by-frame review of draft 2, 2026-12-19)
+Draft 2 measured: near-static 20 % (pass), median change 12 (FAIL, 14), no frozen runs, 14 hard cuts; brightness 133, dark 13 % (pass).
+- **"is gone":** the overhead look into the ring read as a dark blob with flattened cows. Now a close, low shot of the gap
+  from outside with the fallen cowbell lying in it.
+- **"It stares":** the lens was behind frame 1's cow (a huge rump filled the frame); the herd is hidden after the freeze and
+  the eyes are shot from the side.
+- **Sunset crowd and the neighbour's proud morning:** still small over a lot of floor; both framed tighter and lower.
+- **L2 eyes:** almost invisible by day; bigger, with a soft ragged shadow between the stems (no box).
+- **Motion:** default creep 0.5 %/frame and a 12-degree swing (median change was 12); the loop's opening is less wide.
+- [x] tsc clean, framing_check 0 FAIL, every frame posed without errors.

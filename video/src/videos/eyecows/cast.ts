@@ -295,7 +295,7 @@ const farmL1 = (out: Stage, cam: CamInfo, f: number, t: number) => {
   herd(out, cam, ["good", "half", "none"], { paintK: S.paintK(f), head, turn, face: "bored", chew: (t * 1.4) % 1, look: [0, 0.05] });
   if (f < S.F.three) farmerPainting(out, cam, f, t, f >= S.TURN0 && f < S.F.and ? -0.4 : -0.6, f >= S.F.butt ? "smile" : "neutral");
   // L2: something blinks in the tall grass
-  if (f >= S.F.and - 10 && f < S.F.three + 4) eyesIn(out, cam, S.GRASS_EYES, 0.3, f >= S.BLINK2 && f < S.BLINK2 + 4 ? 1 : 0, 0.9 * ramp(f, S.F.and - 10, S.F.something), false);
+  if (f >= S.F.and - 10 && f < S.F.three + 4) eyesIn(out, cam, S.GRASS_EYES, 0.4, f >= S.BLINK2 && f < S.BLINK2 + 4 ? 1 : 0, ramp(f, S.F.and - 10, S.F.something), false);
   // L3: KC peeks out from behind the MISSING board (his cameo, about 1.4 s)
   const k0 = S.F.vanished - 4, k1 = S.F.village + 8;
   if (f >= k0 && f < k1) { const up = q(Math.min(1, (f - k0) / 6, (k1 - f) / 6), 6); out.fx.push({ key: `kc|${up}`, cw: 500, ch: 400, draw: (p) => D.kcPeek(p, up), x: S.BOARD[0] + 0.28, y: 1.96, z: S.BOARD[2] - 0.07, w: 0.8, h: 0.64, fixed: -0.12 }); }
@@ -337,9 +337,9 @@ const farmNight = (out: Stage, cam: CamInfo, f: number, t: number) => {
   const gone = f >= S.F.and_2 - 6;
   // the neighbour's cows asleep inside the ring
   S.NCOWS.forEach((c, i) => { if (i === 0 && gone) return; cowSide(out, cam, c.p, c.coat, 31 + i * 5, { face: "sleepy", graze: 0.2 }, !!c.mirror); });
-  if (gone) out.fx.push({ key: "bell2", cw: 300, ch: 260, draw: D.cowbell, x: S.NCOWS[0].p[0] + 0.2, y: 0.11, z: S.NCOWS[0].p[2] + 0.3, w: 0.32, h: 0.28, fixed: Math.PI - 0.4 });
+  if (gone) out.fx.push({ key: "bell2", cw: 300, ch: 260, draw: D.cowbell, x: S.GAP[0] + 0.12, y: 0.12, z: S.GAP[2] + 0.35, w: 0.34, h: 0.3, fixed: 0.5 });
   // the farmer's herd standing in the moonlight, painted eyes wide open
-  herd(out, cam, ["good", "good", "good"], { face: "sleepy", head: "away" });
+  if (f < S.F.it_2 - 4) herd(out, cam, ["good", "good", "good"], { face: "sleepy", head: "away" });
   // L9: the dark shape crossing to the gap and slipping under (it disappears into the ring)
   if (f < S.F.and_2 - 4) {
     const s = S.shapeAt(f), ph = q(((s[0] - 3.4) / 0.7) % 1, 16);

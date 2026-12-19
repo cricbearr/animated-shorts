@@ -361,6 +361,8 @@ export const glowEye = (p: Pen, x: number, y: number, r: number, k = 1) => {
  *  grass instead of floating on top of it */
 export const glowEyes = (p: Pen, blink = 0, k = 1, gap = 100, night = true, sway = 0) => {
   const o = Math.max(0.06, 1 - blink), g = p.g;
+  // by day: the shadow down between the stems where it hides (soft and ragged, no box)
+  if (!night) { for (let i = 0; i < 7; i++) { const x = 200 + (i - 3) * 34, y = 110 + 10 * Math.sin(i * 2.1), r = 46 + 14 * hh(i, 9), gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(40,30,12,0.42)"); gr.addColorStop(1, "rgba(40,30,12,0)"); g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * 0.8, 0, 0, 7); g.fill(); } }
   for (const s of [-1, 1]) {
     const x = 200 + s * gap / 2, y = 104;
     const gr = g.createRadialGradient(x, y, 0, x, y, 46); gr.addColorStop(0, `rgba(255,226,110,${(0.35 * k).toFixed(3)})`); gr.addColorStop(1, "rgba(255,220,90,0)");

@@ -196,7 +196,7 @@ const craneCam = (f: number): Cam => {
 /** L9: the lens follows the dark shape low along the grass to the gap under the fence */
 const shapeCam = (f: number): Cam => { const s = shapeAt(f); return { pos: [s[0] - 0.3, 0.55, 4.2], look: [s[0], 0.5, s[2]], fov: N, roll: 0 }; };
 /** L9b: inside the ring, from the back: the empty spot where a cow slept, the bell, the gap behind it */
-const ringCam = (f: number): Cam => { const u = clamp01((f - (F.and_2 - 4)) / 70); return { pos: [7.15 + 0.35 * u, 5.3 - 0.4 * u, -0.05 - 0.15 * u], look: [7.45, 0.2, -2.55], fov: N, roll: 0.02 - 0.03 * u }; };
+const ringCam = (f: number): Cam => { const u = clamp01((f - (F.and_2 - 4)) / 70); return { pos: [5.55 + 0.25 * u, 0.55 + 0.05 * u, 1.75 - 0.45 * u], look: [GAP[0] + 0.05, 0.38, GAP[2]], fov: P, roll: -0.02 + 0.03 * u }; };
 /** L10: low in the grass, the eyes creeping toward the herd */
 const creepCam = (f: number): Cam => { const c = creepAt(Math.min(f, F.freezes)); return { pos: [c[0] - 3.4, 0.72, c[2] + 3.2], look: [c[0], 0.5, c[2]], fov: N, roll: -0.01 }; };
 /** L11: the eyes back away into the dark (the lens holds, the eyes shrink) */
@@ -225,18 +225,18 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.paint - 6, box: bust(NEIGH_F, HY.neighbor, 0.98, 1.06), az: -8, lens: P, fill: 0.92, fillH: 0.72, rise: -0.04, lift: 0.1, rate: 0.003, keepHeight: true, note: "Paint won't stop a thief, buddy!" },
   ],
   2: [
-    { f: A(2) - 3, box: bx([-0.6, 1.0, -1.2], 5.4, 2.1, 1.2), az: 6, lens: W, fill: 0.96, fillH: 0.7, rise: -0.25, lift: 0.02, rate: 0.004, orbit: 12, keepHeight: true, note: "by sunset the whole village gathers to laugh (crowd wide, <= 2 s)" },
-    { f: F.laugh - 8, dur: 24, box: bx([-1.0, 0.75, -0.6], 4.2, 1.3, 0.6), az: -6, lens: W, fill: 0.95, fillH: 0.66, rise: -0.3, lift: 0.02, rate: 0.005, orbit: -10, keepHeight: true, note: "the painted herd from behind" },
+    { f: A(2) - 3, box: bx([-1.1, 1.05, -1.3], 3.3, 1.95, 0.8), az: 6, lens: N, fill: 0.98, fillH: 0.78, rise: -0.2, lift: 0.02, rate: 0.006, orbit: 14, keepHeight: true, note: "by sunset the whole village gathers to laugh (crowd wide, <= 2 s)" },
+    { f: F.laugh - 8, dur: 24, box: bx([-1.3, 0.75, -0.6], 3.0, 1.2, 0.5), az: -6, lens: N, fill: 0.98, fillH: 0.7, rise: -0.25, lift: 0.02, rate: 0.006, orbit: -12, keepHeight: true, note: "the painted herd from behind" },
     { f: F.the_5 - 4, box: bust(NEIGH_E, HY.neighbor, 1.1, 1.18), az: 18, lens: P, fill: 0.92, fillH: 0.74, rise: -0.06, lift: 0.08, rate: 0.003, orbit: 8, keepHeight: true, note: "the neighbour cracks up (KC peeks over the fence behind him)" },
     face(F.your - 10, NEIGH_E, HY.neighbor, 10, { dur: 20, note: "Your cows have more eyes than brains!" }),
     { f: F.a_4 - 6, box: bx([(KID_P[0] + C1[0]) / 2, 0.86, (KID_P[2] + C1[2]) / 2], 1.7, 1.3, 1), az: -38, lens: N, fill: 0.93, fillH: 0.72, rise: -0.2, lift: 0.06, rate: 0.003, orbit: 6, keepHeight: true, note: "a little kid moos right at one" },
   ],
   3: [
     { f: A(3) - 3, box: (f) => bx([shapeAt(f)[0], 0.5, shapeAt(f)[2]], 1.8, 1.0, 0.1), az: 0, lens: N, cam: shapeCam, keepHeight: true, note: "that night, something slips under the thorn fence" },
-    { f: F.and_2 - 4, dur: 16, box: bx([7.3, 0.4, -2.3], 1.8, 0.8, 1.2), az: 0, lens: N, cam: ringCam, keepHeight: true, note: "from above the fence: one of the neighbour's cows is gone" },
+    { f: F.and_2 - 4, box: bx([GAP[0] + 0.05, 0.38, GAP[2]], 0.8, 0.55, 0.2), az: 0, lens: P, cam: ringCam, keepHeight: true, note: "the gap under the fence, a fallen cowbell in it: one of the neighbour's cows is gone" },
     { f: F.then_2 - 4, box: (f) => bx([creepAt(Math.min(f, F.freezes))[0], 0.5, creepAt(Math.min(f, F.freezes))[2]], 1.85, 1.0, 0.1), az: 0, lens: N, cam: creepCam, keepHeight: true, note: "it creeps up behind the painted herd, belly low" },
     { f: F.eye - 8, box: rumpB(C1, 1.2, 0.9), az: -8, lens: P, fill: 0.88, fillH: 0.62, rise: -0.05, lift: 0.08, rate: 0.005, p0: F.eye_2, punch: 0.008, keepHeight: true, note: "eye to eye with a cow's butt (the lion's view)" },
-    { f: F.it_2 - 4, box: bx([-1.45, 0.62, -2.35], 0.6, 0.36, 0.2), az: 0, lens: TL, fill: 0.74, fillH: 0.5, rise: 0.04, lift: 0.06, rate: 0.006, keepHeight: true, note: "it stares" },
+    { f: F.it_2 - 4, box: bx([-1.15, 0.55, -2.35], 0.6, 0.36, 0.2), az: 35, lens: TL, fill: 0.74, fillH: 0.5, rise: 0.04, lift: 0.06, rate: 0.006, keepHeight: true, note: "it stares" },
     { f: F.and_4 - 2, dur: 20, box: (f) => bx([creepAt(f)[0] + 0.3, 0.6, creepAt(f)[2]], 0.72, 0.36, 0.05), az: 0, lens: P, cam: backCam, keepHeight: true, note: "and slowly backs away into the dark" },
   ],
   4: [
@@ -259,7 +259,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: A(8) - 3, box: (f) => bx([sneakAt(f)[0], 1.0, sneakAt(f)[2]], 1.1, 1.95, 0.3), az: 0, lens: N, cam: sneakCam, keepHeight: true, note: "the next night the neighbour sneaks over with a paintbrush" },
   ],
   9: [
-    { f: A(9) - 3, box: bx([NEIGH_M[0], 0.95, 0.6], 2.9, 1.95, 0.8), az: 4, lens: N, fill: 0.95, fillH: 0.78, rise: -0.3, lift: 0.04, rate: 0.005, orbit: 12, keepHeight: true, note: "by morning his cows have the worst eyes ever (he's proud)" },
+    { f: A(9) - 3, box: bx([NEIGH_M[0], 1.0, 0.75], 2.2, 1.95, 0.5), az: 4, lens: N, fill: 0.97, fillH: 0.82, rise: -0.25, lift: 0.04, rate: 0.006, orbit: 14, keepHeight: true, note: "by morning his cows have the worst eyes ever (he's proud)" },
     { f: F.one_3 - 6, box: rumpB(NPAINT[0].p, 1.3, 1.0), az: 0, lens: P, fill: 0.9, fillH: 0.66, rise: 0.0, lift: 0.08, rate: 0.005, keepHeight: true, note: "one cross-eyed" },
     { f: F.one_4 - 6, dur: 16, box: rumpB(NPAINT[1].p, 1.3, 1.0), az: 0, lens: P, fill: 0.9, fillH: 0.66, rise: 0.0, lift: 0.08, rate: 0.005, keepHeight: true, note: "one winking" },
     { f: F.and_8 - 6, box: bx([LION_SIT[0], 0.82, LION_SIT[2]], 1.6, 1.75, 0.4), az: -20, lens: N, fill: 0.93, fillH: 0.78, rise: -0.25, lift: 0.06, rate: 0.003, orbit: 6, keepHeight: true, note: "the lion just sits there, staring, totally confused (payoff on a medium)" },
@@ -274,14 +274,14 @@ let loopC: Cam | null = null;
 const loopCam = (): Cam => { if (!loopC) loopC = run(1, SETUPS[1], 0); return loopC; };
 /** L20: start pulled back and swung to the side, push and swing into frame 0's framing, landing on it on the last frame */
 const intoLoop = (f: number): Cam => {
-  const c = loopCam(), u = glide((f - (F.so_3 - 4)) / (TOTAL - (F.so_3 - 4))), k = 1.35 - 0.35 * u, a = (1 - u) * 0.35;
+  const c = loopCam(), u = glide((f - (F.so_3 - 4)) / (TOTAL - (F.so_3 - 4))), k = 1.2 - 0.2 * u, a = (1 - u) * 0.3;
   const dx = c.pos[0] - c.look[0], dz = c.pos[2] - c.look[2], x2 = dx * Math.cos(a) + dz * Math.sin(a), z2 = -dx * Math.sin(a) + dz * Math.cos(a);
   return { pos: [c.look[0] + x2 * k, c.look[1] + (c.pos[1] - c.look[1]) * k, c.look[2] + z2 * k], look: c.look, fov: c.fov, roll: 0 };
 };
 
 /** draft 2 (the owner: "too lazy"): every fitted setup pushes in at least 0.4 % a frame and swings 9 degrees unless set */
-const rateOf = (s: Setup) => Math.max(s.rate ?? 0.004, 0.0035);
-const orbitOf = (s: Setup) => s.orbit ?? (Math.round(s.f) % 2 ? 9 : -9);
+const rateOf = (s: Setup) => Math.max(s.rate ?? 0.005, 0.0045);
+const orbitOf = (s: Setup) => s.orbit ?? (Math.round(s.f) % 2 ? 12 : -12);
 const dirOf = (az: number): V3 => [Math.sin((az * Math.PI) / 180), 0, Math.cos((az * Math.PI) / 180)];
 const boxAt = (s: Setup, f: number) => (typeof s.box === "function" ? s.box(f) : s.box);
 const fitCache = new Map<Setup, { pos: V3; look: V3; c0: V3 }>();
