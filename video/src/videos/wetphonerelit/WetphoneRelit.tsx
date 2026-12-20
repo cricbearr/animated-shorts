@@ -25,7 +25,8 @@ const relitWorld = (kit: Kit, slot: number): StageWorld => {
   let gl: THREE.WebGLRenderer | null = null;
   return {
     root: w.root,
-    prepare: (g) => { gl = g; },
+    // each crossfade mounts a fresh canvas (new GL context): maps built in an older context are unusable there
+    prepare: (g) => { if (g !== gl) { envs.clear(); gl = g; } },
     frame: (f, cam, scene) => {
       const ls = layersAt(f), l = ls[slot] ?? ls[0];
       const target = w.update(l.id, f, cam, scene);
@@ -33,7 +34,7 @@ const relitWorld = (kit: Kit, slot: number): StageWorld => {
       const name = PRESET_OF[lightAt(l.id, f)], P = PRESETS[name], inside = placeOf(l.id) === "KITCHEN";
       if (gl && !envs.has(name)) envs.set(name, makeSkyEnv(gl, P, [0.5, 0.6, -0.5] as V3));
       scene.environment = envs.get(name) ?? null;
-      const nightK = name === "night" ? 0.6 : 1;
+      const nightK = name === "night" ? 0.75 : 1;
       scene.environmentIntensity = (inside ? P.env.in * 0.7 : P.env.out) * (inside ? P.expo.in : P.expo.out) * nightK;
       const c = P.card; setCardLight(inside ? { amb: c.ambIn, sun: c.sunIn, ground: c.groundIn } : { amb: c.ambOut, sun: c.sunOut, ground: c.groundOut });
       const d = dofAt(f);

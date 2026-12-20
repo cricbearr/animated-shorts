@@ -477,8 +477,9 @@ sheet; the owner asked for more detail and a car that looks real. What fixed it,
 - **Glass is visible as glass:** a light tint, a glare streak, rain drops on the outside, a frit border on a windshield.
   A fogged pane joins the ink pass (so the outlines behind it vanish) and its wiped patches are placed where each face
   shows from the current camera.
-- **Hands that reach in are whole forearms,** with the sleeve running off the frame edge and real fingers (knuckles,
-  thumb, nail), sized to the prop they touch; never a small floating hand card ("poking sticks").
+- **Hands that reach in are whole forearms,** with the sleeve running off the frame edge, sized to the prop they touch;
+  never a small floating hand card ("poking sticks"). **Palms stay round (2026-12-20, the owner):** the rig's round
+  hand shape everywhere, reaching hands included; no knuckles, fingers or nails, no extra effort on realistic palms.
 - **Size face close-ups by the real head:** the rig's heads are about 0.48 m tall with hair or a cap (not 0.26 m), so a
   CU box is about 0.6 x 0.7 m or the crown gets cut.
 - **Two people side by side in a vertical frame** are filmed from a 3/4 angle (about 30 degrees) so their heads stack in
@@ -545,7 +546,7 @@ Quote the results in the hand-off message:
 - [ ] (12-13) ≤ 4 emotion FX moments and ≤ 1 comic word burst; ≥2 in-world text gags; 5+ places (angles of one room
       count once; a one-room story has ≥ 3 lighting states and ≥ 2 cutaways).
 - [ ] (12-14) §4g: hero vehicles/machines modelled (not boxed), hollow where people sit, glass reads as glass, reaching
-      hands are whole forearms, CU boxes sized to the real head; own frame-sheet review of the previous draft done.
+      hands are whole forearms with round palms, CU boxes sized to the real head; own frame-sheet review of the previous draft done.
 - [ ] Captions generated and spell-checked, at 70 % with ≤ 1 accent word (12-13); faces clear of the caption band.
 - [ ] −14 LUFS mix; title follows section 6; safety checklist in section 7 ticked in SCRIPT.md.
 

@@ -150,7 +150,7 @@ export class StageLight {
   bounce = new THREE.PointLight("#ffdcb0", 0, 7, 2);
   sky: THREE.Mesh; skyMat: THREE.ShaderMaterial;
   fog = new THREE.Fog("#ffffff", 30, 420);
-  envOut: THREE.Texture | null = null; envIn: THREE.Texture[] = [];
+  envOut: THREE.Texture | null = null; envIn: THREE.Texture[] = []; private gl: THREE.WebGLRenderer | null = null;
   sunDir: V3;
   constructor(root: THREE.Object3D, public preset: Preset, sun: V3, public interiors: Interior[] = []) {
     // an elevation override keeps the given azimuth
@@ -162,9 +162,11 @@ export class StageLight {
     this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(OVERLAY);
     root.add(this.sun, this.sun.target, this.bounce, this.sky);
   }
-  /** build the PMREMs once (needs the renderer) */
+  /** build the PMREMs (needs the renderer). Again for a new renderer: a crossfade's second canvas is a new GL context,
+   *  and maps from another context render black there (WetphoneRelit, 2026-12-20) */
   prepare(gl: THREE.WebGLRenderer) {
-    if (this.envOut) return;
+    if (this.envOut && this.gl === gl) return;
+    this.gl = gl;
     const pm = new THREE.PMREMGenerator(gl);
     this.envOut = outdoorEnv(pm, this.preset, this.sunDir);
     this.envIn = this.interiors.map((I) => indoorEnv(pm, I));
