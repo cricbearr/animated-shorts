@@ -20,6 +20,7 @@ import { CoinedgeShort, COINEDGE_FRAMES, CoinedgeCover } from "./videos/coinedge
 import { SnowcaveShort, SNOWCAVE_FRAMES, SnowcaveCover } from "./videos/snowcave/Snowcave";
 import { EyecowsShort, EYECOWS_FRAMES, EyecowsCover } from "./videos/eyecows/Eyecows";
 import { WetphoneShort, WETPHONE_FRAMES, WetphoneCover } from "./videos/wetphone/Wetphone";
+import { VisualBenchNew, VisualBenchOld, VISUALBENCH_FRAMES } from "./videos/visualbench/VisualBench";
 import { ClapsShort, CLAPS_FRAMES, ClapsCover } from "./videos/claps/Claps";
 import { SticksShort, STICKS_FRAMES, SticksCover } from "./videos/sticks/Sticks";
 
@@ -63,6 +64,9 @@ export const Root: React.FC = () => (
     <Still id="ClapsCover" component={ClapsCover} width={1080} height={1920} />
     <Composition id="SticksShort" component={SticksShort} durationInFrames={STICKS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="SticksCover" component={SticksCover} width={1080} height={1920} />
+    {/* look benchmark (visual-quality overhaul, phase 2): the same shots in the new and the current renderer */}
+    <Composition id="VisualBenchNew" component={VisualBenchNew} durationInFrames={VISUALBENCH_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="VisualBenchOld" component={VisualBenchOld} durationInFrames={VISUALBENCH_FRAMES} fps={30} width={1080} height={1920} />
     {/* acting test for the shared character rig (src/shared/actor), flat 2D, no voice */}
     <Composition id="ActingTest" component={ActingTest} durationInFrames={ACTINGTEST_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="MritakCover" component={MritakCover} width={1080} height={1920} />
