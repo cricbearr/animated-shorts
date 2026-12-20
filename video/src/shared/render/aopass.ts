@@ -1,5 +1,6 @@
 // Screen-space ambient occlusion for the WORLD only (new look). Replaces the world ink pass in cost:
-//   1. world-only normals + depth (camera layer 0: no cards, sky, smoke, beam, puddle) at HALF resolution
+//   1. world-only normals + depth (camera layer 0: no cards, sky, smoke, beam, puddle; plus AO_PROXY stand-ins that
+//      occlude their surroundings but get no AO themselves) at HALF resolution
 //   2. AO at half resolution: 16 spiral samples within a world radius around each pixel, horizon-style term
 //      (a neighbour above the pixel's tangent plane occludes it), deterministic per-pixel rotation (no shimmer)
 //   3. 2 depth-aware blur passes (separable, half res)
@@ -8,7 +9,7 @@
 // Same Pass pattern as the shorts' ink.ts (writes back into the input buffer, keeps the composer's depth texture).
 import * as THREE from "three";
 import { Pass } from "postprocessing";
-import { OVERLAY as NOINK } from "./layers";
+import { OVERLAY as NOINK, AO_PROXY } from "./layers";
 
 const FS_VERT = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const NORMAL_VERT = /* glsl */ `
@@ -21,7 +22,8 @@ void main() {
   #include <begin_vertex>
   #include <project_vertex>
 }`;
-const NORMAL_FRAG = "varying vec3 vN; void main() { gl_FragColor = vec4(normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0), 1.0); }";
+// alpha 0 marks "no AO here" (sky / cleared, and AO proxies: they occlude their neighbours but get none themselves)
+const NORMAL_FRAG = "uniform float uProxy; varying vec3 vN; void main() { gl_FragColor = vec4(normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0), 1.0 - uProxy); }";
 
 const AO_FRAG = /* glsl */ `
 #include <packing>
@@ -100,7 +102,7 @@ export class AOPass extends Pass {
       generateMipmaps: false, depthBuffer: depth, depthTexture: depth ? new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) : undefined,
     });
     this.rt = tgt(true); this.aoA = tgt(false); this.aoB = tgt(false); this.tmp = tgt(false);
-    this.normalMat = new THREE.ShaderMaterial({ vertexShader: NORMAL_VERT, fragmentShader: NORMAL_FRAG, side: THREE.DoubleSide });
+    this.normalMat = new THREE.ShaderMaterial({ vertexShader: NORMAL_VERT, fragmentShader: NORMAL_FRAG, side: THREE.DoubleSide, uniforms: { uProxy: { value: 0 } } });
     const fs = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>) => new THREE.ShaderMaterial({ vertexShader: FS_VERT, fragmentShader, uniforms, depthTest: false, depthWrite: false });
     this.aoMat = fs(AO_FRAG, { tNormal: { value: this.rt.texture }, tDepth: { value: this.rt.depthTexture }, res: { value: new THREE.Vector2(1, 1) }, cNear: { value: 0.02 }, cFar: { value: 1500 }, p00: { value: 1 }, p11: { value: 1 }, radius: { value: o.radius ?? 0.55 }, bias: { value: 0.12 }, power: { value: 1.25 } });
     this.blurMat = fs(BLUR_FRAG, { tAO: { value: null }, tDepth: { value: this.rt.depthTexture }, dir: { value: new THREE.Vector2() }, cNear: { value: 0.02 }, cFar: { value: 1500 } });
@@ -120,7 +122,7 @@ export class AOPass extends Pass {
     const mask = cam.layers.mask, ov = scene.overrideMaterial, bg = scene.background, fog = scene.fog;
     r.getClearColor(this.clearCol); const ca = r.getClearAlpha();
     r.autoClear = false;
-    cam.layers.disable(NOINK); scene.overrideMaterial = this.normalMat; scene.background = null; scene.fog = null; r.shadowMap.autoUpdate = false;
+    cam.layers.disable(NOINK); cam.layers.enable(AO_PROXY); scene.overrideMaterial = this.normalMat; scene.background = null; scene.fog = null; r.shadowMap.autoUpdate = false;
     r.setClearColor(0x000000, 0); r.setRenderTarget(this.rt); r.clear(true, true, false); r.render(scene, cam);
     cam.layers.mask = mask; scene.overrideMaterial = ov; scene.background = bg; scene.fog = fog; r.shadowMap.autoUpdate = shadowAuto; r.setClearColor(this.clearCol, ca);
     const e = cam.projectionMatrix.elements, u = this.aoMat.uniforms;

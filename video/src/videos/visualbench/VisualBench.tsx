@@ -10,6 +10,7 @@ import * as THREE from "three";
 import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
+import { statsFrame } from "../../shared/render/stats";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { InkPass, noInkFallback } from "./old/ink";
@@ -73,8 +74,9 @@ const makeBloom = () => {
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 const OldInner: React.FC<{ T: Tex }> = ({ T }) => {
   const f = useCurrentFrame();
-  const { camera, scene } = useThree();
+  const { camera, scene, gl } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
+  statsFrame(gl, scene, "old", f);
   const w = useMemo(() => {
     const root = new THREE.Group(), refs = buildScene("old", T); root.add(refs.root);
     const light = new LegacyLight(root, SUN), actor = new Carpenter("old", root);

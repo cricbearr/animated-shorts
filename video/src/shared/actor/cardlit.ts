@@ -5,7 +5,7 @@
 //     darker), matched to the place's environment light
 //   - environment colour: a small pull of the whole card toward the ambient colour (colour consistency with the set),
 //     never strong enough to change the costume colours
-//   - soft side falloff toward the far side of the sun (~12 %) and the rounded edge shading approved on wetphone d2
+//   - soft side falloff toward the far side of the sun (~16 %) and the rounded edge shading approved on wetphone d2
 //   - warm inner rim on the sun side when backlit (never an offset outline)
 //   - grounding: the shins and feet darken into the floor and take its colour (an occlusion gradient, not a stripe)
 //   - faces keep a brightness floor so the head reads first (RETENTION.md 4f)
@@ -19,7 +19,7 @@ export const CARD_LIT = {
   uGround: { value: new THREE.Color(0.55, 0.45, 0.35) },
   uFaceFloor: { value: 0.78 },
   uRimCol: { value: new THREE.Color(1.0, 0.78, 0.5) },
-  uEnvPull: { value: 0.08 },
+  uEnvPull: { value: 0.12 },
   uPx: { value: 0.5 },
 };
 export const setCardLight = (l: CardLight) => { CARD_LIT.uAmb.value.setRGB(...l.amb); CARD_LIT.uSun.value.setRGB(...l.sun); CARD_LIT.uGround.value.setRGB(...l.ground); };
@@ -45,7 +45,7 @@ vec3 outgoingLight = alb;
   vec3 amb = mix( uAmb * mix( vec3( 1.0 ), uGround * 1.55, 0.35 ) * 0.9, uAmb * 1.06, up );
   vec3 L = amb + uSun * sunVis * wrap;
   float dark = smoothstep( -0.1, 0.9, -t ) * abs( side );
-  L *= 1.0 - 0.12 * dark;
+  L *= 1.0 - 0.16 * dark;
   float lum = dot( L, vec3( 0.2126, 0.7152, 0.0722 ) );
   L *= mix( 1.0, max( 1.0, uFaceFloor / max( lum, 1e-3 ) ), head );
   outgoingLight = alb * L;

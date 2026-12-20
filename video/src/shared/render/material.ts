@@ -84,17 +84,22 @@ export const plaster = (key = "plaster", base = "#efe4cf", meters = 2.5) => buil
   return { h, c: lerp3(c, [b[0] * 0.95, b[1] * 0.9, b[2] * 0.82], smooth(0.6, 0.8, blot) * 0.5), r: 0.9 + 0.08 * fine, m: 0 };
 });
 
-/** oak with flowing grain along u, rays, the odd knot; `gloss` lowers roughness (oiled bench top) */
+/** oak with flowing grain along u: soft early/late-wood growth lines (thin and irregular, not sine bands), long fibres
+ *  and pores ALONG the grain, slow broad tone drift and the odd knot; `gloss` lowers roughness (oiled bench top).
+ *  Phase 4: fibres and pores ran across the grain (curly "tiger" stripes on every leg and log) and the rings were a
+ *  regular sine; both fixed, same texture size. */
 export const wood = (key = "oak", pal = ["#6e4a2c", "#8a5f3a", "#a87a4d", "#c09060"], meters = 1.0, gloss = 0) => build(key, 1024, meters, 2.0, 0.9, (x, y, u, v) => {
-  const warp = fbm(u, v, 2, 8, 31, 4), knotN = vnoise(u, v, 3, 5, 33);
+  const warp = fbm(u, v, 2, 6, 31, 4), knotN = vnoise(u, v, 3, 5, 33);
   const kx = u * 3 - Math.floor(u * 3) - 0.5, ky = v * 5 - Math.floor(v * 5) - 0.5, kd = Math.hypot(kx * 1.2, ky * 2.4);
-  const knot = knotN > 0.82 ? smooth(0.22, 0.0, kd) : 0;
-  const drift = fbm(u, v, 1, 3, 32, 3), streak = fbm(u, v, 1, 14, 36, 2);
-  const ring = 0.5 + 0.5 * Math.sin((v * (38 + 16 * drift) + warp * 11 + knot * 14 / (kd + 0.15)) * Math.PI * 2);
-  const fibre = vnoise(u, v, 512, 24, 34), pore = vnoise(u, v, 1024, 64, 35);
-  const h = 0.5 + 0.06 * ring + 0.07 * fibre - 0.05 * smooth(0.7, 0.9, pore) - 0.2 * knot;
-  const c = mul(tone(pal, 0.35 + 0.18 * ring + 0.35 * (warp - 0.5) + 0.2 * fibre + 0.3 * (streak - 0.5)), 1 - 0.35 * knot);
-  return { h, c, r: (0.62 - gloss * 0.25) + 0.12 * (1 - ring) * 0.5 + 0.08 * pore, m: 0 };
+  const knot = knotN > 0.84 ? smooth(0.22, 0.0, kd) : 0;
+  const drift = fbm(u, v, 1, 3, 32, 3), band = fbm(u, v, 1, 6, 36, 2);
+  // growth lines: a phase across the grain whose spacing wanders; latewood = a thin darker line at the end of each ring
+  const ph = v * (26 + 14 * drift) + warp * 3.2 + knot * 6 / (kd + 0.2), fr = ph - Math.floor(ph);
+  const late = smooth(0.72, 0.93, fr) * smooth(1.0, 0.95, fr) * (0.55 + 0.45 * vnoise(u, v, 3, 40, 37));
+  const fibre = vnoise(u, v, 24, 512, 34), fibre2 = vnoise(u, v, 8, 220, 38), pore = vnoise(u, v, 64, 1024, 35);
+  const h = 0.5 + 0.05 * late + 0.05 * fibre + 0.03 * fibre2 - 0.04 * smooth(0.72, 0.92, pore) - 0.2 * knot;
+  const c = mul(tone(pal, 0.42 + 0.4 * (band - 0.5) + 0.25 * (drift - 0.5) - 0.18 * late + 0.14 * (fibre2 - 0.5) + 0.1 * (fibre - 0.5)), 1 - 0.32 * knot);
+  return { h, c, r: (0.62 - gloss * 0.25) + 0.06 * late + 0.08 * pore, m: 0 };
 });
 
 /** plank boards (ceiling, door, gate, fence): boards along u with dark joints, per-board tone and grain */
@@ -103,7 +108,7 @@ export const planks = (key = "planks", pal = ["#6a4630", "#7d5538", "#94673f", "
   const joint = smooth(0.0, 0.035, bv) * smooth(1.0, 0.965, bv);
   const warp = fbm((u + off) % 1, v, 2, 8, 41, 3);
   const ring = 0.5 + 0.5 * Math.sin((bv * 9 + warp * 7 + t0 * 5) * Math.PI * 2);
-  const fibre = vnoise(u, v, 400, 40, 42), nail = Math.hypot((u * 4 % 1) - 0.06, bv - 0.5) < 0.02 ? 1 : 0;
+  const fibre = vnoise(u, v, 40, 400, 42), nail = Math.hypot((u * 4 % 1) - 0.06, bv - 0.5) < 0.02 ? 1 : 0;
   const h = 0.25 + 0.5 * joint + 0.06 * ring + 0.05 * fibre - 0.2 * nail;
   const c = mul(tone(pal, t0 * 0.7 + 0.25 * ring + 0.1 * fibre), 0.55 + 0.45 * joint - 0.5 * nail);
   return { h, c, r: 0.7 + 0.15 * fibre, m: nail };

@@ -15,13 +15,14 @@ import { AOPass } from "./aopass";
 import { LensBlur } from "./lensblur";
 import { GradeEffect, GradeParams } from "./grade";
 import { OVERLAY } from "./layers";
+import { statsFrame } from "./stats";
 
 export type V3 = [number, number, number];
 export type StageFrame = { dof?: { cInf: number; focus: V3 }; grade?: GradeParams };
 export type StageWorld = { root: THREE.Object3D; prepare?: (gl: THREE.WebGLRenderer) => void; frame: (f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) => StageFrame };
 
 /** the stylized grade: a gentle S that keeps the shadows the light made, no tint, near-neutral saturation */
-export const GRADE_STYLIZED: GradeParams = { ky: [0, 0.105, 0.31, 0.63, 0.86, 0.955, 1], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
+export const GRADE_STYLIZED: GradeParams = { ky: [0, 0.105, 0.31, 0.63, 0.86, 0.945, 1], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
 
 /** review overrides from inputProps: { "stage": { "ao": 0.85, "debug": "ao", "bloom": 0.3 } } */
 type StageOver = { ao?: number; debug?: "ao"; bloom?: number };
@@ -40,6 +41,7 @@ const Inner: React.FC<{ world: StageWorld; at?: number }> = ({ world, at }) => {
   const { camera, scene, gl } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
   useMemo(() => world.prepare?.(gl), [world, gl]);
+  statsFrame(gl, scene, "stage", f);
   const o = useMemo(stageOver, []);
   const fx = useMemo(() => ({
     ao: new AOPass(scene, cam), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(o.bloom ?? 0.3),

@@ -139,12 +139,22 @@ export const gableRoof = (Bk: Buckets, s: RoomSpec, k: { tiles?: string; trim?: 
   Bk.add(kt, place(new THREE.CylinderGeometry(0.13, 0.13, wx + 0.05, 16, 1, false, 0, Math.PI), [xc, s.ridge + 0.1, zc], { roll: Math.PI / 2, metric: true }));
 };
 
+// ---------------------------------------------------------------- stone tints
+/** a natural per-stone tint (instance colour on a neutral stone texture): mostly warm and cool greys, some ochre and
+ *  rust-stained stones, a few dark ones, each with its own brightness. Phase 4: one grey ramp made every cobble and
+ *  wall stone the same pale pebble. */
+export const stoneTint = (r: () => number): [number, number, number] => {
+  const k = r(), b = 0.62 + 0.4 * r();
+  const hue: [number, number, number] = k < 0.38 ? [1, 0.97, 0.91] : k < 0.66 ? [0.93, 0.95, 0.97] : k < 0.82 ? [1.04, 0.93, 0.78] : k < 0.92 ? [1.02, 0.88, 0.8] : [0.72, 0.72, 0.74];
+  return [hue[0] * b, hue[1] * b, hue[2] * b];
+};
+
 // ---------------------------------------------------------------- boundary walls
 export type WallSeg = { a: [number, number]; b: [number, number]; gap?: [number, number] }; // gap: metres along a -> b
 /** dry-stone wall: irregular stones in courses on both faces of a mortar core, flat coping slabs, gaps for gates */
 export const stoneWall = (Bk: Buckets, root: THREE.Object3D, M: Mat, segs: WallSeg[], o: { h?: number; t?: number; stone?: string; mortar?: string; coping?: string; seed?: number } = {}) => {
   const r = rng(o.seed ?? 31), J = (a: number, b: number) => a + (b - a) * r(), h = o.h ?? 1.12, th = o.t ?? 0.52;
-  const geos = [rock(1, 1, 0.14), rock(2, 1, 0.16), rock(3, 1, 0.12)], pieces: { p: V3; yaw: number; s: V3; t: number }[] = [];
+  const geos = [rock(1, 1, 0.14), rock(2, 1, 0.16), rock(3, 1, 0.12)], pieces: { p: V3; yaw: number; s: V3; t: V3 }[] = [];
   for (const sg of segs) {
     const dx = sg.b[0] - sg.a[0], dz = sg.b[1] - sg.a[1], L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux, yaw = Math.atan2(-uz, ux);
     const along = (s: number) => [sg.a[0] + ux * s, sg.a[1] + uz * s];
@@ -155,7 +165,7 @@ export const stoneWall = (Bk: Buckets, root: THREE.Object3D, M: Mat, segs: WallS
       const ch = J(0.16, 0.2);
       for (const side of [-1, 1]) for (let s = c % 2 ? 0.15 : 0; s < L;) {
         const w = J(0.26, 0.44);
-        if (!inGap(s + w / 2, w)) { const [cx, cz] = along(s + w / 2); pieces.push({ p: [cx + nx * side * (th / 2 - 0.07), y + ch / 2, cz + nz * side * (th / 2 - 0.07)], yaw: yaw + J(-0.06, 0.06), s: [w * 1.02, ch * 1.08, 0.2], t: J(0.8, 1.12) }); }
+        if (!inGap(s + w / 2, w)) { const [cx, cz] = along(s + w / 2); pieces.push({ p: [cx + nx * side * (th / 2 - 0.07), y + ch / 2, cz + nz * side * (th / 2 - 0.07)], yaw: yaw + J(-0.06, 0.06), s: [w * 1.02, ch * 1.08, 0.2], t: stoneTint(r).map((v) => v * 1.12) as V3 }); }
         s += w;
       }
       y += ch;
@@ -168,7 +178,7 @@ export const stoneWall = (Bk: Buckets, root: THREE.Object3D, M: Mat, segs: WallS
   }
   geos.forEach((g, gi) => {
     const list = pieces.filter((_, i) => i % 3 === gi);
-    root.add(instanced(g, M(o.stone ?? "wallStone"), list.length, (i, ob, c) => { const q = list[i]; ob.position.set(...q.p); ob.rotation.set(J(-0.05, 0.05), q.yaw, J(-0.05, 0.05)); ob.scale.set(...q.s); c.setRGB(q.t, q.t * 0.98, q.t * 0.94); return true; }));
+    root.add(instanced(g, M(o.stone ?? "wallStone"), list.length, (i, ob, c) => { const q = list[i]; ob.position.set(...q.p); ob.rotation.set(J(-0.05, 0.05), q.yaw, J(-0.05, 0.05)); ob.scale.set(...q.s); c.setRGB(...q.t); return true; }));
   });
 };
 
@@ -194,32 +204,34 @@ type Area = { x0: number; x1: number; z0: number; z1: number };
  *  mostly buried; `avoid` keeps paths / puddles clear */
 export const scatterStones = (root: THREE.Object3D, mat: THREE.Material, a: Area, o: { n?: number; seed?: number; size?: [number, number]; avoid?: (x: number, z: number) => boolean } = {}) => {
   const r = rng(o.seed ?? 51), geos = [rock(41, 2, 0.24), rock(42, 2, 0.2)], [s0, s1] = o.size ?? [0.06, 0.22];
-  const pts: { p: V3; s: V3; yaw: number; t: number }[] = [];
+  const pts: { p: V3; s: V3; yaw: number; t: V3 }[] = [];
   for (let i = 0, tries = 0; i < (o.n ?? 160) && tries < 20000; tries++) {
     const x = a.x0 + r() * (a.x1 - a.x0), z = a.z0 + r() * (a.z1 - a.z0);
     if (o.avoid?.(x, z)) continue;
     const s = s0 + (s1 - s0) * r() ** 2.2; // mostly small, a few larger
-    pts.push({ p: [x, -s * 0.12, z], s: [s, s * (0.35 + 0.2 * r()), s * (0.7 + 0.3 * r())], yaw: r() * Math.PI, t: 0.72 + 0.3 * r() }); i++;
+    pts.push({ p: [x, -s * 0.12, z], s: [s, s * (0.35 + 0.2 * r()), s * (0.7 + 0.3 * r())], yaw: r() * Math.PI, t: stoneTint(r) }); i++;
   }
   geos.forEach((g, gi) => {
     const list = pts.filter((_, i) => i % 2 === gi);
-    root.add(instanced(g, mat, list.length, (i, ob, c) => { const q = list[i]; ob.position.set(...q.p); ob.rotation.set(0, q.yaw, 0); ob.scale.set(...q.s); c.setRGB(q.t, q.t * 0.97, q.t * 0.9); return true; }));
+    root.add(instanced(g, mat, list.length, (i, ob, c) => { const q = list[i]; ob.position.set(...q.p); ob.rotation.set(0, q.yaw, 0); ob.scale.set(...q.s); c.setRGB(...q.t); return true; }));
   });
 };
 
 /** a set-stone apron / path (worn cobbles bedded flat in mud, gaps filled): dense, low, irregular; `keep(x, z)` 0..1 is
  *  the chance a stone survives (fade the edges into the mud) */
 export const cobbles = (root: THREE.Object3D, mat: THREE.Material, a: Area, o: { spacing?: number; seed?: number; keep?: (x: number, z: number) => number } = {}) => {
-  const r = rng(o.seed ?? 61), sp = o.spacing ?? 0.19, geos = [rock(11, 2, 0.2), rock(12, 2, 0.16), rock(13, 2, 0.24), rock(14, 2, 0.3), rock(15, 1, 0.22)], pts: { p: V3; s: V3; yaw: number; t: number }[] = [];
+  const r = rng(o.seed ?? 61), sp = o.spacing ?? 0.19, geos = [rock(11, 2, 0.2), rock(12, 2, 0.16), rock(13, 2, 0.24), rock(14, 2, 0.3), rock(15, 1, 0.22)], pts: { p: V3; s: V3; yaw: number; t: V3 }[] = [];
+  // Phase 4: stones of really different sizes and wear (some proud and round, some sunk and flat), looser rows, and
+  // the natural tint mix, so the apron stops reading as one repeated pebble
   for (let z = a.z0; z < a.z1; z += sp) for (let x = a.x0; x < a.x1; x += sp) {
-    const px = x + (Math.round(z / sp) % 2) * sp * 0.5 + (r() - 0.5) * 0.06, pz = z + (r() - 0.5) * 0.05;
+    const px = x + (Math.round(z / sp) % 2) * sp * 0.5 + (r() - 0.5) * 0.09, pz = z + (r() - 0.5) * 0.08;
     if (r() > (o.keep ? o.keep(px, pz) : 1)) continue;
-    const big = sp * (0.72 + 0.22 * r());
-    pts.push({ p: [px, -0.012, pz], s: [big, 0.05 + 0.015 * r(), big * (0.75 + 0.2 * r())], yaw: r() * Math.PI, t: 0.72 + 0.3 * r() });
+    const big = sp * (0.58 + 0.42 * r()), worn = r();
+    pts.push({ p: [px, -0.012 - 0.022 * worn, pz], s: [big, 0.035 + 0.035 * (1 - worn) + 0.01 * r(), big * (0.62 + 0.36 * r())], yaw: r() * Math.PI, t: stoneTint(r).map((v) => v * 0.95) as V3 });
   }
   geos.forEach((g, gi) => {
     const list = pts.filter((_, i) => i % geos.length === gi);
-    root.add(instanced(g, mat, list.length, (i, ob, c) => { const q = list[i]; ob.position.set(...q.p); ob.rotation.set((r() - 0.5) * 0.1, q.yaw, (r() - 0.5) * 0.1); ob.scale.set(...q.s); c.setRGB(q.t, q.t * 0.96, q.t * 0.88); return true; }));
+    root.add(instanced(g, mat, list.length, (i, ob, c) => { const q = list[i]; ob.position.set(...q.p); ob.rotation.set((r() - 0.5) * 0.14, q.yaw, (r() - 0.5) * 0.14); ob.scale.set(...q.s); c.setRGB(...q.t); return true; }));
   });
 };
 
