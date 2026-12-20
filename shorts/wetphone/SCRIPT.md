@@ -1,12 +1,14 @@
-# "Why He Never Puts a Wet Phone in Rice": script v1 (2026-12-20), waiting for the owner's voice take
+# "Why He Never Puts a Wet Phone in Rice": draft 1 built from script v2 (2026-12-20), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane: hero vs a buddy who trusts the rice trick, rival stakes (job interview call
   tomorrow), real mechanism as the twist, an extra beat after the reveal (interview on the hero's phone, rice cooked for
   lunch), comment hook before the loop. Myth-busting a habit everyone has (ANALYTICS cow-eyes note: comment trigger).
 - **Title:** Why He Never Puts a Wet Phone in Rice
 - **Description:** Two phones fall into a pool. One goes in a bag of rice, the other goes on the windowsill. #shorts #story #animation
-- **Pinned comment:** Be honest. How many phones have you buried in rice?
-- **Frame 1:** splash: both phones tumbling into the pool at a party, the hero's face beside the water, already moving.
+- **Pinned comment:** Be honest. Which one would you have done: rice or the windowsill?
+- **Script used:** v2 (the owner's take is v2).
+- **Frame 1:** the two friends at the pool edge, faces in shock, both phones tumbling into the water (the splash lands at 0.3 s).
+- **KC cameo:** peeks over the windowsill from outside at night, f970-1007 (32.3-33.6 s, 1.2 s).
 - **Safety change from the owner's idea:** the hero's phone stands by an open window in the breeze, not in hot sun
   (Apple and Samsung both say no external heat; shade and airflow).
 
@@ -80,3 +82,50 @@ Hook on the refusal, the hero's method shown by 4 s, a clock countdown, a pick-a
 ```
 His phone just drowned in a pool, and he won't go anywhere near the rice. Instead, he taps it on his palm, port facing down, and stands it by the open window. His buddy's phone drowned too, and he has a job interview call at nine tomorrow. So he dumps his phone into a giant bag of rice and shakes it like popcorn. [laughs] "Enjoy your dead phone, genius. Rice sucks the water out!" The whole party cheers, and someone tips in another bag. Nobody sees three grains slide straight into his charging port. At midnight, he digs it out to check. At two, again. At four, again. The window phone just sits there, catching the breeze. Eight fifty-five. The buddy plugs his phone in. Nothing. He bangs it on the table, and a single grain of rice rolls out of the port. Then, by the window, a screen lights up: "Good morning!" [excited] You see, rice can't reach the water hiding inside a phone. It just drops starch and grains into the port, like drying your shoes by filling them with sand. Air and time do the real drying. So at nine sharp, the buddy takes his interview on his friend's phone. And that night, he eats the evidence: rice for dinner. So be honest. Which one would you have done?
 ```
+
+## Voice (draft 1)
+- The owner's ElevenLabs take of v2 (Alex, sped to 1.10x by him), `voice/take.mp3`; speed untouched. 0.3 s lead, 1.7 s tail.
+- Whisper skipped 28.9-40.0 s in one pass (re-run on that stretch and merged). Fixed: "buddies" -> "buddy's", "9" -> "nine",
+  "855" -> "Eight fifty-five", "2"/"4" -> "two"/"four"; the laugh before "Enjoy" belongs to the quote.
+- Word ends before pauses extended to where the sound stops (eyecows lesson), then `tighten_gaps.py` (19 gaps -> 0.28 s).
+- `pace_check.py wetphone --story`: all PASS (62.4 s speech, 3.53 words/s, 0 gaps over 0.4 s). Length 1888 frames = 62.93 s.
+- Whisper on the mix hears every line; "real drying" comes out as "real dry" (the raw take is clean).
+
+## Build (composition `WetphoneShort`, cover still `WetphoneCover`)
+`video/src/videos/wetphone/`: `story.ts` (shots, cameras, timing), `world.ts` (the kitchen, the backyard pool, the giant port,
+the explainer), `cast.ts` (staging), `stoon.ts` (outfits, phones and screens, sack label, note, clock, window views, sneaker,
+explainer card, KC peek). Infra files copied from eyecows; no change to shared files. Sheet: `video/scripts/wetphone_cast.ts`
+(2D design sheet, not a render); headless check: `video/scripts/wetphone_check.ts`.
+
+| Shot | Frames | Place / light | What happens |
+|---|---|---|---|
+| 1 | 0-121 | pool, day | the phones fall in (frame 1); he holds his dripping phone, the buddy sprints for the house; a guest offers rice, his palm says no |
+| 2 | 121-256 | kitchen, day | taps it on his palm (drops flick out); stands it on the sill by the open window |
+| 3 | 256-704 | kitchen, day | the buddy dripping; INTERVIEW 9 AM!!; into the RICE 10 KG sack; shaken like popcorn; "Enjoy your dead phone, genius!"; the party cheers; another bag poured in |
+| 4 | 704-808 | macro | three grains slide into the port |
+| 5 | 808-1027 | kitchen, night (lamp) | the clock: midnight, two, four; he digs it out each time (worse each time); the window phone in the night breeze, KC peeks |
+| 6 | 1027-1168 | kitchen, morning | 8:55; plugs it in: nothing; bangs it on the table |
+| 7 | 1168-1237 | macro | a grain pops out of the port and rolls toward the lens |
+| 8 | 1237-1335 | kitchen, morning | the window phone lights up: "Good morning!" |
+| 9 | 1335-1453 | explainer (3.9 s) | water inside, rice bouncing off the shell; grains and starch at the port |
+| 10 | 1453-1495 | macro | starch dust and grains drift into the port |
+| 11 | 1495-1560 | pool deck | a wet sneaker filled with sand from a toy bucket |
+| 12 | 1560-1724 | kitchen, day | breeze over the window phone; nine sharp; the interview on the hero's phone (shirt and tie), the hero smug beside him |
+| 13 | 1724-1809 | kitchen, night | rice for dinner, angry spoonfuls, the slumped sack and the dead phone on the table |
+| 14 | 1809-1888 | pool, day | the selfie at the pool edge; the hero glances at us on "which one"; the phones slip (loop into frame 1) |
+
+- **Signs:** INTERVIEW 9 AM!!, RICE 10 KG, the clock, "Good morning!", the INTERVIEW call. **FX:** sweat (night), anger (dinner); splash and drips are in-world. Caption accent: "inside".
+- **Cuts:** 18 hard cuts (0.29 /s) + 13 crossfades of 12-16 f.
+
+## Sound
+`audio/make_audio.py` (cuts from `node audio/cuts.mjs`) -> mix.wav (62.93 s, -14.0 LUFS, -1.2 dBTP), stems, cues.md. The coin-edge
+style score (caper, march for the buddy's rice plan, music-box idea from "Good morning!"); SFX: plunks, drips, deck steps, palm taps,
+rice hiss and popcorn rattle, grain ticks, the clock, the plug, the bang, the wake-up chime, the call tone, sand, spoon. No synthesized
+voices, laughs or crowd chatter (a few claps only).
+
+## QA (RETENTION.md §8) for draft 1
+- [x] pace_check PASS. Frame 1: two faces and the falling phones, already moving; line 1 is the strange refusal, no outcome.
+- [x] framing_check: 0 FAIL, 33 WARN (tight framing). tsc clean. `wetphone_check.ts`: every frame posed, 0 errors.
+- [x] KC once, 1.2 s, not in the first 3 s. ≤ 2 people in every shot over 1.5 s (the party wide is 1.3 s).
+- [x] Explainer 3.9 s. -14 LUFS. Safety ticked above.
+- [ ] motion_check.py and look_check.py on the owner's draft render. Nothing was rendered here.
