@@ -92,8 +92,8 @@ export const wood = (key = "oak", pal = ["#6e4a2c", "#8a5f3a", "#a87a4d", "#c090
   const drift = fbm(u, v, 1, 3, 32, 3), streak = fbm(u, v, 1, 14, 36, 2);
   const ring = 0.5 + 0.5 * Math.sin((v * (38 + 16 * drift) + warp * 11 + knot * 14 / (kd + 0.15)) * Math.PI * 2);
   const fibre = vnoise(u, v, 512, 24, 34), pore = vnoise(u, v, 1024, 64, 35);
-  const h = 0.5 + 0.1 * ring + 0.06 * fibre - 0.05 * smooth(0.7, 0.9, pore) - 0.2 * knot;
-  const c = mul(tone(pal, 0.25 + 0.5 * ring * 0.7 + 0.35 * (warp - 0.5) + 0.15 * fibre + 0.25 * (streak - 0.5)), 1 - 0.35 * knot);
+  const h = 0.5 + 0.06 * ring + 0.07 * fibre - 0.05 * smooth(0.7, 0.9, pore) - 0.2 * knot;
+  const c = mul(tone(pal, 0.35 + 0.18 * ring + 0.35 * (warp - 0.5) + 0.2 * fibre + 0.3 * (streak - 0.5)), 1 - 0.35 * knot);
   return { h, c, r: (0.62 - gloss * 0.25) + 0.12 * (1 - ring) * 0.5 + 0.08 * pore, m: 0 };
 });
 
@@ -200,7 +200,8 @@ export type Spec = {
   meters?: number;
   /** anti-repetition: "tone" (default for textured materials) = slow world-space variation of tone, warmth and roughness;
    *  "blend" = tone + a second, rotated and rescaled texture sample mixed in by a world-space mask (organic surfaces:
-   *  stone, plaster, mud, bark, leaves); "off" = none. Never "blend" on boards, tiles or rugs (patterns would ghost). */
+   *  mud, bark, leaves, flagstone grain); "off" = none. Never "blend" where a texture has distinct marks (plaster
+   *  cracks, knots, boards, tiles, rugs): the second sample doubles them (VisualBench v3: busy walls). */
   vary?: "tone" | "blend" | "off";
   /** strength of the tone variation (default 1 = about +-8 % brightness) */
   varyK?: number;

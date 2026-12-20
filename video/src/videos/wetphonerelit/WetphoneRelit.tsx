@@ -33,7 +33,8 @@ const relitWorld = (kit: Kit, slot: number): StageWorld => {
       const name = PRESET_OF[lightAt(l.id, f)], P = PRESETS[name], inside = placeOf(l.id) === "KITCHEN";
       if (gl && !envs.has(name)) envs.set(name, makeSkyEnv(gl, P, [0.5, 0.6, -0.5] as V3));
       scene.environment = envs.get(name) ?? null;
-      scene.environmentIntensity = (inside ? P.env.in * 0.7 : P.env.out) * (inside ? P.expo.in : P.expo.out);
+      const nightK = name === "night" ? 0.6 : 1;
+      scene.environmentIntensity = (inside ? P.env.in * 0.7 : P.env.out) * (inside ? P.expo.in : P.expo.out) * nightK;
       const c = P.card; setCardLight(inside ? { amb: c.ambIn, sun: c.sunIn, ground: c.groundIn } : { amb: c.ambOut, sun: c.sunOut, ground: c.groundOut });
       const d = dofAt(f);
       return { dof: { cInf: d.cInf, focus: d.focus ? d.focus(f) : [target.x, target.y, target.z] } };

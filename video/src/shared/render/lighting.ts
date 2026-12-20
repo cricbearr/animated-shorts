@@ -34,8 +34,8 @@ export const PRESETS: Record<"day" | "golden" | "overcast" | "night", Preset> = 
   day: {
     sun: { col: "#fff1dc", I: 3.2, inK: 0.78 },
     sky: { zen: "#3f7fd6", mid: "#7fb0ea", hor: "#dbe7f2", gnd: "#b9b3a6", sunCol: [1.0, 0.92, 0.8], clouds: 1, disc: 1 },
-    env: { zen: "#9cb8dc", mid: "#c8d8ea", ground: [0.42, 0.36, 0.27], out: 1.05, in: 1.75, bounce: 2.4 },
-    fog: { near: 30, far: 420 }, expo: { out: 1.06, in: 1.1 },
+    env: { zen: "#9cb8dc", mid: "#c8d8ea", ground: [0.42, 0.36, 0.27], out: 1.05, in: 1.95, bounce: 2.6 },
+    fog: { near: 30, far: 420 }, expo: { out: 1.06, in: 1.14 },
     card: { ambIn: [0.66, 0.62, 0.56], ambOut: [0.6, 0.62, 0.66], sunIn: [0.62, 0.56, 0.46], sunOut: [0.6, 0.56, 0.48], groundIn: [0.62, 0.58, 0.52], groundOut: [0.62, 0.52, 0.4] },
   },
   golden: { // unverified

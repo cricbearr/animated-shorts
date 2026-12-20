@@ -283,11 +283,11 @@ const PUDDLE_SHADER = {
 // ---------------------------------------------------------------- plants
 /** a soft foliage mass: smooth low-frequency lumps (no faceted low-poly look), vertex shading from dark underside to
  *  light crown so it reads as a volume even in shadow */
-export const foliageGeo = (seed: number, detail = 4) => {
+export const foliageGeo = (seed: number, detail = 4, lump = 1) => {
   const g = new THREE.IcosahedronGeometry(1, detail), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const k = 1 + 0.13 * Math.sin(x * 2.6 + seed) * Math.sin(y * 3.1 + seed * 0.7) * Math.sin(z * 2.4) + 0.05 * Math.sin(x * 6 + z * 5 + seed);
+    const k = 1 + lump * (0.13 * Math.sin(x * 2.6 + seed) * Math.sin(y * 3.1 + seed * 0.7) * Math.sin(z * 2.4) + 0.05 * Math.sin(x * 6 + z * 5 + seed));
     p.setXYZ(i, x * k, y * k * 0.8, z * k);
   }
   g.computeVertexNormals();
@@ -344,13 +344,13 @@ export const farLayer = (Bk: Buckets, root: THREE.Object3D, M: Mat, o: { center?
     Bk.add(k.roof ?? "tiles", place(roof, [cx + x, 5.7, cz + z], { yaw, metric: true }));
   }
   // tree lines in two haze depths, grown in clusters (not a uniform ring): round crowns, tall poplars, dark conifers
-  const shapes = [foliageGeo(5, 3), foliageGeo(9, 3), coneGeo()];
+  const shapes = [foliageGeo(5, 3, 0.45), foliageGeo(9, 3, 0.45), coneGeo()];
   const kinds: { p: V3; s: V3; c: V3 }[][] = [[], [], []];
-  for (const [rMin, rMax, n] of [[34, 48, 9], [58, 90, 12]] as [number, number, number][]) for (let g = 0; g < n; g++) {
+  for (const [rMin, rMax, n] of [[58, 78, 10], [84, 115, 12]] as [number, number, number][]) for (let g = 0; g < n; g++) {
     const a = r() * Math.PI * 2, d = J(rMin, rMax), gx = cx + Math.cos(a) * d, gz = cz + Math.sin(a) * d, m = 2 + Math.floor(r() * 5);
     for (let i = 0; i < m; i++) {
       const kind = r() < 0.6 ? 0 : r() < 0.6 ? 1 : 2, h = J(4, 7.5) * (kind === 1 ? 1.5 : 1), x = gx + J(-5, 5), z = gz + J(-3, 3), dark = kind === 2 ? 0.7 : 1;
-      const s3: V3 = kind === 1 ? [h * 0.38, h, h * 0.38] : kind === 2 ? [h * 0.42, h, h * 0.42] : [h * 1.2, h * 0.85, h * 1.2];
+      const s3: V3 = kind === 1 ? [h * 0.3, h, h * 0.3] : kind === 2 ? [h * 0.36, h, h * 0.36] : [h * 0.85, h * 0.7, h * 0.85];
       kinds[kind].push({ p: [x, kind === 2 ? 0 : h * 0.5, z], s: s3, c: [J(0.68, 0.88) * dark, J(0.8, 0.95) * dark, J(0.62, 0.8) * dark] });
     }
   }

@@ -13,8 +13,8 @@ import { ROOM as R, WIN, DOOR, BENCH as B, PLANE_AT, YARD as Y, PUDDLE, TREE, SU
 
 const specs = (T: Tex): Record<string, Spec> => ({
   flag: { key: "flag", set: T.flag, vcol: true, normal: 1.2, vary: "blend" },
-  plasterIn: { key: "plasterIn", set: T.plasterIn, normal: 0.9, vary: "blend" },
-  plasterOut: { key: "plasterOut", set: T.plasterOut, normal: 1.0, vary: "blend" },
+  plasterIn: { key: "plasterIn", set: T.plasterIn, normal: 0.9 },
+  plasterOut: { key: "plasterOut", set: T.plasterOut, normal: 1.0 },
   sill: { key: "sill", set: T.sill, vcol: true, vary: "blend" },
   quoin: { key: "quoin", set: T.quoin, vcol: true, normal: 1.3, vary: "blend" },
   beam: { key: "beam", set: T.beam, vcol: true, normal: 1.4 },

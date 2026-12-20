@@ -22,6 +22,7 @@ const convert = (m: THREE.Material): THREE.Material => {
   if (hit) return hit;
   const k = keyOf(m);
   let out: THREE.Material = m;
+  if (k.startsWith("cardLit")) { converted.set(m, m); return m; } // already ours: never convert our own output
   if (k.startsWith("twoTone")) {
     const s = m as THREE.MeshLambertMaterial & THREE.MeshPhongMaterial, phong = (m as THREE.MeshPhongMaterial).isMeshPhongMaterial;
     const n = new THREE.MeshStandardMaterial({
@@ -31,13 +32,13 @@ const convert = (m: THREE.Material): THREE.Material => {
     });
     if (s.map) antiTile(n, false, 0.8);
     out = n;
-  } else if (k.startsWith("card")) {
+  } else if (k.startsWith("card9")) { // the shorts' cardShade
     const s = m as THREE.MeshLambertMaterial;
     const n = cardLit(new THREE.MeshLambertMaterial({ map: s.map, alphaTest: s.alphaTest, side: s.side, transparent: s.transparent }));
     cardSource.set(n, s);
     out = n;
   }
-  converted.set(m, out);
+  converted.set(m, out); converted.set(out, out);
   return out;
 };
 
@@ -54,4 +55,17 @@ export const relight = (root: THREE.Object3D, o: { sunK?: number } = {}) => {
     const src = !Array.isArray(mesh.material) ? cardSource.get(mesh.material) : undefined;
     if (src && (mesh.material as THREE.MeshLambertMaterial).map !== src.map) { (mesh.material as THREE.MeshLambertMaterial).map = src.map; }
   });
+};
+
+/** test hook (scripts/relit_check.ts): lit cards whose picture source is not the short's own live card material, or
+ *  whose picture differs from it this frame. Must be 0 on every frame. */
+export const relitCardErrors = (root: THREE.Object3D) => {
+  let bad = 0;
+  root.traverse((ob) => {
+    const m = (ob as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined;
+    const src = m && !Array.isArray(m) ? cardSource.get(m) : undefined;
+    if (!src) return;
+    if (!keyOf(src).startsWith("card9") || m!.map !== src.map) bad++;
+  });
+  return bad;
 };
