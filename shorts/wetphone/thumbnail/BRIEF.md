@@ -28,9 +28,10 @@ B and C give away the answer. D shows the accident, not the mistake. **A chosen.
 ## Chosen: A, drawn flat in the video's own art (make_cover.ts: the shared rig, wetphone/stoon.ts phone and outfit)
 Text: NEVER MAKE (white) / THIS MISTAKE (yellow), the owner's caption. It shares "never" with the title; the owner chose it.
 Triangle: shows the habit in action / title says he never does it / video shows why rice fails and what works. Accuracy: L4.
-No lettering on the sack (thumbnail-learnings, bread). Grains drawn one by one (learnings, coinedge).
+v5 (the owner: it didn't say "wet phone into a rice bag"): the sack carries the video's RICE 10 KG label (the read beats the
+no-lettering rule here), the phone is held up over the open sack with water streaming off it into the rice, drips off his hair, a puddle. Grains drawn one by one (learnings, coinedge).
 
 ## Versions
 v1: the sack read as a box and his legs showed under it; the phone was small and tangled with the grains. v2: on a counter,
-phone big, but it covered his face. v3: face left, phone right. v4: the phone sunk into the heap.
+phone big, but it covered his face. v3: face left, phone right. v4: the phone sunk into the heap (kept as cover_v4.png). v5: the label, the phone above the sack, the stream.
 Gates pass. Own read at 180 x 320 about 31/36. Weakest: the background is a plain wall; the sack could pass for a pot.

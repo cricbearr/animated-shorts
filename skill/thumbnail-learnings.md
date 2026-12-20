@@ -37,3 +37,4 @@
   Claude composites the text on the plate the owner sends.
 - 2026-12-14 (acwinter): clear-patch cover (hero smug in a wiped peephole, friend fogged) chosen over a button close-up; the first plate failed because the A-pillar crossed his face and a clear band showed both faces: check pillars and fog coverage before handing over a car-interior cover.
 - 2026-12-20 (wetphone): a held phone in front of a waist-up face hides the face; put the face on one side and the hero prop on the other, and bury the prop's lower half in the heap so it reads as "going in".
+- 2026-12-20 (wetphone): a plain sack with grains didn't say "rice bag" and a half-buried phone didn't say "wet": the owner needed the label (RICE) and the action caught just before it (the phone held over the open sack, a blue water stream running off it). When the object's identity is the story, label it.

@@ -48,29 +48,39 @@ const grain = (x: number, y: number, s: number, a: number) => { g.save(); g.tran
 // back half of the heap
 for (let i = 0; i < 90; i++) { const u = hh(i, 1) * 2 - 1, x = SX + u * SW * 0.86, y = ST + 6 - 90 * (1 - u * u) + 50 * hh(i, 2); grain(x, y, 1.0 + 0.25 * hh(i, 3), hh(i, 4) * 3.1); }
 
-// ---- the phone, big and tilted, its bottom half plunged into the rice, dripping ----
-const ph: P2 = [780, 985], PH = 380, ROT = 0.28;
-D.phone2D(p, ph, PH, ROT, "dead", 1, 0, 5);
-// front half of the heap buries the phone's lower half
-for (let i = 0; i < 60; i++) { const u = hh(i, 21) * 2 - 1, x = SX + 60 + u * SW * 0.78, y = ST - 10 - 60 * (1 - u * u) + 70 * hh(i, 22); grain(x, y, 1.05 + 0.25 * hh(i, 23), hh(i, 24) * 3.1); }
+// ---- the sack reads as rice: a big RICE label on its front and grains spilling over the rim ----
+g.save(); g.translate(SX, ST + 250); g.rotate(-0.03); g.scale(1.1, 1.1); g.translate(-250, -180); D.riceLabel(p); g.restore();
+// front half of the heap (in the mouth, below the phone)
+for (let i = 0; i < 60; i++) { const u = hh(i, 21) * 2 - 1, x = SX + u * SW * 0.8, y = ST - 6 - 40 * (1 - u * u) + 60 * hh(i, 22); grain(x, y, 1.05 + 0.25 * hh(i, 23), hh(i, 24) * 3.1); }
 
-// ---- his arm: a whole forearm from the shoulder to a fist pressing down on the phone's top edge ----
-const top: P2 = [ph[0] + Math.sin(ROT) * PH * 0.5, ph[1] - Math.cos(ROT) * PH * 0.5];
-const sh = C(380, 470), elb: P2 = [sh[0] + 120, sh[1] - 120], fistP: P2 = [top[0] + 6, top[1] - 26];
+// ---- the wet phone, held up over the open sack, dripping a stream of water into the rice ----
+const ph: P2 = [770, 700], PH = 340, ROT = -0.1;
+const bot: P2 = [ph[0] - Math.sin(ROT) * PH * 0.5, ph[1] + Math.cos(ROT) * PH * 0.5], top: P2 = [ph[0] + Math.sin(ROT) * PH * 0.5, ph[1] - Math.cos(ROT) * PH * 0.5];
+// the water running off the bottom edge: a wobbly stream and big falling drops, a splash in the rice
+{ const pts: P2[] = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push([bot[0] - 10 + 8 * Math.sin(t * 9), bot[1] + t * (ST - 40 - bot[1])]); }
+  p.line(pts, "#3fa8e8", 22, true); p.stroke(pts.map(([x, y]) => [x - 4, y] as P2), 6, "#dff4ff");
+  for (const [dx, dy, s2] of [[-60, 60, 22], [44, 110, 18], [-30, 170, 26], [60, 210, 16]] as const) { const x = bot[0] + dx, y = bot[1] + dy;
+    p.poly([[x, y - s2 * 1.7], [x + s2, y], [x, y + s2], [x - s2, y]], "#5ab8f0", 5); p.dot(x - s2 * 0.3, y - s2 * 0.3, s2 * 0.3, "#ffffff"); }
+  for (let k = 0; k < 7; k++) { const a = Math.PI + (k / 6) * Math.PI; p.stroke([[bot[0] - 10 + 30 * Math.cos(a), ST - 36 + 12 * Math.sin(a)], [bot[0] - 10 + 62 * Math.cos(a), ST - 44 + 26 * Math.sin(a)]], 8, "#3fa8e8"); } }
+D.phone2D(p, ph, PH, ROT, "dead", 1, 0, 5);
+// water beading all over it (bigger than the phone's own drops) and dripping off both sides
+for (let i = 0; i < 6; i++) { const x = ph[0] + (hh(i, 31) - 0.5) * 150, y = ph[1] + (hh(i, 32) - 0.3) * 260, s2 = 14 + 8 * hh(i, 33); p.poly([[x, y - s2 * 1.6], [x + s2, y], [x, y + s2], [x - s2, y]], "rgba(190,236,255,0.95)", 4); p.dot(x - s2 * 0.3, y - s2 * 0.25, s2 * 0.28, "#ffffff"); }
+
+// ---- his arm: a whole forearm from the shoulder, out and up to a grip on the phone's right edge (clear of the screen) ----
+const sh = C(380, 470), elb: P2 = [sh[0] + 290, sh[1] + 10], fistP: P2 = [ph[0] + 92, ph[1] + 40];
 p.stroke([sh, elb], 124, INK); p.stroke([sh, elb], 102, D.BUDDY.jacket);
 p.stroke([elb, fistP], 82, INK); p.stroke([elb, fistP], 62, D.BUDDY.skin!);
-p.ell(fistP[0], fistP[1], 66, 58, D.BUDDY.skin!, 10);
-for (const k of [-1, 0, 1]) p.stroke([[fistP[0] - 30 + k * 24, fistP[1] + 40], [fistP[0] - 26 + k * 24, fistP[1] + 8]], 7, INK);
-// the other arm hugs the sack's side
-const sh2 = C(222, 470), el2: P2 = [sh2[0] - 120, sh2[1] + 220], h2: P2 = [SX - SW * 0.92, ST + 210];
+p.ell(fistP[0], fistP[1], 58, 52, D.BUDDY.skin!, 10);
+for (const k of [-1, 0, 1]) p.stroke([[fistP[0] - 26 + k * 22, fistP[1] + 34], [fistP[0] - 22 + k * 22, fistP[1] + 6]], 7, INK);
+// the other arm holds the sack open
+const sh2 = C(222, 470), el2: P2 = [sh2[0] - 120, sh2[1] + 180], h2: P2 = [SX - SW * 0.86, ST + 30];
 p.stroke([sh2, el2], 124, INK); p.stroke([sh2, el2], 102, D.BUDDY.jacket);
 p.stroke([el2, h2], 82, INK); p.stroke([el2, h2], 62, D.BUDDY.skin!);
 p.ell(h2[0], h2[1], 58, 52, D.BUDDY.skin!, 10);
 
-// ---- grains flying up off the heap (clear of the phone), water drops running off it ----
-for (let i = 0; i < 14; i++) { const left = i % 2 === 0, x = left ? 110 + 200 * hh(i, 11) : 930 + 110 * hh(i, 11), y = 1010 + 120 * hh(i, 12); grain(x, y, 0.95, hh(i, 13) * 3); }
-for (let i = 0; i < 6; i++) { const x = ph[0] + 140 + 50 * hh(i, 14), y = 880 + 170 * hh(i, 15), s = 18 + 10 * hh(i, 16);
-  p.poly([[x, y - s * 1.7], [x + s, y], [x, y + s], [x - s, y]], "rgba(170,228,255,0.95)", 5); p.dot(x - s * 0.3, y - s * 0.3, s * 0.3, "#ffffff"); }
+// ---- he's soaked too: water dripping off his quiff and chin, a puddle on the counter ----
+for (const [x, y, s2] of [[OX + 175 * S, OY + 150 * S, 20], [OX + 420 * S, OY + 175 * S, 18], [OX + 300 * S, OY + 470 * S, 16]] as const) { p.poly([[x, y - s2 * 1.7], [x + s2, y], [x, y + s2], [x - s2, y]], "rgba(150,220,255,0.95)", 5); p.dot(x - s2 * 0.3, y - s2 * 0.3, s2 * 0.3, "#ffffff"); }
+p.ell(SX + 300, CT - 6, 150, 18, "rgba(150,220,255,0.8)", 5);
 
 // ---- the words: two lines in the upper band, clear of the Shorts UI ----
 let y = 236;
