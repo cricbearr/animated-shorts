@@ -51,6 +51,8 @@ mystery (space, WW2, history) or, rarely, a trickster folk tale.
 **2026-12-16 small-channel study (RETENTION.md §1c):** keep the format but widen the world (a town, a mint, a rink, a
 mountain, not only the viewer's home), add a rival with stakes by 10 s, and add one beat after the reveal (a bigger
 repeat or a callback) before the loop.
+**2026-12-20 idea scorecard (RETENTION.md §1d):** score every idea before scripting (familiar object, wrong-looking act in
+frame 1, answer hidden from title and line 1, physical mechanism, not already viral) and make it only at 4 or 5 out of 5.
 
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default

@@ -185,6 +185,24 @@ Afterhour Theory 34K): every Short's views read, and 8 hits and flops watched fr
 - Possible later test: first-person karma that turns on a real fact (Shift's pennies), only after the §1c story lane
   has 5+ uploads.
 
+## 1d. Idea scorecard: run it before scripting (2026-12-20, from 20+ uploads)
+Every short is decided by "stayed to watch". The pattern is sharp: ≥74 % stayed went to 10–29K
+(socks 78 %, coldphone 78 %, bread 74 %, coin 86 %, cow eyes 84 %), and ≤70 % stayed stalled at 1–3K, every time.
+Score the idea on five yes/no questions. **Make it only at 4 or 5.**
+1. **Familiar object:** is it something nearly every viewer has touched or seen (a coin, bread, a phone, socks, a cow)? Not a
+   car-only, mountain, history or one-country topic.
+2. **Wrong-looking act in frame 1:** does the hero do something that looks wrong or absurd to that object (freezing
+   bread, a phone down the shirt, eyes painted on a cow's backside, shaving a coin)?
+3. **Hidden answer:** can a viewer NOT guess the reason from the title plus line 1? A title that already gives the verdict
+   ("Never Puts a Wet Phone in **Rice**") or a line that says the answer ("digs in **to stay warm**") fails.
+4. **Physical mechanism you can show:** cold, air, starch, light, metal, eyes, not psychology, history or
+   social behaviour (claps failed here).
+5. **Not already viral:** it hasn't been a big news or trend story ("rice doesn't dry phones" was 2024 news; "AC
+   clears fog" is a known driving tip; "snow caves are warm" is igloo knowledge).
+Back-test: socks, coldphone, bread and coin score 5, cow eyes 4.5. Rice scores 2, snow cave 1, AC in winter 3, claps 2.5,
+sticks 1, the alien zoo 1, and the history and animal-fact shorts 1–2.
+- Write the title as "Why He [the wrong-looking act]", with no answer and no verdict word.
+
 ## 2. Script formula: the mystery action (45–55 s, about 3.8 words/s, 170–210 words)
 | Time | Beat | What it does |
 |---|---|---|
