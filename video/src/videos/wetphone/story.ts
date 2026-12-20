@@ -51,10 +51,13 @@ export const LAMP: V3 = [1.05, KIT.h - 0.75, 0.45];
 export const HERO_W: V3 = [-0.78, 0, -1.7];            // by the window (L2)
 export const HERO_T: V3 = [1.95, 0, 0.0];              // beside the table (L16)
 export const BUD_F: V3 = [1.72, 0, -1.48];             // by the fridge, dripping (L3)
-export const BUD_C: V3 = [-0.08, 0, -1.72];            // at the counter beside the sack (L4, L8)
+export const BUD_C: V3 = [0.04, 0, -1.9];              // at the counter beside the sack (L4, L8)
 export const BUD_Q: V3 = [0.42, 0, -1.18];             // the quote (L5)
 export const HERO_Q: V3 = [-1.55, 0, -1.78];           // the hero in the back by the window during the quote
-export const GUESTS_K: V3[] = [[-1.42, 0, -1.6], [0.75, 0, -1.35], [-2.35, 0, -1.25], [1.6, 0, -1.05]];
+export const GUESTS_K: V3[] = [[-1.42, 0, -1.6], [0.75, 0, -1.35], [-2.35, 0, -1.25], [1.6, 0, -1.05], [-3.0, 0, -0.55], [2.6, 0, -0.75], [-1.9, 0, -0.35], [1.05, 0, -0.3]];
+/** L3: the buddy walks in dripping from the hallway door to the fridge */
+export const DOOR_K: V3 = [2.95, 0, -2.05];
+export const walkF = (f: number): V3 => lerp3(DOOR_K, BUD_F, ramp(f, SEG[2] - 8, SEG[2] + 26));
 export const POURER = 0;
 
 // ---------------- POOL ----------------
@@ -63,8 +66,10 @@ export const POOL = { c: [PX, 0, 0] as V3, w: 6.0, d: 3.6, water: -0.16 };
 /** the two at the far edge of the pool, facing the lens across the water */
 export const HERO_P: V3 = [PX - 0.5, 0, -2.18], BUD_P: V3 = [PX + 0.52, 0, -2.18];
 export const GUEST_P: V3 = [PX - 1.45, 0, -2.3];
+/** the party behind them on the back deck (dancing, cups in hand) */
+export const PARTY_P: V3[] = [[PX - 3.2, 0, -4.2], [PX - 1.9, 0, -4.9], [PX - 0.6, 0, -4.4], [PX + 0.9, 0, -5.0], [PX + 2.0, 0, -4.3], [PX + 3.3, 0, -4.8], [PX - 2.6, 0, -3.3], [PX + 2.8, 0, -3.4]];
 export const DOOR_P: V3 = [PX + 2.6, 0, -5.1];        // the back door the buddy sprints to
-export const SHOE: V3 = [PX + 2.1, 0, 2.55];          // the sneaker on the near deck (L14b)
+export const SHOE: V3 = [PX + 2.1, 0, 2.45];          // the buddy with a wet sneaker and a sand bucket on the near deck (L14b)
 /** where each phone leaves its owner's hand (L1 / the loop) */
 export const DROP: V3[] = [[HERO_P[0] + 0.24, 1.18, HERO_P[2] + 0.12], [BUD_P[0] - 0.22, 1.2, BUD_P[2] + 0.12]];
 /** a phone falling into the pool: dt frames after release -> position, spin; under water after ~13 frames */
@@ -96,7 +101,7 @@ const T0: [number, Light, Where, number, number][] = [
   [seg(1), "day", "KITCHEN", 60, 38],         // 2  L2: taps it on his palm, stands it on the sill by the open window
   [seg(2), "day", "KITCHEN", 60, 38],         // 3  L3-L6: the buddy dripping, the note, the sack, the shake, "Enjoy..", the party
   [seg(6), "day", "MACRO", 50, 45],           // 4  L7: three grains slide into the port
-  [seg(7), "lamp", "KITCHEN", 60, 36],        // 5  L8-L9: midnight, two, four; the window phone in the night breeze (KC)
+  [seg(7), "night", "KITCHEN", 60, 36],       // 5  L8-L9: midnight, two, four; the window phone in the night breeze (KC)
   [seg(9), "day", "KITCHEN", 62, 30],         // 6  L10-L11a: 8:55, plugs it in, nothing; bangs it on the table
   [GRAIN_OUT0, "day", "MACRO", 50, 45],       // 7  L11b: a grain of rice rolls out of the port
   [seg(11), "day", "KITCHEN", 62, 30],        // 8  L12: by the window, the screen lights up: "Good morning!"
@@ -104,7 +109,7 @@ const T0: [number, Light, Where, number, number][] = [
   [STARCH0, "day", "MACRO", 50, 45],          // 10 L14a: starch and grains into the port
   [F.like_2 - 3, "day", "POOL", 58, 40],      // 11 L14b: drying your shoes by filling them with sand
   [seg(14), "day", "KITCHEN", 62, 34],        // 12 L15-L16: air and time; nine sharp, the interview on his friend's phone
-  [seg(16), "lamp", "KITCHEN", 60, 36],       // 13 L17: that night, rice for dinner
+  [seg(16), "night", "KITCHEN", 60, 36],      // 13 L17: that night, rice for dinner
   [seg(17), "day", "POOL", 58, 40],           // 14 L18: the selfie at the pool edge; the loop
 ];
 export const SHOTS: ShotDef[] = T0.map(([a, light, at, sunAz, sunEl], i) => ({ id: i + 1, a, b: i + 1 < T0.length ? T0[i + 1][0] : TOTAL, light, at, sunAz, sunEl }));
@@ -151,7 +156,7 @@ export const PLUG = F.plugs + 6;
 /** L11: the bang on the table */
 export const BANG = F.table - 2;
 /** L11b: the grain pops out of the port and rolls toward the lens */
-export const ROLL0 = F.rolls - 6;
+export const ROLL0 = F.and_6 + 14;
 /** L12: the window phone lights up */
 export const LIGHTS_UP = F.lights;
 /** L14a: the starch dust drifts into the port */
@@ -216,7 +221,9 @@ const faceB = (p: V3, hy: number, w = 0.66, h = 0.76): Box => bx([p[0], p[1] + h
 /** waist-up */
 const bust = (p: V3, hy: number, w = 1.0, h = 1.0, dx = 0): Box => bx([p[0] + dx, p[1] + hy - 0.16, p[2]], w, h, 0.3);
 const face = (f: number, p: V3, hy: number, az: number, o: Partial<Setup> = {}): Setup => ({ f, box: faceB(p, hy), az, lens: P, fill: 0.9, fillH: 0.6, rise: 0.04, lift: 0.14, rate: 0.0022, blur: 6, keepHeight: true, ...o });
-const sillB = (w = 0.42, h = 0.4): Box => bx([PH_SILL[0] - 0.05, PH_SILL[1] + 0.12, PH_SILL[2] + 0.02], w, h, 0.2);
+/** frame 1: the two friends at the pool edge, waist up, hands and phones in frame */
+const FRAME1: Box = { c: [PX + 0.01, 1.2, HERO_P[2] + 0.12], w: 1.75, h: 1.0, d: 0.5 };
+const sillB = (w = 0.42, h = 0.4): Box => bx([PH_SILL[0] - 0.05 * w / 0.42, PH_SILL[1] + 0.09 + 0.05 * (w - 0.3), PH_SILL[2] + 0.02], w, h, 0.2);
 const clockB = bx([CLOCK[0], CLOCK[1], CLOCK[2] + 0.05], 0.5, 0.5, 0.1);
 /** the seated buddy at the table, waist up */
 const seatB = (w = 1.15, h = 1.0, dx = 0): Box => bx([SEAT_B[0] + dx, 1.02, SEAT_B[2] + 0.2], w, h, 0.5);
@@ -227,24 +234,24 @@ const portCam = (f: number, a: number, b: number, from: V3, to: V3): Cam => {
   return { pos: lerp3(from, to, u), look: [MX, 0.07, -0.05], fov: N, roll: 0.02 - 0.03 * u };
 };
 /** L11b: low on the table, following the grain as it rolls out toward the lens */
-const grainCam = (f: number): Cam => { const u = glide((f - A(7)) / (B(7) - A(7))), r = clamp01((f - ROLL0) / 30); return { pos: [MX - 0.22 + 0.12 * u, 0.3 - 0.06 * u, 1.75 - 0.15 * u], look: [MX + 0.02, 0.06, 0.0 + 0.35 * r], fov: N, roll: 0.02 - 0.03 * u }; };
+const grainCam = (f: number): Cam => { const u = glide((f - A(7)) / (B(7) - A(7))), r = clamp01((f - ROLL0) / 30); return { pos: [MX - 0.32 + 0.3 * u, 0.32 - 0.12 * u, 1.8 - 0.35 * u], look: [MX + 0.02, 0.06, 0.0 + 0.4 * r], fov: N, roll: 0.03 - 0.05 * u }; };
 /** CUT: straight onto the card, slowly pushing in */
 const cutCam = (f: number): Cam => { const u = clamp01((f - A(9)) / (B(9) - A(9))); return { pos: [CX, 1.0, 4.9 - 0.7 * u], look: [CX, 1.0, 0], fov: N, roll: 0.03 - 0.05 * u }; };
 /** L1b: tracking the buddy's sprint while the hero holds his dripping phone up */
 const runCam = (f: number): Cam => { const u = glide((f - (F.and - 4)) / 44); return { pos: [HERO_P[0] + 0.2 + 0.15 * u, 1.3, HERO_P[2] + 3.3 - 0.2 * u], look: [HERO_P[0] + 0.25 + 0.2 * u, 1.05, HERO_P[2] - 0.4 - 0.3 * u], fov: N, roll: 0 }; };
 /** L14b: low on the deck beside the sneaker */
-const shoeCam = (f: number): Cam => { const u = glide((f - A(11)) / (B(11) - A(11))); return { pos: [SHOE[0] - 0.4 + 0.25 * u, 0.42 - 0.04 * u, SHOE[2] + 2.05 - 0.3 * u], look: [SHOE[0], 0.26, SHOE[2]], fov: P, roll: -0.02 + 0.03 * u }; };
 
 export const SETUPS: Record<number, Setup[]> = {
   1: [
-    { f: 0, box: bx([PX + 0.01, 0.98, HERO_P[2] + 0.12], 1.95, 1.72, 0.5), az: 0, lens: N, fill: 0.96, fillH: 0.8, rise: -0.12, lift: 0.04, rate: 0.0035, orbit: 6, keepHeight: true, note: "frame 1: the two at the pool edge, both phones tumbling into the water" },
+    { f: 0, box: FRAME1, az: 0, lens: N, fill: 0.95, fillH: 0.78, rise: -0.18, lift: 0.0, rate: 0.004, orbit: 6, keepHeight: true, note: "frame 1: two shocked faces, both phones tumbling out of their hands" },
+    { f: 9, dur: 14, box: bx([PX + 0.01, 0.25, -1.8], 1.4, 0.95, 0.4), az: 0, lens: N, fill: 0.95, fillH: 0.78, rise: 0.35, lift: 0.0, rate: 0.005, orbit: -8, keepHeight: true, note: "SPLASH: the phones hit the pool" },
     { f: F.and - 4, box: bx([HERO_P[0] + 0.1, 1.1, HERO_P[2]], 0.9, 1.5, 0.4), az: 0, lens: N, cam: runCam, keepHeight: true, note: "he fishes his out dripping; the buddy sprints for the house" },
     { f: F.near - 10, dur: 14, box: bx([(HERO_P[0] + GUEST_P[0]) / 2 + 0.05, 1.22, HERO_P[2]], 1.6, 1.25, 0.4), az: -10, lens: N, fill: 0.94, fillH: 0.74, rise: -0.04, lift: 0.08, rate: 0.004, keepHeight: true, note: "a guest offers him the rice bowl: no thanks" },
   ],
   2: [
-    { f: A(2) - 3, box: bx([HERO_W[0] + 0.02, 1.2, HERO_W[2] + 0.1], 0.7, 0.95, 0.3), az: 8, lens: P, fill: 0.9, fillH: 0.72, rise: 0.06, lift: 0.04, rate: 0.004, blur: 6, keepHeight: true, note: "he taps it on his palm, port facing down (hands CU)" },
-    { f: F.and_2 - 6, dur: 16, box: bx([(HERO_W[0] + PH_SILL[0]) / 2 - 0.05, 1.28, -2.0], 1.5, 1.25, 0.6), az: 16, lens: N, fill: 0.94, fillH: 0.78, rise: -0.05, lift: 0.06, rate: 0.004, keepHeight: true, note: "stands it on the sill" },
-    { f: F.open - 6, dur: 20, box: sillB(0.55, 0.62), az: 10, lens: P, fill: 0.9, fillH: 0.7, rise: 0.04, lift: 0.04, rate: 0.005, keepHeight: true, note: "by the open window (the curtain in the breeze)" },
+    { f: A(2) - 3, box: bx([HERO_W[0] + 0.02, 1.1, HERO_W[2] + 0.1], 0.5, 0.62, 0.3), az: 6, lens: P, fill: 0.9, fillH: 0.74, rise: 0.12, lift: 0.0, rate: 0.005, orbit: 10, blur: 6, keepHeight: true, note: "he taps it on his palm, port facing down (hands CU)" },
+    { f: F.and_2 - 6, dur: 16, box: bx([(HERO_W[0] + PH_SILL[0]) / 2, 1.3, -2.05], 1.25, 1.15, 0.6), az: -28, lens: N, fill: 0.94, fillH: 0.78, rise: 0.0, lift: 0.04, rate: 0.004, orbit: 8, keepHeight: true, note: "stands it on the sill" },
+    { f: F.open - 6, dur: 20, box: sillB(0.4, 0.46), az: -14, lens: P, fill: 0.9, fillH: 0.7, rise: 0.04, lift: 0.04, rate: 0.006, keepHeight: true, note: "by the open window (the curtain in the breeze)" },
   ],
   3: [
     { f: A(3) - 3, box: bust(BUD_F, HY.buddy, 1.05, 1.15, -0.15), az: -6, lens: P, fill: 0.92, fillH: 0.74, rise: -0.04, lift: 0.08, rate: 0.004, keepHeight: true, note: "his buddy's phone drowned too (dripping by the fridge)" },
@@ -254,11 +261,11 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.and_4 - 4, dur: 10, box: bx([(BUD_C[0] + BAG[0]) / 2, 1.25, -1.95], 1.25, 1.25, 0.6), az: -8, lens: N, fill: 0.93, fillH: 0.76, rise: -0.05, lift: 0.06, rate: 0.005, keepHeight: true, note: "shakes it like popcorn" },
     { f: F.enjoy - 2, box: bx([(BUD_Q[0] + HERO_Q[0]) / 2 + 0.25, 1.2, -1.45], 2.3, 1.55, 0.8), az: 8, lens: N, fill: 0.96, fillH: 0.78, rise: -0.1, lift: 0.04, rate: 0.004, keepHeight: true, note: "the buddy laughs at him: Enjoy your dead phone" },
     face(F.genius - 8, BUD_Q, HY.buddy, -6, { dur: 14, note: "genius! Rice sucks the water out!" }),
-    { f: F.the_4 - 4, box: bx([-0.5, 1.15, -1.45], 3.4, 1.7, 0.8), az: 4, lens: W, fill: 0.97, fillH: 0.78, rise: -0.15, lift: 0.02, rate: 0.006, orbit: 10, keepHeight: true, note: "the whole party cheers (crowd wide <= 1.5 s)" },
+    { f: F.the_4 - 4, box: bx([-0.2, 1.15, -0.9], 4.4, 1.9, 1.6), az: 4, lens: W, fill: 0.97, fillH: 0.8, rise: 0.25, lift: 0.0, rate: 0.006, orbit: 12, keepHeight: true, note: "the whole party cheers (eight guests, balloons)" },
     { f: F.and_5 - 4, dur: 12, box: bx([(GUESTS_K[POURER][0] + BAG[0]) / 2, 1.3, -1.95], 1.25, 1.3, 0.5), az: -12, lens: N, fill: 0.93, fillH: 0.76, rise: -0.04, lift: 0.06, rate: 0.005, keepHeight: true, note: "someone tips in another bag" },
   ],
   4: [
-    { f: A(4) - 3, box: bx([MX, 0.07, 0.02], 0.42, 0.14, 0.1), az: 0, lens: N, cam: (f) => portCam(f, A(4), B(4), [MX + 0.32, 0.36, 1.55], [MX + 0.12, 0.22, 1.1]), keepHeight: true, note: "three grains slide straight into his charging port" },
+    { f: A(4) - 3, box: bx([MX, 0.07, 0.02], 0.42, 0.14, 0.1), az: 0, lens: N, cam: (f) => portCam(f, A(4), B(4), [MX + 0.42, 0.3, 1.45], [MX + 0.1, 0.17, 0.95]), keepHeight: true, note: "three grains slide straight into his charging port" },
   ],
   5: [
     { f: A(5) - 3, box: clockB, az: -4, lens: P, fill: 0.8, fillH: 0.56, rise: 0.0, lift: 0.0, rate: 0.006, keepHeight: true, note: "midnight (the clock)" },
@@ -276,11 +283,11 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.he_6 - 4, box: seatB(1.3, 1.1), az: 10, lens: N, fill: 0.94, fillH: 0.78, rise: -0.05, lift: 0.04, rate: 0.004, keepHeight: true, note: "he bangs it on the table" },
   ],
   7: [
-    { f: A(7) - 3, box: (f) => bx([MX + 0.03, 0.07, 0.02 + 0.45 * clamp01((f - ROLL0) / 30)], 0.36, 0.14, 0.1), az: 0, lens: N, cam: grainCam, keepHeight: true, note: "a single grain of rice rolls out of the port" },
+    { f: A(7) - 3, box: (f) => bx([MX + 0.03, 0.07, 0.02 + 0.5 * clamp01((f - ROLL0) / 60)], 0.36, 0.14, 0.1), az: 0, lens: N, cam: grainCam, keepHeight: true, note: "a single grain of rice rolls out of the port" },
   ],
   8: [
-    { f: A(8) - 3, box: sillB(0.5, 0.55), az: -8, lens: P, fill: 0.9, fillH: 0.7, rise: 0.06, lift: 0.04, rate: 0.006, keepHeight: true, note: "then by the window, a screen lights up" },
-    { f: F.good - 8, dur: 12, box: sillB(0.3, 0.34), az: 4, lens: P, fill: 0.86, fillH: 0.66, rise: 0.03, lift: 0.02, rate: 0.006, keepHeight: true, note: "Good morning!" },
+    { f: A(8) - 3, box: sillB(0.42, 0.46), az: -10, lens: P, fill: 0.9, fillH: 0.7, rise: 0.06, lift: 0.04, rate: 0.006, keepHeight: true, note: "then by the window, a screen lights up" },
+    { f: F.lights - 6, dur: 12, box: sillB(0.22, 0.25), az: 2, lens: P, fill: 0.86, fillH: 0.66, rise: 0.02, lift: 0.0, rate: 0.006, keepHeight: true, note: "Good morning!" },
   ],
   9: [
     { f: A(9) - 3, box: bx([CX, 1.0, 0], 1.4, 2.4, 0.05), az: 0, lens: N, cam: cutCam, keepHeight: true, note: "the explainer: water hiding inside, the rice can't reach it" },
@@ -289,10 +296,10 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: A(10) - 3, box: bx([MX, 0.07, 0.02], 0.42, 0.14, 0.1), az: 0, lens: N, cam: (f) => portCam(f, A(10), B(10), [MX + 0.25, 0.28, 1.3], [MX + 0.06, 0.18, 0.95]), keepHeight: true, note: "it just drops starch and grains into the port" },
   ],
   11: [
-    { f: A(11) - 3, box: bx([SHOE[0] - 0.03, 0.3, SHOE[2]], 0.66, 0.62, 0.3), az: 0, lens: P, cam: shoeCam, keepHeight: true, note: "like drying your shoes by filling them with sand" },
+    { f: A(11) - 3, box: bust(SHOE, HY.buddy, 1.0, 1.05), az: -8, lens: P, fill: 0.92, fillH: 0.76, rise: -0.04, lift: 0.06, rate: 0.006, orbit: 12, keepHeight: true, note: "like drying your shoes by filling them with sand (the buddy tries it)" },
   ],
   12: [
-    { f: A(12) - 3, box: sillB(0.62, 0.7), az: 12, lens: P, fill: 0.9, fillH: 0.7, rise: 0.05, lift: 0.04, rate: 0.006, orbit: -10, keepHeight: true, note: "air and time do the real drying (breeze, vapour)" },
+    { f: A(12) - 3, box: sillB(0.36, 0.4), az: 12, lens: P, fill: 0.9, fillH: 0.7, rise: 0.05, lift: 0.04, rate: 0.006, orbit: -10, keepHeight: true, note: "air and time do the real drying (breeze, vapour)" },
     { f: F.at_5 - 8, dur: 10, box: clockB, az: -6, lens: P, fill: 0.8, fillH: 0.56, rate: 0.006, keepHeight: true, note: "nine sharp" },
     { f: F.the_14 - 4, dur: 10, box: seatB(1.25, 1.05, 0.05), az: -8, lens: N, fill: 0.94, fillH: 0.78, rise: -0.05, lift: 0.06, rate: 0.005, keepHeight: true, note: "the buddy takes his interview on the hero's phone" },
     { f: F.his_8 - 10, dur: 14, box: bx([(SEAT_B[0] + HERO_T[0]) / 2 + 0.05, 1.15, -0.1], 1.7, 1.3, 0.6), az: 6, lens: N, fill: 0.95, fillH: 0.78, rise: -0.05, lift: 0.06, rate: 0.004, keepHeight: true, note: "on his friend's phone (the hero beside him)" },
@@ -302,10 +309,10 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.rice_6 - 8, dur: 12, box: bx([SEAT_B[0], 1.32, SEAT_B[2] + 0.2], 0.7, 0.7, 0.3), az: -6, lens: P, fill: 0.9, fillH: 0.66, rise: 0.02, lift: 0.1, rate: 0.006, keepHeight: true, note: "rice for dinner (payoff on a close shot)" },
   ],
   14: [
-    { f: A(14) - 3, box: bx([PX + 0.01, 1.05, HERO_P[2] + 0.12], 1.95, 1.6, 0.5), az: 0, lens: N, cam: (f) => intoLoop(f), keepHeight: true, note: "the selfie at the pool edge; would you? (loop: framed as frame 0)" },
+    { f: A(14) - 3, box: FRAME1, az: 0, lens: N, cam: (f) => intoLoop(f), keepHeight: true, note: "the selfie at the pool edge; would you? (loop: framed as frame 0)" },
   ],
   15: [
-    { f: TOTAL + 50, box: bx([PX + 0.01, 0.98, HERO_P[2] + 0.12], 1.95, 1.72, 0.5), az: 0, lens: N, fill: 0.96, fillH: 0.8, rise: -0.12, lift: 0.04, rate: 0, keepHeight: true, note: "cover" },
+    { f: TOTAL + 50, box: FRAME1, az: 0, lens: N, fill: 0.95, fillH: 0.78, rise: -0.18, lift: 0.0, rate: 0, keepHeight: true, note: "cover" },
   ],
 };
 /** frame 0's camera (the loop's last frames land on it) */
@@ -313,7 +320,7 @@ let loopC: Cam | null = null;
 const loopCam = (): Cam => { if (!loopC) loopC = run(1, SETUPS[1], 0); return loopC; };
 /** L18: start closer and swung to the side, glide out and round into frame 0's framing, landing on it on the last frame */
 const intoLoop = (f: number): Cam => {
-  const c = loopCam(), u = glide((f - (A(14) - 3)) / (TOTAL - (A(14) - 3))), k = 0.78 + 0.22 * u, a = (1 - u) * -0.28;
+  const c = loopCam(), u = glide((f - (A(14) - 3)) / (TOTAL - (A(14) - 3))), k = 0.92 + 0.08 * u, a = (1 - u) * -0.2;
   const dx = c.pos[0] - c.look[0], dz = c.pos[2] - c.look[2], x2 = dx * Math.cos(a) + dz * Math.sin(a), z2 = -dx * Math.sin(a) + dz * Math.cos(a);
   return { pos: [c.look[0] + x2 * k, c.look[1] + (c.pos[1] - c.look[1]) * k + 0.08 * (1 - u), c.look[2] + z2 * k], look: [c.look[0], c.look[1] + 0.06 * (1 - u), c.look[2]], fov: c.fov, roll: 0 };
 };

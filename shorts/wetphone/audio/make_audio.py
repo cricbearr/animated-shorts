@@ -35,7 +35,7 @@ SHAKE0, SHAKE1 = F["shakes"] - 4, F["enjoy"] - 2
 POUR0, POUR1 = F["tips"] - 6, F["nobody"] - 2
 GRAIN_IN = [F["three"] + 2, F["grains"] + 4, F["straight"] + 4]
 DIG = [F["digs"] - 2, F["again"] - 6, F["again_2"] - 6]
-PLUG, BANG, ROLL0, LIGHTS_UP = F["plugs"] + 6, F["table"] - 2, F["rolls"] - 6, F["lights"]
+PLUG, BANG, ROLL0, LIGHTS_UP = F["plugs"] + 6, F["table"] - 2, F["and_6"] + 14, F["lights"]
 SAND0, CALL0 = F["filling"] - 6, F["the_14"] - 4
 cues = []
 def cue(t, name): cues.append((t, name))
@@ -152,7 +152,7 @@ put(rice_hiss(rng(160), 0.5, 1.0) + 0, fr(DUMP), -10, -0.1, "SHHK: the phone plu
 put(thump(rng(161), 90, 0.3, 0.8), fr(DUMP), -12, -0.1)
 put(rice_shake(rng(162), fr(SHAKE1 - SHAKE0), 6.4), fr(SHAKE0), -10, 0.0, "chk-chk-chk: he shakes the sack like popcorn")
 # L6 the party: a few claps; another bag poured in (a long rice hiss)
-put(applause(1.4, rng(170), 8), fr(F["cheers"] - 6), -18, 0.0, "a few claps from the party (no voices)")
+put(applause(2.2, rng(170), 22), fr(F["the_4"] - 4), -15, 0.0, "the party claps and cheers along (claps only, no voices)")
 put(rice_hiss(rng(171), fr(POUR1 - POUR0 - 8), 0.9), fr(POUR0 + 8), -11, -0.1, "shhhh: another bag of rice pours in")
 # L7 macro: three grains tick into the port
 for k, g0 in enumerate(GRAIN_IN): put(tick(rng(180 + k), 3400 + 300 * k, 1.0), fr(g0 + 12), -10, -0.2 + 0.2 * k, "tik, tik, tik: grains slide into the port" if k == 0 else None)
@@ -172,7 +172,7 @@ put(sad_bwomp(rng(222)), fr(F["nothing"]), -12, 0.0, "bwomp: nothing")
 put(thump(rng(230), 65, 0.4, 1.0), fr(BANG), -6, 0.0, "BANG: the phone on the table")
 put(rattle(0.3, rng(231), 40), fr(BANG), -16, 0.1)
 put(tick(rng(232), 3600, 1.0), fr(ROLL0 + 6), -10, 0.0, "tik: a grain pops out of the port")
-for k in range(5): put(tick(rng(233 + k), 2600, 0.5), fr(ROLL0 + 14 + 5 * k), -16 - k, 0.05 * k, "tk-tk-tk: it rolls" if k == 0 else None)
+for k in range(9): put(tick(rng(233 + k), 2600, 0.5), fr(ROLL0 + 14 + 6 * k), -16 - 0.6 * k, 0.05 * k, "tk-tk-tk: it rolls" if k == 0 else None)
 # L12 the window phone wakes up
 put(chime(rng(240)), fr(LIGHTS_UP + 2), -9, -0.15, "DING-DING-DING: the window phone lights up")
 # L13 the explainer: the rice bounces off the shell
@@ -181,6 +181,9 @@ for k in range(4): put(bonk(rng(250 + k)), fr(SHOT[9] + 12 + 6 * k), -15, (-1 if
 put(shimmer(rng(260), fr(SHOT[11] - SHOT[10])), fr(SHOT[10]), -16, 0.0, "a faint glitter: starch dust drifts into the port")
 for k in range(2): put(tick(rng(262 + k), 3200 + 400 * k, 0.9), fr(SHOT[10] + 18 + 9 * k), -12, 0.1)
 put(sand_pour(rng(265), fr(SHOT[12] - SAND0) - 0.2), fr(SAND0 + 2), -12, -0.1, "shhhh: sand pours into the wet shoe")
+put(thump(rng(266), 120, 0.25, 0.6), fr(SAND0 + 30), -14, -0.1, "thup: he turns the shoe over, wet sand slumps out")
+put(sand_pour(rng(267), 0.6), fr(SAND0 + 30), -16, -0.1)
+put(drips(rng(268), 0.8, 6.0), fr(SAND0 + 32), -16, -0.1)
 # L15 the breeze; L16 nine sharp (a single bell), the call connects
 put(breeze(2.0, rng(270), 1.0, 0.35, 1600), fr(SHOT[12]), -18, -0.2, "the breeze dries the window phone")
 put(triangle(0.5, R, 1.6, 1760.0), fr(F["sharp"]), -14, 0.3, "ding: nine sharp")

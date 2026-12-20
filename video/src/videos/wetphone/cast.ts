@@ -145,7 +145,7 @@ const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1, wide =
 // ---------------- people ----------------
 type Who = { seed: number; o: Outfit; okey: string; hy: number };
 const W = (seed: number, o: Outfit, okey: string, hy: number): Who => ({ seed, o, okey, hy });
-const HERO = W(23, D.HERO, "hero", S.HY.hero), BUD = W(41, D.BUDDY, "buddy", S.HY.buddy), BUDS = W(41, D.BUDDY_SHIRT, "buddyS", S.HY.buddy);
+const HERO = W(23, D.HERO, "hero", S.HY.hero), BUD = W(41, D.BUDDY, "buddy", S.HY.buddy), BUDS = W(41, D.BUDDY_SHIRT, "buddyS", S.HY.buddy), BUDP = W(41, D.BUDDY_PJ, "buddyPJ", S.HY.buddy);
 const GUEST = D.GUESTS.map((o, i) => W(70 + i, o, "guest" + i, S.HY.guest));
 
 type Extra = Partial<Place> & { tag?: string };
@@ -209,7 +209,7 @@ const phonesFalling = (out: Stage, cam: CamInfo, rel: number, f: number) => {
     const sp = S.splashT(dt);
     if (sp > 0 && sp < 1) {
       const d = S.DROP[i], wz = d[2] + 0.3, sq = q(sp, 20);
-      out.fx.push({ key: `splash|${sq}`, cw: 800, ch: 800, draw: (p) => fxSplash(p, sq), x: d[0] + (i ? -0.04 : 0.04), y: S.POOL.water + 0.34, z: wz, w: 0.75, h: 0.75, face: true });
+      out.fx.push({ key: `splash|${sq}`, cw: 800, ch: 800, draw: (p) => fxSplash(p, sq), x: d[0] + (i ? -0.04 : 0.04), y: S.POOL.water + 0.45, z: wz, w: 1.0, h: 1.0, face: true });
       out.fx.push({ key: `ring|${sq}`, cw: 600, ch: 600, draw: (p) => fxRing(p, sq), x: d[0], y: S.POOL.water + 0.01, z: wz, w: 1.4, h: 1.4, flat: true });
     }
   }
@@ -257,7 +257,18 @@ const edgePair = (out: Stage, cam: CamInfo, f: number, loop: boolean) => {
   else stand(out, cam, BUD, S.BUD_P, { expr: "worry", gesture: pose("facepalm", -1, gestureK(f, relF + 22, 9999)), look: 0.2 });
   phonesFalling(out, cam, relF, f);
 };
+/** the party on the back deck: dancing guests with cups (background, never the subject) */
+const poolParty = (out: Stage, cam: CamInfo, t: number) => {
+  S.PARTY_P.forEach((p, i) => {
+    const who = GUEST[(i + 1) % GUEST.length], b = Math.sin(t * 7.4 + i * 1.3), dance = i % 3;
+    const fo: FrontOpts = dance === 0 ? { mode: "march", phase: (t * 1.9 + i * 0.37) % 1, amp: 0.45, expr: "joy", gesture: pose("up", 1, 0.8 + 0.2 * b) }
+      : dance === 1 ? { expr: "laugh", gesture: pose("wave", i % 2 ? 1 : -1, 1), tilt: 6 * b, headTilt: 8 * b }
+      : { expr: "grin", gesture: pose("clap", 1, 1), tilt: 4 * b, headTilt: -6 * b };
+    stand(out, cam, who, p, { look: (i % 2 ? 0.4 : -0.4), ...fo }, { tag: "party" });
+  });
+};
 const stagePool = (out: Stage, cam: CamInfo, id: number, f: number, t: number) => {
+  if (id !== 11) poolParty(out, cam, t);
   if (id === 14) { edgePair(out, cam, f, true); return; }
   if (id === S.COVER_ID) { edgePair(out, cam, f, false); return; }
   if (id === 11) { stageShoe(out, cam, f, t); return; }
@@ -291,12 +302,9 @@ const stagePool = (out: Stage, cam: CamInfo, id: number, f: number, t: number) =
 };
 /** L14b: the sneaker on the deck, sand pouring in from a tipped toy bucket, still dripping */
 const stageShoe = (out: Stage, cam: CamInfo, f: number, t: number) => {
-  const k = ramp(f, S.SAND0 - 8, S.SAND0 + 4), sand = ramp(f, S.SAND0 + 2, S.SAND0 + 36), tq = q(t % 1, 15), sq = q(sand, 12);
-  out.fx.push({ key: `shoe|${sq}|${tq}`, cw: 600, ch: 360, draw: (p) => D.sneaker(p, sq, 1, tq), x: S.SHOE[0], y: 0.18, z: S.SHOE[2], w: 0.6, h: 0.36, face: true });
-  const kq = q(k, 10);
-  near(out, cam, [S.SHOE[0] - 0.12, 0.62, S.SHOE[2]], 0, 0, `bucket|${kq}`, 300, 300, 0.34, 0.34, (p) => D.sandBucket(p, kq), { toward: 0.05 });
-  if (f >= S.SAND0) near(out, cam, [S.SHOE[0] - 0.14, 0.4, S.SHOE[2]], 0, 0, `sandS|${tq}`, 200, 500, 0.1, 0.25, (p) => D.sandStream(p, tq), { toward: 0.04 });
-  blob(out, S.SHOE[0], 0, S.SHOE[2], 0.7);
+  const pour = q(ramp(f, S.SAND0 - 10, S.SAND0 + 2), 10), sand = q(ramp(f, S.SAND0 + 2, S.SAND0 + 22), 10), flip = q(ramp(f, S.SAND0 + 26, S.SAND0 + 34), 10), tq = q(t % 1, 15);
+  withOver(out, cam, BUD, S.SHOE, { expr: flip > 0.5 ? "doubt" : sand > 0.3 ? "smug" : "scheme", look: flip > 0.5 ? 0.0 : -0.5, headTilt: flip > 0.5 ? 8 : -4 }, `shoe|${pour}|${sand}|${flip}|${tq}`, (pp, g) => D.shoeDemo(pp, g, pour, sand, flip, tq));
+  if (flip > 0.5) near(out, cam, [S.SHOE[0] - 0.2, 0.75, S.SHOE[2]], 0, 0, `drips|${tq}`, 200, 400, 0.12, 0.24, (p) => D.dripsFx(p, tq, 4), { toward: 0.1 });
 };
 
 // ---------------- KITCHEN ----------------
@@ -339,12 +347,13 @@ const kitchenTap = (out: Stage, cam: CamInfo, f: number, t: number) => {
 /** L3-L6: the buddy dripping, the sack, the shake, the quote, the party */
 const kitchenParty = (out: Stage, cam: CamInfo, f: number, t: number) => {
   if (f < F.and_3 - 4) {
-    // L3: dripping by the fridge, his phone dripping too
-    withOver(out, cam, BUD, S.BUD_F, { expr: f > F.interview - 10 ? "shock" : "worry", look: 0.4, headTilt: 3 }, `wet|${f > F.interview - 10 ? 1 : 0}|${q(Math.sin(t * 2.4), 4)}`, (pp, g) => {
+    // L3: walks in dripping from the hallway, stops by the fridge, his phone dripping too
+    const p = S.walkF(f), gt = gait(S.walkF, f, S.SEG[2] - 8, S.SEG[2] + 26);
+    withOver(out, cam, BUD, p, { mode: "march", phase: gt.phase, amp: gt.amp, expr: f > F.interview - 10 ? "shock" : "worry", look: 0.4, headTilt: 3 }, `wet|${f > F.interview - 10 ? 1 : 0}|${q(Math.sin(t * 2.4), 4)}`, (pp, g) => {
       D.phoneHeld(pp, g, 1, [300 + 26 * g.u, g.chin + (0.6 + 0.02 * Math.sin(t * 2.4)) * g.HH], "dead", { wet: 1, size: 0.95, rot: 0.15 });
       D.reach(pp, g, 0, [300 - 36 * g.u, g.hip + 0.0 * g.HH]);
     });
-    wetDrips(out, cam, S.BUD_F, S.HY.buddy);
+    wetDrips(out, cam, p, S.HY.buddy);
     return;
   }
   if (f >= F.so - 6 && f < F.enjoy - 2) {
@@ -377,7 +386,8 @@ const kitchenParty = (out: Stage, cam: CamInfo, f: number, t: number) => {
   }
   if (f >= F.the_4 - 4 && f < F.and_5 - 4) {
     // L6: the whole party cheers (a short wide)
-    S.GUESTS_K.forEach((p, i) => stand(out, cam, GUEST[i], p, { expr: i % 2 ? "laugh" : "joy", gesture: pose(i % 2 ? "up" : "clap", 1, 1), look: p[0] < S.BAG[0] ? 0.5 : -0.5, tilt: 3 * Math.sin(t * 8 + i), headTilt: 6 * Math.abs(Math.sin(t * 10 + i)) }));
+    S.GUESTS_K.forEach((p, i) => stand(out, cam, GUEST[i % GUEST.length], p, i % 3 === 2 ? { mode: "march", phase: (t * 2 + i * 0.3) % 1, amp: 0.5, expr: "joy", gesture: pose("up", 1, 1), look: p[0] < S.BAG[0] ? 0.5 : -0.5 }
+      : { expr: i % 2 ? "laugh" : "joy", gesture: pose(i % 2 ? "up" : "clap", 1, 1), look: p[0] < S.BAG[0] ? 0.5 : -0.5, tilt: 4 * Math.sin(t * 8 + i), headTilt: 7 * Math.abs(Math.sin(t * 10 + i)) }));
     stand(out, cam, BUD, S.BUD_C, { expr: "joy", gesture: pose("up", 1, 1), look: -0.3, headTilt: 5 * Math.sin(t * 9) });
     return;
   }
@@ -389,6 +399,7 @@ const kitchenParty = (out: Stage, cam: CamInfo, f: number, t: number) => {
     void spout;
     if (f >= S.POUR0 + 8) { const tq = q(t % 1, 15); near(out, cam, [S.BAG_MOUTH[0] - 0.08, S.BAG_MOUTH[1] + 0.22, S.BAG_MOUTH[2]], 0, 0, `stream|${tq}`, 200, 600, 0.1, 0.3, (p) => D.riceStream(p, tq), { toward: 0.1 }); }
     stand(out, cam, BUD, S.BUD_C, { expr: "joy", gesture: pose("clap", 1, 1), look: -0.5, headTilt: 3 });
+    for (const i of [2, 6]) stand(out, cam, GUEST[i % GUEST.length], S.GUESTS_K[i], { expr: "laugh", gesture: pose("up", 1, 1), tilt: 4 * Math.sin(t * 8 + i), headTilt: 6 * Math.sin(t * 9 + i) });
   }
 };
 /** L8-L9: midnight, two, four; the window phone in the night breeze; KC */
@@ -400,7 +411,7 @@ const kitchenNight = (out: Stage, cam: CamInfo, f: number, t: number) => {
     const tgt: V3 = reachIn ? S.lerp3([Bp[0] - 0.05, 1.1, Bp[2] + 0.1], [S.BAG_MOUTH[0] + 0.03, S.BAG_MOUTH[1] - 0.02, S.BAG_MOUTH[2]], k) : [Bp[0] - 0.04, 1.32 + 0.02 * Math.sin(t * 2), Bp[2] + 0.18];
     const T = r2(onCard(cam, Bp, tgt));
     const expr = (["worry", "pained", "dazed"] as const)[v];
-    withOver(out, cam, BUD, Bp, { expr, look: reachIn ? -0.7 : -0.1, headTilt: v === 2 ? 9 : reachIn ? -5 : -2, blink: v === 2 && !reachIn ? 0.5 : 0, tilt: v === 2 ? -3 : 0 }, `dig|${v}|${T}`, (pp, g) => {
+    withOver(out, cam, BUDP, Bp, { expr, look: reachIn ? -0.7 : -0.1, headTilt: v === 2 ? 9 : reachIn ? -5 : -2, blink: v === 2 && !reachIn ? 0.5 : 0, tilt: v === 2 ? -3 : 0 }, `dig|${v}|${T}`, (pp, g) => {
       if (reachIn) D.reach(pp, g, 0, T); else D.phoneHeld(pp, g, 0, T, "rice", { size: 0.95, grains: 2 });
       D.reach(pp, g, 1, [300 + 34 * g.u, g.hip]);
     });
@@ -458,7 +469,7 @@ const kitchenCall = (out: Stage, cam: CamInfo, f: number, t: number) => {
 /** L17: that night, rice for dinner */
 const kitchenDinner = (out: Stage, cam: CamInfo, f: number, t: number) => {
   const sk = S.scoopK(f), sq = q(sk, 8), chew = f >= F.eats && sk < 0.3;
-  withOver(out, cam, BUD, S.SEAT_B, { mode: "rise", pose: 0, seat: 0.75, expr: chew ? "grump" : "angry", talk: chew ? (Math.floor(t * 7) % 2 ? "shut" : "small") : null, look: 0.1, headTilt: -3 + 4 * sk }, `eat|${sq}|${chew ? Math.floor(t * 7) % 2 : 9}`, (pp, g) => D.bowlEat(pp, g, sq), { noShadow: true });
+  withOver(out, cam, BUDP, S.SEAT_B, { mode: "rise", pose: 0, seat: 0.75, expr: chew ? "grump" : "angry", talk: chew ? (Math.floor(t * 7) % 2 ? "shut" : "small") : null, look: 0.1, headTilt: -3 + 4 * sk }, `eat|${sq}|${chew ? Math.floor(t * 7) % 2 : 9}`, (pp, g) => D.bowlEat(pp, g, sq), { noShadow: true });
   if (f >= F.evidence - 6) { const u = q(t % 1, 15); near(out, cam, [S.SEAT_B[0], S.HY.buddy - 0.28, S.SEAT_B[2]], 0.24, 0.24, `anger${u}`, 260, 260, 0.2, 0.2, (p) => fxAnger(p, u * 6)); }
 };
 
@@ -476,7 +487,7 @@ const stageMacro = (out: Stage, cam: CamInfo, id: number, f: number, t: number) 
 // ---------------- CUT ----------------
 const stageCut = (out: Stage, f: number) => {
   const k = f < F.drops ? 0.5 * ramp(f, S.A(9) + 2, F.reach + 10) : 0.5 + 0.5 * ramp(f, F.drops - 4, S.B(9) - 2);
-  const kq = q(k, 60);
-  out.fx.push({ key: `cut|${kq}`, cw: 1000, ch: 1000, draw: (p) => D.explainer(p, kq), x: S.CX, y: 1.0, z: 0, w: 3.6, h: 3.6, fixed: 0 });
+  const kq = q(k, 60), tq = q(f / FPS, 15);
+  out.fx.push({ key: `cut|${kq}|${tq}`, cw: 1000, ch: 1000, draw: (p) => D.explainer(p, kq, tq), x: S.CX, y: 1.0, z: 0, w: 3.6, h: 3.6, fixed: 0 });
 };
 void hh;

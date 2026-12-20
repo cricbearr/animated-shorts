@@ -18,6 +18,9 @@ const people: [string, (p: Pen) => void][] = [
   ["buddy shirt call", (p) => bodyFront(p, D.BUDDY_SHIRT, { mode: "rise", pose: 0, seat: 0.75, expr: "nervous", talk: "small", ...ov((pp, g) => { D.tie(pp, g); D.phoneHeld(pp, g, 1, [300 + 22 * g.u, g.chin + 0.48 * g.HH], "call", { size: 1.05, rot: -0.08 }); D.reach(pp, g, 0, [300 - 36 * g.u, g.chin + 1.05 * g.HH]); }) })],
   ["buddy eat", (p) => bodyFront(p, D.BUDDY, { mode: "rise", pose: 0, seat: 0.75, expr: "angry", ...ov((pp, g) => D.bowlEat(pp, g, 0.9)) })],
   ["buddy run", (p) => bodySide(p, D.BUDDY, { mode: "run", phase: 0.3, expr: "worry" })],
+  ["shoe pour", (p) => bodyFront(p, D.BUDDY, { mode: "stand", expr: "smug", look: -0.5, ...ov((pp, g) => D.shoeDemo(pp, g, 1, 0.6, 0, 0.3)) })],
+  ["shoe flip", (p) => bodyFront(p, D.BUDDY, { mode: "stand", expr: "doubt", headTilt: 8, ...ov((pp, g) => D.shoeDemo(pp, g, 1, 1, 1, 0.3)) })],
+  ["buddy pj dig", (p) => bodyFront(p, D.BUDDY_PJ, { mode: "stand", expr: "pained", ...ov((pp, g) => { D.phoneHeld(pp, g, 0, [300 - 20 * g.u, g.chin + 0.55 * g.HH], "rice", { grains: 2 }); D.reach(pp, g, 1, [300 + 34 * g.u, g.hip]); }) })],
   ["guest pour", (p) => bodyFront(p, D.GUESTS[0], { mode: "stand", expr: "grin", look: 0.7, ...ov((pp, g) => { D.bagPour(pp, g, 1); }) })],
   ...D.GUESTS.map((o, i) => [`guest${i}`, (p: Pen) => bodyFront(p, o, { mode: "stand", expr: i % 2 ? "laugh" : "joy", gesture: { name: i % 2 ? "up" : "clap", k: 1, t: 0.2 } })] as [string, (p: Pen) => void]),
 ];

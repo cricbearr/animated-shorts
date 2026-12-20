@@ -17,7 +17,7 @@ The mix ends 0.35 s after "done?"; the last bar's pickup lands on the frame-0 sp
 -   8.63 s (f259): drip drip: the buddy dripping by the fridge
 -  13.43 s (f403): SHHK: the phone plunges into the rice
 -  14.97 s (f449): chk-chk-chk: he shakes the sack like popcorn
--  21.03 s (f631): a few claps from the party (no voices)
+-  20.43 s (f613): the party claps and cheers along (claps only, no voices)
 -  22.27 s (f668): shhhh: another bag of rice pours in
 -  23.47 s (f704): caper, soft: the grains, the night
 -  24.60 s (f738): tik, tik, tik: grains slide into the port
@@ -31,13 +31,14 @@ The mix ends 0.35 s after "done?"; the last bar's pickup lands on the frame-0 sp
 -  35.97 s (f1079): klik: the plug goes in
 -  36.87 s (f1106): bwomp: nothing
 -  38.33 s (f1150): BANG: the phone on the table
--  39.97 s (f1199): tik: a grain pops out of the port
--  40.23 s (f1207): tk-tk-tk: it rolls
+-  39.33 s (f1180): tik: a grain pops out of the port
+-  39.60 s (f1188): tk-tk-tk: it rolls
 -  42.93 s (f1288): DING-DING-DING: the window phone lights up
 -  42.93 s (f1288): hit + bright music-box idea: Good morning!
 -  44.90 s (f1347): bonk: rice can't get in
 -  48.43 s (f1453): a faint glitter: starch dust drifts into the port
 -  50.80 s (f1524): shhhh: sand pours into the wet shoe
+-  51.73 s (f1552): thup: he turns the shoe over, wet sand slumps out
 -  52.00 s (f1560): the breeze dries the window phone
 -  54.03 s (f1621): march: the interview, dinner
 -  54.80 s (f1644): ding: nine sharp

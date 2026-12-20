@@ -31,7 +31,13 @@ export const GUESTS: Outfit[] = [
   { jacket: "#5a7ae8", pants: "#2f3446", boots: "#f4f1ea", hat: "cap", cap: "#f2c23a", skin: "#a8683e", sleeve: "short", noButtons: true, armInk: true },
   { jacket: "#8ad04a", pants: "#3b3f52", boots: "#5a3a26", hat: "hair", hair: "#e8c070", skin: "#f2d0b0", sleeve: "short", noButtons: true, armInk: true },
   { jacket: "#b05ad8", pants: "#3b3f52", boots: "#4a3426", hat: "hair", hair: "#2a1d18", bun: "#2a1d18", dress: "#2fb8a0", skin: "#6a3e26", armInk: true },
+  { jacket: "#f2c23a", pants: "#2f5f9a", boots: "#e84a3a", hat: "cap", cap: "#e8483a", skin: "#c98a5e", sleeve: "short", noButtons: true, print: { col: "#e8483a", kind: "dots" }, armInk: true },
+  { jacket: "#3fb8a0", pants: "#3b3f52", boots: "#f4f1ea", hat: "hair", hair: "#c8582a", bun: "#c8582a", dress: "#f26a9a", skin: "#f2c6a0", armInk: true },
+  { jacket: "#e8483a", pants: "#2f3446", boots: "#f4f1ea", hat: "quiff", hair: "#1d1614", skin: "#8a5636", sleeve: "short", noButtons: true, print: { col: "#ffffff", kind: "flowers" }, armInk: true },
+  { jacket: "#f6f2e8", pants: "#5a7ae8", boots: "#3a2a22", hat: "bald", moustache: "#5a4030", skin: "#e8b48a", build: "stout", sleeve: "short", noButtons: true, armInk: true },
 ];
+/** the buddy at night: striped pyjamas, the quiff flattened by the pillow */
+export const BUDDY_PJ: Outfit = { ...BUDDY, jacket: "#8aa8e8", pants: "#8aa8e8", print: { col: "#5a78c8", kind: "check" }, sleeve: undefined, noButtons: false, buttons: "#f4f1ea", boots: "#3a4a8a" };
 export const RICE = "#fbf6ea", RICE_SH = "#e4dcc6";
 export const WATER = "#7fd0f2";
 
@@ -251,6 +257,24 @@ export const sneaker = (p: Pen, sand: number, wet: number, t: number) => {
   // a dark wet patch on the canvas
   if (wet > 0) { p.g.fillStyle = "rgba(120,20,30,0.28)"; p.g.beginPath(); p.g.ellipse(300, 200, 120, 40, 0.1, 0, 7); p.g.fill(); }
 };
+/** the buddy's demo (L14b): a wet sneaker held in the left hand, opening up; the right hand tips a toy bucket of sand
+ *  into it (pour 0..1), then he turns the shoe over (flip 0..1): wet sand slumps out, the water still drips */
+export const shoeDemo = (p: Pen, g: OverInfo, pour: number, sand: number, flip: number, t: number) => {
+  const u = g.u, S: P2 = [300 - 46 * u, g.chin + 0.62 * g.HH], k = 0.21 * u, rot = -0.12 + Math.PI * 0.95 * flip;
+  const at = (x: number, y: number): P2 => { const dx = (x - 300) * k, dy = (y - 230) * k; return [S[0] + dx * Math.cos(rot) - dy * Math.sin(rot), S[1] + dx * Math.sin(rot) + dy * Math.cos(rot)]; };
+  const grip = at(470, 250);
+  reach(p, g, 0, grip, false);
+  const gg = p.g; gg.save(); gg.translate(S[0], S[1]); gg.rotate(rot); gg.scale(k, k); gg.translate(-300, -230);
+  sneaker(p, sand * (1 - flip), 1, t); gg.restore();
+  fist(p, grip, u, g.skin);
+  const O = at(160, 110);
+  if (flip > 0.4) for (let i = 0; i < 12; i++) { const ph = (t * 1.4 + hh(i, 4)) % 1, x = O[0] + (hh(i, 5) - 0.5) * 34 * u, y = O[1] + 6 * u + ph * 120 * u; p.ell(x, y, (4 + 3 * hh(i, 6)) * u, (3 + 2 * hh(i, 7)) * u, "#c8a460", 1.6 * u); }
+  const Bk: P2 = [O[0] - 4 * u - 6 * u * pour, O[1] - 74 * u - 6 * u * pour];
+  reach(p, g, 1, [Bk[0] + 22 * u, Bk[1] - 4 * u], false);
+  gg.save(); gg.translate(Bk[0], Bk[1]); gg.scale(0.42 * u, 0.42 * u); gg.translate(-150, -150); sandBucket(p, pour); gg.restore();
+  fist(p, [Bk[0] + 22 * u, Bk[1] - 4 * u], u, g.skin);
+  if (pour > 0.6 && flip < 0.2) for (let i = 0; i < 34; i++) { const y = ((hh(i, 3) + t * 1.8) % 1), M: P2 = [Bk[0] - 22 * u, Bk[1] + 14 * u], x = M[0] + (O[0] - M[0]) * y + (hh(i, 4) - 0.5) * 9 * u, yy = M[1] + (O[1] - M[1]) * y; p.dot(x, yy, (1.6 + 1.4 * hh(i, 5)) * u, i % 3 ? "#e8c886" : "#c8a460"); }
+};
 /** a toy sand bucket tipped over the shoe, 300 x 300; k 0..1 tip */
 export const sandBucket = (p: Pen, k: number) => {
   const g = p.g; g.save(); g.translate(150, 150); g.rotate(-0.3 - 1.6 * k);
@@ -275,7 +299,7 @@ export const kcPeek = (p: Pen, up: number) => {
 // ---------------- the explainer card (a phone cut open), 1000 x 1000 ----------------
 /** k 0..1: 0-0.5 the phone is cut open: water drops hiding inside round the board; rice grains press round the outside
  *  but the arrows bounce off the sealed shell (X); 0.5-1 grains and white starch dust slide into the port at the bottom */
-export const explainer = (p: Pen, k: number) => {
+export const explainer = (p: Pen, k: number, t = 0) => {
   const g = p.g;
   g.fillStyle = "#f2a04a"; g.fillRect(0, 0, 1000, 1000);
   for (let i = 0; i < 40; i++) { g.fillStyle = "rgba(255,255,255,0.35)"; g.beginPath(); g.arc(hh(i, 1) * 1000, hh(i, 2) * 1000, 6 + 10 * hh(i, 3), 0, 7); g.fill(); }
@@ -283,7 +307,8 @@ export const explainer = (p: Pen, k: number) => {
   for (let i = 0; i < 70; i++) {
     const a = hh(i, 4) * Math.PI * 2, rx = 300 + 150 * hh(i, 5), ry = 420 + 120 * hh(i, 6), x = 500 + Math.cos(a) * rx, y = 470 + Math.sin(a) * ry;
     if (Math.abs(x - 500) < 230 && Math.abs(y - 470) < 400) continue;
-    p.ell(x, y, 22, 11, RICE, 5, 0, 360, (hh(i, 7) * 180) | 0);
+    const j = 6 * Math.sin(t * 9 + i * 1.7), dx = Math.cos(a) * j, dy = Math.sin(a) * j;
+    p.ell(x - dx, y - dy, 22, 11, RICE, 5, 0, 360, ((hh(i, 7) * 180) | 0) + 8 * Math.sin(t * 5 + i));
   }
   // the phone cut open: shell, the board inside, the battery, and the water hiding in the gaps
   p.poly(rr(290, 90, 710, 860, 70), "#2c3040", 14);
@@ -291,12 +316,12 @@ export const explainer = (p: Pen, k: number) => {
   for (let i = 0; i < 9; i++) p.stroke([[340 + i * 38, 140], [340 + i * 38, 300 + 40 * (i % 3)]], 6, "#e8c23a");
   p.poly(rr(360, 430, 640, 760, 26), "#5a6a8a", 8); txt(p, "BATTERY", 500, 595, 44, "#dfe6f2", { maxW: 240 });
   for (const [x, y, s] of [[370, 360, 1.2], [620, 330, 1], [480, 250, 0.9], [650, 520, 1.1], [345, 520, 0.9], [560, 800, 1.1], [420, 790, 0.9]] as const) {
-    const sz = 34 * s; p.poly([[x, y - sz * 1.7], [x + sz, y], [x, y + sz], [x - sz, y]], WATER, 7); p.dot(x - sz * 0.3, y - sz * 0.25, sz * 0.25, "#ffffff");
+    const sz = 34 * s * (1 + 0.08 * Math.sin(t * 6 + x)), wy = y + 6 * Math.sin(t * 3 + x * 0.1); p.poly([[x, wy - sz * 1.7], [x + sz, wy], [x, wy + sz], [x - sz, wy]], WATER, 7); p.dot(x - sz * 0.3, wy - sz * 0.25, sz * 0.25, "#ffffff");
   }
   // arrows from the rice bouncing off the shell (rice can't reach inside)
   const a1 = Math.min(1, k / 0.25);
   for (const [x0, y0, x1, y1] of [[120, 330, 270, 380], [880, 420, 730, 460], [140, 640, 270, 620], [860, 700, 730, 680]] as const) {
-    const ex = x0 + (x1 - x0) * a1, ey = y0 + (y1 - y0) * a1;
+    const bo = a1 >= 1 ? 0.12 * Math.abs(Math.sin(t * 5 + x0)) : 0, ex = x0 + (x1 - x0) * (a1 - bo), ey = y0 + (y1 - y0) * (a1 - bo);
     p.line([[x0, y0], [ex, ey]], "#c8323a", 16, true);
     if (a1 >= 1) { const cx = x1 + (x1 > 500 ? 30 : -30), cy = y1 - 40; p.stroke([[cx - 26, cy - 26], [cx + 26, cy + 26]], 16, "#c8323a"); p.stroke([[cx + 26, cy - 26], [cx - 26, cy + 26]], 16, "#c8323a"); }
   }

@@ -16,6 +16,7 @@ import { Pool, Actor, Fx, stage } from "./cast";
 import { CARD_K } from "./cardshade";
 import { Pen } from "./toon";
 import { stickyNote, riceLabel, clockFace, windowView, phone2D, rr } from "./stoon";
+import { txt as txt2 } from "./ftoon";
 import { Motes } from "./detail";
 import * as S from "./story";
 import { SHOTS, camAt, ShotDef, V3 } from "./story";
@@ -114,6 +115,28 @@ const phone3 = (R: THREE.Object3D, h: number): Phone3 => {
   scr.position.set(0, 0, t / 2 + 0.0015); scr.layers.set(NOINK); G.add(scr);
   R.add(G);
   return { G, scr, tex: T };
+};
+
+
+// ---------------- party decorations (balloons on ribbons, bunting) ----------------
+const balloons = (R: THREE.Object3D, b: Batch, at: V3, n: number, seed: number, h = 1.2) => {
+  const cols = ["#e8483a", "#f2c94a", "#3f9ae8", "#f26a9a", "#3fb8a0", "#b05ad8"];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + seed, r = 0.12 + 0.08 * hh(i, seed), top: V3 = [at[0] + r * Math.cos(a), at[1] + h + 0.12 * hh(i, seed + 1), at[2] + r * Math.sin(a) * 0.6];
+    const g = new THREE.SphereGeometry(0.15, 18, 14).scale(1, 1.18, 1).translate(...top);
+    b.add(g, gloss("wpBalloon" + (i + seed) % 6, cols[(i + seed) % 6], 90, "#ffffff"));
+    b.add(new THREE.ConeGeometry(0.025, 0.04, 8).rotateX(Math.PI).translate(top[0], top[1] - 0.19, top[2]), col("wpKnotB" + (i + seed) % 6, cols[(i + seed) % 6]));
+    tube(b, [top[0], top[1] - 0.2, top[2]], at, 0.003, 0.003, col("wpRibbon", "#fbf8f0"), 4);
+  }
+};
+const bunting = (b: Batch, a: V3, c: V3, n: number, sag = 0.25) => {
+  const cols = ["#e8483a", "#f2c94a", "#3f9ae8", "#3fb8a0", "#f26a9a"];
+  const P = (t: number): V3 => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (c[2] - a[2]) * t];
+  for (let i = 0; i < n; i++) { const t0 = i / n, t1 = (i + 1) / n, p0 = P(t0), p1 = P(t1); tube(b, p0, p1, 0.004, 0.004, col("wpString", "#5a3a26"), 4);
+    const m = P((t0 + t1) / 2), w = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) * 0.42, yaw = Math.atan2(p1[2] - p0[2], p1[0] - p0[0]);
+    const tri = new THREE.BufferGeometry(); tri.setAttribute("position", new THREE.Float32BufferAttribute([-w, 0, 0, w, 0, 0, 0, -0.2, 0], 3)); tri.computeVertexNormals();
+    tri.rotateY(-yaw); tri.translate(m[0], m[1] - 0.01, m[2]);
+    b.add(tri, lam("wpFlag" + (i % 5), () => ({ color: cols[i % 5], side: THREE.DoubleSide }))); }
 };
 
 // ---------------- KITCHEN ----------------
@@ -258,9 +281,6 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
     bevel(cb, -0.22, 0.48, -0.24, 0.22, 0.95, -0.2, cm, 0.015);
     const g = new THREE.Group(); cb.build(g); g.applyMatrix4(m); R.add(g); };
   chair(S.SEAT_B[0], S.SEAT_B[2] - 0.12, 0);
-  // a fruit bowl on the table
-  b.add(lathe([[0, 0], [0.12, 0.0], [0.17, 0.08], [0.16, 0.09], [0, 0.03]], 20).translate(Tb.c[0] - 0.5, Tb.top, Tb.c[2] - 0.22), col("wpBowl", "#f2c94a"));
-  for (let k = 0; k < 4; k++) b.add(new THREE.SphereGeometry(0.05, 12, 8), col("wpFruit" + (k % 2), k % 2 ? "#e8483a" : "#f2a03a"), T4(Tb.c[0] - 0.5 + 0.06 * Math.cos(k * 1.6), Tb.top + 0.1, Tb.c[2] - 0.22 + 0.05 * Math.sin(k * 1.6)));
   // the slumped, nearly empty sack and the dead phone on the table (L17)
   const tableSack = new THREE.Group(); { const g0 = sackGeo(0.36, 0.2, 1); const bb = new Batch(); bb.add(g0, twoTone(new THREE.MeshLambertMaterial({ color: "#efe2c2", side: THREE.DoubleSide }))); bb.build(tableSack); hullOf(tableSack, g0, 0.04);
     picture(tableSack, "wpRiceLabel2", 500, 360, riceLabel, [0, 0.13, 0.225], 0.26, 0.19).rotation.x = 0.2;
@@ -278,7 +298,11 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   // a tall plant by the left wall, a stool, a trash bin, a towel on the oven rail
   b.add(lathe([[0, 0], [0.16, 0], [0.2, 0.38], [0, 0.38]], 20).translate(-3.2, 0, -0.9), col("wpPlantPot", "#e8742c"));
   for (let k = 0; k < 9; k++) b.add(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.4, 0.6), col("wpLeaf" + (k % 2), k % 2 ? "#3f9a4a" : "#5ab05a"), new THREE.Matrix4().makeRotationY(k * 0.7).setPosition(-3.2 + 0.18 * Math.cos(k * 0.7), 0.7 + 0.12 * (k % 4), -0.9 + 0.18 * Math.sin(k * 0.7)));
-  b.add(new THREE.CylinderGeometry(0.16, 0.14, 0.5, 18).translate(-0.35, 0.25, -1.75), gloss("wpBin", "#3f7ac8", 50));
+  // the party: balloons tied to the chair and the counter end, bunting across the room under the beams
+  balloons(R, b, [S.COUNTER.x0 + 0.2, S.COUNTER.top, -2.2], 4, 1, 0.95);
+  balloons(R, b, [-3.25, 0.0, -0.15], 5, 3, 1.55);
+  bunting(b, [K.x0 + 0.05, 2.45, -2.2], [K.x1 - 0.05, 2.45, -2.2], 18, 0.22);
+  bunting(b, [K.x0 + 0.05, 2.4, -0.6], [K.x1 - 0.05, 2.4, 0.4], 16, 0.25);
   b.build(R);
   return { views, hourH, minH, bag, sill, sillGlow, curtains, lampGlow, lampPool, bulb, shaft, motes, tableSack, tablePhone };
 };
@@ -368,6 +392,10 @@ const buildPool = (R: THREE.Object3D): PoolRig => {
   // a floating donut ring in the pool
   const ring = new THREE.Group(); { const rg = new THREE.TorusGeometry(0.38, 0.15, 12, 28).rotateX(Math.PI / 2); const m = twoTone(new THREE.MeshLambertMaterial({ map: ctex("wpRing", 256, 64, (g) => { for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? "#fbf8f0" : "#f26a9a"; g.fillRect(i * 32, 0, 33, 64); } }) }));
     const mesh = new THREE.Mesh(rg, m); mesh.castShadow = true; ring.add(mesh); hullOf(ring, rg, 0.03); ring.position.set(X + 1.7, P.water + 0.05, 0.4); R.add(ring); }
+  // balloons by the door and the snack table, bunting on the house, the POOL PARTY! banner
+  balloons(R, b, [S.DOOR_P[0] - 0.9, 0.45, -5.8], 5, 2, 1.4); balloons(R, b, [Tx + 0.7, 0.76, Tz], 4, 4, 1.0); balloons(R, b, [X - 6.4, 0, 1.0], 5, 6, 1.6);
+  bunting(b, [X - 6.8, 3.05, -6.05], [X + 6.8, 3.05, -6.05], 26, 0.35);
+  picture(R, "wpBanner", 900, 220, (p) => { p.poly([[10, 20], [890, 20], [870, 200], [30, 200]], "#f2c94a", 12); txt2(p, "POOL PARTY!", 450, 112, 130, "#e8483a"); }, [X + 0.2, 2.55, -6.15], 3.2, 0.78);
   { const fg = new THREE.Group(); far.build(fg, false); R.add(fg); }
   b.build(R);
   return { water: wt, ring, bulbs };
@@ -375,7 +403,7 @@ const buildPool = (R: THREE.Object3D): PoolRig => {
 
 // ---------------- MACRO: the giant port ----------------
 type MacroRig = { heap: THREE.InstancedMesh; gin: THREE.Mesh[]; gout: THREE.Mesh; gst: THREE.Mesh[]; loose: THREE.InstancedMesh };
-const GRAIN = new THREE.SphereGeometry(1, 14, 10).scale(0.07, 0.03, 0.03);
+const GRAIN = new THREE.CapsuleGeometry(0.028, 0.1, 6, 12).rotateZ(Math.PI / 2).scale(1, 0.9, 1);
 const buildMacro = (R: THREE.Object3D): MacroRig => {
   const b = new Batch(), X = S.MX, M = S.MPH;
   // the table: giant planks; a far wall in the kitchen's blue with a bright window glow
@@ -391,14 +419,14 @@ const buildMacro = (R: THREE.Object3D): MacroRig => {
     b.add(new THREE.BoxGeometry(0.22, 0.012, 0.03).translate(X, M.t / 2, 0.012), col("wpTongue", "#c8a24a"));
     for (let i = 0; i < 5; i++) for (const s of [-1, 1]) b.add(new THREE.CylinderGeometry(0.011, 0.011, 0.02, 10).rotateX(Math.PI / 2).translate(X + s * (0.3 + i * 0.045), M.t / 2, 0.004), col("wpHole", "#08090e")); }
   // the heap of rice round it (L7), giant grains
-  const riceM = twoTone(new THREE.MeshLambertMaterial({ color: "#fbf6ea" }));
-  const n = 900, heap = new THREE.InstancedMesh(GRAIN, riceM, n), o = new THREE.Object3D();
+  const riceM = twoTone(new THREE.MeshPhongMaterial({ color: "#f2e8d0", specular: "#ffffff", shininess: 60 })); riceM.name = "wpGrain";
+  const n = 420, heap = new THREE.InstancedMesh(GRAIN, riceM, n), o = new THREE.Object3D();
   let k = 0;
   for (let i = 0; k < n && i < 5000; i++) {
     const x = X + (hh(i, 1) - 0.5) * 4.4, z = -3.2 + hh(i, 2) * 4.8, onPhone = Math.abs(x - X) < M.w / 2 + 0.05 && z < 0.02;
     const nearPort = Math.abs(x - X) < 0.24 && z > 0 && z < 0.32;   // keep the port itself in view
     if (nearPort) continue;
-    const dy = Math.max(0, 0.42 - 0.12 * Math.hypot((x - X) * 0.6, z + 1.0)) * (0.6 + 0.4 * hh(i, 3)) + (onPhone ? M.t : 0);
+    const dy = Math.max(0, 0.22 - 0.08 * Math.hypot((x - X) * 0.6, z + 1.0)) * (0.5 + 0.5 * hh(i, 3)) + (onPhone ? M.t : 0);
     if (z > 1.0 || (z > 0.28 && Math.abs(x - X) < 1.0) || (z > 0.25 && hh(i, 4) > 0.5)) continue;
     o.position.set(x, 0.02 + dy, z); o.rotation.set(hh(i, 5) * 0.8, hh(i, 6) * Math.PI, hh(i, 7) * 0.8); o.scale.setScalar(0.9 + 0.2 * hh(i, 8)); o.updateMatrix(); heap.setMatrixAt(k++, o.matrix);
   }
@@ -536,7 +564,7 @@ export class World {
     const fs = id === S.COVER_ID ? S.COVER_STAGE : f;
     for (const [k, g] of this.sets) g.visible = k === at;
     if (at === "KITCHEN") {
-      const kr = this.k, lamp = light === "lamp";
+      const kr = this.k, lamp = light === "lamp" || light === "night";
       const view = lamp ? "night" : id === 6 || id === 8 ? "dawn" : "day";
       for (const k in kr.views) kr.views[k].visible = k === view;
       const hrs = S.clockAt(id, fs);
@@ -547,7 +575,7 @@ export class World {
       const lit = (id === 8 && fs >= S.LIGHTS_UP) || id === 12;
       (kr.sill.scr.material as THREE.MeshBasicMaterial).map = lit ? kr.sill.tex.morning : kr.sill.tex.dead;
       const gk = id === 8 ? S.ramp(fs, S.LIGHTS_UP - 2, S.LIGHTS_UP + 6) : lit ? 1 : 0;
-      (kr.sill.scr.material as THREE.MeshBasicMaterial).color.setScalar(lit ? 0.6 + 0.9 * gk : 1);
+      (kr.sill.scr.material as THREE.MeshBasicMaterial).color.setScalar(lit ? 0.55 + 0.45 * gk : 1);
       (kr.sillGlow.material as THREE.SpriteMaterial).opacity = 0.7 * gk; kr.sillGlow.visible = onSill && gk > 0.01;
       // the curtains in the breeze (stronger with the window open at night and in L15)
       const br = id === 5 || id === 12 ? 1.6 : 0.8;
@@ -586,7 +614,7 @@ export class World {
         const u = (fs - S.ROLL0) / S.FPS, g = m.gout;
         g.visible = true;
         if (u < 0) { g.position.set(X + 0.02, mt, -0.01); g.rotation.set(0, Math.PI / 2, 0); }
-        else { const z = 0.02 + 0.45 * u + 0.05 * Math.min(u, 0.3), y = Math.max(0.03, mt + 0.6 * u - 4.9 * u * u); g.position.set(X + 0.02 + 0.06 * u, y, Math.min(z, 0.55)); g.rotation.set(-z / 0.03, Math.PI / 2, 0); }
+        else { const z = 0.02 + 0.24 * u + 0.05 * Math.min(u, 0.3), y = Math.max(0.03, mt + 0.6 * u - 4.9 * u * u); g.position.set(X + 0.02 + 0.05 * u, y, Math.min(z, 0.62)); g.rotation.set(-z / 0.03, Math.PI / 2, 0); }
       }
     }
 

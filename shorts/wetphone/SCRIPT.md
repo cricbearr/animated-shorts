@@ -129,3 +129,26 @@ voices, laughs or crowd chatter (a few claps only).
 - [x] KC once, 1.2 s, not in the first 3 s. ≤ 2 people in every shot over 1.5 s (the party wide is 1.3 s).
 - [x] Explainer 3.9 s. -14 LUFS. Safety ticked above.
 - [ ] motion_check.py and look_check.py on the owner's draft render. Nothing was rendered here.
+
+## Draft 2 (owner review of draft 1 + own frame-by-frame review, 2026-12-20)
+Draft 1 measured: near-static 18 %, median change 15, 12 hard cuts (pass); frozen runs 39-40 s (the grain shot) and 45-48 s
+(the explainer) (FAIL); brightness 156, dark 0 % (pass, but the night at 27-34 s measured 153-161: as bright as day).
+Owner: the animation looks amateur; midnight doesn't look like midnight; the characters should look a little more 3D;
+the party looks like two people; the shoe-and-sand bit wasn't good enough.
+- **Midnight:** the night shots (L8-L9, dinner) use the moonlit `night` light: a blue room, the pendant lamp glowing warm
+  over the table, the moon in the window. The buddy is in striped pyjamas at night.
+- **A little more 3D:** the character cards get a rounded-volume shade in `cardshade.ts` (this short only): an inner edge
+  shade toward the silhouette, wider on the side away from the light, a soft highlight on the lit side, a cool bounce on
+  the far edge.
+- **Party:** eight guests dancing and clapping on the back deck behind the two at the pool; balloons, bunting and a POOL PARTY!
+  banner; the kitchen party wide has eight guests, balloons and bunting; two guests cheer behind the pour.
+- **Shoe and sand:** the buddy tries it himself: a dripping sneaker in one hand, a toy bucket pouring sand into it, then he
+  turns it over, wet sand slumps out and it still drips (drawn on the rig, big in a waist-up shot).
+- **Own review:** frame 1 is now a waist-up two-shot (faces and the falling phones big), the lens tilts down onto a bigger
+  splash; the tap CU frames the hands; the sill shot comes from the left (the hero's head no longer fills the frame);
+  the buddy stands beside the sack, not in front of it (his arm no longer crosses the CU); the window-phone CUs are tight and
+  "Good morning!" reads; the screen no longer blows out white; the blue bin, the fruit bowl and the table balloons that sat
+  in the foreground are gone; the buddy walks in from the hallway dripping (L3); the giant grains are rounder, warmer and
+  bigger, the heap lower; the grain rolls out slowly with the lens following it; the explainer moves (grains jiggle, drops
+  wobble, arrows bounce); the loop shot starts nearer frame 1's framing.
+- [x] tsc clean, framing_check 0 FAIL, every frame posed without errors, mix -14.0 LUFS.
