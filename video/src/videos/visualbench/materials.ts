@@ -131,7 +131,7 @@ export const fabric = (key: string, base: string, meters = 0.25, stripe?: string
   const over = (Math.floor(u * n) + Math.floor(v * n)) % 2 ? wu : wv;
   const slub = fbm(u, v, 2, 40, 71, 3), fuzz = vnoise(u, v, 512, 512, 72);
   let c = mul(hex(base), 0.88 + 0.16 * slub + 0.06 * fuzz + 0.05 * over);
-  if (stripe) { const s = (v * 6) % 1; if (s < 0.12) c = mul(hex(stripe), 0.9 + 0.1 * over); }
+  if (stripe) { const s = (u * 5) % 1; if (s < 0.06) c = mul(lerp3(hex(base), hex(stripe), 0.6), 0.92 + 0.08 * over); }
   return { h: 0.5 + 0.18 * Math.abs(over) + 0.06 * slub, c, r: 0.92, m: 0 };
 });
 
@@ -139,12 +139,12 @@ export const fabric = (key: string, base: string, meters = 0.25, stripe?: string
 export const dirt = (key = "dirt", meters = 3.0) => {
   const S = 1024, cells = voronoi(S, S, 900, 81, 0.95), pr = rng(82), pebble = new Float32Array(cells.pts.length).map(() => pr());
   return build(key, S, meters, 2.6, 1.1, (x, y, u, v) => {
-    const i = y * S + x, id = cells.id[i], e = cells.edge[i], peb = pebble[id] > 0.55;
+    const i = y * S + x, id = cells.id[i], e = cells.edge[i], peb = pebble[id] > 0.8;
     const big = fbm(u, v, 3, 3, 83, 4), mid = fbm(u, v, 14, 14, 84, 3), damp = smooth(0.58, 0.7, fbm(u, v, 2, 2, 85, 4));
     const stoneH = peb ? smooth(0, 6, e) * 0.35 : 0;
     const h = 0.4 + 0.15 * big + 0.1 * mid + stoneH;
     let c = tone(["#6b5640", "#7f6a50", "#9a8466", "#ab9677"], big * 1.2 - 0.1 + 0.3 * (mid - 0.5));
-    if (peb && e > 1.5) c = mul(tone(["#8c877d", "#a8a296", "#76706a"], pebble[id] * 3 % 1), 0.95 + 0.1 * mid);
+    if (peb && e > 1.5) c = mul(tone(["#7a7268", "#8a8276", "#6a645c"], pebble[id] * 3 % 1), 0.9 + 0.1 * mid);
     c = lerp3(c, mul(c, 0.66), damp);
     return { h, c, r: 0.9 - 0.35 * damp - (peb ? 0.15 : 0), m: 0 };
   });
@@ -153,7 +153,7 @@ export const dirt = (key = "dirt", meters = 3.0) => {
 /** a single cobble's surface (mapped on instanced rounded stones) */
 export const cobble = (key = "cobble") => build(key, 512, 0.4, 1.8, 0.8, (x, y, u, v) => {
   const big = fbm(u, v, 3, 3, 91, 4), fine = vnoise(u, v, 128, 128, 92), pit = smooth(0.8, 0.9, vnoise(u, v, 40, 40, 93));
-  return { h: 0.5 + 0.15 * big + 0.05 * fine - 0.1 * pit, c: mul(tone(["#7d776c", "#958e80", "#aaa292", "#8a8478"], big * 1.3 - 0.15), 0.92 + 0.12 * fine - 0.2 * pit), r: 0.7 + 0.15 * fine, m: 0 };
+  return { h: 0.5 + 0.15 * big + 0.05 * fine - 0.1 * pit, c: mul(tone(["#867a68", "#9c8f7a", "#b0a28a", "#8e826e"], big * 1.3 - 0.15), 0.92 + 0.12 * fine - 0.2 * pit), r: 0.82 + 0.12 * fine, m: 0 };
 });
 
 /** clay roof tiles: overlapping courses (each tile's lower edge raised and shadowing the next), terracotta tones */
@@ -248,7 +248,7 @@ export const paintAll = () => {
     beam: wood("beam", ["#4e3523", "#5f412b", "#755237", "#86603f"], 1.4),
     boards: planks("boards"), gate: planks("gate", ["#6f6a5e", "#857d6c", "#9a9078", "#7c7462"], 1.6, 6),
     vise: paintedMetal("vise", "#2f5a4a"), steel: paintedMetal("steel", "#8a8f96", 0.4), enamel: paintedMetal("enamel", "#2c6e5a", 0.5),
-    copper: copper(), linen: fabric("linen", "#e8dcc4"), curtain: fabric("curtain", "#c9563f", 0.3, "#e8d2a0"),
+    copper: copper(), linen: fabric("linen", "#e8dcc4"), curtain: fabric("curtain", "#d8a24a", 0.3, "#f2e2b8"),
     canvas: fabric("canvas", "#c8b48a", 0.3), dirt: dirt(), cobble: cobble(), tiles: roofTiles(), bark: bark(), leaves: leaves(), rug: rug(),
   };
   return T;

@@ -31,12 +31,12 @@ const specs = (T: Tex): Record<string, Spec> => {
     clay: { key: "clay", set: T.sill, color: "#d98358", vcol: true, rough: 0.9 },
     glass: { key: "glass", color: "#dfeff2", rough: 0.04, metal: 0, opacity: 0.16, envK: 1.6 },
     linen: { key: "linen", set: T.linen, sheen: ["#fff6e6", 0.6], vcol: true },
-    curtain: { key: "curtain", set: T.curtain, sheen: ["#ffd8c8", 0.5], side: THREE.DoubleSide },
+    curtain: { key: "curtain", set: T.curtain, sheen: ["#fff0d8", 0.5], side: THREE.DoubleSide },
     canvas: { key: "canvas", set: T.canvas, sheen: ["#fff0d0", 0.6], side: THREE.DoubleSide },
     rug: { key: "rug", set: T.rug, sheen: ["#ffd0c0", 0.7], meters: 1.3 },
-    dirt: { key: "dirt", set: T.dirt, normal: 1.3 },
+    dirt: { key: "dirt", set: T.dirt, normal: 1.3, vcol: true },
     wet: { key: "wet", set: T.dirt, color: "#8a7b68", rough: 0.42 },
-    cobble: { key: "cobble", set: T.cobble, normal: 1.2 },
+    cobble: { key: "cobble", set: T.cobble, normal: 1.2, envK: 0.75 },
     wallStone: { key: "wallStone", set: T.quoin, normal: 1.4 },
     mortar: { key: "mortar", set: T.flag, color: "#7d7466" },
     tiles: { key: "tiles", set: T.tiles, normal: 1.3 },
@@ -131,7 +131,7 @@ export const buildScene = (look: Look, T: Tex): SceneRefs => {
   glass.castShadow = false; glass.receiveShadow = false; glass.layers.set(NOINK); root.add(glass);
   // curtain rod + two tied-back curtains (real folds; they cast shadows into the beam)
   add("iron", rod([R.x0 + 0.1, WIN.y1 + 0.28, WIN.z0 - 0.35], [R.x0 + 0.1, WIN.y1 + 0.28, WIN.z1 + 0.35], 0.012));
-  add("curtain", prep(curtain([R.x0 + 0.13, WIN.y1 + 0.26, WIN.z0 - 0.14], 0.5, 1.95, 4, "z", 0.6, 1)), prep(curtain([R.x0 + 0.13, WIN.y1 + 0.26, WIN.z1 + 0.14], 0.5, 1.95, 4, "z", 0.6, 2.3)));
+  add("curtain", prep(curtain([R.x0 + 0.13, WIN.y1 + 0.26, WIN.z0 - 0.2], 0.42, 2.1, 6, "z", 0.6, 1)), prep(curtain([R.x0 + 0.13, WIN.y1 + 0.26, WIN.z1 + 0.2], 0.42, 2.1, 6, "z", 0.6, 2.3)));
   // door: oak frame, a planked leaf standing open into the room, iron straps
   const dzc = (DOOR.z0 + DOOR.z1) / 2;
   add("oak", bbox([R.x1 + 0.17, DOOR.h / 2, DOOR.z0 + 0.04], [0.12, DOOR.h, 0.08], 0.01), bbox([R.x1 + 0.17, DOOR.h / 2, DOOR.z1 - 0.04], [0.12, DOOR.h, 0.08], 0.01),
@@ -226,7 +226,10 @@ export const buildScene = (look: Look, T: Tex): SceneRefs => {
       p.setY(i, -0.004 + k * k * (6 * Math.sin(x * 0.035) * Math.cos(z * 0.03) + 4) + 0.08 * far * Math.sin(x * 0.9) * Math.sin(z * 1.1));
     }
     g.computeVertexNormals();
-    add("dirt", worldUV(prep(g)));
+    // yard dirt near the buildings, turning into green field beyond ~24 m (vertex tint over the same texture)
+    const gp = prep(g), pc = gp.attributes.color as THREE.BufferAttribute, pp = gp.attributes.position;
+    for (let i = 0; i < pc.count; i++) { const k = Math.max(0, Math.min(1, (Math.hypot(pp.getX(i) - 4, pp.getZ(i)) - 22) / 14)); pc.setXYZ(i, 1 - 0.42 * k, 1 + 0.08 * k, 1 - 0.55 * k); }
+    add("dirt", worldUV(gp));
   }
   // roof: two tiled slabs with overhangs, fascia and barge boards, a ridge, rafter tails under the eaves
   {
@@ -334,19 +337,19 @@ export const buildScene = (look: Look, T: Tex): SceneRefs => {
   }
   // cobbled yard: thousands of instanced, individually rotated stones; worn gaps show the dirt; none in the puddle
   {
-    const geos = [rock(11, 1, 0.16), rock(12, 1, 0.12), rock(13, 1, 0.18)], pts: { p: V3; yaw: number; s: V3; t: number }[] = [];
-    const sp = 0.168;
+    const geos = [rock(11, 2, 0.24), rock(12, 2, 0.2), rock(13, 2, 0.28), rock(14, 2, 0.22)], pts: { p: V3; yaw: number; s: V3; t: number }[] = [];
+    const sp = 0.175;
     for (let z = Y.z0 + 0.4; z < Y.z1 - 0.35; z += sp) for (let x = Y.x0 + 0.15; x < Y.x1 - 0.35; x += sp) {
-      const px = x + J(-0.025, 0.025) + ((Math.round(z / sp) % 2) * sp) / 2, pz = z + J(-0.02, 0.02);
+      const px = x + J(-0.045, 0.045) + ((Math.round(z / sp) % 2) * sp) / 2, pz = z + J(-0.04, 0.04);
       const pd = Math.hypot((px - PUDDLE[0]) / 1.2, (pz - PUDDLE[2]) / 0.85);
       if (pd < 1.0) continue;
       const worn = Math.sin(px * 0.9) * Math.cos(pz * 1.3) + Math.sin(px * 2.7 + pz * 1.9) * 0.6;
       if (worn > 1.05 && r() < 0.7) continue;
-      pts.push({ p: [px, 0.012 + J(-0.008, 0.006), pz], yaw: r() * Math.PI, s: [J(0.14, 0.17), J(0.075, 0.095), J(0.12, 0.15)], t: J(0.82, 1.12) });
+      const big = J(0.11, 0.2); pts.push({ p: [px, 0.006 + J(-0.008, 0.004), pz], yaw: r() * Math.PI, s: [big, J(0.045, 0.06), big * J(0.7, 0.95)], t: J(0.7, 1.08) });
     }
     geos.forEach((g, gi) => {
-      const list = pts.filter((_, i) => i % 3 === gi);
-      root.add(instanced(g, M("cobble"), list.length, (i, o, c) => { const q = list[i]; o.position.set(...q.p); o.rotation.set(J(-0.08, 0.08), q.yaw, J(-0.08, 0.08)); o.scale.set(...q.s); c.setRGB(q.t, q.t * J(0.97, 1.0), q.t * J(0.92, 0.98)); return true; }));
+      const list = pts.filter((_, i) => i % 4 === gi);
+      root.add(instanced(g, M("cobble"), list.length, (i, o, c) => { const q = list[i]; o.position.set(...q.p); o.rotation.set(J(-0.08, 0.08), q.yaw, J(-0.08, 0.08)); o.scale.set(...q.s); c.setRGB(q.t, q.t * J(0.95, 0.99), q.t * J(0.86, 0.94)); return true; }));
     });
   }
   // puddle: damp ring of darker smoother earth, and a real reflecting water surface (new look) / flat paint (old look)
@@ -355,13 +358,14 @@ export const buildScene = (look: Look, T: Tex): SceneRefs => {
     const blob = (rx: number, rz: number, seed: number, n = 48) => {
       const pts: THREE.Vector2[] = [];
       for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, k = 1 + 0.12 * Math.sin(a * 3 + seed) + 0.07 * Math.sin(a * 7 + seed * 2); pts.push(new THREE.Vector2(Math.cos(a) * rx * k, Math.sin(a) * rz * k)); }
-      const g = new THREE.ShapeGeometry(new THREE.Shape(pts), 2); g.rotateX(-Math.PI / 2); return g;
+      return new THREE.ShapeGeometry(new THREE.Shape(pts), 2); // in XY; flat versions are rotated below
     };
-    add("wet", worldUV(place(blob(1.32, 0.98, 1), [PUDDLE[0], 0.002, PUDDLE[2]])));
+    const flat = (g: THREE.BufferGeometry) => { g.rotateX(-Math.PI / 2); return g; };
+    add("wet", worldUV(place(flat(blob(1.32, 0.98, 1)), [PUDDLE[0], 0.002, PUDDLE[2]])));
     const wg = blob(1.06, 0.74, 1.3);
     if (look === "new") {
       const refl = new Reflector(wg, { textureWidth: 540, textureHeight: 960, clipBias: 0.003, shader: PUDDLE_SHADER });
-      refl.position.set(PUDDLE[0], 0.008, PUDDLE[2]);
+      refl.rotation.x = -Math.PI / 2; refl.position.set(PUDDLE[0], 0.01, PUDDLE[2]);
       // the reflection render must not re-render the shadow maps; it sees cards (layer NOINK) too
       refl.camera.layers.enable(NOINK);
       const before = refl.onBeforeRender.bind(refl);
@@ -374,7 +378,7 @@ export const buildScene = (look: Look, T: Tex): SceneRefs => {
       refl.layers.set(NOINK); refl.renderOrder = 0.4;
       root.add(refl); puddle = refl;
     } else {
-      const m2 = new THREE.Mesh(wg, twoToneFlat("#6f86a0")); m2.position.set(PUDDLE[0], 0.008, PUDDLE[2]); m2.receiveShadow = true; root.add(m2); puddle = m2;
+      const m2 = new THREE.Mesh(flat(wg), twoToneFlat("#6f86a0")); m2.position.set(PUDDLE[0], 0.008, PUDDLE[2]); m2.receiveShadow = true; root.add(m2); puddle = m2;
     }
   }
   // far layer: a ring of hills, a hamlet, tree clumps (haze carries them)
@@ -456,16 +460,16 @@ const beam = () => {
   g.computeVertexNormals();
   shaft.layers.set(NOINK); shaft.renderOrder = 5; shaft.frustumCulled = false;
   // motes: deterministic positions inside the beam; update(t) drifts them slowly (no randomness per frame)
-  const n = 260, mp = new Float32Array(n * 3), rr = rng(99);
-  for (let i = 0; i < n; i++) {
+  const n = 90, mp = new Float32Array(n * 3), rr = rng(99);
+  for (let i = 0, tries = 0; i < n && tries < 5000; tries++) {
     const s = rr() * len * 0.8 + 0.2, z = WIN.z0 + rr() * (WIN.z1 - WIN.z0), y = WIN.y0 + rr() * (WIN.y1 - WIN.y0);
     const p = new THREE.Vector3(R.x0 - 0.2, y, z).addScaledVector(d, s);
-    if (p.y < 0.05) p.y = 0.05 + rr() * 0.4;
-    mp[i * 3] = p.x; mp[i * 3 + 1] = p.y; mp[i * 3 + 2] = p.z;
+    if (p.y < 0.15) continue; // only inside the beam, above the floor
+    mp[i * 3] = p.x; mp[i * 3 + 1] = p.y; mp[i * 3 + 2] = p.z; i++;
   }
   const mg = new THREE.BufferGeometry(); mg.setAttribute("position", new THREE.Float32BufferAttribute(mp, 3)); mg.setAttribute("base", new THREE.Float32BufferAttribute(mp.slice(), 3));
   const dot = (() => { const c = document.createElement("canvas"); c.width = c.height = 32; const x = c.getContext("2d")!; const gr = x.createRadialGradient(16, 16, 0, 16, 16, 16); gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 32, 32); const t = new THREE.CanvasTexture(c); return t; })();
-  const motes = new THREE.Points(mg, new THREE.PointsMaterial({ size: 0.012, map: dot, color: new THREE.Color(2.2, 2.0, 1.7), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false }));
+  const motes = new THREE.Points(mg, new THREE.PointsMaterial({ size: 0.007, map: dot, color: new THREE.Color(1.3, 1.2, 1.0), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true, fog: false }));
   motes.layers.set(NOINK); motes.frustumCulled = false;
   return { shaft, motes };
 };

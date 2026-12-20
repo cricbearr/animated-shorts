@@ -99,7 +99,7 @@ export const curtain = (c: V3, w: number, h: number, folds: number, along: "x" |
     const x = p.getX(i), y = p.getY(i), down = (h / 2 - y) / h; // 0 at the rod, 1 at the hem
     const pinch = 1 - 0.55 * Math.exp(-((down - tie) ** 2) / 0.012);   // tie-back waist
     const xs = x * pinch + 0.05 * Math.sin(seed + down * 3) * down;
-    const depth = 0.045 * Math.sin((x / w) * folds * Math.PI * 2 + seed) * (0.6 + 0.4 * down) * (1.2 - 0.5 * (1 - pinch));
+    const depth = 0.07 * Math.sin((x / w) * folds * Math.PI * 2 + seed) * (0.6 + 0.4 * down) * (1.2 - 0.5 * (1 - pinch));
     p.setXYZ(i, xs, y, depth);
   }
   g.computeVertexNormals();

@@ -21,7 +21,7 @@ export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? S
 
 // ---------------- layout (metres; y up). Shared with scene.ts ----------------
 export const ROOM = { x0: -3, x1: 3, z0: -4, z1: 0, h: 3.0, t: 0.35, eave: 3.3, ridge: 4.75 };
-export const WIN = { z0: -2.9, z1: -1.5, y0: 1.0, y1: 2.45 };          // in the left wall (x = -3)
+export const WIN = { z0: -2.9, z1: -1.5, y0: 1.0, y1: 2.65 };          // in the left wall (x = -3)
 export const DOOR = { z0: -2.6, z1: -1.5, h: 2.15 };                    // in the right wall (x = +3), onto the yard
 export const BENCH = { x0: -2.85, x1: -0.85, z0: -1.95, z1: -1.2, top: 0.91 };
 export const PLANE_AT: V3 = [-1.9, BENCH.top, -1.55];                  // the hand plane, inside the window beam
@@ -32,14 +32,14 @@ export const TREE: V3 = [8.0, 0, 4.4];
 export const SUN: V3 = (() => { const v = [-0.7, 0.6, -0.4], l = Math.hypot(...v); return v.map((x) => x / l) as V3; })();
 
 // ---------------- the carpenter ----------------
-export const AT_BENCH: V3 = [-2.3, 0, -2.3];
+export const AT_BENCH: V3 = [-2.45, 0, -2.3];
 const IN_DOOR: V3 = [3.15, 0, -2.05];
 export const WALK_IN = { f0: 8, f1: 150, path: moveAt(IN_DOOR, AT_BENCH, 8, 150, 0.2) };
 const OUT_DOOR: V3 = [3.6, 0, -2.05], STOP: V3 = [10.0, 0, 1.2];
 export const WALK_OUT = { f0: 380, f1: 575, path: moveAt(OUT_DOOR, STOP, 380, 575, 0.18) };
 export const STOP_AT = STOP;
 /** hammer strikes in S2 (frame of impact) */
-export const STRIKES = [186, 204, 222, 246, 264];
+export const STRIKES = [182, 196, 210, 224, 246, 260, 274];
 export const POINT = { f0: 588, f1: 622 };
 
 export const charPos = (f: number): V3 =>
@@ -67,7 +67,7 @@ const cam1 = (f: number): Cam => {
 const cam2 = (f: number): Cam => {
   // bench height, looking up past the bench edge; a slow arc and push
   const u = glide((f - 165) / 120);
-  return { pos: mix([-1.05, 0.86, -0.42], [-1.55, 0.82, -0.52], u), look: mix([-2.25, 1.22, -2.3], [-2.3, 1.2, -2.3], u), fov: N };
+  return { pos: mix([-0.8, 0.86, -0.38], [-1.66, 0.82, -0.4], u), look: mix([-2.38, 1.24, -2.3], [-2.45, 1.2, -2.3], u), fov: N, roll: 0.02 - 0.035 * u };
 };
 const cam3 = (f: number): Cam => {
   // a macro slide along the bench top over the plane, him soft behind

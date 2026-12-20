@@ -62,8 +62,9 @@ export const skyMaterial = (sunK = 1) => new THREE.ShaderMaterial({
 /** PMREM of the open sky (no sun disc: the directional light is the sun) over warm sunlit ground */
 const outdoorEnv = (pm: THREE.PMREMGenerator) => {
   const s = new THREE.Scene();
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), skyMaterial(0)); s.add(sky);
-  const g = new THREE.Mesh(new THREE.CircleGeometry(49, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.32, 0.27, 0.2) }));
+  const sm = skyMaterial(0); sm.uniforms.uZen.value.set("#9cb8dc"); sm.uniforms.uMid.value.set("#c8d8ea");
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 24), sm); s.add(sky);
+  const g = new THREE.Mesh(new THREE.CircleGeometry(49, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.42, 0.36, 0.27) }));
   g.rotation.x = -Math.PI / 2; g.position.y = -1.6; s.add(g);
   return pm.fromScene(s, 0.02, 0.1, 100).texture;
 };
@@ -91,11 +92,11 @@ const indoorEnv = (pm: THREE.PMREMGenerator) => {
 // ---------------------------------------------------------------- per-shot light parameters (new look)
 export type ShotLight = { place: "in" | "out"; sun: number; env: number; bounce: number; expo: number; shadow: { c: [number, number, number]; r: number } };
 export const SHOT_LIGHT: Record<number, ShotLight> = {
-  1: { place: "in", sun: 3.4, env: 1.3, bounce: 1.6, expo: 1.0, shadow: { c: [0, 1.6, -2], r: 5.6 } },
-  2: { place: "in", sun: 3.4, env: 1.3, bounce: 1.6, expo: 1.0, shadow: { c: [-1.5, 1.4, -2], r: 3.8 } },
-  3: { place: "in", sun: 3.4, env: 1.3, bounce: 1.6, expo: 1.0, shadow: { c: [-1.8, 1.0, -1.6], r: 2.4 } },
-  4: { place: "out", sun: 3.1, env: 1.0, bounce: 0, expo: 1.0, shadow: { c: [6.2, 0, -0.8], r: 11 } },
-  5: { place: "out", sun: 3.1, env: 1.0, bounce: 0, expo: 1.0, shadow: { c: [8.0, 0, 0.6], r: 13 } },
+  1: { place: "in", sun: 3.4, env: 1.75, bounce: 2.4, expo: 1.1, shadow: { c: [0, 1.6, -2], r: 5.6 } },
+  2: { place: "in", sun: 3.4, env: 1.75, bounce: 2.4, expo: 1.1, shadow: { c: [-1.5, 1.4, -2], r: 3.8 } },
+  3: { place: "in", sun: 3.4, env: 1.75, bounce: 2.4, expo: 1.1, shadow: { c: [-1.8, 1.0, -1.6], r: 2.4 } },
+  4: { place: "out", sun: 3.2, env: 1.05, bounce: 0, expo: 1.06, shadow: { c: [6.2, 0, -0.8], r: 11 } },
+  5: { place: "out", sun: 3.2, env: 1.05, bounce: 0, expo: 1.06, shadow: { c: [8.0, 0, 0.6], r: 13 } },
 };
 
 export class Lighting {

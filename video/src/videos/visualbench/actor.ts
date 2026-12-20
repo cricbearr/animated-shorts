@@ -55,7 +55,7 @@ export class Carpenter {
       };
       this.card = new THREE.Mesh(BODY, m);
       this.card.castShadow = false;
-      this.caster = new THREE.Mesh(BODY, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }));
+      this.caster = new THREE.Mesh(BODY, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0, side: THREE.DoubleSide }));
       this.caster.customDepthMaterial = depth; this.caster.castShadow = true; this.caster.layers.set(NOINK);
       this.caster.rotation.y = Math.atan2(S.SUN[0], S.SUN[2]);
       parent.add(this.caster);
@@ -109,17 +109,19 @@ export class Carpenter {
     const yaw = Math.atan2(cam.position.x - p[0], cam.position.z - p[2]);
     this.card.position.set(p[0], p[1], p[2]); this.card.rotation.set(0, yaw, 0); this.card.scale.set(mirror ? -1 : 1, 1, 1);
     if (this.caster) { this.caster.position.set(p[0], p[1], p[2]); this.caster.scale.set(mirror ? -1 : 1, 1, 1); }
-    this.contact.position.set(p[0], p[1] + 0.006, p[2]);
+    // on the cobbles the decal must clear the stone tops (~0.06 m); old look: wetphone's offsets
+    const gy = f >= 375 ? 0.062 : 0.008;
+    this.contact.position.set(p[0], p[1] + (this.look === "new" ? gy : f >= 375 ? 0.062 : 0.022), p[2]);
     this.contact.scale.set(this.look === "new" ? 0.62 : 0.52, this.look === "new" ? 0.4 : 0.4, 1);
     if (this.shadowBlob) {
       const sx = -sun.x, sz = -sun.z, l = Math.hypot(sx, sz);
-      this.shadowBlob.position.set(p[0] + (sx / l) * 0.3, p[1] + 0.005, p[2] + (sz / l) * 0.3);
+      this.shadowBlob.position.set(p[0] + (sx / l) * 0.3, p[1] + (f >= 375 ? 0.06 : 0.018), p[2] + (sz / l) * 0.3);
       this.shadowBlob.rotation.set(-Math.PI / 2, 0, Math.atan2(sx, sz)); this.shadowBlob.scale.set(0.72, 0.9, 1);
     }
     // ambient and sun on the card, matched to where he stands (new look)
     if (this.look === "new") {
       const inside = f < 375;
-      CARD_LIT.uAmb.value.setRGB(...(inside ? [0.6, 0.56, 0.5] : [0.56, 0.6, 0.66]) as [number, number, number]);
+      CARD_LIT.uAmb.value.setRGB(...(inside ? [0.66, 0.62, 0.56] : [0.6, 0.62, 0.66]) as [number, number, number]);
       CARD_LIT.uSun.value.setRGB(...(inside ? [0.62, 0.56, 0.46] : [0.6, 0.56, 0.48]) as [number, number, number]);
       CARD_LIT.uGround.value.setRGB(...(inside ? [0.62, 0.58, 0.52] : [0.62, 0.52, 0.4]) as [number, number, number]);
     }
@@ -129,7 +131,7 @@ export class Carpenter {
 
 const canvasTex = (w: number, h: number, draw: (p: Pen) => void) => {
   const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const g = c.getContext("2d")!; g.setTransform(w / 600, 0, 0, h / 1000, 0, 0); draw(new Pen(g));
+  const g = c.getContext("2d")!; draw(new Pen(g)); // the fx blobs draw in their own 128 px canvas units
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t;
 };
 /** soft multiply blob for the new contact shadow: dark centre (strength k), smooth falloff to white */

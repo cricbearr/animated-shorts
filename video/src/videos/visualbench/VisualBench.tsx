@@ -27,7 +27,7 @@ import { TOTAL, shotAt, camAt, dofAt, FPS } from "./story";
 export const VISUALBENCH_FRAMES = TOTAL;
 
 /** the new look's grade: a gentle S that keeps the shadows the lighting made, no tint, near-neutral saturation */
-const GRADE_NEW: GradeParams = { ky: [0, 0.105, 0.3, 0.615, 0.85, 0.955, 1], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
+const GRADE_NEW: GradeParams = { ky: [0, 0.11, 0.32, 0.64, 0.865, 0.96, 1], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
 
 type Over = { expo?: number; env?: number; ao?: number; debug?: "ao" };
 const over = (): Over => (getInputProps() as { bench?: Over }).bench ?? {};
