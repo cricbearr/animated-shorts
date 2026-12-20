@@ -236,7 +236,7 @@ const portCam = (f: number, a: number, b: number, from: V3, to: V3): Cam => {
 /** L11b: low on the table, following the grain as it rolls out toward the lens */
 const grainCam = (f: number): Cam => { const u = glide((f - A(7)) / (B(7) - A(7))), r = clamp01((f - ROLL0) / 30); return { pos: [MX - 0.32 + 0.3 * u, 0.32 - 0.12 * u, 1.8 - 0.35 * u], look: [MX + 0.02, 0.06, 0.0 + 0.4 * r], fov: N, roll: 0.03 - 0.05 * u }; };
 /** CUT: straight onto the card, slowly pushing in */
-const cutCam = (f: number): Cam => { const u = clamp01((f - A(9)) / (B(9) - A(9))); return { pos: [CX, 1.0, 4.9 - 0.7 * u], look: [CX, 1.0, 0], fov: N, roll: 0.03 - 0.05 * u }; };
+const cutCam = (f: number): Cam => { const u = clamp01((f - A(9)) / (B(9) - A(9))); return { pos: [CX + 0.5 - 0.9 * u, 1.0 + 0.25 * Math.sin(u * 3), 5.0 - 1.3 * u], look: [CX + 0.1 - 0.2 * u, 1.0, 0], fov: N, roll: 0.05 - 0.1 * u }; };
 /** L1b: tracking the buddy's sprint while the hero holds his dripping phone up */
 const runCam = (f: number): Cam => { const u = glide((f - (F.and - 4)) / 44); return { pos: [HERO_P[0] + 0.2 + 0.15 * u, 1.3, HERO_P[2] + 3.3 - 0.2 * u], look: [HERO_P[0] + 0.25 + 0.2 * u, 1.05, HERO_P[2] - 0.4 - 0.3 * u], fov: N, roll: 0 }; };
 /** L14b: low on the deck beside the sneaker */
@@ -249,7 +249,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: F.near - 10, dur: 14, box: bx([(HERO_P[0] + GUEST_P[0]) / 2 + 0.05, 1.22, HERO_P[2]], 1.6, 1.25, 0.4), az: -10, lens: N, fill: 0.94, fillH: 0.74, rise: -0.04, lift: 0.08, rate: 0.004, keepHeight: true, note: "a guest offers him the rice bowl: no thanks" },
   ],
   2: [
-    { f: A(2) - 3, box: bx([HERO_W[0] + 0.02, 1.1, HERO_W[2] + 0.1], 0.5, 0.62, 0.3), az: 6, lens: P, fill: 0.9, fillH: 0.74, rise: 0.12, lift: 0.0, rate: 0.005, orbit: 10, blur: 6, keepHeight: true, note: "he taps it on his palm, port facing down (hands CU)" },
+    { f: A(2) - 3, box: bx([HERO_W[0] + 0.02, 0.98, HERO_W[2] + 0.1], 0.48, 0.5, 0.3), az: 6, lens: P, fill: 0.9, fillH: 0.74, rise: 0.16, lift: 0.0, rate: 0.005, orbit: 10, blur: 6, keepHeight: true, note: "he taps it on his palm, port facing down (hands CU)" },
     { f: F.and_2 - 6, dur: 16, box: bx([(HERO_W[0] + PH_SILL[0]) / 2, 1.3, -2.05], 1.25, 1.15, 0.6), az: -28, lens: N, fill: 0.94, fillH: 0.78, rise: 0.0, lift: 0.04, rate: 0.004, orbit: 8, keepHeight: true, note: "stands it on the sill" },
     { f: F.open - 6, dur: 20, box: sillB(0.4, 0.46), az: -14, lens: P, fill: 0.9, fillH: 0.7, rise: 0.04, lift: 0.04, rate: 0.006, keepHeight: true, note: "by the open window (the curtain in the breeze)" },
   ],
@@ -287,7 +287,7 @@ export const SETUPS: Record<number, Setup[]> = {
   ],
   8: [
     { f: A(8) - 3, box: sillB(0.42, 0.46), az: -10, lens: P, fill: 0.9, fillH: 0.7, rise: 0.06, lift: 0.04, rate: 0.006, keepHeight: true, note: "then by the window, a screen lights up" },
-    { f: F.lights - 6, dur: 12, box: sillB(0.22, 0.25), az: 2, lens: P, fill: 0.86, fillH: 0.66, rise: 0.02, lift: 0.0, rate: 0.006, keepHeight: true, note: "Good morning!" },
+    { f: F.lights - 6, dur: 12, box: bx([PH_SILL[0], PH_SILL[1] + 0.085, PH_SILL[2]], 0.13, 0.19, 0.05), az: 2, lens: P, fill: 0.86, fillH: 0.66, rise: 0.02, lift: 0.0, rate: 0.006, keepHeight: true, note: "Good morning!" },
   ],
   9: [
     { f: A(9) - 3, box: bx([CX, 1.0, 0], 1.4, 2.4, 0.05), az: 0, lens: N, cam: cutCam, keepHeight: true, note: "the explainer: water hiding inside, the rice can't reach it" },
@@ -299,7 +299,7 @@ export const SETUPS: Record<number, Setup[]> = {
     { f: A(11) - 3, box: bust(SHOE, HY.buddy, 1.0, 1.05), az: -8, lens: P, fill: 0.92, fillH: 0.76, rise: -0.04, lift: 0.06, rate: 0.006, orbit: 12, keepHeight: true, note: "like drying your shoes by filling them with sand (the buddy tries it)" },
   ],
   12: [
-    { f: A(12) - 3, box: sillB(0.36, 0.4), az: 12, lens: P, fill: 0.9, fillH: 0.7, rise: 0.05, lift: 0.04, rate: 0.006, orbit: -10, keepHeight: true, note: "air and time do the real drying (breeze, vapour)" },
+    { f: A(12) - 3, box: bx([PH_SILL[0] - 0.02, PH_SILL[1] + 0.1, PH_SILL[2]], 0.22, 0.28, 0.05), az: 12, lens: P, fill: 0.9, fillH: 0.7, rise: 0.05, lift: 0.04, rate: 0.006, orbit: -10, keepHeight: true, note: "air and time do the real drying (breeze, vapour)" },
     { f: F.at_5 - 8, dur: 10, box: clockB, az: -6, lens: P, fill: 0.8, fillH: 0.56, rate: 0.006, keepHeight: true, note: "nine sharp" },
     { f: F.the_14 - 4, dur: 10, box: seatB(1.25, 1.05, 0.05), az: -8, lens: N, fill: 0.94, fillH: 0.78, rise: -0.05, lift: 0.06, rate: 0.005, keepHeight: true, note: "the buddy takes his interview on the hero's phone" },
     { f: F.his_8 - 10, dur: 14, box: bx([(SEAT_B[0] + HERO_T[0]) / 2 + 0.05, 1.15, -0.1], 1.7, 1.3, 0.6), az: 6, lens: N, fill: 0.95, fillH: 0.78, rise: -0.05, lift: 0.06, rate: 0.004, keepHeight: true, note: "on his friend's phone (the hero beside him)" },

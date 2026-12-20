@@ -38,11 +38,13 @@ export const LIGHTS: Record<LightName, LightPreset> = {
   // lanterns as the only warm colour; the faces stay readable
   // eyecows draft 2: a bright, clear moonlit night (draft 1's night measured 65-87 brightness and failed look_check):
   // silver-blue key, lifted shade, faces and the painted eyes readable
+  // wetphone draft 3: a kitchen at midnight: darker blue room (the owner: draft 1 "doesn't seem like midnight"), the warm
+  // pendant lamp the only warm light; faces stay readable
   night: {
     az: 55, el: 40,
-    lit: [0.62, 0.76, 1.22], shade: [0.3, 0.38, 0.66], lift: [0.03, 0.045, 0.1], lambert: 0.35, sideK: 0.86, term: 0.18,
-    charTint: [0.82, 0.92, 1.18], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.84, 0.9, 1.05],
-    charGain: 0.86, charTintK: 1, flat: [0.66, 0.76, 1.0],
+    lit: [0.46, 0.56, 0.98], shade: [0.2, 0.26, 0.52], lift: [0.02, 0.03, 0.08], lambert: 0.35, sideK: 0.86, term: 0.18,
+    charTint: [0.74, 0.84, 1.14], charShade: 0.86, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.84, 0.9, 1.05],
+    charGain: 0.78, charTintK: 1, flat: [0.5, 0.58, 0.86],
     blob: [0.62, 0.64, 0.78], actorShadow: true,
     top: "#1f3470", hor: "#5577bc", skyCurve: [0.0, 0.5, 0.7], fog: "#4a68aa", fogNear: 60, fogFar: 1200, sunDisc: "#000000",
     sunCol: "#dfe8ff", sunI: 1.6, sky: "#8aa4e0", ground: "#4a4a7a", hemiI: 0.45,

@@ -41,18 +41,16 @@ vec3 outgoingLight = diffuseColor.rgb * tintK;
     // an inner edge shade (wider on the side away from the sun), a soft highlight on the sun side of the head and torso,
     // and a cool bounce on the far edge. Samples the card's own alpha in 8 directions at two radii.
     vec2 px = vec2( 1.0 / 600.0, 1.0 / 1000.0 );
-    float occ = 0.0, occS = 0.0;
+    float occ = 0.0;
     for ( int i = 0; i < 8; i ++ ) {
       float a = float( i ) * 0.7853982;
       vec2 o = vec2( cos( a ), sin( a ) );
       float e1 = step( texture2D( map, vMapUv + o * px * 14.0 ).a, 0.5 ), e2 = step( texture2D( map, vMapUv + o * px * 30.0 ).a, 0.5 );
       occ += e1 + 0.6 * e2;
-      occS += ( e1 + 0.6 * e2 ) * clamp( -dot( o, vec2( side, 0.35 ) ), 0.0, 1.0 );
     }
-    occ /= 12.8; occS /= 6.4;
+    occ /= 12.8;
     float farE = smoothstep( 0.05, 0.6, occ ) * ( 0.55 + 0.45 * dark );
     outgoingLight *= 1.0 - 0.2 * farE;
-    outgoingLight += vec3( 0.06, 0.08, 0.14 ) * smoothstep( 0.2, 0.7, occS ) * dark;                 // cool bounce on the far edge
     float hi = smoothstep( 0.25, 0.95, t ) * ( 1.0 - smoothstep( 0.15, 0.5, occ ) );
     float headHi = head * smoothstep( 0.62, 0.74, vMapUv.y ) * ( 1.0 - smoothstep( 0.74, 0.8, vMapUv.y ) );
     outgoingLight *= 1.0 + 0.09 * hi * mix( 0.6, 1.0, headHi ) * sunVis;
@@ -96,7 +94,7 @@ export function cardShade(m: THREE.MeshLambertMaterial) {
       .replace("#include <lights_fragment_begin>", "float sunVis = 1.0;\n" + LFB)
       .replace("vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;", CARD);
   };
-  m.customProgramCacheKey = () => "card9vol";
+  m.customProgramCacheKey = () => "card9vol2";
   return m;
 }
 

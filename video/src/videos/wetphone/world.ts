@@ -245,7 +245,7 @@ const buildKitchen = (R: THREE.Object3D): KitchenRig => {
   // ---- the phone on the sill (hero prop): standing port down, leaning back on the right jamb ----
   const sill = phone3(R, S.PH_H);
   sill.G.position.set(S.PH_SILL[0], S.PH_SILL[1] + S.PH_H / 2 + 0.002, S.PH_SILL[2]); sill.G.rotation.set(-0.1, -0.12, 0.0);
-  const sillGlow = glowSprite(R, [S.PH_SILL[0], S.PH_SILL[1] + S.PH_H / 2, S.PH_SILL[2] + 0.05], 0.5, [1.0, 0.8, 0.45], 0.0);
+  const sillGlow = glowSprite(R, [S.PH_SILL[0], S.PH_SILL[1] + S.PH_H / 2, S.PH_SILL[2] - 0.04], 0.4, [1.0, 0.8, 0.45], 0.0);
 
   // ---- the giant rice sack (hero prop): cream sack, rolled top, the RICE 10 KG label, rice heaped in its mouth ----
   const bag = new THREE.Group(); bag.position.set(...S.BAG); R.add(bag);
@@ -403,7 +403,7 @@ const buildPool = (R: THREE.Object3D): PoolRig => {
 
 // ---------------- MACRO: the giant port ----------------
 type MacroRig = { heap: THREE.InstancedMesh; gin: THREE.Mesh[]; gout: THREE.Mesh; gst: THREE.Mesh[]; loose: THREE.InstancedMesh };
-const GRAIN = new THREE.CapsuleGeometry(0.028, 0.1, 6, 12).rotateZ(Math.PI / 2).scale(1, 0.9, 1);
+const GRAIN = new THREE.SphereGeometry(1, 16, 12).scale(0.09, 0.035, 0.037);
 const buildMacro = (R: THREE.Object3D): MacroRig => {
   const b = new Batch(), X = S.MX, M = S.MPH;
   // the table: giant planks; a far wall in the kitchen's blue with a bright window glow
@@ -575,8 +575,8 @@ export class World {
       const lit = (id === 8 && fs >= S.LIGHTS_UP) || id === 12;
       (kr.sill.scr.material as THREE.MeshBasicMaterial).map = lit ? kr.sill.tex.morning : kr.sill.tex.dead;
       const gk = id === 8 ? S.ramp(fs, S.LIGHTS_UP - 2, S.LIGHTS_UP + 6) : lit ? 1 : 0;
-      (kr.sill.scr.material as THREE.MeshBasicMaterial).color.setScalar(lit ? 0.55 + 0.45 * gk : 1);
-      (kr.sillGlow.material as THREE.SpriteMaterial).opacity = 0.7 * gk; kr.sillGlow.visible = onSill && gk > 0.01;
+      (kr.sill.scr.material as THREE.MeshBasicMaterial).color.setScalar(lit ? 0.45 + 0.4 * gk : 1);
+      (kr.sillGlow.material as THREE.SpriteMaterial).opacity = 0.22 * gk; kr.sillGlow.visible = onSill && gk > 0.01;
       // the curtains in the breeze (stronger with the window open at night and in L15)
       const br = id === 5 || id === 12 ? 1.6 : 0.8;
       kr.curtains.forEach((g, i) => { g.rotation.x = -0.06 * br * (0.6 + 0.4 * Math.sin(t * 1.3 + i)) - 0.03 * br * Math.sin(t * 3.1 + i * 2); g.rotation.z = (i ? -1 : 1) * 0.04 * br * Math.sin(t * 1.7 + i); });

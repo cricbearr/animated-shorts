@@ -152,3 +152,15 @@ the party looks like two people; the shoe-and-sand bit wasn't good enough.
   bigger, the heap lower; the grain rolls out slowly with the lens following it; the explainer moves (grains jiggle, drops
   wobble, arrows bounce); the loop shot starts nearer frame 1's framing.
 - [x] tsc clean, framing_check 0 FAIL, every frame posed without errors, mix -14.0 LUFS.
+
+## Draft 3 (owner review of draft 2 + own review, 2026-12-20)
+Draft 2 measured: near-static 18 %, median change 16, 16 hard cuts (pass); one frozen run 45.3-47.5 s (the explainer);
+brightness 152, dark 0 %. Owner: blue outlines on the characters on top of the black ones.
+- **Blue outlines:** the "cool bounce" of draft 2's volume shade added blue light along the silhouette, over the ink line.
+  Removed; the volume shade now only multiplies (edge shade + lit-side highlight), so black stays black.
+- **Midnight darker:** a darker blue night for the kitchen (lit .46/.56/.98, cards .78), the lamp the only warm light.
+- **Tap CU:** framed on the hands (draft 2 still showed a huge face). **Sack CU:** the buddy steps out of it (his arm crossed the lens).
+- **Window phone CUs** (Good morning, air and time): framed tight on the phone; the glow behind the screen no longer washes it out.
+- **Explainer:** the camera travels and rolls across the card; grains jiggle, drops wobble and arrows bounce harder (the frozen run).
+- **Giant grains:** tapered rice shapes again (draft 2's capsules read as pills), glossy shading kept.
+- [x] tsc clean, framing_check 0 FAIL, every frame posed without errors.

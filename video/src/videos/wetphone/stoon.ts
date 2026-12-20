@@ -307,7 +307,7 @@ export const explainer = (p: Pen, k: number, t = 0) => {
   for (let i = 0; i < 70; i++) {
     const a = hh(i, 4) * Math.PI * 2, rx = 300 + 150 * hh(i, 5), ry = 420 + 120 * hh(i, 6), x = 500 + Math.cos(a) * rx, y = 470 + Math.sin(a) * ry;
     if (Math.abs(x - 500) < 230 && Math.abs(y - 470) < 400) continue;
-    const j = 6 * Math.sin(t * 9 + i * 1.7), dx = Math.cos(a) * j, dy = Math.sin(a) * j;
+    const j = 14 * Math.sin(t * 9 + i * 1.7), dx = Math.cos(a) * j, dy = Math.sin(a) * j;
     p.ell(x - dx, y - dy, 22, 11, RICE, 5, 0, 360, ((hh(i, 7) * 180) | 0) + 8 * Math.sin(t * 5 + i));
   }
   // the phone cut open: shell, the board inside, the battery, and the water hiding in the gaps
@@ -316,12 +316,12 @@ export const explainer = (p: Pen, k: number, t = 0) => {
   for (let i = 0; i < 9; i++) p.stroke([[340 + i * 38, 140], [340 + i * 38, 300 + 40 * (i % 3)]], 6, "#e8c23a");
   p.poly(rr(360, 430, 640, 760, 26), "#5a6a8a", 8); txt(p, "BATTERY", 500, 595, 44, "#dfe6f2", { maxW: 240 });
   for (const [x, y, s] of [[370, 360, 1.2], [620, 330, 1], [480, 250, 0.9], [650, 520, 1.1], [345, 520, 0.9], [560, 800, 1.1], [420, 790, 0.9]] as const) {
-    const sz = 34 * s * (1 + 0.08 * Math.sin(t * 6 + x)), wy = y + 6 * Math.sin(t * 3 + x * 0.1); p.poly([[x, wy - sz * 1.7], [x + sz, wy], [x, wy + sz], [x - sz, wy]], WATER, 7); p.dot(x - sz * 0.3, wy - sz * 0.25, sz * 0.25, "#ffffff");
+    const sz = 34 * s * (1 + 0.08 * Math.sin(t * 6 + x)), wy = y + 14 * Math.sin(t * 3 + x * 0.1); p.poly([[x, wy - sz * 1.7], [x + sz, wy], [x, wy + sz], [x - sz, wy]], WATER, 7); p.dot(x - sz * 0.3, wy - sz * 0.25, sz * 0.25, "#ffffff");
   }
   // arrows from the rice bouncing off the shell (rice can't reach inside)
   const a1 = Math.min(1, k / 0.25);
   for (const [x0, y0, x1, y1] of [[120, 330, 270, 380], [880, 420, 730, 460], [140, 640, 270, 620], [860, 700, 730, 680]] as const) {
-    const bo = a1 >= 1 ? 0.12 * Math.abs(Math.sin(t * 5 + x0)) : 0, ex = x0 + (x1 - x0) * (a1 - bo), ey = y0 + (y1 - y0) * (a1 - bo);
+    const bo = a1 >= 1 ? 0.25 * Math.abs(Math.sin(t * 5 + x0)) : 0, ex = x0 + (x1 - x0) * (a1 - bo), ey = y0 + (y1 - y0) * (a1 - bo);
     p.line([[x0, y0], [ex, ey]], "#c8323a", 16, true);
     if (a1 >= 1) { const cx = x1 + (x1 > 500 ? 30 : -30), cy = y1 - 40; p.stroke([[cx - 26, cy - 26], [cx + 26, cy + 26]], 16, "#c8323a"); p.stroke([[cx + 26, cy - 26], [cx - 26, cy + 26]], 16, "#c8323a"); }
   }

@@ -359,6 +359,7 @@ const kitchenParty = (out: Stage, cam: CamInfo, f: number, t: number) => {
   if (f >= F.so - 6 && f < F.enjoy - 2) {
     // L4: into the sack, then shaking it like popcorn
     const Bp = S.BUD_C, dropped = f >= S.DUMP, shaking = f >= S.SHAKE0;
+    if (f >= F.bag - 8 && f < F.and_4 - 4) return; // the sack's CU: he has stepped aside (his near arm crossed the lens)
     if (!shaking) {
       const k = ramp(f, F.dumps - 6, S.DUMP), tgt: V3 = dropped ? [S.BAG_MOUTH[0] + 0.12, S.BAG_MOUTH[1] + 0.1, S.BAG_MOUTH[2] + 0.1] : S.lerp3([Bp[0] - 0.05, 1.15, Bp[2] + 0.1], [S.BAG_MOUTH[0] + 0.04, S.BAG_MOUTH[1] + 0.14, S.BAG_MOUTH[2] + 0.06], k);
       const T = r2(onCard(cam, Bp, tgt));
