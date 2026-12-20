@@ -52,3 +52,31 @@
 ```
 Two phones fall into a pool, and he just leaves his on a windowsill. His buddy sprints to the kitchen and buries his in a giant bag of rice. Because tomorrow morning, that buddy has a job interview call. [sarcastic] "Rice sucks the water out, genius. Everybody knows that!" The whole party nods, and someone pours in even more rice. But he just taps his phone on his palm, port facing down, and sets it by the open window. As his buddy shoves the phone deeper, a few grains slip right into the charging port. That night, the buddy checks the rice bag every single hour. Meanwhile, he's snoring, and his phone just sits there in the breeze. Then morning comes, and the interview is in ten minutes. The buddy digs his phone out, plugs it in, and nothing happens. He shakes it, and a grain of rice drops out of the port. Then, on the windowsill, the other phone lights up: "Good morning!" [excited] You see, rice can't pull the water out from inside a phone. It just leaves dust and grains in the port, like drying your hair with flour. Air and time do the drying. So the buddy takes his interview call on his friend's phone. Then he cooks the rice for lunch, chewing angrily. Be honest. How many phones have you buried in rice?
 ```
+
+## Lines (v2, alternative for comparison, 2026-12-20)
+Hook on the refusal, the hero's method shown by 4 s, a clock countdown, a pick-a-side comment hook.
+1. His phone just drowned in a pool, and he won't go anywhere near the rice.
+2. Instead, he taps it on his palm, port facing down, and stands it by the open window.
+3. His buddy's phone drowned too, and he has a job interview call at nine tomorrow.
+4. So he dumps his phone into a giant bag of rice and shakes it like popcorn.
+5. [laughs] "Enjoy your dead phone, genius. Rice sucks the water out!"
+6. The whole party cheers, and someone tips in another bag.
+7. Nobody sees three grains slide straight into his charging port.
+8. At midnight, he digs it out to check. At two, again. At four, again.
+9. The window phone just sits there, catching the breeze.
+10. Eight fifty-five. The buddy plugs his phone in. Nothing.
+11. He bangs it on the table, and a single grain of rice rolls out of the port.
+12. Then, by the window, a screen lights up: "Good morning!"
+13. [excited] You see, rice can't reach the water hiding inside a phone.
+14. It just drops starch and grains into the port, like drying your shoes by filling them with sand.
+15. Air and time do the real drying.
+16. So at nine sharp, the buddy takes his interview on his friend's phone.
+17. And that night, he eats the evidence: rice for dinner.
+18. So be honest. Which one would you have done?
+
+~200 words, about 55 s.
+
+## ElevenLabs v3 paste (v2)
+```
+His phone just drowned in a pool, and he won't go anywhere near the rice. Instead, he taps it on his palm, port facing down, and stands it by the open window. His buddy's phone drowned too, and he has a job interview call at nine tomorrow. So he dumps his phone into a giant bag of rice and shakes it like popcorn. [laughs] "Enjoy your dead phone, genius. Rice sucks the water out!" The whole party cheers, and someone tips in another bag. Nobody sees three grains slide straight into his charging port. At midnight, he digs it out to check. At two, again. At four, again. The window phone just sits there, catching the breeze. Eight fifty-five. The buddy plugs his phone in. Nothing. He bangs it on the table, and a single grain of rice rolls out of the port. Then, by the window, a screen lights up: "Good morning!" [excited] You see, rice can't reach the water hiding inside a phone. It just drops starch and grains into the port, like drying your shoes by filling them with sand. Air and time do the real drying. So at nine sharp, the buddy takes his interview on his friend's phone. And that night, he eats the evidence: rice for dinner. So be honest. Which one would you have done?
+```
