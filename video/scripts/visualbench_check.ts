@@ -5,11 +5,13 @@
 //   npm i --no-save @napi-rs/canvas && npx esbuild scripts/visualbench_check.ts --bundle --platform=node --format=cjs \
 //     --external:@napi-rs/canvas --outfile=out/visualbench_check.cjs && node -r ./scripts/canvas_shim.cjs out/visualbench_check.cjs  (from video/)
 import * as THREE from "three";
-import { paintAll } from "../src/videos/visualbench/materials";
+import { paintAll } from "../src/videos/visualbench/mats";
+import { StageLight, PRESETS } from "../src/shared/render/lighting";
+import { LegacyLight } from "../src/videos/visualbench/legacy";
+import { paintedSets } from "../src/shared/render/material";
 import { buildScene, animateScene } from "../src/videos/visualbench/scene";
-import { Lighting } from "../src/videos/visualbench/light";
 import { Carpenter } from "../src/videos/visualbench/actor";
-import { SHOTS, TOTAL, camAt, shotAt, SUBJECTS, FPS } from "../src/videos/visualbench/story";
+import { SHOTS, TOTAL, camAt, shotAt, SUBJECTS, FPS, SUN } from "../src/videos/visualbench/story";
 import { NOINK } from "../src/videos/visualbench/old/ink";
 
 const t0 = Date.now();
@@ -18,14 +20,16 @@ console.log(`textures painted in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 let errs = 0;
 for (const look of ["new", "old"] as const) {
   const root = new THREE.Group(), refs = buildScene(look, T); root.add(refs.root);
-  const light = new Lighting(look, root), actor = new Carpenter(look, root), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 9 / 16, 0.02, 1500);
+  const nl = look === "new" ? new StageLight(root, PRESETS.day, SUN, []) : null, ol = look === "old" ? new LegacyLight(root, SUN) : null, actor = new Carpenter(look, root), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(50, 9 / 16, 0.02, 1500);
   scene.add(root);
   const t1 = Date.now();
   for (let f = 0; f < TOTAL; f++) {
     try {
       const s = shotAt(f), c = camAt(s.id, f);
       cam.position.set(...c.pos); cam.lookAt(...c.look); cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      light.apply(scene, s.id, cam); actor.update(f, cam); animateScene(refs, f / FPS);
+      const sh = { c: [0, 1, 0] as [number, number, number], r: 8 };
+      const cl = nl ? nl.apply(scene, cam, { place: s.place === "in" ? "out" : "out", shadow: sh }) : undefined; ol?.apply(scene, cam, sh);
+      actor.update(f, cam, SUN, cl); animateScene(refs, f / FPS);
     } catch (e) { errs++; if (errs < 8) console.log(`${look} f${f}: ${(e as Error).stack?.split("\n").slice(0, 4).join(" | ")}`); }
   }
   // budget
@@ -65,7 +69,7 @@ for (const look of ["new", "old"] as const) {
   }
 }
 let texBytes = 0; const seen = new Set<unknown>();
-for (const s of Object.values(T)) for (const t of [s.map, s.normal, s.orm]) { if (seen.has(t.image)) continue; seen.add(t.image); texBytes += t.image.width * t.image.height * 4 * 1.33; }
+for (const s of paintedSets()) for (const t of [s.map, s.normal, s.orm]) { if (seen.has(t.image)) continue; seen.add(t.image); texBytes += t.image.width * t.image.height * 4 * 1.33; }
 console.log(`texture memory (painted sets incl. mips): ${(texBytes / 1048576).toFixed(0)} MB; errors: ${errs}`);
 process.exit(errs ? 1 : 0);
 void NOINK;

@@ -1,26 +1,24 @@
-// VisualBench material system (prototype of the Phase 3 shared material kit).
+// Shared PBR material kit for the stylized renderer (visual overhaul 2026-12-20, proven on the VisualBench).
 //
-// Each painter fills ONE height field plus albedo / roughness / metalness per texel; from it we derive
-//   map   (sRGB albedo, NO baked light or shade lips: the renderer lights it, unlike shared/surface.ts today)
-//   normalMap (Sobel of the height)
-//   orm   (R = cavity AO from the height, G = roughness, B = metalness; three reads aoMap.r, roughnessMap.g, metalnessMap.b)
-// Textures are DataTextures (no canvas round trip), tile seamlessly, and are cached per key.
-//
-// `mat(spec)` turns one spec into either look from the SAME textures:
-//   new: MeshStandardMaterial / MeshPhysicalMaterial (env light, roughness, metal, sheen, clearcoat, AO map)
-//   old: the current pipeline's twoTone Lambert (or Phong for metal) with map + normalMap, as every short builds today
-// so the old/new comparison changes the renderer only, never the assets.
+// Each painter fills ONE height field plus albedo / roughness / metalness per texel and derives
+//   map    sRGB albedo with NO baked light or shade lips (the renderer lights it; unlike shared/surface.ts's painters)
+//   normal Sobel of the height
+//   orm    R = cavity AO from the height, G = roughness, B = metalness (three reads aoMap.r, roughnessMap.g, metalnessMap.b)
+// DataTextures, seamless, cached per key. `pbr(spec)` builds the material (Standard, or Physical for sheen/clearcoat).
+// `fromSurface()` adapts any shared/surface.ts painter (marbleRelief, persianRug, ashlarRelief ...) to the same factory.
+// Texel budget: 1024 sets cost ~17 MB of GPU memory with mips (map + normal + orm); use 512 for small props.
 import * as THREE from "three";
 import { Field, field, rng, fbm, vnoise, voronoi, blur, clamp01, smooth, hex, lerp3 } from "./noise";
-import { twoTone } from "./old/shade";
+import type { Surface } from "../surface";
 
-export type Look = "old" | "new";
 export type TexSet = { map: THREE.DataTexture; normal: THREE.DataTexture; orm: THREE.DataTexture; meters: number; nScale: number };
 
 const cache = new Map<string, TexSet>();
+/** painted sets so far (for budget reports) */
+export const paintedSets = () => [...cache.values()];
 type Px = { h: number; c: [number, number, number]; r: number; m: number };
 
-const dataTex = (data: Uint8Array, w: number, h: number, srgb: boolean) => {
+export const dataTex = (data: Uint8Array, w: number, h: number, srgb: boolean) => {
   const t = new THREE.DataTexture(data as unknown as BufferSource, w, h, THREE.RGBAFormat, THREE.UnsignedByteType);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -91,10 +89,11 @@ export const wood = (key = "oak", pal = ["#6e4a2c", "#8a5f3a", "#a87a4d", "#c090
   const warp = fbm(u, v, 2, 8, 31, 4), knotN = vnoise(u, v, 3, 5, 33);
   const kx = u * 3 - Math.floor(u * 3) - 0.5, ky = v * 5 - Math.floor(v * 5) - 0.5, kd = Math.hypot(kx * 1.2, ky * 2.4);
   const knot = knotN > 0.82 ? smooth(0.22, 0.0, kd) : 0;
-  const ring = 0.5 + 0.5 * Math.sin((v * 46 + warp * 9 + knot * 14 / (kd + 0.15)) * Math.PI * 2);
+  const drift = fbm(u, v, 1, 3, 32, 3), streak = fbm(u, v, 1, 14, 36, 2);
+  const ring = 0.5 + 0.5 * Math.sin((v * (38 + 16 * drift) + warp * 11 + knot * 14 / (kd + 0.15)) * Math.PI * 2);
   const fibre = vnoise(u, v, 512, 24, 34), pore = vnoise(u, v, 1024, 64, 35);
   const h = 0.5 + 0.1 * ring + 0.06 * fibre - 0.05 * smooth(0.7, 0.9, pore) - 0.2 * knot;
-  const c = mul(tone(pal, 0.25 + 0.5 * ring * 0.7 + 0.35 * (warp - 0.5) + 0.15 * fibre), 1 - 0.35 * knot);
+  const c = mul(tone(pal, 0.25 + 0.5 * ring * 0.7 + 0.35 * (warp - 0.5) + 0.15 * fibre + 0.25 * (streak - 0.5)), 1 - 0.35 * knot);
   return { h, c, r: (0.62 - gloss * 0.25) + 0.12 * (1 - ring) * 0.5 + 0.08 * pore, m: 0 };
 });
 
@@ -192,65 +191,106 @@ export const rug = (key = "rug") => build(key, 1024, 1, 1.4, 0.6, (x, y, u, v) =
   return { h: 0.5 + 0.15 * Math.abs(over) + 0.05 * slub, c: mul(c, 0.88 + 0.14 * slub + 0.05 * over), r: 0.95, m: 0 };
 });
 
-// ---------------------------------------------------------------- materials (old or new from one spec)
+// ---------------------------------------------------------------- materials
 export type Spec = {
   key: string; set?: TexSet; color?: string; rough?: number; metal?: number; normal?: number; ao?: number;
   sheen?: [string, number]; clear?: number; vcol?: boolean; side?: THREE.Side;
   emissive?: string; emissiveI?: number; opacity?: number; envK?: number;
   /** override the tile size (metres per texture repeat) */
   meters?: number;
+  /** anti-repetition: "tone" (default for textured materials) = slow world-space variation of tone, warmth and roughness;
+   *  "blend" = tone + a second, rotated and rescaled texture sample mixed in by a world-space mask (organic surfaces:
+   *  stone, plaster, mud, bark, leaves); "off" = none. Never "blend" on boards, tiles or rugs (patterns would ghost). */
+  vary?: "tone" | "blend" | "off";
+  /** strength of the tone variation (default 1 = about +-8 % brightness) */
+  varyK?: number;
 };
-const rep = (t: THREE.Texture, k: number) => { const c = t.clone(); c.repeat.set(k, k); c.needsUpdate = true; return c; };
+export const rep = (t: THREE.Texture, k: number) => { const c = t.clone(); c.repeat.set(k, k); c.needsUpdate = true; return c; };
 const matCache = new Map<string, THREE.Material>();
 
-export const mat = (look: Look, s: Spec): THREE.Material => {
-  const ck = look + "|" + s.key;
-  const hit = matCache.get(ck);
+/** the stylized PBR material for a spec (cached by key). Roughness / metal default to the texture set's orm channels. */
+export const pbr = (s: Spec): THREE.Material => {
+  const hit = matCache.get(s.key);
   if (hit) return hit;
   const k = s.set ? 1 / (s.meters ?? s.set.meters) : 1;
   const map = s.set ? rep(s.set.map, k) : null, nrm = s.set ? rep(s.set.normal, k) : null, orm = s.set ? rep(s.set.orm, k) : null;
-  const color = new THREE.Color(s.color ?? "#ffffff");
   const transparent = s.opacity !== undefined && s.opacity < 1;
+  const p: THREE.MeshPhysicalMaterialParameters = {
+    color: new THREE.Color(s.color ?? "#ffffff"), map, normalMap: nrm, normalScale: new THREE.Vector2(s.normal ?? 1, s.normal ?? 1),
+    roughnessMap: orm, aoMap: orm, aoMapIntensity: s.ao ?? 1, metalnessMap: orm,
+    roughness: s.rough ?? 1, metalness: s.metal ?? 1, vertexColors: !!s.vcol, side: s.side ?? THREE.FrontSide,
+    envMapIntensity: s.envK ?? 1, transparent, opacity: s.opacity ?? 1, depthWrite: !transparent,
+  };
+  if (!s.set) { p.metalness = s.metal ?? 0; p.roughness = s.rough ?? 0.6; }
+  if (s.emissive) { p.emissive = new THREE.Color(s.emissive); p.emissiveIntensity = s.emissiveI ?? 1; }
   let m: THREE.Material;
-  if (look === "new") {
-    const p: THREE.MeshPhysicalMaterialParameters = {
-      color, map, normalMap: nrm, normalScale: new THREE.Vector2(s.normal ?? 1, s.normal ?? 1),
-      roughnessMap: orm, aoMap: orm, aoMapIntensity: s.ao ?? 1, metalnessMap: orm,
-      roughness: s.rough ?? 1, metalness: s.metal ?? 1, vertexColors: !!s.vcol, side: s.side ?? THREE.FrontSide,
-      envMapIntensity: s.envK ?? 1, transparent, opacity: s.opacity ?? 1, depthWrite: !transparent,
-    };
-    if (!s.set) { p.metalness = s.metal ?? 0; p.roughness = s.rough ?? 0.6; }
-    if (s.emissive) { p.emissive = new THREE.Color(s.emissive); p.emissiveIntensity = s.emissiveI ?? 1; }
-    if (s.sheen || s.clear) {
-      if (s.sheen) { p.sheen = 1; p.sheenColor = new THREE.Color(s.sheen[0]); p.sheenRoughness = s.sheen[1]; }
-      if (s.clear) { p.clearcoat = s.clear; p.clearcoatRoughness = 0.25; }
-      m = new THREE.MeshPhysicalMaterial(p);
-    } else m = new THREE.MeshStandardMaterial(p as THREE.MeshStandardMaterialParameters);
-  } else {
-    // the current pipeline: two-tone Lambert (Phong + specular for metal), colour + normal map only
-    const metal = (s.metal ?? 0) > 0.5;
-    const base = { color, map, normalMap: nrm, normalScale: new THREE.Vector2(s.normal ?? 1, s.normal ?? 1), vertexColors: !!s.vcol, side: s.side ?? THREE.FrontSide, transparent, opacity: s.opacity ?? 1, depthWrite: !transparent };
-    if (s.emissive) m = new THREE.MeshBasicMaterial({ color: new THREE.Color(s.emissive).multiplyScalar(s.emissiveI ?? 1), toneMapped: true });
-    else if (metal) m = twoTone(new THREE.MeshPhongMaterial({ ...base, specular: "#6c727b", shininess: 30 }));
-    else m = twoTone(new THREE.MeshLambertMaterial(base));
-  }
-  matCache.set(ck, m);
+  if (s.sheen || s.clear) {
+    if (s.sheen) { p.sheen = 1; p.sheenColor = new THREE.Color(s.sheen[0]); p.sheenRoughness = s.sheen[1]; }
+    if (s.clear) { p.clearcoat = s.clear; p.clearcoatRoughness = 0.25; }
+    m = new THREE.MeshPhysicalMaterial(p);
+  } else m = new THREE.MeshStandardMaterial(p as THREE.MeshStandardMaterialParameters);
+  const vary = s.vary ?? (s.set ? "tone" : "off");
+  if (vary !== "off") antiTile(m as THREE.MeshStandardMaterial, vary === "blend", s.varyK ?? 1);
+  matCache.set(s.key, m);
   return m;
 };
 
-/** all sets used by the bench, built once up front (so the first frame doesn't stall mid-render) */
-export const paintAll = () => {
-  const T = {
-    flag: stone("flag"), sill: stone("sill", ["#a69c88", "#b9ae98", "#c8bda6", "#aea38e"], 0.9),
-    quoin: stone("quoin", ["#9c9282", "#b0a591", "#c2b7a2", "#a3998a"], 1.0),
-    plasterIn: plaster("plasterIn", "#f1e6cf"), plasterOut: plaster("plasterOut", "#e9d6b4", 3),
-    oak: wood("oak"), benchTop: wood("benchTop", ["#7a5232", "#966640", "#b07c50", "#c79463"], 1.2, 1),
-    beam: wood("beam", ["#4e3523", "#5f412b", "#755237", "#86603f"], 1.4),
-    boards: planks("boards"), gate: planks("gate", ["#6f6a5e", "#857d6c", "#9a9078", "#7c7462"], 1.6, 6),
-    vise: paintedMetal("vise", "#2f5a4a"), steel: paintedMetal("steel", "#8a8f96", 0.4), enamel: paintedMetal("enamel", "#2c6e5a", 0.5),
-    copper: copper(), linen: fabric("linen", "#e8dcc4"), curtain: fabric("curtain", "#d8a24a", 0.3, "#f2e2b8"),
-    canvas: fabric("canvas", "#c8b48a", 0.3), dirt: dirt(), cobble: cobble(), tiles: roofTiles(), bark: bark(), leaves: leaves(), rug: rug(),
+// ---------------------------------------------------------------- anti-repetition
+const AT_NOISE = /* glsl */ `
+varying vec3 vAtW;
+uniform float uAtK;
+float atH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float atN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(atH(i), atH(i + vec2(1.0, 0.0)), f.x), mix(atH(i + vec2(0.0, 1.0)), atH(i + vec2(1.0, 1.0)), f.x), f.y); }
+float atF(vec2 p) { return 0.55 * atN(p) + 0.3 * atN(p * 2.13 + 7.1) + 0.15 * atN(p * 4.7 + 3.3); }
+vec2 atUv(vec2 uv) { const float c = 0.7986, s = 0.6018; return mat2(c, -s, s, c) * (uv * 0.613) + vec2(0.371, 0.193); }
+`;
+/** world-space variation so a tiled texture never repeats visibly (tone / warmth / roughness; optional second sample) */
+export const antiTile = (m: THREE.MeshStandardMaterial, blend: boolean, k = 1) => {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uAtK = { value: k };
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vAtW;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvec4 atW = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\natW = instanceMatrix * atW;\n#endif\nvAtW = (modelMatrix * atW).xyz;");
+    const mask = "float atM = smoothstep(0.38, 0.66, atF(vAtW.xz * 0.21 + vAtW.y * 0.13 + 11.0));";
+    let mapF = "#ifdef USE_MAP\n" + mask + (blend
+      ? "vec4 atT = mix(texture2D(map, vMapUv), texture2D(map, atUv(vMapUv)), atM);\n"
+      : "vec4 atT = texture2D(map, vMapUv);\n") + "diffuseColor *= atT;\n#endif\n";
+    mapF += "float atV = atF(vAtW.xz * 0.37 + vAtW.y * 0.29);\n" +
+      "diffuseColor.rgb *= (1.0 + uAtK * 0.16 * (atV - 0.5) * 2.0 * 0.5) * mix(vec3(1.025, 1.0, 0.965), vec3(0.975, 1.0, 1.03), atF(vAtW.zx * 0.11 + 5.0));\n";
+    let nrm = THREE.ShaderChunk.normal_fragment_maps;
+    if (blend) nrm = nrm.replace("vec3 mapN = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;",
+      "float atMn = smoothstep(0.38, 0.66, atF(vAtW.xz * 0.21 + vAtW.y * 0.13 + 11.0));\n\tvec3 mapN = mix(texture2D( normalMap, vNormalMapUv ).xyz, texture2D( normalMap, atUv(vNormalMapUv) ).xyz, atMn) * 2.0 - 1.0;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\n" + AT_NOISE)
+      .replace("#include <map_fragment>", mapF)
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 + 0.22 * uAtK * (atF(vAtW.xz * 0.53 + 2.0) - 0.5)), 0.04, 1.0);")
+      .replace("#include <normal_fragment_maps>", nrm);
   };
-  return T;
+  const key = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => key() + "|at" + (blend ? "b" : "t");
+  return m;
 };
-export type Tex = ReturnType<typeof paintAll>;
+
+/** use a shared/surface.ts painter (colour + normal, Canvas2D) in the PBR factory: uniform roughness / metal, no AO
+ *  map. Its baked light lips stay in the colour, so prefer the painters above for new surfaces. */
+export const fromSurface = (key: string, s: Surface, o: { rough?: number; metal?: number; meters?: number } = {}): Spec => ({
+  key, rough: o.rough ?? 0.8, metal: o.metal ?? 0,
+  set: { map: s.map as unknown as THREE.DataTexture, normal: s.normalMap as unknown as THREE.DataTexture,
+    orm: WHITE_ORM(), meters: o.meters ?? 1 / Math.max(1e-3, s.map.repeat.x || 1), nScale: s.normalScale.x },
+});
+let whiteOrm: THREE.DataTexture | null = null;
+const WHITE_ORM = () => whiteOrm ?? (whiteOrm = dataTex(new Uint8Array([255, 255, 255, 255]), 1, 1, false));
+
+/** calm packed mud for yards and paths (2026-12-20 bench review: busy stone fields read as noise; the reference keeps
+ *  its ground calm): broad tone drifts, fine grain, a few small dark pebbles, damp smoother patches, faint wheel-worn streaks */
+export const mud = (key = "mud", meters = 3.0, base = ["#6e5c46", "#7c6850", "#8b775c", "#9a8669"]) => build(key, 1024, meters, 1.8, 0.9, (x, y, u, v) => {
+  const big = fbm(u, v, 3, 3, 141, 4), mid = fbm(u, v, 10, 10, 142, 3), fine = vnoise(u, v, 400, 400, 143);
+  const damp = smooth(0.56, 0.72, fbm(u, v, 2, 2, 144, 4)), streak = 0.5 + 0.5 * Math.sin(v * 2 * Math.PI * 6 + 3 * fbm(u, v, 2, 6, 145, 3));
+  const peb = smooth(0.86, 0.92, vnoise(u, v, 70, 70, 146));
+  const h = 0.45 + 0.12 * big + 0.06 * mid + 0.03 * fine + 0.12 * peb - 0.04 * streak * damp;
+  let c = mul(tone(base, big * 1.2 - 0.1 + 0.25 * (mid - 0.5)), 0.94 + 0.08 * fine);
+  c = lerp3(c, mul(c, 0.62), peb * 0.8);
+  c = lerp3(c, mul(c, 0.72), damp);
+  return { h, c, r: 0.92 - 0.38 * damp - 0.1 * peb, m: 0 };
+});

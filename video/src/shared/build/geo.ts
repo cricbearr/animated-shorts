@@ -1,4 +1,4 @@
-// VisualBench geometry kit (prototype of the Phase 3 shared build kit).
+// Shared geometry kit for the stylized renderer (from the VisualBench, 2026-12-20).
 // - Everything static is built in WORLD coordinates and merged per material (one draw call per material).
 // - UVs are metric (box-projected from world position by the face's dominant axis), so every surface has the same
 //   texel density and textures run continuously across pieces; `uvOff` shifts a piece's UVs so neighbours differ.

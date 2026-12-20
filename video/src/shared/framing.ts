@@ -29,6 +29,7 @@ export const LENS = {
   normal: 52, // ~30 deg across: default medium shots, two-shots waist up
   portrait: 44, // ~26 deg across: one tall character, medium close-up
   tele: 36, // ~21 deg across: face close-ups only (one head), compresses the background
+  ultra: 68, // ~42 deg across: wide lens close in, deep interiors and environment-led shots (visual overhaul 2026-12-20)
 } as const;
 
 const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

@@ -8,6 +8,8 @@
 // The same cameras, sun and timing drive both looks (old / new). framing_check.mjs reads SHOTS, camAt, SUBJECTS.
 import { LENS, Box } from "../../shared/framing";
 import { moveAt, V3 } from "../../shared/actor/acting";
+import { orbit } from "../../shared/render/camera";
+export type { V3 };
 
 export const FPS = 30;
 export const TOTAL = 630;
@@ -80,15 +82,9 @@ const cam4 = (f: number): Cam => {
   const p = charPos(Math.max(375, f - 4)), q = charPos(f), u = glide((f - 375) / 120), d = 3.3 - 0.3 * u;
   return { pos: [p[0] - FWD4[0] * d, 0.46 + 0.06 * u, p[2] - FWD4[2] * d], look: [q[0] + 0.89 * 0.12, 0.95, q[2] + 0.45 * 0.12], fov: N };
 };
-const cam5 = (f: number): Cam => {
-  // orbit around where he stops: from a low 3/4 medium round and up over the yard wall to a wide
-  const u = glide((f - 495) / 135), p = charPos(f), S = STOP;
-  const a = (139 + (63 - 139) * u) * (Math.PI / 180), r = 2.5 + 3.2 * u, y = 1.05 + 2.0 * u;
-  const pos: V3 = [S[0] + Math.cos(a) * r, y, S[2] + Math.sin(a) * r];
-  const look = mix(add(p, [0.2, 1.0, 0]), add(S, [-1.2, 1.2, -1.5]), u * 0.8);
-  return { pos, look, fov: W };
-};
-export const camAt = (id: number, f: number): Cam => [cam1, cam2, cam3, cam4, cam5][id - 1](f);
+// orbit around where he stops: from a low 3/4 medium round and up over the yard wall to a wide (shared camera move)
+const cam5 = orbit({ c: STOP, a0: 139, a1: 63, r0: 2.5, r1: 5.7, y0: 1.05, y1: 3.05, look0: (f) => add(charPos(f), [0.2, 1.0, 0]), look1: add(STOP, [-1.2, 1.2, -1.5]), fov: W }, 495, 630);
+export const camAt = (id: number, f: number): Cam => [cam1, cam2, cam3, cam4, cam5][id - 1](f) as Cam;
 export const camFor = (f: number) => camAt(shotAt(f).id, f);
 
 /** lens blur per shot (cInf px at 1080 wide; 0 = sharp). Restrained on mediums (decision 2026-12-20), strong on the macro */

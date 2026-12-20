@@ -5,10 +5,10 @@
 //   3. 2 depth-aware blur passes (separable, half res)
 //   4. composite at full resolution: colour *= mix(1, ao, strength) only where the world is what we see (cards
 //      in front stay untouched, so a character never carries a dark halo) and not on the sky
-// Same Pass pattern as old/ink.ts (writes back into the input buffer, keeps the composer's depth texture).
+// Same Pass pattern as the shorts' ink.ts (writes back into the input buffer, keeps the composer's depth texture).
 import * as THREE from "three";
 import { Pass } from "postprocessing";
-import { NOINK } from "./old/ink";
+import { OVERLAY as NOINK } from "./layers";
 
 const FS_VERT = "varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
 const NORMAL_VERT = /* glsl */ `

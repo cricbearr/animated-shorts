@@ -1,129 +1,114 @@
-// VisualBench: an isolated look benchmark (no voice, captions or story). Renders the same 5 shots, cameras, sun and
-// character timing in two looks:
-//   VisualBenchNew  stylized PBR world (env light, roughness/metal/sheen, AO, real window light, haze), no world ink,
-//                   lit 2D character cards with real cast shadows, restrained lens blur on mediums, calm grade
-//   VisualBenchOld  the CURRENT pipeline on the same scene: two-tone Lambert, world ink, day preset, blob shadows,
-//                   wetphone grade (old/ holds verbatim copies of wetphone's shade/cardshade/ink/lensblur/grade/lights)
-// Post chains (same order as the shorts, the AO pass takes the ink pass's place in the new one):
-//   new: AO -> lens blur pre + main -> bloom -> NEUTRAL tone map -> grade      old: ink -> lens -> bloom -> tone -> grade
-// Review overrides (inputProps): { "bench": { "expo": 1.1, "env": 1.2, "ao": 0.85, "debug": "ao" } }
-import React, { useEffect, useMemo, useState } from "react";
+// VisualBench: the look benchmark and regression harness of the shared stylized renderer. Same 5 shots, cameras, sun
+// and character timing in two looks:
+//   VisualBenchNew  the SHARED renderer (shared/render: Stage post chain with AO, StageLight presets, PBR materials
+//                   with anti-repetition; shared/build environment builders; shared/actor LitCard)
+//   VisualBenchOld  the current shorts' pipeline on the same scene (old/ = verbatim wetphone copies; legacy.ts)
+// Review overrides (inputProps): { "bench": { "preset": "golden", "expo": 1.1, "env": 1.2 }, "stage": { "ao": 0.85, "debug": "ao", "bloom": 0.3 } }
+// `preset` previews an unverified lighting preset (golden / overcast / night) on the same shots.
+import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
-import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
+import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
 import { InkPass, noInkFallback } from "./old/ink";
 import { LensBlur } from "./old/lensblur";
-import { GradeEffect, GRADES, GradeParams } from "./old/grade";
-import { AOPass } from "./aopass";
-import { paintAll, Look, Tex } from "./materials";
-import { buildScene, animateScene, SceneRefs } from "./scene";
-import { Lighting } from "./light";
+import { GradeEffect, GRADES } from "./old/grade";
+import { Stage, StageWorld, useOnce } from "../../shared/render/Stage";
+import { StageLight, PRESETS, ShotLight, Interior } from "../../shared/render/lighting";
+import { paintAll, Tex } from "./mats";
+import { buildScene, animateScene } from "./scene";
+import { LegacyLight } from "./legacy";
 import { Carpenter } from "./actor";
-import { TOTAL, shotAt, camAt, dofAt, FPS } from "./story";
+import { TOTAL, shotAt, camAt, dofAt, FPS, SUN, ROOM, WIN, DOOR, V3 } from "./story";
 
 export const VISUALBENCH_FRAMES = TOTAL;
-
-/** the new look's grade: a gentle S that keeps the shadows the lighting made, no tint, near-neutral saturation */
-const GRADE_NEW: GradeParams = { ky: [0, 0.11, 0.32, 0.64, 0.865, 0.96, 1], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
-
-type Over = { expo?: number; env?: number; ao?: number; debug?: "ao" };
+type Over = { expo?: number; env?: number; preset?: keyof typeof PRESETS };
 const over = (): Over => (getInputProps() as { bench?: Over }).bench ?? {};
 
-const makeBloom = (intensity: number) => {
-  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
+/** per shot: which place (interior 0 or outside) and the shadow frustum (centre, half size) */
+const SHOT_LIGHT: Record<number, ShotLight> = {
+  1: { place: 0, shadow: { c: [0, 1.6, -2], r: 5.6 } }, 2: { place: 0, shadow: { c: [-1.5, 1.4, -2], r: 3.8 } }, 3: { place: 0, shadow: { c: [-1.8, 1.0, -1.6], r: 2.4 } },
+  4: { place: "out", shadow: { c: [6.2, 0, -0.8], r: 11 } }, 5: { place: "out", shadow: { c: [8.0, 0, 0.6], r: 13 } },
+};
+/** the workshop as light sees it: the window and the doorway, the sunlit floor patch, bounce from the patch */
+const WORKSHOP: Interior = {
+  box: { x0: ROOM.x0, x1: ROOM.x1, z0: ROOM.z0, z1: ROOM.z1, h: ROOM.h },
+  openings: [{ wall: "x0", a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1, k: 3.0 }, { wall: "x1", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, k: 2.0, col: "#f2ead8" }],
+  patches: [{ c: [-1.0, 0, -1.05], w: 1.7, d: 1.3, yaw: 0.35, k: 2.0 }], bounceAt: [-1.0, 0.35, -1.1],
+};
+
+// ---------------------------------------------------------------- new look: the shared Stage
+const benchWorld = (T: Tex): StageWorld => {
+  const o = over(), root = new THREE.Group(), refs = buildScene("new", T);
+  root.add(refs.root);
+  const light = new StageLight(root, PRESETS[o.preset ?? "day"], SUN, [WORKSHOP]), actor = new Carpenter("new", root);
+  return {
+    root,
+    prepare: (gl) => light.prepare(gl),
+    frame: (f, cam, scene) => {
+      const s = shotAt(f), c = camAt(s.id, f);
+      cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0);
+      cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const cl = light.apply(scene, cam, SHOT_LIGHT[s.id], o);
+      actor.update(f, cam, light.sunDir, cl);
+      animateScene(refs, f / FPS);
+      return { dof: dofAt(f) };
+    },
+  };
+};
+export const VisualBenchNew: React.FC = () => {
+  const world = useOnce(() => benchWorld(paintAll()), "visualbench (shared renderer)");
+  return world ? <Stage world={world} /> : null;
+};
+
+// ---------------------------------------------------------------- old look: the current shorts' chain
+const makeBloom = () => {
+  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
   const mip = b.mipmapBlurPass, setSize = mip.setSize.bind(mip);
   mip.setSize = (w: number, h: number) => setSize(Math.round((1920 * w) / Math.max(h, 1)), 1920);
   return b;
 };
-
-class World {
-  root = new THREE.Group();
-  refs: SceneRefs; light: Lighting; actor: Carpenter;
-  constructor(public look: Look, T: Tex) {
-    this.refs = buildScene(look, T);
-    this.root.add(this.refs.root);
-    this.light = new Lighting(look, this.root);
-    this.actor = new Carpenter(look, this.root);
-    if (look === "old") noInkFallback(this.root);
-  }
-}
-
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
-
-const Inner: React.FC<{ look: Look; T: Tex }> = ({ look, T }) => {
+const OldInner: React.FC<{ T: Tex }> = ({ T }) => {
   const f = useCurrentFrame();
-  const { camera, scene, gl } = useThree();
+  const { camera, scene } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
-  const world = useMemo(() => { const w = new World(look, T); w.light.prepare(gl); return w; }, [look, T, gl]);
-  const o = useMemo(over, []);
-  const fx = useMemo(() => ({
-    ink: look === "old" ? new InkPass(scene, cam) : null,
-    ao: look === "new" ? new AOPass(scene, cam) : null,
-    lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
-    bloom: makeBloom(look === "new" ? 0.45 : 0.5),
-    tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
-    grade: new GradeEffect(look === "new" ? GRADE_NEW : GRADES.day, 1),
-  }), [look, scene, cam]);
-  useEffect(() => () => { if (fx.ink) InkPass.prototype.dispose.call(fx.ink); if (fx.ao) AOPass.prototype.dispose.call(fx.ao); }, [fx]);
-  if (fx.ao) { fx.ao.strength = o.ao ?? 0.85; fx.ao.debug = o.debug === "ao" ? 1 : 0; }
+  const w = useMemo(() => {
+    const root = new THREE.Group(), refs = buildScene("old", T); root.add(refs.root);
+    const light = new LegacyLight(root, SUN), actor = new Carpenter("old", root);
+    noInkFallback(root);
+    return { root, refs, light, actor };
+  }, [T]);
+  const fx = useMemo(() => ({ ink: new InkPass(scene, cam), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(), tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADES.day, 1) }), [scene, cam]);
+  useEffect(() => () => InkPass.prototype.dispose.call(fx.ink), [fx]);
   const post = useMemo(() => (
     <EffectComposer multisampling={4}>
-      {fx.ink ? <primitive object={fx.ink} dispose={null} /> : null}
-      {fx.ao ? <primitive object={fx.ao} dispose={null} /> : null}
-      <primitive object={fx.lens.pre} dispose={null} />
-      <primitive object={fx.lens.main} dispose={null} />
-      <primitive object={fx.bloom} dispose={null} />
-      <primitive object={fx.tone} dispose={null} />
-      <primitive object={fx.grade} dispose={null} />
+      <primitive object={fx.ink} dispose={null} /><primitive object={fx.lens.pre} dispose={null} /><primitive object={fx.lens.main} dispose={null} />
+      <primitive object={fx.bloom} dispose={null} /><primitive object={fx.tone} dispose={null} /><primitive object={fx.grade} dispose={null} />
     </EffectComposer>
   ), [fx]);
-
-  // camera
   const s = shotAt(f), c = camAt(s.id, f);
   cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0);
-  cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-  cam.layers.enable(3);
-  // light, character, moving bits
-  world.light.apply(scene, s.id, cam, o);
-  world.actor.update(f, cam);
-  animateScene(world.refs, f / FPS);
-  // lens: the new look allows restrained blur on medium shots; the old look keeps today's rule (macro / close-ups only)
-  const d = dofAt(f);
-  cam.getWorldDirection(fwd); fpt.set(...d.focus);
-  fx.lens.focus = Math.max(0.2, fpt.sub(cam.position).dot(fwd));
-  fx.lens.cInf = look === "new" ? d.cInf : s.id === 3 ? d.cInf : 0;
-  return (
-    <>
-      <primitive object={world.root} dispose={null} />
-      {post}
-    </>
-  );
+  cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(3);
+  w.light.apply(scene, cam, SHOT_LIGHT[s.id].shadow);
+  w.actor.update(f, cam, SUN);
+  animateScene(w.refs, f / FPS);
+  // today's rule: lens blur on the macro / close-ups only
+  const d = dofAt(f); cam.getWorldDirection(fwd); fpt.set(...(d.focus as V3));
+  fx.lens.focus = Math.max(0.2, fpt.sub(cam.position).dot(fwd)); fx.lens.cInf = s.id === 3 ? d.cInf : 0;
+  return (<><primitive object={w.root} dispose={null} />{post}</>);
 };
-
-/** paints every texture set once, before the first frame (a few seconds of CPU work in the page) */
-const useTex = () => {
-  const [T, setT] = useState<Tex | null>(null);
-  const [h] = useState(() => delayRender("visualbench textures", { timeoutInMilliseconds: 170000 }));
-  useEffect(() => { const id = setTimeout(() => { setT(paintAll()); continueRender(h); }, 0); return () => clearTimeout(id); }, [h]);
-  return T;
-};
-
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
-const Bench: React.FC<{ look: Look }> = ({ look }) => {
-  const T = useTex();
+export const VisualBenchOld: React.FC = () => {
+  const T = useOnce(paintAll, "visualbench (old renderer)");
   if (!T) return null;
   return (
     <AbsoluteFill style={{ background: "#dbe7f2" }}>
-      <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows
-        gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }} camera={{ fov: 52, near: 0.02, far: 1500 }}>
-        <Inner look={look} T={T} />
+      <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }} camera={{ fov: 52, near: 0.02, far: 1500 }}>
+        <OldInner T={T} />
       </ThreeCanvas>
     </AbsoluteFill>
   );
 };
-
-export const VisualBenchNew: React.FC = () => <Bench look="new" />;
-export const VisualBenchOld: React.FC = () => <Bench look="old" />;
