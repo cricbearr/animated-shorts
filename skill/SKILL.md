@@ -5,6 +5,10 @@ description: Make a ~45-50 s vertical cartoon story short in the "2D characters 
 
 # Cartoon 3D story short (three.js + Remotion)
 
+> **New shorts use the shared stylized renderer** (`skill/RENDERING.md`, template `video/src/videos/starter/`). The look
+> values in this file (Look v2, `lights.ts`, `ink.ts`, `cardShade`) describe the OLD renderer that published shorts keep;
+> the pipeline, script, sound and render parts still apply.
+>
 > **Read `skill/RETENTION.md` first.** It holds the story, voice, shot-cadence, caption and safety rules from the
 > 2026-12-01 study of the reference's top-10 shorts vs ours, and it overrides the script and pacing parts of this file.
 
@@ -122,7 +126,7 @@ lighting 5-6, ink 6, textures 5-6, characters 7, depth 6-7, composition 6-7 (fro
 - **Camera** (`story.ts`): cuts on big jumps, smootherstep glides 18-40 f, every hold creeps (no static hold ≥4 f),
   flip kicks decaying over 7 f on impacts, 4-4.6° rolls, foreground props (`FOREGROUND`) in ~1/3 of shots.
 
-## Look v2: textured surfaces (2026-12-08)
+## Look v2: textured surfaces (2026-12-08; old renderer only, see skill/RENDERING.md for new shorts)
 **Why the Eiffel short looked flat** next to the reference's railroad short, although it used this pipeline:
 - its sets were written per short with flat fills (`wallTex` = two colours, `woodFloor` = flat boards at 512 px), not the HD painters;
 - no surface had relief, so nothing caught the light inside a board, a stone or a wall;

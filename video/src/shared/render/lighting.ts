@@ -11,9 +11,9 @@
 //   - Exposure through light intensities only (deterministic per shot, no auto exposure), so the look_check
 //     brightness gate is met with light, not by lifting the shadows.
 //   - A painted sky dome (gradient, sun-lit fbm cloud layer, sun disc) on the OVERLAY layer.
-// Presets: `day` is verified (VisualBench v2: brightness 143, motion and framing gates pass). `golden`, `overcast` and
-// `night` are first settings, NOT yet verified on a render: preview one with the bench (`{"bench":{"preset":"golden"}}`)
-// before a short relies on it, and record the result here.
+// Presets are STARTING POINTS: a short may override any value per shot (ShotLight.expo, apply(..., { expo, env })) or
+// copy a preset and tune it. PRESET_STATUS says which are production-ready; skill/RENDERING.md has the table.
+// Validate a preset on the bench: `node scripts/phase4_mac.mjs --presets` (stills + drafts for golden / overcast / night).
 import * as THREE from "three";
 import { OVERLAY } from "./layers";
 
@@ -30,7 +30,16 @@ export type Preset = {
   /** light on the character cards: ambient (inside / outside), sun share, floor bounce tint */
   card: { ambIn: V3; ambOut: V3; sunIn: V3; sunOut: V3; groundIn: V3; groundOut: V3 };
 };
-export const PRESETS: Record<"day" | "golden" | "overcast" | "night", Preset> = {
+export type PresetName = "day" | "golden" | "overcast" | "night";
+/** "verified" = shown on renders that pass look_check / motion_check and the owner's review; "pending" = first settings,
+ *  waiting for the --presets validation run. Update with the date and evidence when a preset is validated. */
+export const PRESET_STATUS: Record<PresetName, string> = {
+  day: "verified 2026-12-21 (VisualBench, Phase 4: brightness 137-138, all gates pass; interiors and exteriors)",
+  golden: "pending validation (Phase 5 --presets run)",
+  overcast: "pending validation (Phase 5 --presets run)",
+  night: "pending validation (Phase 5 --presets run); night only where the script says (RETENTION.md 4f)",
+};
+export const PRESETS: Record<PresetName, Preset> = {
   day: {
     sun: { col: "#fff1dc", I: 3.2, inK: 0.55 },
     sky: { zen: "#3f7fd6", mid: "#7fb0ea", hor: "#dbe7f2", gnd: "#b9b3a6", sunCol: [1.0, 0.92, 0.8], clouds: 1, disc: 1 },
@@ -38,21 +47,21 @@ export const PRESETS: Record<"day" | "golden" | "overcast" | "night", Preset> = 
     fog: { near: 30, far: 420 }, expo: { out: 1.06, in: 1.14 },
     card: { ambIn: [0.66, 0.62, 0.56], ambOut: [0.6, 0.62, 0.66], sunIn: [0.62, 0.56, 0.46], sunOut: [0.6, 0.56, 0.48], groundIn: [0.62, 0.58, 0.52], groundOut: [0.62, 0.52, 0.4] },
   },
-  golden: { // unverified
-    sun: { col: "#ffb877", I: 3.4, el: 12, inK: 0.8 },
+  golden: {
+    sun: { col: "#ffb877", I: 3.4, el: 12, inK: 0.6 },
     sky: { zen: "#5d78b8", mid: "#e8b08a", hor: "#ffd59a", gnd: "#b09070", sunCol: [1.0, 0.7, 0.42], clouds: 0.9, disc: 1 },
     env: { zen: "#9aa6c8", mid: "#e8c4a8", ground: [0.45, 0.33, 0.22], out: 1.1, in: 1.8, bounce: 2.8 },
     fog: { near: 25, far: 360 }, expo: { out: 1.1, in: 1.15 },
     card: { ambIn: [0.66, 0.58, 0.52], ambOut: [0.6, 0.56, 0.6], sunIn: [0.7, 0.5, 0.32], sunOut: [0.7, 0.5, 0.32], groundIn: [0.66, 0.54, 0.44], groundOut: [0.66, 0.5, 0.36] },
   },
-  overcast: { // unverified: soft light, weak shadows, bright grey sky
+  overcast: { // soft light, weak shadows, bright grey sky
     sun: { col: "#f4f6fa", I: 1.0 },
     sky: { zen: "#a9b6c6", mid: "#cbd3dc", hor: "#e6eaee", gnd: "#a8a49c", sunCol: [0.3, 0.3, 0.3], clouds: 0.6, disc: 0 },
     env: { zen: "#d0d8e2", mid: "#e2e6ea", ground: [0.4, 0.38, 0.34], out: 1.6, in: 2.0, bounce: 0.6 },
     fog: { near: 20, far: 260 }, expo: { out: 1.1, in: 1.15 },
     card: { ambIn: [0.86, 0.84, 0.82], ambOut: [0.86, 0.86, 0.88], sunIn: [0.2, 0.2, 0.2], sunOut: [0.2, 0.2, 0.2], groundIn: [0.62, 0.6, 0.56], groundOut: [0.6, 0.58, 0.54] },
   },
-  night: { // unverified: a clear, readable moonlit night (RETENTION.md 4f: night only where the script says, faces readable)
+  night: { // a clear, readable moonlit night (RETENTION.md 4f: night only where the script says, faces readable)
     sun: { col: "#b8c8ff", I: 1.6, el: 40 },
     sky: { zen: "#14214a", mid: "#2c3f78", hor: "#4f68a8", gnd: "#2a2c40", sunCol: [0.5, 0.56, 0.7], clouds: 0.5, disc: 0.4 },
     env: { zen: "#3a4f88", mid: "#5470b0", ground: [0.12, 0.12, 0.16], out: 1.4, in: 1.4, bounce: 0.4 },
@@ -110,6 +119,29 @@ export type Interior = {
   /** where the warm bounce light goes (the middle of the main sunlit patch, ~0.35 m up) */
   bounceAt?: V3;
 };
+/** indoor starting points (Phase 5). Pick the one that matches where the light comes from, then tune k per opening:
+ *  sunlit   sun through windows and an open door, a sun patch on the floor and its warm bounce (verified: VisualBench)
+ *  soft     overcast / north light: bright windows, no sun patch, no bounce (pairs with the `overcast` preset)
+ *  lamplit  evening or night: dim blue windows; the short adds its own warm lamps (PointLight) and their bulbs */
+export const INDOOR = {
+  sunlit: { window: { k: 3.0, col: "#eef3fb" }, door: { k: 2.0, col: "#f2ead8" }, patchK: 2.0, bounce: true },
+  soft: { window: { k: 2.2, col: "#eef1f5" }, door: { k: 1.6, col: "#eceff2" }, patchK: 0, bounce: false },
+  lamplit: { window: { k: 0.5, col: "#9fb3d8" }, door: { k: 0.4, col: "#9fb3d8" }, patchK: 0, bounce: false },
+} as const;
+export type IndoorLook = keyof typeof INDOOR;
+/** build an Interior from an indoor starting point: the room box, its openings (kind: window / door) and, for `sunlit`,
+ *  where the sun lands on the floor (patches) and where its bounce goes (bounceAt) */
+export const roomLight = (look: IndoorLook, box: Interior["box"], openings: (Omit<Interior["openings"][number], "k" | "col"> & { kind: "window" | "door"; k?: number })[],
+  o: { walls?: string; floor?: string; ceiling?: string; patches?: Omit<NonNullable<Interior["patches"]>[number], "k">[]; bounceAt?: V3 } = {}): Interior => {
+  const L = INDOOR[look];
+  return {
+    box: { x0: box.x0, x1: box.x1, z0: box.z0, z1: box.z1, h: box.h }, walls: o.walls, floor: o.floor, ceiling: o.ceiling,
+    openings: openings.map(({ kind, k, ...q }) => ({ ...q, k: k ?? L[kind].k, col: L[kind].col })),
+    patches: L.patchK ? (o.patches ?? []).map((q) => ({ ...q, k: L.patchK })) : [],
+    bounceAt: L.bounce ? o.bounceAt : undefined,
+  };
+};
+
 const outdoorEnv = (pm: THREE.PMREMGenerator, p: Preset, sun: V3) => {
   const s = new THREE.Scene(), sm = skyMaterial(p, sun, false);
   sm.uniforms.uZen.value.set(p.env.zen); sm.uniforms.uMid.value.set(p.env.mid);

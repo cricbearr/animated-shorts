@@ -488,6 +488,28 @@ sheet; the owner asked for more detail and a car that looks real. What fixed it,
   -frames:v 1`) and look for buried props, things passing through solids (a card leaning through a closed door, a pole
   through a glass), cut heads, and set dressing that blocks a shot (a hedge filling the frame).
 
+## 4h. The shared stylized renderer (added 2026-12-21, visual overhaul Phases 1-5)
+Every new short is built on the shared renderer (`video/src/shared/render`, `shared/build`, `shared/actor/card.ts`;
+template `video/src/videos/starter/`). Its picture standards are in `skill/RENDERING.md`; published shorts are not
+touched. For shorts on the shared renderer these earlier rules change (everything else in this file still applies):
+- **§4c surfaces:** made with the shared painters through `pbr()` (anti-repetition on by default); "no flat fill near a
+  lens", the side/back sun, cast shadows, three depth layers and atmosphere in ≥ 3 shots all stay. SKILL.md's "Look v2"
+  values and `lights.ts` presets are the old renderer's: use `PRESETS` in `shared/render/lighting.ts`.
+- **§4f hero props:** strong silhouette, a colour that contrasts with the wall in hue and brightness, ≥ 30 % of the
+  frame height on its line, a real material lit by the scene. No card-weight outline: the world has no ink pass any
+  more (character outlines stay).
+- **§4f lens blur:** restrained depth of field is allowed on medium shots (`dofAt` cInf ≤ 5); environment-led wides
+  stay sharp; the floor in front of a standing figure is never blurred.
+- **§4 / §4f figure size:** mediums ≥ 60 % of the height and CU heads ≥ 35 % stay. New shot size: **environment-led**
+  (the place carries the shot, the character ~20–40 % of the height, whole and readable), ≤ 3 s per setup, ≤ 30 % of the
+  runtime, never the payoff. It replaces the "wide" budget for these shots.
+- **§4f floors:** real materials with variation (boards, flagstones, mud, cobbles) instead of two-colour patterns; still
+  no specks, patchwork or hard shadow bands striping a floor.
+- **Brightness and the gates are unchanged:** `day` by default, `look_check.py` ≥ 130, reached with light and exposure
+  (presets), never by lifting shadows. A lighting preset is used only once `PRESET_STATUS` marks it verified.
+- **Keep the camera moving:** without world ink, frames change a little less; long ease-outs are where `motion_check`
+  fails. End moves on the subject, but don't let a shot settle to a stop for more than ~1 s.
+
 ## 5. Captions (always on)
 - One word at a time, white Montserrat 800 with a heavy black outline, hard swaps on each word (`video/src/shared/Captions.tsx`). **(12-13) Centred at 70 % of the height with a 16 px stroke** (was 64 % and 12 px: the word sat across torsos and faces, and the outline was thinner than the reference's).
 - `python3 video/scripts/make_captions.py <name>` writes `video/src/videos/<name>/captions.ts` from the final words.json. Check the spelling of names and numbers.
@@ -528,14 +550,17 @@ Quote the results in the hand-off message:
       draft render (near-static ≤ 25 %, median change ≥ 14, no frozen run), numbers quoted.
 - [ ] (12-08) Line 1 has no outcome; one hero + one doubter; mechanism only in the reveal; no explainer board; ≤ 5 sign
       setups; every sign number and word matches the voice.
-- [ ] (12-08) No frame with more than ~25 % plain floor or sky; CU heads ≥ 35 %, MS figures ≥ 60 % of the height.
+- [ ] (12-08) No frame with more than ~25 % plain floor or sky; CU heads ≥ 35 %, MS figures ≥ 60 % of the height
+      (12-21, shared renderer: environment-led shots 20–40 %, ≤ 3 s each, ≤ 30 % of the runtime, never the payoff, §4h).
 - [ ] (12-12) §4e: low cameras on medium/wide shots, real small geometry on every near floor, relief on every wall in
       frame, a ceiling or sky treatment, visible light + atmosphere in every place, no held prop across a face or neck.
 - [ ] (12-08) §4c: no flat-fill surface near a lens, side or back sun with a cast shadow in every exterior, three depth
       layers, atmosphere in ≥ 3 shots; the last 3 s are the biggest motion.
 - [ ] (12-13) §4f: `look_check.py` PASS on the draft render (brightness ≥ 130, dark ≤ 30 %, numbers quoted; every
       dark window is a night scene in the script); `day` preset by default; vignette ≤ 0.1, no blur on mediums and wides.
-- [ ] (12-13) §4f: every hero prop has a card-weight outline, a colour that contrasts with its wall and ≥ 30 % of the
+- [ ] (12-21) Shared renderer: the `skill/RENDERING.md` §5 visual review is done on the draft (character integration,
+      silhouettes, materials, light, depth, composition, continuity, artefacts) and the headless world check passes.
+- [ ] (12-13) §4f: every hero prop has a card-weight outline (shared renderer: a strong silhouette and real material, §4h), a colour that contrasts with its wall and ≥ 30 % of the
       frame height on its line; 5–8 props per room; no specks or patchwork on indoor floors; heads clear of their wall.
 - [ ] (12-13) §4f: ≤ 2 people in any shot over 1.5 s; no setup > 5 s; a diagram ≤ 4 s per visit and ≤ 8 s in total;
       the payoff on a medium or close shot; draft sheets read for floor-heavy wides.

@@ -11,7 +11,7 @@ Follow it, with the overrides below. Where SKILL.md and this file disagree, this
 first 5, frame by frame + word-timed transcripts). It sets the topic test, the mystery-action script formula, voice
 pace, shot cadence, acting/FX, the clean bright look (§4f), in-world sign gags, captions, title style, channel safety and
 the pre-draft QA list.
-Order of authority: this file > RETENTION.md > SKILL.md.
+Order of authority: this file > RETENTION.md > RENDERING.md > SKILL.md.
 
 **2026-12-08 check (Eiffel vs the reference's railroad short):** our picture was static and flat (55 % near-static
 steps vs 11 %, 38 hard cuts vs 12, flat-fill sets, sun behind the camera). New rules are marked (12-08) in RETENTION.md
@@ -53,6 +53,16 @@ mountain, not only the viewer's home), add a rival with stakes by 10 s, and add 
 repeat or a callback) before the loop.
 **2026-12-20 idea scorecard (RETENTION.md §1d):** score every idea before scripting (familiar object, wrong-looking act in
 frame 1, answer hidden from title and line 1, physical mechanism, not already viral) and make it only at 4 or 5 out of 5.
+
+**2026-12-21 shared stylized renderer (visual overhaul, Phases 1-5; RETENTION.md §4h, `skill/RENDERING.md`):**
+every NEW short is built on the shared renderer by default: `video/src/shared/render` (Stage post chain, StageLight
+presets, PBR materials with anti-repetition), `shared/build` (environment builders) and `shared/actor/card.ts` (LitCard
+character integration). Start from the template `video/src/videos/starter/` (its README has the steps), not from
+`bridge`. `skill/RENDERING.md` is the picture standard (environments, materials, character integration, cameras,
+lighting, depth, performance), the preset table (`day` verified; `golden`, `overcast`, `night` only once
+`PRESET_STATUS` says verified) and the QA: the framing, motion, brightness and acting gates plus its §5 visual review
+checklist on every draft. Published shorts keep their own renderers and are never edited (they import only
+`shared/framing.ts`). Render on a GPU: software WebGL is ~1.7x slower with the shared renderer (RENDERING.md §4).
 
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default
@@ -118,7 +128,10 @@ own characters with it. `ActingTest` is its test clip; the owner renders it afte
   (without them renders fail with "Target closed"). Draft: `--scale 0.5 --props '{"post":{"dpr":0.5}}'`.
 - Stills: `cd video && REMOTION_TMP=/tmp/remotion-tmp COMP=<CompId> node scripts/bridge-stills.mjs out/<name>/x_ 100,400 0.5`
   (software WebGL `swangle` by default; `GL=angle` on a machine with a GPU).
-- Cloud speed (2 cores, no GPU): ~14 s per half-scale still, ~4 s per frame at 1080p → a 67 s short is ~2+ hours at 1080p.
+- Owner's M2 Mac on GPU (`--gl=angle`, default there): ~0.1 s per frame at 1080p for shorts on the shared renderer and the old ones
+  alike (a half-res draft < 1 min). Regression run: `REMOTION_TMP=/tmp/remotion-tmp node scripts/phase4_mac.mjs [--skip-timing | --presets]`.
+- Cloud speed (2 cores, no GPU): ~14 s per half-scale still, ~4 s per frame at 1080p → a 67 s short is ~2+ hours at 1080p
+  (old renderer); the shared renderer is ~1.7x slower in software WebGL.
   A foreground command is capped at 10 min, so render in frame ranges (`--frames=a-b`, ~140 frames each) and concat with ffmpeg,
   or do the final render on the owner's PC (GPU: ~10 min per short).
 - Video: `npx remotion render src/index.ts <CompId> out/<name>/video.mp4 --gl=swangle --browser-executable=/usr/bin/google-chrome --codec h264 --crf 16`
@@ -127,23 +140,32 @@ own characters with it. `ActingTest` is its test clip; the owner renders it afte
 ## Folder map
 ```
 video/                 Remotion project (three.js)
-  src/videos/bridge/   template short "The Bridge That Fell for a Song": copy it for each new short (has <Captions>)
-  src/shared/          Captions.tsx (burned-in word captions, Montserrat from public/fonts/, OFL),
+  src/videos/starter/  TEMPLATE for every new short on the shared renderer (composition `StarterShort`; README.md)
+  src/videos/visualbench/  look benchmark + regression harness (`VisualBenchNew` shared vs `VisualBenchOld` old renderer)
+  src/videos/wetphonerelit/  regression only: the published wetphone world through the shared renderer
+  src/videos/bridge/   the first short (old renderer); published shorts keep their own copied renderers
+  src/shared/          render/ (shared stylized renderer: Stage, lighting presets, materials, AO, stats; README.md),
+                       build/ (geo.ts primitives, env.ts environment builders),
+                       Captions.tsx (burned-in word captions, Montserrat from public/fonts/, OFL),
                        framing.ts (LENS presets, fitShot, judge: vertical-frame framing math),
                        mascot.ts (KC mascot: drawMascot poses/expressions, palette)
                        actor/ (shared character rig, RETENTION.md 4d: toon.ts = drawing with talk mouths, gestures,
-                       sit-to-stand, run; acting.ts = planted footsteps, lip-sync, gesture easing, idle)
+                       sit-to-stand, run; acting.ts = planted footsteps, lip-sync, gesture easing, idle;
+                       card.ts + cardlit.ts = LitCard, the character in the shared renderer)
   src/videos/actingtest/  flat 2D test clip of the rig (composition `ActingTest`, placeholder characters in testcast.ts)
   scripts/             bridge-stills.mjs, sbs_sheet.py, bridge_merge.py, bridge_shots.py, short_qa.py,
                        pace_check.py (voice pace gate), make_captions.py (words.json -> captions.ts),
                        framing_check.mjs (subject-inside-frame gate, no rendering), mascot_sheet.ts (KC concept sheet),
                        motion_check.py (draft mp4: near-static share, hard cuts, frozen runs),
                        look_check.py (draft mp4: brightness and dark-sample gate, RETENTION.md 4f),
-                       actor_sheet.ts (pose sheet of the shared rig, a design sheet like mascot_sheet.ts)
+                       actor_sheet.ts (pose sheet of the shared rig, a design sheet like mascot_sheet.ts),
+                       starter_check.ts (headless world check, copy per short), visualbench_check.ts, relit_check.ts,
+                       phase4_mac.mjs (regression run on the Mac: comparisons, GPU/software timing, memory, presets)
 audio/                 sound templates: timeline.py, sfx*.py, music.py, instruments.py, dsp.py, mix.py (-14 LUFS)
 tts/                   elevenlabs.py, words.mjs (word timings), tighten_gaps.py (cut pauses), transcribe.mjs, sarvam.py (retired)
 shorts/<name>/         per-short SCRIPT.md, voice/, audio/
-skill/                 RETENTION.md (mandatory rules), ANALYTICS.md (results log), MASCOT.md + mascot_concept.png,
+skill/                 RETENTION.md (mandatory rules), RENDERING.md (picture standards, presets, QA, render guidance),
+                       ANALYTICS.md (results log), MASCOT.md + mascot_concept.png,
                        SKILL.md, SCRIPT_example.md, references/ (style study only)
 ```
 

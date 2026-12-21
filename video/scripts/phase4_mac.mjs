@@ -2,6 +2,8 @@
 //   REMOTION_TMP=/tmp/remotion-tmp node scripts/phase4_mac.mjs            (everything, ~40-70 min)
 //   ... node scripts/phase4_mac.mjs --skip-drafts                          (no full-length drafts)
 //   ... node scripts/phase4_mac.mjs --skip-timing                          (stills, software stills and drafts only)
+//   ... node scripts/phase4_mac.mjs --presets                              (Phase 5 only: golden / overcast / night on
+//       VisualBenchNew, stills + half-res drafts, and the StarterShort template; ~10 min)
 // Bundles once, then for the pairs old renderer -> new shared renderer (same geometry, cameras, animation):
 //   VisualBenchOld -> VisualBenchNew, WetphoneShort (published, untouched) -> WetphoneRelit
 //   1. stills at 1080 x 1920, GPU (ANGLE/Metal): every frame of each pair, for the side-by-side comparisons
@@ -71,6 +73,32 @@ const still = async (id, gl, f, file) => {
     return { ok: true, s: +((Date.now() - t0) / 1000).toFixed(1) };
   } catch (e) { report.errors.push({ comp: id, gl, frame: f, text: String(e).slice(0, 400) }); return { ok: false }; }
 };
+
+// Phase 5 preset validation (--presets): the same bench shots under each preset + the starter template, then stop
+if (args.has("--presets")) {
+  fs.mkdirSync(path.join(OUT, "presets"), { recursive: true });
+  const jobs = [...["golden", "overcast", "night"].map((p) => ({ id: "VisualBenchNew", tag: p, props: { bench: { preset: p } }, frames: [45, 195, 315, 405, 525, 600] })),
+    { id: "StarterShort", tag: "starter", props: {}, frames: [20, 90, 150, 220] }];
+  for (const j of jobs) {
+    for (const f of j.frames) {
+      const file = path.join(OUT, "presets", `${j.tag}_${f}.jpg`);
+      try {
+        await renderStill({ composition: await comp(j.id, "angle", j.props), serveUrl, frame: f, output: file, imageFormat: "jpeg", jpegQuality: 95, scale: 1, inputProps: j.props, browserExecutable, chromiumOptions: { gl: "angle" }, timeoutInMilliseconds: 240000, onBrowserLog: browserLogs([], j.tag) });
+        log("preset still", j.tag, f);
+      } catch (e) { report.errors.push({ comp: j.tag, frame: f, text: String(e).slice(0, 400) }); log("FAILED", j.tag, f); }
+    }
+    const props = { ...j.props, post: { dpr: 0.5 } }, t0 = Date.now();
+    try {
+      await renderMedia({ composition: await comp(j.id, "angle", props), serveUrl, codec: "h264", crf: 18, outputLocation: path.join(OUT, "drafts", `${j.tag}.mp4`), inputProps: props,
+        concurrency: 1, scale: 0.5, browserExecutable, chromiumOptions: { gl: "angle" }, timeoutInMilliseconds: 300000, onBrowserLog: browserLogs([], j.tag) });
+      report.drafts.push({ comp: j.tag, ok: true, minutes: +((Date.now() - t0) / 60000).toFixed(1) }); log("draft", j.tag);
+    } catch (e) { report.drafts.push({ comp: j.tag, ok: false }); report.errors.push({ comp: j.tag, draft: true, text: String(e).slice(0, 400) }); }
+    save();
+  }
+  report.finished = new Date().toISOString(); save();
+  try { execFileSync("zip", ["-qr", "../phase5.zip", "."], { cwd: OUT }); log("done: attach video/out/phase5.zip"); } catch { log("done: zip failed, attach video/out/phase4"); }
+  process.exit(0);
+}
 
 // 1. comparison stills (GPU)
 for (const p of PAIRS) for (const id of [p.old, p.new]) for (const f of p.stills) {
