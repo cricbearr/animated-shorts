@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import type { StageWorld } from "../../shared/render/Stage";
 import { StageLight, PRESETS, roomLight, ShotLight } from "../../shared/render/lighting";
-import { LitCard } from "../../shared/actor/card";
+import { LitCard, SU } from "../../shared/actor/card";
 import { setCardLight } from "../../shared/actor/cardlit";
 import * as OLD from "../../shared/actor/toon";
 import * as NEW from "./rig/toon";
@@ -30,7 +30,7 @@ const INTERIORS = [roomLight("sunlit", ROOM, [
   { wall: "x1", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, kind: "door" },
 ], { patches: [{ c: [-1.6, 0, -2.0], w: 1.5, d: 1.2, yaw: 0.35 }], bounceAt: [-1.2, 0.35, -2.0] })];
 const SHOT: Record<string, ShotLight> = {
-  walk: { place: 0, shadow: { c: [0.4, 1, -2.4], r: 3.4 } }, lane: { place: 0, shadow: { c: [0, 1, -2.4], r: 3.6 } },
+  walk: { place: 0, shadow: { c: [-1.0, 1, -2.4], r: 3.4 } }, lane: { place: 0, shadow: { c: [0, 1, -2.4], r: 3.6 } },
   talk: { place: 0, shadow: { c: [0, 1.1, -2.5], r: 2.2 } }, pull: { place: 0, shadow: { c: [-0.9, 1.1, -2.9], r: 2.0 } },
   climb: { place: 0, shadow: { c: [1.2, 1.2, -2.5], r: 2.6 } },
 };
@@ -60,9 +60,9 @@ const climbBase = (lf: number): V3 => {
   if (lf < 32) return climbWalk(lf);
   if (lf < 140) { const [x, y] = keys([[44, 0.66, 0], [52, 0.66, 0.15], [60, 0.66, 0.1], [70, 0.66, 0.12], [100, 0.74, 0.6], [118, 0.98, 0.78], [134, 1.12, BLOCK.top]], lf); return [x, y, CLIMB_Z]; }
   if (lf < 158) return topWalk(lf);
-  if (lf < 180) { const [x, y] = keys([[158, 1.4, BLOCK.top], [166, 1.44, BLOCK.top], [180, 1.72, HANG]], lf); return [x, y, CLIMB_Z]; }
-  if (lf < DROP0) return [1.72, ropeY(lf), CLIMB_Z];
-  const [x, y] = keys([[DROP0, 1.72, ropeY(DROP0)], [DROP0 + 10, 1.62, 0], [270, 1.6, 0]], lf); return [x, y, CLIMB_Z];
+  if (lf < 180) { const [x, y] = keys([[158, 1.4, BLOCK.top], [166, 1.44, BLOCK.top], [180, 1.62, HANG]], lf); return [x, y, CLIMB_Z]; }
+  if (lf < DROP0) return [1.62, ropeY(lf), CLIMB_Z];
+  const [x, y] = keys([[DROP0, 1.62, ropeY(DROP0)], [DROP0 + 10, 1.55, 0], [270, 1.55, 0]], lf); return [x, y, CLIMB_Z];
 };
 const climbOldBase = (lf: number): V3 => {
   const [x, y] = keys([[20, 0.66, 0], [34, 1.12, BLOCK.top], [60, 1.12, BLOCK.top], [70, 1.78, BLOCK.top], [110, 1.78, 0]], lf);
@@ -102,9 +102,9 @@ export const benchWorld = (): StageWorld => {
       const sun = light.sunDir;
       jailer.visible = false; baker.visible = true;
       const idB = idle(t, SB), idJ = idle(t, SJ);
-      const place = (card: LitCard, pos: V3, o: { mirror?: boolean; floorY?: number; sx?: number; sy?: number; air?: boolean } = {}) => {
+      const place = (card: LitCard, pos: V3, o: { mirror?: boolean; floorY?: number; sx?: number; sy?: number; air?: boolean; scale?: number } = {}) => {
         card.visible = true;
-        card.place(pos, cam, sun, { floorY: o.floorY ?? 0.008, mirror: o.mirror });
+        card.place(pos, cam, sun, { floorY: o.floorY ?? 0.008, mirror: o.mirror, scale: o.scale });
         if (o.sx !== undefined || o.sy !== undefined) for (const m of [card.card, card.caster]) { m.scale.x *= o.sx ?? 1; m.scale.y *= o.sy ?? 1; }
         if (o.air) { card.pool.visible = false; card.cores.forEach((x) => (x.visible = false)); }
       };
@@ -135,17 +135,21 @@ export const benchWorld = (): StageWorld => {
         // across the frame: side view, feet planted and foreshortened; a turn to face the lens; toward the lens: front view
         // with each foot projected from its spot on the floor
         const d1: [number, number] = [WALK1.b[0] - WALK1.a[0], WALK1.b[2] - WALK1.a[2]], l1 = Math.hypot(...d1), v = autoView(cam, pos, [d1[0] / l1, d1[1] / l1]);
-        const tr = turn(lf, 63, 6);
-        if (lf < 66) {
+        const tr = turn(lf, 63);
+        if (lf < 65) {
           const g = sideFeet(walk1, lf, WALK1.f0, WALK1.f1, v.fs, 0.85);
           baker.draw((p) => NEW.bodySide(p, BAKER, { mode: "walk", feet: g.feet, stride: 0.85, lean: startStop(lf, WALK1.f0, WALK1.f1) * 0.8, headTilt: 0.4 * follow((x) => startStop(x, WALK1.f0, WALK1.f1), lf),
             expr: "neutral", blink: idB.blink, breath: idB.breath, light: L, seed: SB }));
           place(baker, pos, { mirror: v.mirror, sx: lf >= 63 ? tr.sx : 1 });
         } else {
-          const { plant, gait: g } = plantFront(cam, walk1, lf, WALK2.f0, WALK2.f1, { stride: 0.72 });
-          baker.draw((p) => NEW.bodyFront(p, BAKER, { mode: "stroll", lift: 42, phase: g.phase, amp: g.amp, plant, look: 0.3 * Math.sin(lf * 0.05),
-            tilt: idB.tilt * (1 - g.amp), headTilt: idB.headTilt * 0.6, expr: "neutral", blink: idB.blink, breath: idB.breath, light: L, seed: SB }));
-          place(baker, pos, { sx: lf < 69 ? tr.sx : 1 });
+          const { plant, gait: g, base, scale } = plantFront(cam, walk1, lf, WALK2.f0, WALK2.f1, { stride: 0.72 });
+          // a foot nearer the lens than the body projects below the soles; the card has only 25 units below them, so the
+          // drawing is raised DROP units on the card and the card lowered by the same amount (the image is unchanged).
+          // In the shared rig this becomes a bottom margin on LitCard.
+          const DROP = 70;
+          baker.draw((p) => { p.g.translate(0, -DROP); NEW.bodyFront(p, BAKER, { mode: "stroll", lift: 42, phase: g.phase, amp: g.amp, plant, look: 0.3 * Math.sin(lf * 0.05),
+            tilt: idB.tilt * (1 - g.amp), headTilt: idB.headTilt * 0.6, expr: "neutral", blink: idB.blink, breath: idB.breath, light: L, seed: SB }); });
+          place(baker, [base[0], base[1] - DROP * SU * scale, base[2]], { sx: lf < 67 ? tr.sx : 1, scale, floorY: 0.008 });
         }
       }
 
@@ -162,8 +166,8 @@ export const benchWorld = (): StageWorld => {
         const inMove = sm((lf - m.f0 + 8) / 8) * (1 - sm((lf - m.f1) / 14));
         // hesitant: stops, turns to look back, turns again and goes on (a turn = the card closing to an edge and opening)
         let sx = 1, look = false;
-        if (m.p === "hesitant" && lf >= 276 && lf < 300) { const a = turn(lf, 279, 6), b = turn(lf, 292, 6); look = (a.second && !b.second); sx = lf < 286 ? a.sx : b.sx; }
-        const expr: NEW.Expr = m.p === "sneak" ? "scheme" : m.p === "brisk" ? "stern" : m.p === "hesitant" ? (look ? "worry" : "nervous") : m.p === "tired" ? "dazed" : "neutral";
+        if (m.p === "hesitant" && lf >= 276 && lf < 300) { const a = turn(lf, 279), b = turn(lf, 292); look = (a.second && !b.second); sx = lf < 286 ? a.sx : b.sx; }
+        const expr: NEW.Expr = m.p === "sneak" ? "scheme" : m.p === "brisk" ? "stern" : m.p === "hesitant" ? (look ? "worry" : "nervous") : m.p === "tired" ? "neutral" : "neutral";
         const lean = P.lean * inMove + startStop(lf, m.f0, m.f1) * (m.p === "normal" ? 1 : 0.6);
         baker.draw((p) => NEW.bodySide(p, BAKER, { mode: "walk", feet: g.feet, stride: P.stride, armSwing: P.arm, crouch: P.crouch * inMove, lean,
           headTilt: P.head * inMove + 0.4 * follow((x) => startStop(x, m.f0, m.f1), lf), expr, blink: m.p === "tired" ? Math.max(0.5, idB.blink) : idB.blink, breath: idB.breath, light: L, seed: SB }));
@@ -209,7 +213,7 @@ export const benchWorld = (): StageWorld => {
       function pullTest(old: boolean, lf: number, th: number) {
         const pieceAt = (a: V3, b: V3) => { // the snapped piece through two world points (the hands), 0.9 m long
           const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A).normalize();
-          dyn.barPiece.position.copy(A.clone().add(B).multiplyScalar(0.5)); dyn.barPiece.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
+          dyn.barPiece.position.copy(A.clone().add(d.clone().multiplyScalar(0.35))); dyn.barPiece.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d);
         };
         if (old) {
           // as in the short: the face strains, the bar bends on its own, the piece hangs in front of the face
@@ -220,17 +224,17 @@ export const benchWorld = (): StageWorld => {
           return;
         }
         const gripN = (tt: number) => onBar(tt, 1.06), gripF = (tt: number) => onBar(tt, 1.26);
-        if (lf < 50) {
+        if (lf < 49) {
           // notice: eyes, then face to the bar (screen-right); then a check over each shoulder; the eyes lead the head
-          const faceAt = (x: number) => x < 24 ? 0.75 * sm((x - 8) / 7) : x < 38 ? lerp(0.75, -0.75, sm((x - 24) / 6)) : lerp(-0.75, 0.75, sm((x - 38) / 6));
-          const tr = turn(lf, 47, 6);
-          baker.draw((p) => NEW.bodyFront(p, BAKER, { mode: "stand", expr: lf < 24 ? "neutral" : "scheme", look: 1.5 * faceAt(lf + 3), facing: faceAt(lf), shoulders: 0.25 * sm((lf - 24) / 6),
-            tilt: idB.tilt * 0.5, headTilt: idB.headTilt * 0.5, blink: Math.max(idB.blink, changeBlink(lf, [24, 38])), breath: idB.breath, light: L, seed: SB }));
+          const faceAt = (x: number) => x < 24 ? 0.8 * sm((x - 8) / 7) : x < 38 ? lerp(0.8, -1, sm((x - 24) / 6)) : lerp(-1, 0.9, sm((x - 38) / 6));
+          const tr = turn(lf, 47);
+          baker.draw((p) => NEW.bodyFront(p, BAKER, { mode: "stand", expr: lf < 24 ? "neutral" : "scheme", look: 1.7 * faceAt(lf + 3), facing: faceAt(lf), shoulders: 0.45 * sm((lf - 24) / 6),
+            tilt: idB.tilt * 0.5 + 2.5 * faceAt(lf - 2) * sm((lf - 24) / 6), headTilt: idB.headTilt * 0.5 + 5 * faceAt(lf - 4) * sm((lf - 24) / 6), blink: Math.max(idB.blink, changeBlink(lf, [24, 38])), breath: idB.breath, light: L, seed: SB }));
           place(baker, PULLER, { sx: lf >= 47 ? tr.sx : 1 });
           return;
         }
         // side view from here (the turn's second half opens into it)
-        const tr = turn(lf, 47, 6);
+        const tr = turn(lf, 47);
         let base = PULLER, lean = 0, crouch = 0, headTilt = 0, ex: NEW.Expr = "scheme";
         let hN: V3 | null = null, hF: V3 | null = null, legs: { near: [number, number, number]; far: [number, number, number] } | undefined;
         const stand = (nearX: number, farX: number, farLift = 0): typeof legs => ({ near: [300 + nearX, 965, 0], far: [300 + farX, 965 - farLift, farLift > 0 ? 10 : 0] });
@@ -257,7 +261,7 @@ export const benchWorld = (): StageWorld => {
           crouch = 0.4 * (1 - sm((d - 20) / 16));
           const snapN = gripN(bar.th), snapF = gripF(bar.th);
           const flyTo = (h: V3, up: number): V3 => [h[0], h[1] + 0.18 * up, h[2] + 0.32 * fly];
-          const hold = (side: number): V3 => [base[0], 1.12 + 0.12 * (side > 0 ? 0 : 1) + 0.1 * sm((d - 40) / 12), base[2] - 0.2];
+          const hold = (side: number): V3 => [base[0], (side > 0 ? 1.0 : 1.16) + 0.08 * sm((d - 40) / 12), base[2] - (side > 0 ? 0.26 : 0.42)];
           hN = lf < NEW_SNAP + 14 ? flyTo(snapN, fly) : (() => { const a = flyTo(snapN, 1), b = hold(1); return [lerp(a[0], b[0], drop), lerp(a[1], b[1], drop), lerp(a[2], b[2], drop)] as V3; })();
           hF = lf < NEW_SNAP + 14 ? flyTo(snapF, fly) : (() => { const a = flyTo(snapF, 1), b = hold(-1); return [lerp(a[0], b[0], drop), lerp(a[1], b[1], drop), lerp(a[2], b[2], drop)] as V3; })();
           headTilt = d < 30 ? -6 : 12 * sm((d - 34) / 10);
@@ -268,7 +272,7 @@ export const benchWorld = (): StageWorld => {
         const hn = hN!, hf = hF!;
         baker.draw((p) => NEW.bodySide(p, BAKER, { mode: "stand", legs, crouch, lean, headTilt, expr: ex, reachNear: onCard(cam, base, hn), reachFar: onCard(cam, base, hf), grip: true,
           blink: Math.max(idB.blink, changeBlink(lf, [96, 118, NEW_SNAP, NEW_SNAP + 12])), breath: idB.breath * (lf > 96 && lf < NEW_SNAP ? 0 : 1), light: L, seed: SB }));
-        place(baker, base, { sx: lf < 53 ? tr.sx : 1 });
+        place(baker, base, { sx: lf < 51 ? tr.sx : 1 });
       }
 
       // ======================= 6. climb up, then down a rope =======================

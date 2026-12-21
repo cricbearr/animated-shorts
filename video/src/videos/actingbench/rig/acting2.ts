@@ -13,13 +13,13 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 // ---------------------------------------------------------------- card <-> world (today copied in each short's world.ts)
 /** a world point seen on the card of somebody standing at `base` (design units), along the lens's ray to the card */
-export const onCard = (cam: THREE.Camera, base: V3, P: V3, mirror = false): P2 => {
+export const onCard = (cam: THREE.Camera, base: V3, P: V3, mirror = false, scale = 1): P2 => {
   const c = cam.position, yaw = Math.atan2(c.x - base[0], c.z - base[2]), nx = Math.sin(yaw), nz = Math.cos(yaw);
   const dx = P[0] - c.x, dy = P[1] - c.y, dz = P[2] - c.z;
   const t = ((base[0] - c.x) * nx + (base[2] - c.z) * nz) / (dx * nx + dz * nz || 1e-6);
   const X = c.x + dx * t - base[0], Y = c.y + dy * t - base[1], Z = c.z + dz * t - base[2];
-  const x = (X * nz - Z * nx) / SU;
-  return [300 + (mirror ? -x : x), 975 - Y / SU];
+  const x = (X * nz - Z * nx) / (SU * scale);
+  return [300 + (mirror ? -x : x), 975 - Y / (SU * scale)];
 };
 /** +1 when a world direction points screen-right from this camera, -1 screen-left */
 export const screenSide = (cam: THREE.Camera, dir: [number, number]) => {
@@ -60,9 +60,16 @@ export const plantFront = (cam: THREE.Camera, posAt: (f: number) => V3, f: numbe
   const yaw = Math.atan2(cam.position.x - pos[0], cam.position.z - pos[2]), sPerp = Math.sign(Math.cos(yaw) * perp[0] - Math.sin(yaw) * perp[1]) || 1;
   // world-left foot (side -1) is "far", world-right (side +1) is "near"; whichever projects screen-left becomes l
   const A = foot(g.feet.far.x, g.feet.far.h, -1), B = foot(g.feet.near.x, g.feet.near.h, 1);
-  const a = onCard(cam, pos, A), b = onCard(cam, pos, B);
+  // a foot in front of the card's plane would project below the bottom of the card and be cut off (bench render, frame
+  // 212): move the plane toward the lens, just in front of the nearest foot, along the ray through the body's base point
+  // and shrink the card by the same factor, so the body's image does not change at all
+  const cx = cam.position.x, cz = cam.position.z, hd = Math.hypot(cx - pos[0], cz - pos[2]) || 1, tc = [(cx - pos[0]) / hd, (cz - pos[2]) / hd];
+  const ahead = Math.max(0, ...[A, B].map((q) => (q[0] - pos[0]) * tc[0] + (q[2] - pos[2]) * tc[1])) + (A[1] + B[1] > 0 ? 0.03 : 0.03);
+  const k = (hd - ahead) / hd, cp = cam.position;
+  const base: V3 = [cp.x + (pos[0] - cp.x) * k, cp.y + (pos[1] - cp.y) * k, cp.z + (pos[2] - cp.z) * k];
+  const a = onCard(cam, base, A, false, k), b = onCard(cam, base, B, false, k);
   const [L, R, hl, hr] = sPerp > 0 ? [a, b, g.feet.far.h, g.feet.near.h] : [b, a, g.feet.near.h, g.feet.far.h];
-  return { plant: { l: [L[0], L[1] - 10, hl] as [number, number, number], r: [R[0], R[1] - 10, hr] as [number, number, number] }, gait: g, pos };
+  return { plant: { l: [L[0], L[1] - 10, hl] as [number, number, number], r: [R[0], R[1] - 10, hr] as [number, number, number] }, gait: g, pos, base, scale: k };
 };
 const dirOf = (posAt: (f: number) => V3, f0: number, f1: number): [number, number] => {
   const a = posAt(f0), b = posAt(f1), dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l];
@@ -103,7 +110,7 @@ export const follow = (fn: (f: number) => number, f: number, hz = 2.2, damp = 0.
 };
 /** a turn in place between two views (front <-> side, or side flipping direction): the card narrows to an edge and
  *  opens again in the new view over n frames. Returns the card's x scale and which half of the turn we are in */
-export const turn = (f: number, f0: number, n = 6) => {
+export const turn = (f: number, f0: number, n = 4) => {
   const u = clamp((f - f0) / n);
   return { sx: Math.max(0.12, Math.abs(Math.cos(Math.PI * u))), second: u >= 0.5, k: u };
 };

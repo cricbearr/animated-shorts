@@ -31,8 +31,8 @@ export const DOOR = { z0: -3.3, z1: -2.2, h: 2.15 };
 export const SUN: V3 = (() => { const v = [-0.7, 0.6, -0.4], l = Math.hypot(...v); return v.map((x) => x / l) as V3; })();
 
 // ---------------- 1: across the room on a diagonal (crossing the frame), a turn, then toward the lens ----------------
-export const WALK1 = { f0: 10, f1: 62, a: [2.0, 0, -3.4] as V3, b: [-0.45, 0, -2.55] as V3 };
-export const WALK2 = { f0: 70, f1: 108, a: WALK1.b, b: [0.0, 0, -1.4] as V3 };
+export const WALK1 = { f0: 10, f1: 62, a: [-0.05, 0, -2.86] as V3, b: [-2.0, 0, -2.45] as V3 };
+export const WALK2 = { f0: 70, f1: 108, a: WALK1.b, b: [-1.37, 0, -1.68] as V3 };
 const w1 = moveAt(WALK1.a, WALK1.b, WALK1.f0, WALK1.f1, 0.25), w2 = moveAt(WALK2.a, WALK2.b, WALK2.f0, WALK2.f1, 0.25);
 export const walk1 = (lf: number): V3 => (lf < WALK2.f0 ? w1(lf) : w2(lf));
 
@@ -40,19 +40,19 @@ export const walk1 = (lf: number): V3 => (lf < WALK2.f0 ? w1(lf) : w2(lf));
 export const LANE_Z = -2.45;
 const L = (x: number): V3 => [x, 0, LANE_Z];
 /** the moves of the lane test, local frames (0 = segment start); profile name per move */
-export const LANE_OLD = [{ f0: 10, f1: 90, a: L(-1.8), b: L(1.2), p: "normal" as const }];
+export const LANE_OLD = [{ f0: 10, f1: 90, a: L(-2.4), b: L(0.4), p: "normal" as const }];
 export const LANE_NEW = [
-  { f0: 12, f1: 82, a: L(-1.8), b: L(1.0), p: "normal" as const, label: "normal: weight shift before the first step, settle after the stop" },
-  { f0: 104, f1: 146, a: L(1.0), b: L(-1.6), p: "brisk" as const, label: "brisk" },
-  { f0: 165, f1: 238, a: L(-1.6), b: L(0.2), p: "sneak" as const, label: "sneaking" },
-  { f0: 252, f1: 276, a: L(0.2), b: L(0.75), p: "hesitant" as const, label: "hesitant (stops, checks, goes on)" },
-  { f0: 300, f1: 322, a: L(0.75), b: L(1.3), p: "hesitant" as const, label: "hesitant (stops, checks, goes on)" },
-  { f0: 330, f1: 388, a: L(1.3), b: L(0.1), p: "tired" as const, label: "tired" },
+  { f0: 12, f1: 82, a: L(-2.4), b: L(0.4), p: "normal" as const, label: "normal: weight shift before the first step, settle after the stop" },
+  { f0: 104, f1: 146, a: L(0.4), b: L(-2.0), p: "brisk" as const, label: "brisk" },
+  { f0: 165, f1: 238, a: L(-2.0), b: L(-0.3), p: "sneak" as const, label: "sneaking" },
+  { f0: 252, f1: 276, a: L(-0.3), b: L(0.15), p: "hesitant" as const, label: "hesitant (stops, checks, goes on)" },
+  { f0: 300, f1: 322, a: L(0.15), b: L(0.6), p: "hesitant" as const, label: "hesitant (stops, checks, goes on)" },
+  { f0: 330, f1: 388, a: L(0.6), b: L(-0.5), p: "tired" as const, label: "tired" },
 ];
 export const laneMoves = (old: boolean) => (old ? LANE_OLD : LANE_NEW).map((m) => ({ ...m, at: moveAt(m.a, m.b, m.f0, m.f1, m.p === "brisk" ? 0.2 : 0.3) }));
 
 // ---------------- 3+4: the baker asks, the jailer reacts ----------------
-export const BAKER_AT: V3 = [-0.62, 0, -2.45], JAILER_AT: V3 = [0.55, 0, -2.55];
+export const BAKER_AT: V3 = [-0.42, 0, -2.45], JAILER_AT: V3 = [0.4, 0, -2.55];
 /** the clip public/actingbench/dialogue.wav starts at 15.45 s of the soupbars voice; word times relative to the clip */
 export const CLIP0 = 15.45;
 
@@ -70,10 +70,10 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const camAt = (f: number, follow: (f: number) => V3): Cam => {
   const s = segAt(f), k = (f - s.a) / (s.b - s.a);
   switch (s.id) {
-    case "walk": return { pos: [0.55, 1.45, -0.2], look: [0.35, 0.72, -2.3], fov: LENS.ultra };
+    case "walk": return { pos: [-0.2, 1.45, -0.25], look: [-1.3, 0.75, -2.5], fov: LENS.ultra };
     case "lane": { const x = follow(f)[0]; return { pos: [x * 0.85, 1.05, -0.25], look: [x * 0.92, 0.88, LANE_Z], fov: LENS.wide }; }
-    case "talk": return { pos: [-0.02, 1.42, -0.35 - 0.1 * k], look: [-0.04, 1.2, -2.5], fov: LENS.normal };
-    case "pull": return { pos: [0.95, 1.25, -2.9], look: [-0.9, 1.12, -2.98], fov: LENS.wide };
-    default: { const x = follow(f)[0]; return { pos: [lerp(0.6, x, 0.7), 1.35, -0.3], look: [lerp(0.8, x, 0.85), 1.2, CLIMB_Z], fov: LENS.wide }; }
+    case "talk": return { pos: [-0.02, 1.42, -0.3 - 0.08 * k], look: [-0.02, 1.15, -2.5], fov: LENS.wide };
+    case "pull": return { pos: [0.95, 1.25, -2.85], look: [-0.9, 1.12, -2.86], fov: LENS.wide };
+    default: { const p = follow(f); return { pos: [lerp(0.6, p[0], 0.7), 1.3 + p[1] * 0.9, -0.3], look: [lerp(0.8, p[0], 0.85), 1.05 + p[1] * 0.9, CLIMB_Z], fov: LENS.wide }; }
   }
 };

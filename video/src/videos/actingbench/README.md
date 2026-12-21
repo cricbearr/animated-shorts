@@ -32,3 +32,14 @@ After approval (Phase 3) the `BENCH:` options move into `shared/actor/toon.ts` w
 cd ~/Desktop/animated-shorts && git pull && cd video
 npx remotion render src/index.ts CharacterActingBench out/actingbench/bench.mp4 --scale 0.5 --props '{"post":{"dpr":0.5}}' --concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --codec h264 --crf 18
 ```
+
+## Owner render 1 (2026-12-21) -> fixes
+- Test 1: he walked behind the stone block and out of frame, and the foot nearest the lens was cut off by the bottom
+  of the card (frames 200-220: a leg with no foot). The walk now runs on the left side of the room. In the front-view walk the drawing
+  is raised on the card and the card lowered by the same amount (shared fix in Phase 3: a bottom margin on LitCard).
+- Test 2: the lane ran through the block; it now stops short of it. Tired uses half-shut eyes, not the dazed spirals.
+- Tests 3+4: both characters were cut at the frame edges; closer together, wider lens.
+- Test 5: the bar piece was held vertically across his face; now held forward and up, away from it. The check over the
+  shoulders is bigger (head, shoulders and lean go with the eyes). Turns take 4 frames.
+- Test 6: the camera did not rise with him (head cut on the block and the rope); it now follows his height. On the
+  rope he hangs further back, so his arms reach forward and up instead of across his face.
