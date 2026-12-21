@@ -13,16 +13,18 @@ export const FPS = 30;
 export const TOTAL = T;
 export type Cam = { pos: V3; look: V3; fov: number; roll?: number };
 /** place: 0 = the cell, 1 = the corridor (camera behind the grille), "out" = outside (tower, pier) */
-export type ShotDef = { id: number; a: number; b: number; place: number | "out"; preset: keyof typeof PRESETS; expo?: number };
+/** nightIn = the cell at night, lamplit (a lantern and a candle, the moon through the bars): the owner wants the soup thrown
+ *  at night, as the narration says */
+export type ShotDef = { id: number; a: number; b: number; place: number | "out"; preset: keyof typeof PRESETS | "nightIn"; expo?: number };
 export const SHOTS: ShotDef[] = [
-  { id: 1, a: 0, b: 108, place: 0, preset: "golden", expo: 1.12 },      // frame 1: the soup flies at the bars
-  { id: 2, a: 108, b: 176, place: 0, preset: "golden", expo: 1.12 },    // "he's a baker, locked in a"
+  { id: 1, a: 0, b: 108, place: 0, preset: "nightIn" },                 // frame 1: the soup flies at the bars (night)
+  { id: 2, a: 108, b: 176, place: 0, preset: "nightIn" },               // "he's a baker, locked in a"
   { id: 3, a: 176, b: 206, place: "out", preset: "golden", expo: 1.05 }, // "stone tower": the keep against the sunset
   { id: 4, a: 206, b: 262, place: 0, preset: "golden", expo: 1.12 },    // the notice, "a loaf of bread he never stole"
   { id: 5, a: 262, b: 400, place: 0, preset: "golden", expo: 1.12 },    // the ladle on the grille, "you eat half!"
   { id: 6, a: 400, b: 524, place: 1, preset: "golden", expo: 1.12 },    // the baker behind the grille: "extra salt?"
   { id: 7, a: 524, b: 606, place: 0, preset: "golden", expo: 1.12 },    // "Salt? Take the whole jar."
-  { id: 8, a: 606, b: 740, place: 0, preset: "golden", expo: 1.12 },    // salt into the soup, the soup at the bars (snow)
+  { id: 8, a: 606, b: 740, place: 0, preset: "nightIn" },               // salt into the soup, the soup at the bars (snow, night)
   { id: 9, a: 740, b: 842, place: 0, preset: "golden", expo: 1.12 },    // the jailer laughing, "Feeding the window again?"
   { id: 10, a: 842, b: 916, place: 0, preset: "golden", expo: 1.12 },   // macro: a drop runs down the bar
   { id: 11, a: 916, b: 995, place: 0, preset: "golden", expo: 1.12 },   // where the bars meet the stone; iron turns orange
@@ -72,16 +74,10 @@ export const JWALK = { f0: 1338, f1: 1386, a: [2.3, 0, -1.4] as V3, b: [0.55, 0,
 /** the new prisoner walks in through the grille */
 export const PWALK = { f0: 1762, f1: 1794, a: [2.0, 0, -1.4] as V3, b: [0.7, 0, -1.25] as V3 };
 export const NP: V3 = [-1.0, 0, -0.66];     // the new prisoner by the window
-export const NP2: V3 = [0.23, 0, -1.11];   // the new prisoner in the last two-shot
+export const NP2: V3 = [0.27, 0, -0.98];   // the new prisoner in the last two-shot
 /** the storm escape: through the gap (squash), then down the blanket rope */
-export const ESC = { squeeze0: 1256, squeeze1: 1292, slide1: 1331 };
+export const ESC = { grab: 1252, pull0: 1262, pull1: 1278, out1: 1298, down1: 1331 };
 export const ROPE_TOP: V3 = [-2.4, 1.28, -1.45], ROPE_BOT: V3 = [-2.95, -DROP, -1.45];
-export const escPos = (f: number): V3 => {
-  if (f < ESC.squeeze0) return BKW;
-  if (f < ESC.squeeze1) { const u = (f - ESC.squeeze0) / (ESC.squeeze1 - ESC.squeeze0), e = u * u * (3 - 2 * u); return [BKW[0] + (-2.82 - BKW[0]) * e, 0.05 + 0.2 * e, BKW[2] - 0.04 * e]; }
-  const u = Math.min(1, (f - ESC.squeeze1) / (ESC.slide1 - ESC.squeeze1));
-  return [-2.86 - 0.03 * u, 0.25 - u * u * 6.5, -1.45];
-};
 
 // ---------------- the bars over time ----------------
 /** rust on the bars: a hint at the start, saltier soup every night, orange by the storm; new bars at 1705 */
@@ -134,8 +130,8 @@ const shake = (c: Cam, f: number, f0: number, amp: number, n = 14): Cam => {
 export const flash = (f: number) => {
   // lightning: [frame, strength] (a double flicker each), on the storm shots only
   let v = 0;
-  for (const [f0, k] of [[1003, 0.8], [F.thunder, 1.0], [F.snaps, 0.9], [1296, 0.7]] as [number, number][]) {
-    const d = f - f0; if (d >= -2 && d < 14) v = Math.max(v, k * (d < 0 ? (d + 2) / 2 : d < 3 ? 1 : d < 5 ? 0.6 : 0.6 * (1 - (d - 5) / 9)));
+  for (const [f0, k] of [[1003, 0.7], [F.thunder, 0.75], [F.snaps, 0.6], [1300, 0.55]] as [number, number][]) {
+    const d = f - f0; if (d >= -4 && d < 20) v = Math.max(v, k * (d < 0 ? (d + 4) / 4 : d < 3 ? 1 : 1 - (d - 3) / 17));
   }
   return v;
 };
@@ -156,8 +152,8 @@ const CAMS: Record<number, (f: number) => Cam> = {
   4: path([[206, [-1.12, 1.58, 0.12], [-2.0, 1.6, -0.18], LENS.normal], [226, [-1.05, 1.57, 0.1], [-1.95, 1.58, -0.24], LENS.normal],
     [250, [0.2, 1.52, -0.02], [-1.05, 1.5, -0.66], LENS.portrait], [262, [0.25, 1.52, -0.1], [-1.05, 1.5, -0.66], LENS.portrait]]),
   // 5. the ladle bangs the grille (close on the jailer), then the lens pulls back to the two-shot: the baker in front
-  5: path([[262, [0.95, 1.5, -1.08], [2.45, 1.45, -1.4], LENS.portrait], [318, [0.75, 1.52, -1.02], [2.45, 1.45, -1.4], LENS.portrait], [340, [0.45, 1.7, -0.2], [2.0, 1.4, -1.3], LENS.normal],
-    [372, [-1.85, 1.85, -0.05], [1.6, 1.3, -1.2], LENS.wide], [400, [-1.8, 1.86, -0.02], [1.6, 1.3, -1.2], LENS.wide]]),
+  5: path([[262, [0.95, 1.5, -1.08], [2.45, 1.45, -1.4], LENS.portrait], [312, [0.75, 1.52, -1.02], [2.45, 1.45, -1.4], LENS.portrait], [345, [0.45, 1.7, -0.2], [2.1, 1.4, -1.32], LENS.normal],
+    [385, [-1.85, 1.85, -0.05], [1.6, 1.3, -1.2], LENS.wide], [400, [-1.8, 1.86, -0.02], [1.6, 1.3, -1.2], LENS.wide]]),
   // 6. from the corridor, through the grille: the baker asks for one thing (backlit by the window behind him)
   6: path([[400, [4.45, 1.5, -1.6], [0.6, 1.4, -1.4], LENS.portrait], [524, [2.6, 1.55, -1.32], [0.6, 1.42, -1.4], LENS.portrait]]),
   // 7. the jailer laughs and holds up the SALT jar
@@ -165,7 +161,7 @@ const CAMS: Record<number, (f: number) => Cam> = {
   // 8. salt pours into the soup (close), then the lens follows the flung soup to the bars: snow outside, orange creeping,
   //    KC peeks over the outer sill through the bars (702-738)
   8: path([[606, [0.15, 1.25, -0.3], [-1.05, 1.22, -0.7], LENS.normal], [680, [0.08, 1.27, -0.42], [-1.08, 1.24, -0.74], LENS.normal],
-    [708, [-0.62, 1.45, -0.9], [-2.0, 1.48, -1.25], LENS.normal], [740, [-0.92, 1.52, -1.0], [-2.22, 1.5, -1.4], LENS.normal]]),
+    [708, [-0.5, 1.5, -1.38], [-2.0, 1.48, -1.38], LENS.normal], [740, [-0.88, 1.52, -1.3], [-2.22, 1.5, -1.4], LENS.normal]]),
   // 9. the jailer at the grille, laughing, "Feeding the window again, baker?"
   9: path(amp([[740, [0.0, 1.4, -2.6], [2.45, 1.4, -1.45], LENS.portrait], [842, [0.35, 1.42, -2.1], [2.45, 1.42, -1.4], LENS.portrait]], 2.0)),
   // 10. macro: one drop runs down the bar (the lens rides down with it)
@@ -200,7 +196,7 @@ const CAMS: Record<number, (f: number) => Cam> = {
   21: path([[1797, [-1.2, 1.35, -0.95], [-2.05, 1.06, -1.38], LENS.wide], [1838, [-1.1, 1.4, -1.25], [-2.05, 1.08, -1.38], LENS.wide],
     [1858, [-0.3, 1.5, -1.75], [-1.0, 1.44, -0.66], LENS.portrait], [1895, [0.35, 1.5, -0.5], [-1.0, 1.54, -0.66], LENS.portrait]]),
   // 22. "could I get some extra salt?": the new prisoner in front, the jailer behind the grille; the ladle falls
-  22: path(amp([[1895, [-1.85, 1.85, -0.05], [1.6, 1.3, -1.2], LENS.wide], [TOTAL, [-1.68, 1.83, -0.16], [1.62, 1.31, -1.22], LENS.wide]], 2.5)),
+  22: path([[1895, [-1.6, 1.82, 0.0], [1.5, 1.36, -1.2], LENS.normal], [TOTAL, [-1.25, 1.8, -0.18], [1.6, 1.38, -1.24], LENS.normal]]),
 };
 export const camAt = (id: number, f: number): Cam => CAMS[id](f);
 /** the drop running down the middle-right bar (shot 10) */

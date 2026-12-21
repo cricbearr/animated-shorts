@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 2 (2026-12-21), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 3 (2026-12-21), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -128,3 +128,18 @@ cloud, no moon disc, expo 1.22 instead of 1.55), softer lightning, ashlar block 
 rope, smaller stretched drops, a matte soup pool, browner pitted rust, KC at half size, a hollow bowl, a small iron lock,
 the jar held higher, rerouted cameras (shot 21 now opens on the stains), trees moved, the pier crane made one move
 (20 cuts). framing_check 0 FAIL, tsc clean, soupbars_check 0 errors, sound re-made (-14.2 LUFS).
+
+## Draft 2 review -> draft 3
+Owner: the soup-throwing scenes should be at night (the narration says "every night"); the soup looked like grains of
+rice; the escape looked like flying (climb with hands and legs); walks looked like skipping. Gates on his render:
+motion 23 "cuts" (20 real + the shot-5 swing + thunder and snap flashes), no frozen runs, near-static 8 %; look PASS
+(brightness 137, dark 18 %). Frame review: the baker's head filled the frame as the lens followed the soup (shot 8), the
+sill puddle still showed as a flat patch, the last two-shot was too wide for the punchline.
+Fixes: shots 1, 2 and 8 are the cell at night (`nightIn`: the moon through the bars, a lantern on the back wall and a
+candle on the stool as lit practicals, warm card light, interior expo 1.7 so it stays a lamplit room, not a dark one);
+the soup is a tapered liquid stream along the arc whose head breaks into a few drops, with flattened splats that run
+down the bars; the escape is climbed (grab the sill, pull up with a knee lifted, crawl out through the gap, down the
+rope hand over hand with the feet stepping); walks use `stroll` (rule added to RETENTION.md §4d with the climb rule);
+storm sky without the white clouds; softer, slower lightning; a slower swing into the shot-5 two-shot; shot 8 rerouted;
+a smaller puddle; a closer final two-shot. framing_check 0 FAIL, tsc clean, soupbars_check 0 errors.
+Night now covers shots 1-2, 8 and the storm (about 33 % of the runtime): look_check on the draft 3 render decides.

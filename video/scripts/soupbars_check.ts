@@ -8,7 +8,7 @@ import { TOTAL, shotAt } from "../src/videos/soupbars/story";
 const t0 = Date.now(), w = soupWorld(); console.log("built in", ((Date.now() - t0) / 1000).toFixed(1), "s");
 const scene = new THREE.Scene(); scene.add(w.root);
 let calls = 0, tris = 0, inst = 0;
-w.root.traverse((o: any) => { if (o.isMesh) { calls++; const g = o.geometry, n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; tris += n * (o.isInstancedMesh ? o.count || 1 : 1); if (o.isInstancedMesh) inst += o.instanceMatrix.count; } });
+w.root.traverse((o: any) => { if (o.isMesh) { calls++; const g = o.geometry, n = g.index ? g.index.count / 3 : (g.attributes.position?.count ?? 0) / 3; tris += n * (o.isInstancedMesh ? o.count || 1 : 1); if (o.isInstancedMesh) inst += o.instanceMatrix.count; } });
 console.log("meshes", calls, "triangles", (tris / 1e6).toFixed(2), "M", "instances", inst);
 const cam = new THREE.PerspectiveCamera(52, 9 / 16, 0.02, 1500);
 const cards: THREE.Mesh[] = []; w.root.traverse((o: any) => { if (o.isMesh && o.material?.map?.isCanvasTexture && o.geometry?.type === "PlaneGeometry" && o.renderOrder === 1) cards.push(o); });

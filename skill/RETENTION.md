@@ -347,6 +347,13 @@ lines were "spoken" through a frozen grin.
   cycle's phase comes from the **distance travelled** (one stride = 0.8 m × `stride`), never from time, so the feet
   stay planted. Starts and stops get 2–4 frames of lean-in and settle. A run has a forward lean, both feet off the
   ground mid-stride and pumping arms.
+- **(12-21, soupbars review) An ordinary walk is `stroll`, not `march`.** In the front view `march` lifts the knees
+  75 units and bobs 2.5 %: the owner read it as skipping. People walking in a story use `mode: "stroll"` with `lift`
+  ~40 (and `gait()` phase/amp); `march` is for soldiers and comic stomps only.
+- **(12-21) Climbing is done with the hands and feet.** Hands grip real points in the world (a sill, a bar, a rope knot:
+  draw the arms with `noArms` + `over`, the hands at `onCard()` of those points so they stay planted), the body pulls up
+  to the hands with a knee lifted, and a rope is climbed hand over hand (alternate grips, feet stepping). A card that
+  just rises or slides with its arms up reads as flying.
 - **No pose pops.** A change between lying, sitting, standing and falling happens on screen through at least 2
   in-between drawings over 6–10 frames (push up on the hands, swing the legs down, stand), or off screen behind a cut.
   Never sitting in one frame and standing in the next within a shot.

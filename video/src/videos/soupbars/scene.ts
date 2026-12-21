@@ -24,7 +24,7 @@ export type Dyn = {
   grille: THREE.Group; drops: THREE.InstancedMesh; flakes: THREE.InstancedMesh; rope: THREE.Group; rain: THREE.InstancedMesh; bolt: THREE.Mesh;
   snow: THREE.Group; bowlFloor: THREE.Group; saltJar: THREE.Group; nailWater: Rust; nailSalt: Rust;
   tally: { draw: (n: number) => void }; mats: { clump: THREE.MeshStandardMaterial; hills: THREE.MeshStandardMaterial; ground: THREE.MeshStandardMaterial; grassy: THREE.MeshStandardMaterial };
-  lamp: THREE.PointLight; outside: THREE.Group;
+  lamp: THREE.PointLight; outside: THREE.Group; lantern: THREE.PointLight; candle: THREE.PointLight; glows: THREE.Group;
 };
 
 export const buildScene = (tex: Tex) => {
@@ -87,8 +87,16 @@ export const buildScene = (tex: Tex) => {
     saltJar.position.set(0.15, 0, C.z0 + 0.5); saltJar.rotation.y = 0.4; }
   // the morning: the full bowl left on the floor under the window
   const bowlFloor = new THREE.Group(); root.add(bowlFloor);
-  { const b = new Buckets(); b.add("bowl", place(lathe([[0, 0], [0.06, 0], [0.11, 0.03], [0.14, 0.08], [0.145, 0.088], [0.128, 0.086], [0.1, 0.045], [0.05, 0.028], [0, 0.026]], 28), [0, 0, 0]));
-    b.add("soup", place(new THREE.CylinderGeometry(0.122, 0.1, 0.012, 28), [0, 0.066, 0])); b.meshes(M, bowlFloor); bowlFloor.position.set(...BOWL_AT); }
+  { const b = new Buckets(); b.add("bowlIn", place(lathe([[0, 0], [0.06, 0], [0.11, 0.03], [0.14, 0.08], [0.146, 0.09]], 28), [0, 0, 0]));
+    b.add("soup", place(new THREE.CircleGeometry(0.136, 28), [0, 0.074, 0], { pitch: -Math.PI / 2 }));
+    b.add("bowlRim", place(new THREE.TorusGeometry(0.143, 0.006, 6, 32), [0, 0.089, 0], { pitch: Math.PI / 2 })); b.meshes(M, bowlFloor); bowlFloor.position.set(...BOWL_AT); }
+  // the night cell's practicals: a lantern on the back wall over the cot, a candle on the stool (lit in nightIn shots)
+  Bk.add("iron", bbox([0.55, 2.02, C.z0 + 0.1], [0.05, 0.05, 0.18], 0.005), bbox([0.55, 1.86, C.z0 + 0.2], [0.16, 0.24, 0.16], 0.012));
+  Bk.add("jarBand", place(new THREE.CylinderGeometry(0.012, 0.014, 0.08, 10), [sx + 0.08, 0.5, sz - 0.06]));
+  const glows = new THREE.Group(); root.add(glows);
+  { const b = new Buckets(); b.add("lampGlow", place(new THREE.SphereGeometry(0.055, 12, 8), [0.55, 1.86, C.z0 + 0.2]), place(new THREE.SphereGeometry(0.014, 8, 6), [sx + 0.08, 0.56, sz - 0.06], { scale: [1, 1.8, 1] })); b.meshes(M, glows); }
+  const lantern = new THREE.PointLight("#ffb05a", 0, 8, 1.6); lantern.position.set(0.55, 1.8, C.z0 + 0.45); root.add(lantern);
+  const candle = new THREE.PointLight("#ffa24a", 0, 4, 1.8); candle.position.set(sx + 0.08, 0.68, sz - 0.06); root.add(candle);
   // ================= the grille door (hinged at z0 of the opening, swings into the corridor) =================
   const grille = new THREE.Group(); grille.position.set(GRILLE_X, 0, DOOR.z0 + 0.03); root.add(grille);
   { const b = new Buckets(), W = DOOR.z1 - DOOR.z0 - 0.06, H = DOOR.h - 0.04;
@@ -213,7 +221,7 @@ export const buildScene = (tex: Tex) => {
     bars, rustA, rustB, newBars, stains, pool, grille, drops, flakes, rope, rain, bolt, snow, bowlFloor, saltJar, nailWater, nailSalt,
     tally: { draw: (n) => { if (n === tallyN) return; tallyN = n; paintTally(tcv.getContext("2d")!, 512, 512, n); ttex.needsUpdate = true; } },
     mats: { clump: M("clump") as THREE.MeshStandardMaterial, hills: M("hills") as THREE.MeshStandardMaterial, ground: M("ground") as THREE.MeshStandardMaterial, grassy: M("leaves") as THREE.MeshStandardMaterial },
-    lamp, outside,
+    lamp, outside, lantern, candle, glows,
   };
   return { root, dyn };
 };

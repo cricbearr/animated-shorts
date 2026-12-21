@@ -34,10 +34,20 @@ const SEED = { baker: 5, jailer: 43, newbie: 71 };
  *  was too bright; it ran at night expo x 1.15 with an open blue sky). Lightning lifts it on the flashes. */
 const STORM = {
   ...PRESETS.night,
-  sky: { zen: "#0c1429", mid: "#1b2646", hor: "#33415f", gnd: "#1b1d28", sunCol: [0.4, 0.45, 0.6] as [number, number, number], clouds: 1, disc: 0 },
+  sky: { zen: "#0a1124", mid: "#16203c", hor: "#2b3753", gnd: "#1b1d28", sunCol: [0.4, 0.45, 0.6] as [number, number, number], clouds: 0, disc: 0 },
   env: { ...PRESETS.night.env, out: 1.15 },
   expo: { out: 1.22, in: 1.22 },
 };
+/** the cell at night: moonlight through the bars, warm practicals (a lantern and a candle) and warm card light; the
+ *  interior exposure is lifted so the frame stays bright enough for look_check (a lamplit room, not a dark one) */
+const NIGHT_CELL = {
+  ...PRESETS.night,
+  sun: { col: "#aebfff", I: 1.3, el: 34, inK: 0.7 },
+  env: { ...PRESETS.night.env, in: 2.4 },
+  expo: { out: 1.35, in: 1.7 },
+  card: { ...PRESETS.night.card, ambIn: [0.82, 0.68, 0.54] as [number, number, number], sunIn: [0.5, 0.54, 0.68] as [number, number, number], groundIn: [0.66, 0.54, 0.42] as [number, number, number] },
+};
+const SUN_MOON: V3 = (() => { const v: V3 = [-0.85, 0.55, -0.3], l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; })();
 const cellBox = { x0: CELL.x0, x1: CELL.x1, z0: CELL.z0, z1: CELL.z1, h: CELL.h };
 const cellOpen = [
   { wall: "x0" as const, a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1, kind: "window" as const },
@@ -45,6 +55,9 @@ const cellOpen = [
 ];
 const INT_GOLD = roomLight("sunlit", cellBox, cellOpen, { walls: "#cbb99a", floor: "#9a9282", ceiling: "#6e5038", patches: [], bounceAt: [1.2, 0.8, -1.1] });
 const INT_DAY = roomLight("sunlit", cellBox, cellOpen, { walls: "#cbb99a", floor: "#9a9282", ceiling: "#6e5038", patches: [{ c: [-1.15, 0, -1.25], w: 1.0, d: 0.9, yaw: 0.2 }], bounceAt: [-1.15, 0.35, -1.25] });
+const INT_NIGHT = roomLight("lamplit", { x0: CELL.x0, x1: CELL.x1, z0: CELL.z0, z1: CELL.z1, h: CELL.h }, [
+  { wall: "x0", a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1, kind: "window", k: 0.9 }, { wall: "x1", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, kind: "door" }],
+  { walls: "#e0b884", floor: "#a8865e", ceiling: "#7a5432" });
 const INT_COR = roomLight("soft", { x0: COR.x0, x1: COR.x1, z0: COR.z0, z1: COR.z1, h: COR.h }, [
   { wall: "x1", a: -1.9, b: -1.1, y0: 1.35, y1: 2.15, kind: "window" }, { wall: "x0", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, kind: "door", k: 1.3 }], { walls: "#9b958a", floor: "#8a8274" });
 
@@ -113,10 +126,24 @@ export const soupWorld = (): StageWorld => {
   const L: Record<string, StageLight> = {
     golden: new StageLight(root, PRESETS.golden, SUN_GOLD, [INT_GOLD, INT_COR]),
     night: new StageLight(root, STORM, SUN_NIGHT, [INT_DAY, INT_COR]),
+    nightIn: new StageLight(root, NIGHT_CELL, SUN_MOON, [INT_NIGHT, INT_COR]),
     day: new StageLight(root, PRESETS.day, SUN_DAY, [INT_DAY, INT_COR]),
   };
   const baker = new LitCard(root), jailer = new LitCard(root), newbie = new LitCard(root), kc = new LitCard(root);
   const fx = new FxCard(root), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1);
+  const soupMat = (dyn.drops.material as THREE.Material);
+  const streams = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.BufferGeometry(), soupMat); m.frustumCulled = false; m.visible = false; root.add(m); return m; });
+  /** a tube through pts with a radius per point (8 sides, capped by the taper) */
+  const tube = (pts: V3[], rad: number[]) => {
+    const P = pts.map((p) => new THREE.Vector3(...p)), pos: number[] = [], nor: number[] = [], idx: number[] = [], S = 8;
+    for (let i = 0; i < P.length; i++) {
+      const t = (i < P.length - 1 ? P[i + 1].clone().sub(P[i]) : P[i].clone().sub(P[i - 1])).normalize();
+      const a = Math.abs(t.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0), nA = new THREE.Vector3().crossVectors(t, a).normalize(), nB = new THREE.Vector3().crossVectors(t, nA);
+      for (let j = 0; j < S; j++) { const th = (j / S) * Math.PI * 2, nn = nA.clone().multiplyScalar(Math.cos(th)).add(nB.clone().multiplyScalar(Math.sin(th))); pos.push(P[i].x + nn.x * rad[i], P[i].y + nn.y * rad[i], P[i].z + nn.z * rad[i]); nor.push(nn.x, nn.y, nn.z); }
+    }
+    for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + ((j + 1) % S), c = a + S, e = b + S; idx.push(a, c, b, b, c, e); }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
+  };
   const rainPos: number[][] = Array.from({ length: 700 }, (_, i) => [hash(i, 1) * 8 - 4, hash(i, 2) * 8, 1 + hash(i, 3) * 9]);
   // the light shaft through the barred window (golden and morning) and dust motes drifting in it
   const shaft = (dir: V3, k: number) => {
@@ -149,9 +176,10 @@ export const soupWorld = (): StageWorld => {
     for (const l of Object.values(L)) { const on = l === light; l.sun.visible = l.sky.visible = on; l.bounce.visible = on; }
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0);
     cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    const night = s.preset === "night", fl = night ? flash(f) : 0;
+    const night = s.preset === "night", fl = night ? flash(f) : 0, lamp = s.preset === "nightIn";
+    dyn.lantern.intensity = lamp ? 5.5 * (1 + 0.05 * Math.sin(f * 0.9) + 0.03 * Math.sin(f * 2.3)) : 0; dyn.candle.intensity = lamp ? 1.6 * (1 + 0.12 * Math.sin(f * 1.7)) : 0; dyn.glows.visible = lamp;
     const SL: ShotLight = { place: s.place === 1 ? 1 : s.place, shadow: SHADOW[s.id], expo: s.expo };
-    const cl = light.apply(scene, cam, SL, { expo: 1 + 1.1 * fl, env: 1 + 1.6 * fl });
+    const cl = light.apply(scene, cam, SL, { expo: 1 + 0.9 * fl, env: 1 + 1.2 * fl });
     setCardLight(cl);
     const sun = light.sunDir;
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), sv = new THREE.Vector3(...sun);
@@ -214,14 +242,34 @@ export const soupWorld = (): StageWorld => {
       const ex: Expr = id === 12 ? "scheme" : f < SNAP.twist0 ? "angry" : f < SNAP.snap ? "pained" : f < SNAP.hold ? "wow" : "joy";
       front(baker, BAKER, SEED.baker, BKW, grip ? { expr: ex, look: 0.0, ...arms((p, g) => { reach(p, g, 0, hA); reach(p, g, 1, hB); }) } : { expr: ex, look: 0 });
     } else if (id === 14) {
-      const u = (f - ESC.squeeze0) / (ESC.squeeze1 - ESC.squeeze0);
-      if (f < ESC.squeeze1) {
-        const hop = sm(u * 4), out = sm((u - 0.2) / 0.75), sq = Math.sin(Math.PI * clamp((u - 0.1) / 0.85));
-        const pos: V3 = [lerp(BKW[0], -2.78, out), lerp(0, WIN.y0 + 0.02, hop) - 0.3 * sm((u - 0.85) / 0.15), BKW[2] - 0.03 * out];
-        front(baker, BAKER, SEED.baker, pos, { expr: sq > 0.3 ? "pained" : "scheme", gesture: { name: "up", k: 1, t } }, { sx: 1 - 0.42 * sq, sy: lerp(1, 0.56, Math.max(sq, hop * (1 - sm((u - 0.85) / 0.15)) * 0.9)) });
+      // the escape, climbed with hands and feet: grab the sill, pull up onto it, crawl out through the gap, then down the
+      // knotted sheet rope hand over hand, the feet stepping down the knots
+      const E = ESC, sill = (dz: number): V3 => [CELL.x0 - 0.02, WIN.y0 + 0.03, -1.4 + dz];
+      const ropeX = (y: number) => -2.61 + (ROPE_BOT[0] + 2.61) * clamp((WIN.y0 - 0.06 - y) / (WIN.y0 - 0.06 - ROPE_BOT[1]));
+      if (f < E.out1) {
+        const pull = sm((f - E.pull0) / (E.pull1 - E.pull0)), out = sm((f - E.pull1) / (E.out1 - E.pull1)), sq = Math.sin(Math.PI * out);
+        const pos: V3 = [lerp(BKW[0], -2.72, out), lerp(0, WIN.y0 + 0.02, pull) - 0.35 * sm((out - 0.7) / 0.3), BKW[2] - 0.03 * out];
+        // hands: on the inner sill while pulling up, then out to the outer sill and the rope's top knot
+        const hA: V3 = out < 0.5 ? sill(-0.17) : [lerp(-2.0, -2.6, (out - 0.5) * 2), WIN.y0 + 0.02 - 0.15 * Math.max(0, out - 0.5) * 2, -1.55];
+        const hB: V3 = out < 0.5 ? sill(0.17) : [ropeX(WIN.y0 - 0.3 * (out - 0.5) * 2), WIN.y0 - 0.3 * (out - 0.5) * 2, -1.38];
+        const reachK = sm((f - E.grab) / 8);
+        const knee = f >= E.pull0 && f < E.pull1 + 6 ? 0.25 + 0.25 * sm((f - E.pull0) / (E.pull1 - E.pull0)) : 0;
+        const A = onCard(cam, pos, hA), Bh = onCard(cam, pos, hB);
+        front(baker, BAKER, SEED.baker, pos, {
+          mode: knee > 0 || out > 0 ? "stroll" : "stand", phase: knee > 0 ? knee : (f - E.pull1) * 0.08, amp: knee > 0 ? 1 : 0.7 * (1 - out), lift: 70,
+          expr: sq > 0.3 ? "pained" : pull > 0.2 ? "angry" : "scheme",
+          ...arms((p, g) => { reach(p, g, 0, [lerp(250, A[0], reachK), lerp(620, A[1], reachK)]); reach(p, g, 1, [lerp(350, Bh[0], reachK), lerp(620, Bh[1], reachK)]); }),
+        }, { sx: 1 - 0.42 * sq, sy: 1 - 0.4 * sq });
       } else {
-        const w = clamp((f - ESC.squeeze1) / (ESC.slide1 - ESC.squeeze1)), y = 0.77 - w * w * 7, rx = -2.61 + (ROPE_BOT[0] + 2.61) * clamp((2.6 - y) / (0.99 + 14));
-        front(baker, BAKER, SEED.baker, [rx - 0.12, y, -1.42], { expr: "joy", gesture: { name: "up", k: 1, t } });
+        // hand over hand: each hand grips a knot above the head, lets go and grips lower while the other holds
+        const w = clamp((f - E.out1) / (E.down1 - E.out1)), feetY = WIN.y0 - 0.35 - w * 2.6, cyc = (f - E.out1) / 9;
+        const grip = (ph: number) => { const c = (cyc + ph) % 1; return feetY + 1.9 + (c < 0.5 ? 0.12 - 0.24 * (c / 0.5) : -0.12 + 0.24 * ((c - 0.5) / 0.5)) * 0.9; };
+        const pos: V3 = [ropeX(feetY + 1) - 0.1, feetY, -1.45];
+        const A = onCard(cam, pos, [ropeX(grip(0)), grip(0), -1.45]), Bh = onCard(cam, pos, [ropeX(grip(0.5)), grip(0.5), -1.45]);
+        front(baker, BAKER, SEED.baker, pos, {
+          mode: "stroll", phase: (cyc * 0.5) % 1, amp: 0.8, lift: 60, expr: "joy",
+          ...arms((p, g) => { reach(p, g, 0, [A[0] - 14, A[1]]); reach(p, g, 1, [Bh[0] + 14, Bh[1]]); }),
+        });
       }
     }
 
@@ -257,7 +305,7 @@ export const soupWorld = (): StageWorld => {
       const p = jailerWalk(f), g = gait(jailerWalk, f, JWALK.f0, JWALK.f1);
       const shock = f >= F.empty - 6;
       front(jailer, JAILER, SEED.jailer, p, {
-        mode: f < JWALK.f1 + 3 ? "march" : "stand", phase: g.phase, amp: g.amp, expr: shock ? (f < F.full ? "shock" : "wow") : "neutral", look: shock ? -0.4 : 0,
+        mode: f < JWALK.f1 + 3 ? "stroll" : "stand", lift: 42, phase: g.phase, amp: g.amp, expr: shock ? (f < F.full ? "shock" : "wow") : "neutral", look: shock ? -0.4 : 0,
         gesture: f >= F.full - 4 ? gest(f, F.full, 1440, "point", -1) : shock ? { name: "up", k: sm((f - F.empty + 6) / 6), t } : undefined,
       });
       if (f >= F.empty && f < F.empty + 26) fx.show(cam, [p[0], 1.62, p[2]], 0.95, (g2) => fxShock(g2, (f - F.empty) / 26));
@@ -282,7 +330,7 @@ export const soupWorld = (): StageWorld => {
     // the new prisoner
     if (id === 20) {
       const p = prisonerWalk(f), g = gait(prisonerWalk, f, PWALK.f0, PWALK.f1);
-      front(newbie, NEWBIE, SEED.newbie, p, { mode: f < PWALK.f1 + 3 ? "march" : "stand", phase: g.phase, amp: g.amp, expr: "neutral", look: -0.3 });
+      front(newbie, NEWBIE, SEED.newbie, p, { mode: f < PWALK.f1 + 3 ? "stroll" : "stand", lift: 42, phase: g.phase, amp: g.amp, expr: "neutral", look: -0.3 });
     } else if (id === 21) {
       const lookDown = f >= F.looks - 4 && f < F.smiles - 2, grin = f >= F.smiles - 3;
       front(newbie, NEWBIE, SEED.newbie, NP, {
@@ -327,7 +375,7 @@ export const soupWorld = (): StageWorld => {
     d.grille.rotation.y = ang; d.grille.position.x = 1.72 + jit;
     // stains, the soup pool, the tally, the jar, the morning bowl, the rope, snow
     const st = stainAt(f); d.stains.forEach((m) => (m.opacity = st));
-    d.pool.visible = f >= 600 && f < 1705; d.pool.scale.set(0.06 + 0.06 * st, 1, 0.2 + 0.25 * st);
+    d.pool.visible = f >= 600 && f < 1705; d.pool.scale.set(0.03 + 0.025 * st, 1, 0.08 + 0.16 * st);
     d.tally.draw(f < 606 ? 22 : f < 995 ? 22 + Math.floor(((f - 606) / 389) * 40) : 63);
     d.saltJar.visible = f >= 606 && f < 1705;
     d.bowlFloor.visible = f >= 1331 && f < 1705;
@@ -359,25 +407,36 @@ export const soupWorld = (): StageWorld => {
     flakes(d, f, id);
   }
 
-  /** soup in the air: each throw is 16 drops arcing from the bowl to the bars; drops that hit stick and slide down */
+  /** soup in the air (draft 3: a liquid stream, not beads): each throw is a tapered tube of broth along the arc from the
+   *  bowl to the bars, its head breaking into a few drops; where it hits, flattened splats stick to the bars and run down */
   function soup(d: Dyn, f: number, id: number, cam: THREE.PerspectiveCamera) {
     let n = 0;
-    const set = (p: V3, r: number, sy = 1) => { v.set(...p); q.identity(); m4.compose(v, q, new THREE.Vector3(r, r * sy, r)); d.drops.setMatrixAt(n++, m4); };
+    const set = (p: V3, sx: number, sy: number, sz: number) => { v.set(...p); q.identity(); m4.compose(v, q, new THREE.Vector3(sx, sy, sz)); d.drops.setMatrixAt(n++, m4); };
     const inCell = id === 1 || id === 8;
-    if (inCell) for (const tf of THROWS) {
-      const k = f - tf; if (k < 0 || k > 70) continue;
-      const src = cardWorld(cam, BK1, [492, 446]);
-      for (let i = 0; i < 16; i++) {
-        const z = -1.78 + hash(i, tf + 9) * 0.78, y = 1.22 + hash(i, tf + 3) * 0.7, dur = 9 + hash(i, tf + 5) * 4, kk = k - i * 0.35, r = 0.008 + hash(i, tf + 7) * 0.009;
-        if (kk < 0) continue;
-        const near = BAR_Z.reduce((a, b) => (Math.abs(b - z) < Math.abs(a - z) ? b : a)), hit = Math.abs(near - z) < 0.04 || y < WIN.y0 + 0.08;
-        const tgt: V3 = [BAR_X + 0.025, y, hit ? near : z];
-        if (kk < dur) { const u = kk / dur; set([lerp(src[0], tgt[0], u), lerp(src[1], tgt[1], u) + 0.28 * Math.sin(Math.PI * u), lerp(src[2], tgt[2], u)], r, 2.2); }
-        else if (hit) { const a = kk - dur, yy = Math.max(WIN.y0 + 0.05, y - 0.006 * a - 0.0004 * a * a), shrink = 1 - clamp((a - 40) / 16); if (shrink > 0) set([tgt[0], yy, tgt[2]], r * shrink * 0.8, 1.6); }
-        else { const a = kk - dur; if (a < 6) set([tgt[0] - 0.08 * a, y - 0.01 * a * a, tgt[2]], r); }
+    streams.forEach((m) => (m.visible = false));
+    if (inCell) THROWS.forEach((tf, ti) => {
+      const k = f - tf; if (k < 0 || k > 75) return;
+      const src = cardWorld(cam, BK1, [492, 446]), dst: V3 = [BAR_X + 0.03, 1.5 + 0.08 * Math.sin(tf), -1.4 + 0.1 * Math.cos(tf)], DUR = 10;
+      const arc = (u: number): V3 => [lerp(src[0], dst[0], u), lerp(src[1], dst[1], u) + 0.3 * Math.sin(Math.PI * u), lerp(src[2], dst[2], u)];
+      const head = clamp(k / DUR), tail = clamp((k - 5) / DUR);
+      if (head - tail > 0.02) {
+        const N = 14, pts: V3[] = [], rad: number[] = [];
+        for (let i = 0; i <= N; i++) { const u = lerp(tail, head, i / N); pts.push(arc(u)); rad.push(0.004 + 0.012 * Math.pow(i / N, 0.7) * (head < 1 ? 1 : 0.6)); }
+        const m = streams[ti]; m.geometry.dispose(); m.geometry = tube(pts, rad); m.visible = true;
+        // the head breaks up: a few drops just ahead of it
+        if (head < 1) for (let i = 0; i < 5; i++) { const u = Math.min(1, head + 0.02 + i * 0.025), p = arc(u), r = 0.006 + hash(i, tf + 2) * 0.006; set([p[0], p[1] + (hash(i, tf + 4) - 0.5) * 0.05, p[2] + (hash(i, tf + 6) - 0.5) * 0.06], r * 1.6, r, r); }
       }
-    }
-    if (id === 10) set([BAR_X + 0.02, dropY(f), BAR_Z[3]], 0.011, 1.7);
+      // splats: flattened against the bars (and the sill), then running down
+      if (k >= DUR) for (let i = 0; i < 14; i++) {
+        const a = k - DUR - i * 0.3; if (a < 0) continue;
+        const z = dst[2] + (hash(i, tf + 9) - 0.5) * 0.55, near = BAR_Z.reduce((x, b) => (Math.abs(b - z) < Math.abs(x - z) ? b : x)), onBar = Math.abs(near - z) < 0.07;
+        const y0 = dst[1] + (hash(i, tf + 3) - 0.5) * 0.4, r = 0.012 + hash(i, tf + 7) * 0.012, fade = 1 - clamp((a - 45) / 15);
+        if (fade <= 0) continue;
+        if (onBar) { const y = Math.max(WIN.y0 + 0.05, y0 - 0.004 * a - 0.0003 * a * a); set([BAR_X + 0.019, y, near], r * 0.35 * fade, r * (1.2 + Math.min(1.2, a * 0.05)) * fade, r * 0.9 * fade); }
+        else if (a < 8) { const p: V3 = [BAR_X - 0.05 * a, y0 - 0.004 * a * a, z]; set(p, r * 0.6, r * 0.6, r * 0.6); }
+      }
+    });
+    if (id === 10) set([BAR_X + 0.02, dropY(f), BAR_Z[3]], 0.011, 0.019, 0.011);
     d.drops.count = n; d.drops.instanceMatrix.needsUpdate = true;
   }
 
