@@ -98,6 +98,8 @@ if (presetArg) {
     save();
   }
   report.finished = new Date().toISOString(); save();
+  // a fresh zip every run: `zip` ADDS to an existing archive, so files from earlier runs used to ride along
+  fs.rmSync(path.resolve(OUT, "../phase5.zip"), { force: true });
   try { execFileSync("zip", ["-qr", "../phase5.zip", "."], { cwd: OUT }); log("done: attach video/out/phase5.zip"); } catch { log("done: zip failed, attach video/out/phase4"); }
   process.exit(0);
 }
@@ -154,6 +156,7 @@ if (!args.has("--skip-drafts")) for (const id of ["VisualBenchNew", "WetphoneRel
 
 report.finished = new Date().toISOString(); save();
 // the draft folder is large: zip everything except the timing clips (they only exist to be timed)
+fs.rmSync(path.resolve(OUT, "../phase4.zip"), { force: true });
 try { execFileSync("zip", ["-qr", "../phase4.zip", ".", "-x", "timing/*"], { cwd: OUT }); log("done: attach video/out/phase4.zip"); }
 catch { log("done: zip failed, attach the folder video/out/phase4 (without timing/)"); }
 process.exit(0);

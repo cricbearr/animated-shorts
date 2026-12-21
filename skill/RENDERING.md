@@ -44,7 +44,23 @@ Determinism: every random pattern is seeded (`rng`) or an integer hash in the sh
 the Mac GPU, a PC GPU and software WebGL (Phase 4: PSNR 43–45 dB GPU vs software). Never use `Math.random()`,
 `Date.now()` or a `sin()`-based hash in a shader.
 
+**Status: the visual overhaul (Phases 1–5) is complete as of 2026-12-21; production uses this renderer.** Improvements
+found while making a short go into the shared modules (and this file) when they are reusable, not into one-off fixes.
+
 ## 2. Lighting presets (starting points, not constraints)
+
+Validation record (owner's M2 Mac, GPU, VisualBench unless noted; each run's `report.json` covers that run only):
+
+| Preset / look | Run | Brightness (`look_check`) | Visual review |
+|---|---|---|---|
+| `day` + `sunlit` | Phase 4 runs 1–4 | 137–138, 0 % dark | Interiors and exteriors approved |
+| `golden` | Phase 5 re-check (13:20) | 133, 0 % dark | Warm sky, long low shadows: approved |
+| `overcast` | Phase 5 re-check (13:21) | 143, 0 % dark | Soft light, grey sky: approved |
+| `night` | Phase 5 run 1 (13:12) | 101 overall; exteriors 71–88 (dark by design) | Exteriors readable: approved for exteriors only |
+| StarterShort (`day`, `sunlit`) | Phase 5 (13:28) | 139, 0 % dark; motion PASS | Approved |
+
+The bench's own cameras measure median change 13 under `golden` and `overcast` (14 needed). The motion gate judges a
+short's cameras, not a preset: soft-light shorts need livelier moves (§3.4).
 
 Pick a preset per shot in `SHOTS` (`preset`), then tune per shot with `ShotLight.expo` or `apply(scene, cam, L,
 { expo, env })`, or copy the preset into the short and change it there. Never edit a shared preset for one short.
