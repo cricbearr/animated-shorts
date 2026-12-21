@@ -34,8 +34,10 @@ const relitWorld = (kit: Kit, slot: number): StageWorld => {
       const name = PRESET_OF[lightAt(l.id, f)], P = PRESETS[name], inside = placeOf(l.id) === "KITCHEN";
       if (gl && !envs.has(name)) envs.set(name, makeSkyEnv(gl, P, [0.5, 0.6, -0.5] as V3));
       scene.environment = envs.get(name) ?? null;
-      const nightK = name === "night" ? 0.95 : 1; // relit_3 night measured 111 vs the published 134
-      scene.environmentIntensity = (inside ? P.env.in * 0.7 : P.env.out) * (inside ? P.expo.in : P.expo.out) * nightK;
+      // night: the published short's night is a blue moonlit kitchen; at 0.7 of the env the warm lamps won and it went
+      // brown and dark (Phase 4 run: 118 vs the published 134 at 30-36 s), so night takes the full blue env, lifted
+      const night = name === "night", inK = inside ? (night ? 1.0 : 0.7) : 1, nightK = night ? 1.2 : 1;
+      scene.environmentIntensity = (inside ? P.env.in : P.env.out) * inK * (inside ? P.expo.in : P.expo.out) * nightK;
       const c = P.card; setCardLight(inside ? { amb: c.ambIn, sun: c.sunIn, ground: c.groundIn } : { amb: c.ambOut, sun: c.sunOut, ground: c.groundOut });
       const d = dofAt(f);
       return { dof: { cInf: d.cInf, focus: d.focus ? d.focus(f) : [target.x, target.y, target.z] } };

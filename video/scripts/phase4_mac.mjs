@@ -1,6 +1,7 @@
 // Phase 4 regression run (visual overhaul, 2026-12-20). Run on the owner's Mac from video/:
 //   REMOTION_TMP=/tmp/remotion-tmp node scripts/phase4_mac.mjs            (everything, ~40-70 min)
 //   ... node scripts/phase4_mac.mjs --skip-drafts                          (no full-length drafts)
+//   ... node scripts/phase4_mac.mjs --skip-timing                          (stills, software stills and drafts only)
 // Bundles once, then for the pairs old renderer -> new shared renderer (same geometry, cameras, animation):
 //   VisualBenchOld -> VisualBenchNew, WetphoneShort (published, untouched) -> WetphoneRelit
 //   1. stills at 1080 x 1920, GPU (ANGLE/Metal): every frame of each pair, for the side-by-side comparisons
@@ -78,7 +79,7 @@ for (const p of PAIRS) for (const id of [p.old, p.new]) for (const f of p.stills
 }
 
 // 2. timing, GPU and software
-for (const gl of GLS) for (const p of PAIRS) for (const id of [p.old, p.new]) for (const [a, b] of p.ranges) {
+if (!args.has("--skip-timing")) for (const gl of GLS) for (const p of PAIRS) for (const id of [p.old, p.new]) for (const [a, b] of p.ranges) {
   const stats = [], inputProps = { stats: true };
   peakKB = treeKB();
   const t0 = Date.now(); let tFirst = 0, ok = true;

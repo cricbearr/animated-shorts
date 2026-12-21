@@ -245,7 +245,9 @@ export const pbr = (s: Spec): THREE.Material => {
 const AT_NOISE = /* glsl */ `
 varying vec3 vAtW;
 uniform float uAtK;
-float atH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// integer hash (Phase 4): the old sin() hash gave different patterns on the Mac GPU and in software WebGL (large sin
+// arguments are imprecise on GPUs), so a short could look different on another machine. Integer maths is exact everywhere.
+float atH(vec2 p) { uvec2 q = uvec2(ivec2(floor(p))); uint h = q.x * 1597334677u ^ q.y * 3812015801u; h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16; return float(h >> 8) * (1.0 / 16777216.0); }
 float atN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(atH(i), atH(i + vec2(1.0, 0.0)), f.x), mix(atH(i + vec2(0.0, 1.0)), atH(i + vec2(1.0, 1.0)), f.x), f.y); }
 float atF(vec2 p) { return 0.55 * atN(p) + 0.3 * atN(p * 2.13 + 7.1) + 0.15 * atN(p * 4.7 + 3.3); }

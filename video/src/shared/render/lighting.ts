@@ -32,9 +32,9 @@ export type Preset = {
 };
 export const PRESETS: Record<"day" | "golden" | "overcast" | "night", Preset> = {
   day: {
-    sun: { col: "#fff1dc", I: 3.2, inK: 0.7 },
+    sun: { col: "#fff1dc", I: 3.2, inK: 0.55 },
     sky: { zen: "#3f7fd6", mid: "#7fb0ea", hor: "#dbe7f2", gnd: "#b9b3a6", sunCol: [1.0, 0.92, 0.8], clouds: 1, disc: 1 },
-    env: { zen: "#9cb8dc", mid: "#c8d8ea", ground: [0.42, 0.36, 0.27], out: 1.05, in: 2.05, bounce: 2.6 },
+    env: { zen: "#9cb8dc", mid: "#c8d8ea", ground: [0.42, 0.36, 0.27], out: 1.05, in: 2.2, bounce: 2.6 },
     fog: { near: 30, far: 420 }, expo: { out: 1.06, in: 1.14 },
     card: { ambIn: [0.66, 0.62, 0.56], ambOut: [0.6, 0.62, 0.66], sunIn: [0.62, 0.56, 0.46], sunOut: [0.6, 0.56, 0.48], groundIn: [0.62, 0.58, 0.52], groundOut: [0.62, 0.52, 0.4] },
   },
@@ -65,7 +65,8 @@ export const PRESETS: Record<"day" | "golden" | "overcast" | "night", Preset> = 
 const SKY_FRAG = /* glsl */ `
 uniform vec3 uZen, uMid, uHor, uGnd, uSun, uSunCol; uniform float uSunK, uCloudK, uExpo;
 varying vec3 vD;
-float h3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+// integer lattice hash (Phase 4): exact on every GPU and in software WebGL, so clouds match across machines
+float h3(vec3 p) { uvec3 q = uvec3(ivec3(floor(p))); uint h = q.x * 1597334677u ^ q.y * 3812015801u ^ q.z * 2654435761u; h ^= h >> 16; h *= 0x7feb352du; h ^= h >> 15; h *= 0x846ca68bu; h ^= h >> 16; return float(h >> 8) * (1.0 / 16777216.0); }
 float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }

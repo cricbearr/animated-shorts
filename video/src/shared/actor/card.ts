@@ -41,7 +41,7 @@ export const radialBlob = (k: number, p = 1) => {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 };
 let coreTex: THREE.Texture | null = null, poolTex: THREE.Texture | null = null;
-const CORE = () => (coreTex ??= radialBlob(0.6, 2.2)), POOL = () => (poolTex ??= radialBlob(0.24, 1));
+const CORE = () => (coreTex ??= radialBlob(0.66, 2.0)), POOL = () => (poolTex ??= radialBlob(0.24, 1));
 
 /** what the drawing says about contact: feet (x in design units, lift in design units) and the body's mass box */
 type Contact = { feet: { x: number; w: number; lift: number }[]; mass: { x0: number; x1: number; y0: number; y1: number } | null };
@@ -131,13 +131,16 @@ export class LitCard {
     const at = (dx: number): [number, number] => { const s = (dx - 300) * SU * m * sc; return [pos[0] + rx * s, pos[2] + rz * s]; };
     // a core under each drawn foot, fading out as the foot lifts (gone by ~25 cm); no feet found (cropped / seated
     // on a box): one centred core, as before
+    const tc = Math.hypot(cam.position.x - pos[0], cam.position.z - pos[2]) || 1, toCam = [(cam.position.x - pos[0]) / tc, (cam.position.z - pos[2]) / tc];
     const feet = this.contact.feet.length ? this.contact.feet : [{ x: 300, w: 120, lift: 0 }];
     this.cores.forEach((c, i) => {
       const ft = feet[i];
       if (!ft) { c.visible = false; return; }
-      const k = Math.max(0, 1 - (ft.lift * SU) / 0.25), [x, z] = at(ft.x), fw = Math.max(0.12, ft.w * SU * 1.25);
-      c.visible = k > 0.02; c.position.set(x, fy + 0.001 + i * 0.0005, z); c.rotation.set(-Math.PI / 2, 0, yaw);
-      c.scale.set(fw * sc * (0.6 + 0.4 * k), 0.16 * sc * (0.6 + 0.4 * k), 1);
+      // wider than the shoe and nudged 3 cm toward the camera: from a low camera the drawn shoe hides a core that sits
+      // exactly under it (Phase 4 run, frame 525), so the darkness must spread beside and just below the sole line
+      const k = Math.max(0, 1 - (ft.lift * SU) / 0.25), [x, z] = at(ft.x), fw = Math.max(0.16, ft.w * SU * 1.8);
+      c.visible = k > 0.02; c.position.set(x + toCam[0] * 0.03 * sc, fy + 0.001 + i * 0.0005, z + toCam[1] * 0.03 * sc); c.rotation.set(-Math.PI / 2, 0, yaw);
+      c.scale.set(fw * sc * (0.6 + 0.4 * k), 0.2 * sc * (0.6 + 0.4 * k), 1);
       (c.material as THREE.ShaderMaterial).uniforms.uK.value = k;
     });
     // pool under the body mass (falls back to the feet), slightly toward the shadow side
