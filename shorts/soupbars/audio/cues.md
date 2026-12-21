@@ -1,0 +1,52 @@
+# Why He Threw His Soup at the Prison Bars - sound cues
+
+Length 65.233 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.2 dBTP.
+The mix ends 0.35 s after "salt?"; the last bar's pickup lands on the frame-0 splat when the short loops.
+
+-   0.00 s (f0): music: splat hit + sneaky caper
+-   0.00 s (f0): the cell: wind through the bars, far birds
+-   0.10 s (f3): SPLAT: soup on the bars
+-   1.33 s (f40): fwoosh: the bowl flings
+-   1.80 s (f54): SPLAT: soup on the bars
+-   3.45 s (f104): a soft whoosh on every cut and place change
+-   5.87 s (f176): whoosh of wind round the keep
+-   8.07 s (f242): march: the jailer
+-   9.13 s (f274): CLANG CLANG: the ladle on the grille
+-  19.67 s (f590): the SALT jar thunks down
+-  20.13 s (f604): caper, soft: six years of soup
+-  20.40 s (f612): shhhh: salt pours into the soup
+-  23.00 s (f690): fwoosh: the bowl flings
+-  23.47 s (f704): SPLAT: soup on the bars
+-  23.47 s (f704): ting: KC peeks over the sill
+-  28.33 s (f850): plip: the drop runs down the bar
+-  30.53 s (f916): the soup pools at the bar feet
+-  31.47 s (f944): crackle: the iron turns orange
+-  33.07 s (f992): timpani pulse: the storm
+-  33.17 s (f995): the storm: rain on stone, wind
+-  33.43 s (f1003): CRACK: lightning over the keep
+-  35.67 s (f1070): BOOM: thunder shakes the tower
+-  37.57 s (f1127): tink: hands on the bar
+-  38.77 s (f1163): grrrnk: he twists the bar
+-  39.63 s (f1189): SNAP: the bar breaks off
+-  39.63 s (f1189): hit: the snap
+-  39.63 s (f1189): rust flakes shower down
+-  42.07 s (f1262): eeek: he squeezes through the gap
+-  43.07 s (f1292): zzzip: down the blanket rope
+-  44.37 s (f1331): creak: the grille swings open
+-  44.37 s (f1331): morning: birds outside the window
+-  44.67 s (f1340): boots on stone: the jailer walks in
+-  45.70 s (f1371): stab: an empty cell
+-  47.87 s (f1436): bright music-box idea: why it works
+-  48.00 s (f1440): the pier: waves, far gulls, sea breeze
+-  48.40 s (f1452): crackle: the nail in salt water rusts
+-  51.83 s (f1555): a rusty creak
+-  54.73 s (f1642): crrrrumble: the bars fall to flakes
+-  54.73 s (f1642): tink: the ladle pokes the bar
+-  56.73 s (f1702): caper into the loop
+-  57.17 s (f1715): ting ting: shiny new bars
+-  58.80 s (f1764): steps: the new prisoner walks in
+-  59.87 s (f1796): CLANK: the grille shuts
+-  62.37 s (f1871): ting: the sly grin
+-  64.43 s (f1933): pickup + snare roll into the loop's splat
+-  65.00 s (f1950): CLATTER: the ladle hits the floor
+-  65.03 s (f1951): fwoosh into the loop's fling

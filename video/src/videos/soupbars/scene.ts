@@ -1,0 +1,219 @@
+// SOUPBARS world from the shared builders: the tower cell (stone walls, flagstone floor, a timber ceiling, the barred
+// window in the x0 wall, the grille door in the x1 wall), the jailer's corridor, the keep seen from outside (the cell 14 m
+// up, the town and hills below), and a pier by the sea for the explainer. Returns the root and the moving parts.
+import * as THREE from "three";
+import { Buckets, bbox, lathe, place, rod } from "../../shared/build/geo";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { roomShell, ground, farLayer, tree, RoomSpec, stoneTint } from "../../shared/build/env";
+import { rng } from "../../shared/render/noise";
+import { OVERLAY } from "../../shared/render/layers";
+import { Tex, specs, matFor, rustMat, stainMat, signMat, Rust } from "./mats";
+import { paintNotice, paintTally, paintLabel, paintBolt } from "./props2d";
+import { CELL as C, WIN, DOOR, COR, BAR_X, BAR_Y0, BAR_Y1, BAR_Z, GRILLE_X, DROP, bch, ROPE_TOP, ROPE_BOT, V3 } from "./story";
+
+export const CELL_SPEC: RoomSpec = {
+  x0: C.x0, x1: C.x1, z0: C.z0, z1: C.z1, h: C.h, t: C.t, ti: 0.14, eave: C.eave, plinth: 0, quoins: false,
+  keys: { inner: "wallIn", outer: "tower", quoin: "quoin" },
+  openings: [{ wall: "x0", a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1 }, { wall: "x1", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h }],
+};
+export const BOWL_AT: V3 = [-0.9, 0, -1.22];
+
+export type Dyn = {
+  bars: THREE.Mesh[]; rustA: Rust; rustB: Rust; newBars: THREE.Mesh[];
+  stains: THREE.MeshStandardMaterial[]; pool: THREE.Mesh;
+  grille: THREE.Group; drops: THREE.InstancedMesh; flakes: THREE.InstancedMesh; rope: THREE.Group; rain: THREE.InstancedMesh; bolt: THREE.Mesh;
+  snow: THREE.Group; bowlFloor: THREE.Group; saltJar: THREE.Group; nailWater: Rust; nailSalt: Rust;
+  tally: { draw: (n: number) => void }; mats: { clump: THREE.MeshStandardMaterial; hills: THREE.MeshStandardMaterial; ground: THREE.MeshStandardMaterial; grassy: THREE.MeshStandardMaterial };
+  lamp: THREE.PointLight; outside: THREE.Group;
+};
+
+export const buildScene = (tex: Tex) => {
+  const M = matFor(specs(tex)), root = new THREE.Group(), Bk = new Buckets(), r = rng(23), J = (a: number, b: number) => a + (b - a) * r();
+  // ================= the cell =================
+  roomShell(Bk, CELL_SPEC);
+  // flagstone floor (each slab its own tone and offset), joint shadow from the gaps
+  for (let x = C.x0; x < C.x1 - 0.01; x += 0.6) for (let z = C.z0; z < C.z1 - 0.01; z += 0.6) {
+    const w = Math.min(0.6, C.x1 - x) - 0.014, d = Math.min(0.6, C.z1 - z) - 0.014;
+    Bk.add("flag", bbox([x + w / 2 + 0.007, -0.03 + J(0, 0.006), z + d / 2 + 0.007], [w, 0.06, d], 0.012, { tint: J(0.84, 1.08), off: [r() * 9, r() * 9] }));
+  }
+  Bk.add("flag", bbox([(C.x0 + C.x1) / 2, -0.07, (C.z0 + C.z1) / 2], [C.x1 - C.x0, 0.04, C.z1 - C.z0], 0, { tint: 0.4 }));
+  // timber ceiling on joists
+  const zc = (C.z0 + C.z1) / 2;
+  Bk.add("plank", bbox([(C.x0 + C.x1) / 2, C.h + 0.02, zc], [C.x1 - C.x0, 0.04, C.z1 - C.z0], 0, { rot: true, tint: 0.75 }));
+  for (const x of [-1.4, -0.3, 0.8]) Bk.add("beam", bbox([x, C.h - 0.11, zc], [0.18, 0.22, C.z1 - C.z0], 0.02, { tint: J(0.7, 0.85), rot: true }));
+  // the window: a deep stone sill through the wall, a lintel, the bars set into both
+  Bk.add("sill", bbox([C.x0 - C.t / 2 + 0.02, WIN.y0 + 0.012, (WIN.z0 + WIN.z1) / 2], [C.t + 0.12, 0.05, WIN.z1 - WIN.z0 + 0.06], 0.01));
+  Bk.add("sill", bbox([C.x0 - C.t - 0.06, WIN.y0 - 0.04, (WIN.z0 + WIN.z1) / 2], [0.16, 0.08, WIN.z1 - WIN.z0 + 0.2], 0.012));
+  Bk.add("quoin", bbox([C.x0 - C.t / 2, WIN.y1 + 0.06, (WIN.z0 + WIN.z1) / 2], [C.t + 0.02, 0.12, WIN.z1 - WIN.z0 + 0.12], 0.012));
+  const len = BAR_Y1 - BAR_Y0, rustA = rustMat(WIN.y0, WIN.y1, len, 0.12), rustB = rustMat(WIN.y0, WIN.y1, len, 0.12), rustNew = rustMat(WIN.y0, WIN.y1, len, 0);
+  const barGeo = new THREE.CylinderGeometry(0.017, 0.017, len, 14, 24);
+  const bars = BAR_Z.map((z, i) => { const m = new THREE.Mesh(barGeo, i === 1 || i === 3 ? rustB.mat : rustA.mat); m.position.set(BAR_X, (BAR_Y0 + BAR_Y1) / 2, z); m.castShadow = m.receiveShadow = true; root.add(m); return m; });
+  const newBars = BAR_Z.map((z) => { const m = new THREE.Mesh(barGeo, rustNew.mat); m.position.set(BAR_X, (BAR_Y0 + BAR_Y1) / 2, z); m.castShadow = m.receiveShadow = true; m.visible = false; root.add(m); return m; });
+  // stains: on the sill, down the inner wall under the window, down the outer face
+  const stains = [stainMat(3, false), stainMat(5), stainMat(9)];
+  const decal = (m: THREE.Material, w: number, h: number, pos: V3, rotX: number, rotY: number) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(...pos); q.rotation.set(rotX, rotY, 0, "YXZ"); q.receiveShadow = true; root.add(q); };
+  decal(stains[0], WIN.z1 - WIN.z0, C.t + 0.05, [C.x0 - C.t / 2 + 0.02, WIN.y0 + 0.039, (WIN.z0 + WIN.z1) / 2], -Math.PI / 2, Math.PI / 2);
+  decal(stains[1], WIN.z1 - WIN.z0 - 0.1, 0.75, [C.x0 + 0.004, WIN.y0 - 0.38, (WIN.z0 + WIN.z1) / 2], 0, Math.PI / 2);
+  decal(stains[2], WIN.z1 - WIN.z0 - 0.05, 1.4, [C.x0 - C.t - 0.004, WIN.y0 - 0.75, (WIN.z0 + WIN.z1) / 2], 0, -Math.PI / 2);
+  // the soup pooled round the bar feet
+  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.006, 28), M("soup")); pool.scale.set(0.08, 1, 0.42); pool.position.set(BAR_X, WIN.y0 + 0.04, -1.4); root.add(pool);
+  // the notice and the tally marks on the x0 wall
+  const notice = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44), signMat(paintNotice, 512, 640, 0.55)); notice.position.set(C.x0 + 0.012, 1.6, -0.18); notice.rotation.y = Math.PI / 2; root.add(notice);
+  const tcv = document.createElement("canvas"); tcv.width = 512; tcv.height = 512;
+  const ttex = new THREE.CanvasTexture(tcv); ttex.colorSpace = THREE.SRGBColorSpace;
+  const tally = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), new THREE.MeshStandardMaterial({ map: ttex, transparent: true, depthWrite: false, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 }));
+  tally.position.set(C.x0 + 0.006, 1.5, -2.5); tally.rotation.y = Math.PI / 2; root.add(tally);
+  let tallyN = -1;
+  // the cot against the back wall: oak frame, straw mattress, a folded blanket
+  const cz = C.z0 + 0.42;
+  Bk.add("oak", bbox([-1.05, 0.36, cz], [1.75, 0.08, 0.7], 0.012));
+  for (const x of [-1.88, -0.22]) for (const z of [cz - 0.31, cz + 0.31]) Bk.add("oak", bbox([x, 0.2, z], [0.07, 0.4, 0.07], 0.01, { tint: J(0.9, 1.05) }));
+  Bk.add("straw", bbox([-1.05, 0.46, cz], [1.68, 0.13, 0.62], 0.05));
+  Bk.add("blanket", bbox([-0.55, 0.545, cz], [0.5, 0.05, 0.58], 0.02));
+  // the stool and its jug, the bucket in the corner, an iron ring in the back wall
+  const sx = -0.25, sz = 0.05;
+  Bk.add("oak", bbox([sx, 0.44, sz], [0.36, 0.04, 0.36], 0.008));
+  for (const dx of [-0.14, 0.14]) for (const dz of [-0.14, 0.14]) Bk.add("oak", place(new THREE.CylinderGeometry(0.02, 0.025, 0.42, 8), [sx + dx, 0.21, sz + dz], { pitch: dz * 0.4, roll: -dx * 0.4 }));
+  Bk.add("jug", place(lathe([[0, 0], [0.06, 0], [0.085, 0.07], [0.08, 0.15], [0.045, 0.2], [0.05, 0.24], [0, 0.24]], 24), [sx, 0.46, sz]));
+  Bk.add("bucket", place(lathe([[0, 0], [0.13, 0], [0.155, 0.3], [0.16, 0.3], [0, 0.3]], 24), [1.25, 0, 0.12]));
+  Bk.add("iron", place(new THREE.TorusGeometry(0.07, 0.012, 8, 20), [0.85, 1.25, C.z0 + 0.03]), bbox([0.85, 1.33, C.z0 + 0.02], [0.05, 0.05, 0.04], 0.006));
+  // the SALT jar on the floor by the cot (once the jailer has handed it over)
+  const saltJar = new THREE.Group(); root.add(saltJar);
+  { const b = new Buckets(); b.add("jar", place(lathe([[0, 0], [0.11, 0], [0.12, 0.05], [0.12, 0.2], [0.08, 0.25], [0.08, 0.27], [0, 0.27]], 28), [0, 0, 0]));
+    b.add("jarBand", place(new THREE.CylinderGeometry(0.122, 0.122, 0.07, 28, 1, true), [0, 0.13, 0]));
+    b.add("brass", place(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 20), [0, 0.28, 0]));
+    b.meshes(M, saltJar);
+    const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.1235, 0.1235, 0.06, 20, 1, true, -0.9, 1.8), signMat(paintLabel("SALT", "#2f63a8"), 256, 128, 0.5)); lab.position.y = 0.13; lab.rotation.y = Math.PI / 2; saltJar.add(lab);
+    saltJar.position.set(0.15, 0, C.z0 + 0.5); saltJar.rotation.y = 0.4; }
+  // the morning: the full bowl left on the floor under the window
+  const bowlFloor = new THREE.Group(); root.add(bowlFloor);
+  { const b = new Buckets(); b.add("bowl", place(lathe([[0, 0], [0.06, 0], [0.11, 0.03], [0.14, 0.08], [0.135, 0.085], [0, 0.085]], 28), [0, 0, 0]));
+    b.add("soup", place(new THREE.CylinderGeometry(0.128, 0.128, 0.01, 28), [0, 0.072, 0])); b.meshes(M, bowlFloor); bowlFloor.position.set(...BOWL_AT); }
+  // ================= the grille door (hinged at z0 of the opening, swings into the corridor) =================
+  const grille = new THREE.Group(); grille.position.set(GRILLE_X, 0, DOOR.z0 + 0.03); root.add(grille);
+  { const b = new Buckets(), W = DOOR.z1 - DOOR.z0 - 0.06, H = DOOR.h - 0.04;
+    for (let z = 0.06; z < W - 0.02; z += 0.12) b.add("iron", rod([0, 0.03, z], [0, H, z], 0.014, 10));
+    for (const y of [0.1, 1.05, H - 0.05]) b.add("iron", bbox([0, y, W / 2], [0.03, 0.05, W], 0.006));
+    b.add("iron", bbox([0, H / 2, 0.02], [0.04, H, 0.04], 0.006), bbox([0, H / 2, W - 0.02], [0.04, H, 0.04], 0.006));
+    b.add("brass", bbox([0.04, 1.05, W - 0.1], [0.06, 0.14, 0.1], 0.01));
+    b.meshes(M, grille); }
+  Bk.add("iron", bbox([GRILLE_X, DOOR.h + 0.02, (DOOR.z0 + DOOR.z1) / 2], [0.08, 0.06, DOOR.z1 - DOOR.z0 + 0.1], 0.008));
+  // ================= the corridor (behind the grille) =================
+  const cx0 = COR.x0, cx1 = COR.x1, cxm = (cx0 + cx1) / 2;
+  for (let x = cx0; x < cx1 - 0.01; x += 0.6) for (let z = COR.z0; z < COR.z1 - 0.01; z += 0.6) {
+    const w = Math.min(0.6, cx1 - x) - 0.014, d = Math.min(0.6, COR.z1 - z) - 0.014;
+    Bk.add("flag", bbox([x + w / 2 + 0.007, -0.03, z + d / 2 + 0.007], [w, 0.06, d], 0.012, { tint: J(0.78, 1.0), off: [r() * 9, r() * 9] }));
+  }
+  Bk.add("flag", bbox([cxm, -0.07, zc], [cx1 - cx0, 0.04, COR.z1 - COR.z0], 0, { tint: 0.4 }));
+  Bk.add("plank", bbox([cxm, COR.h + 0.02, zc], [cx1 - cx0 + 0.1, 0.04, COR.z1 - COR.z0], 0, { rot: true, tint: 0.7 }));
+  for (const z of [-2.3, -0.6]) Bk.add("beam", bbox([cxm, COR.h - 0.1, z], [cx1 - cx0, 0.2, 0.16], 0.02, { tint: 0.75 }));
+  // far wall (x1) with a small window, side walls; all stone 0.55 thick, outer faces are the keep
+  const WT = 0.4, cw = { z0: -1.9, z1: -1.1, y0: 1.35, y1: 2.15 };
+  const wall = (k: string, c: V3, s: V3) => Bk.add(k, bbox(c, s, 0.008, { off: [r() * 5, r() * 5] }));
+  wall("tower", [cx1 + WT / 2, C.eave / 2, (COR.z0 - C.t + cw.z0) / 2], [WT, C.eave, cw.z0 - COR.z0 + C.t]);
+  wall("tower", [cx1 + WT / 2, C.eave / 2, (cw.z1 + COR.z1 + C.t) / 2], [WT, C.eave, COR.z1 + C.t - cw.z1]);
+  wall("tower", [cx1 + WT / 2, cw.y0 / 2, (cw.z0 + cw.z1) / 2], [WT, cw.y0, cw.z1 - cw.z0]);
+  wall("tower", [cx1 + WT / 2, (cw.y1 + C.eave) / 2, (cw.z0 + cw.z1) / 2], [WT, C.eave - cw.y1, cw.z1 - cw.z0]);
+  wall("tower", [cxm, C.eave / 2, COR.z0 - C.t / 2], [cx1 - cx0, C.eave, C.t]);
+  wall("tower", [cxm, C.eave / 2, COR.z1 + C.t / 2], [cx1 - cx0, C.eave, C.t]);
+  Bk.add("sill", bbox([cx1 + WT / 2, cw.y0 + 0.02, (cw.z0 + cw.z1) / 2], [WT + 0.1, 0.04, cw.z1 - cw.z0 + 0.06], 0.01));
+  for (const z of [-1.7, -1.5, -1.3]) Bk.add("iron", rod([cx1 + 0.2, cw.y0, z], [cx1 + 0.2, cw.y1, z], 0.014, 8));
+  // a lantern on the far wall, a crate (KC peeks over it), a table with the jailer's soup pot, keys on a hook
+  Bk.add("iron", bbox([cx1 - 0.08, 1.85, -0.35], [0.12, 0.04, 0.04], 0.005), bbox([cx1 - 0.16, 1.7, -0.35], [0.14, 0.24, 0.14], 0.01));
+  Bk.add("lampGlow", place(new THREE.SphereGeometry(0.05, 12, 8), [cx1 - 0.16, 1.69, -0.35]));
+  const lamp = new THREE.PointLight("#ffb866", 0.0, 4.5, 2); lamp.position.set(cx1 - 0.3, 1.7, -0.35); root.add(lamp);
+  Bk.add("crate", bbox([3.75, 0.3, -2.75], [0.62, 0.6, 0.62], 0.02));
+  for (const dz of [-0.31, 0.31]) Bk.add("oak", bbox([3.75, 0.3, -2.75 + dz], [0.64, 0.08, 0.02], 0.004));
+  Bk.add("oak", bbox([3.95, 0.72, -0.15], [0.7, 0.05, 0.5], 0.01));
+  for (const dx of [-0.3, 0.3]) for (const dz of [-0.2, 0.2]) Bk.add("oak", bbox([3.95 + dx, 0.35, -0.15 + dz], [0.05, 0.7, 0.05], 0.006));
+  Bk.add("pot", place(lathe([[0, 0], [0.16, 0], [0.19, 0.1], [0.19, 0.24], [0.2, 0.26], [0, 0.26]], 24), [3.95, 0.745, -0.15]));
+  Bk.add("iron", place(new THREE.TorusGeometry(0.08, 0.01, 8, 18), [cx0 + 0.04, 1.55, -2.4], { yaw: Math.PI / 2 }));
+  for (let i = 0; i < 4; i++) Bk.add("brass", bbox([cx0 + 0.05, 1.45 - i * 0.02, -2.43 + i * 0.03], [0.012, 0.12, 0.025], 0.003));
+  // ================= the keep from outside =================
+  const KX0 = C.x0 - C.t, KX1 = cx1 + WT, KZ0 = C.z0 - C.t, KZ1 = C.z1 + C.t, kxm = (KX0 + KX1) / 2, kzm = (KZ0 + KZ1) / 2;
+  Bk.add("tower", bbox([kxm, -DROP / 2 - 0.02, kzm], [KX1 - KX0, DROP, KZ1 - KZ0], 0.02));
+  Bk.add("quoin", bbox([kxm, C.eave + 0.08, kzm], [KX1 - KX0 + 0.12, 0.16, KZ1 - KZ0 + 0.12], 0.02));
+  for (let x = KX0 + 0.15; x < KX1; x += 0.7) for (const z of [KZ0 + 0.15, KZ1 - 0.15]) Bk.add("tower", bbox([x + 0.2, C.eave + 0.45, z], [0.42, 0.6, 0.3], 0.02, { off: [r() * 4, r() * 4] }));
+  for (let z = KZ0 + 0.6; z < KZ1 - 0.4; z += 0.7) for (const x of [KX0 + 0.15, KX1 - 0.15]) Bk.add("tower", bbox([x, C.eave + 0.45, z + 0.2], [0.3, 0.6, 0.42], 0.02, { off: [r() * 4, r() * 4] }));
+  // string courses and arrow slits on the faces (detail at the scale of the wides)
+  for (const y of [-4.5, -9.5]) Bk.add("quoin", bbox([kxm, y, kzm], [KX1 - KX0 + 0.1, 0.18, KZ1 - KZ0 + 0.1], 0.02));
+  for (const [y, z] of [[-3, -2.6], [-7.5, -0.4], [-11.5, -2.2]] as [number, number][]) Bk.add("iron", bbox([KX0 - 0.01, y, z], [0.02, 0.9, 0.14], 0.004));
+  for (const [y, x] of [[-2.5, 0.6], [-7, 3.4], [1.5, 3.2]] as [number, number][]) Bk.add("iron", bbox([x, y, KZ1 + 0.01], [0.14, 0.9, 0.02], 0.004));
+  // the knotted blanket rope from the bars down the wall (after the escape)
+  const rope = new THREE.Group(); root.add(rope); rope.visible = false;
+  { const b = new Buckets(), mid: V3 = [KX0 - 0.06, WIN.y0 - 0.06, ROPE_TOP[2]];
+    b.add("blanket", rod([BAR_X, 1.3, -1.233], mid, 0.03, 8), rod(mid, ROPE_BOT, 0.028, 8));
+    for (let t = 0.04; t < 1; t += 0.065) { const p: V3 = [mid[0] + (ROPE_BOT[0] - mid[0]) * t, mid[1] + (ROPE_BOT[1] - mid[1]) * t, mid[2]]; b.add("blanket", place(new THREE.SphereGeometry(0.06, 10, 8), p, { scale: [1, 1.3, 1] })); }
+    b.add("blanket", place(new THREE.TorusGeometry(0.035, 0.02, 8, 14), [BAR_X, 1.3, -1.233], { pitch: Math.PI / 2 }));
+    b.meshes(M, rope); }
+  // ================= outside, 14 m below the cell =================
+  const outside = new THREE.Group(); outside.position.y = -DROP; root.add(outside);
+  { const Bo = new Buckets();
+    ground(Bo, { center: [0, 0], flatR: 30, fieldR: 18 });
+    farLayer(Bo, outside, M, { center: [0, 0], seed: 41, houses: [[-38, -24, 0.3], [-46, -12, 1.1], [-34, 8, 0.6], [-52, 4, 0.2], [-44, 22, 0.9], [-30, -40, 0.4], [-58, -30, 1.3], [-26, 30, 0.1]] });
+    for (const [x, z, h] of [[-9, 7, 7], [-12, -8, 6], [8, 9, 8], [11, -10, 6.5], [-16, 1, 7.5]] as [number, number, number][]) tree(Bo, [x, 0, z], { h, seed: x * 7 + z });
+    // rocks round the foot of the keep
+    for (let i = 0; i < 24; i++) { const a = r() * Math.PI * 2, d = J(5, 8); Bo.add("quoin", place(new THREE.DodecahedronGeometry(J(0.4, 1.1), 0), [1 + Math.cos(a) * d, 0.1, -1.4 + Math.sin(a) * d], { scale: [1, J(0.5, 0.8), 1], yaw: r() * 6, tint: stoneTint(r) })); }
+    Bo.meshes(M, outside, { cast: (k) => k !== "ground" && k !== "hills" }); }
+  // snow on the outer sill and the window view (winter)
+  const snow = new THREE.Group(); snow.visible = false; root.add(snow);
+  { const b = new Buckets(); b.add("snow", bbox([C.x0 - C.t - 0.04, WIN.y0 + 0.02, (WIN.z0 + WIN.z1) / 2], [0.2, 0.06, WIN.z1 - WIN.z0 + 0.16], 0.025)); b.meshes(M, snow); }
+  // ================= the pier by the sea =================
+  { const Bp = new Buckets(), P = (x: number, y: number, z: number) => bch(x, y, z);
+    for (let x = -2.3; x < 2.6; x += 0.2) Bp.add("pier", bbox(P(x + 0.095, -0.03, 0), [0.18, 0.06, 5], 0.008, { tint: J(0.85, 1.08), off: [r() * 9, r() * 9], rot: true }));
+    for (const z of [-2.3, 2.3]) Bp.add("oak", bbox(P(0.15, -0.1, z), [4.9, 0.14, 0.16], 0.01, { tint: 0.8 }));
+    for (const x of [-2.2, -0.6, 1.0, 2.4]) for (const z of [-2.3, 2.3]) Bp.add("oak", place(new THREE.CylinderGeometry(0.11, 0.12, 3.2, 12), P(x, -1.6, z)));
+    const sea = new THREE.Mesh(new THREE.CircleGeometry(900, 64), M("sea")); sea.rotation.x = -Math.PI / 2; sea.position.set(...P(0, -1.15, 0)); sea.receiveShadow = true; root.add(sea);
+    for (const [x, z, sx, sy, sz] of [[-260, -90, 140, 32, 60], [-300, 70, 170, 40, 80], [-230, 210, 130, 26, 60], [-180, -230, 120, 22, 70]] as [number, number, number, number, number][])
+      Bp.add("hills", place(new THREE.IcosahedronGeometry(1, 3), P(x, -sy * 0.4, z), { scale: [sx, sy, sz], tint: [0.5, 0.58, 0.4] }));
+    // the crate with the two jars
+    Bp.add("crate", bbox(P(0, 0.3, 0), [0.56, 0.6, 0.6], 0.02));
+    for (const dz of [-0.3, 0.3]) Bp.add("oak", bbox(P(0, 0.3, dz), [0.58, 0.07, 0.02], 0.004));
+    // the rusted railing, bike, anchor and lamp post along the pier's edge (one rust material, uRust = 1)
+    const rail: THREE.BufferGeometry[] = [];
+    for (let z = -2.2; z <= 2.21; z += 0.55) rail.push(rod(P(-2.2, 0, z), P(-2.2, 1.0, z), 0.026, 10));
+    rail.push(rod(P(-2.2, 1.0, -2.25), P(-2.2, 1.0, 2.25), 0.028, 10), rod(P(-2.2, 0.55, -2.25), P(-2.2, 0.55, 2.25), 0.02, 10));
+    const wheel = (c: V3) => { const g = new THREE.TorusGeometry(0.31, 0.022, 8, 40); g.rotateY(Math.PI / 2); g.translate(...c); return g; };
+    const w1 = P(-1.98, 0.33, 0.35), w2 = P(-1.98, 0.33, 1.4), crank = P(-1.98, 0.36, 0.86), seat = P(-1.98, 0.92, 0.72), head = P(-1.98, 0.95, 1.25);
+    rail.push(wheel(w1), wheel(w2), rod(w1, crank, 0.022), rod(crank, seat, 0.024), rod(seat, head, 0.024), rod(crank, head, 0.026), rod(head, w2, 0.02), rod(w1, seat, 0.018),
+      rod(head, P(-1.98, 1.05, 1.15), 0.02), rod(P(-1.98, 1.05, 1.15), P(-2.1, 1.05, 1.15), 0.02), rod(P(-1.98, 1.05, 1.15), P(-1.86, 1.05, 1.15), 0.02));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; for (const w of [w1, w2]) rail.push(rod(w, [w[0], w[1] + Math.sin(a) * 0.3, w[2] + Math.cos(a) * 0.3], 0.005, 4)); }
+    const an = P(-1.75, 0, -0.8);
+    rail.push(rod([an[0], 0.05, an[2]], [an[0] + 0.05, 1.05, an[2] - 0.05], 0.035, 12));
+    { const g = new THREE.TorusGeometry(0.34, 0.035, 10, 24, Math.PI); g.rotateZ(Math.PI); g.rotateY(Math.PI / 2 + 0.3); g.translate(an[0], 0.38, an[2]); rail.push(g); }
+    rail.push(rod([an[0] - 0.03, 0.92, an[2] - 0.32], [an[0] + 0.08, 0.95, an[2] + 0.2], 0.03, 10), place(new THREE.TorusGeometry(0.08, 0.02, 8, 16), [an[0] + 0.05, 1.12, an[2] - 0.05], { yaw: Math.PI / 2 }));
+    const lp = P(-2.1, 0, -1.8); rail.push(rod(lp, [lp[0], 2.4, lp[2]], 0.045, 12), bbox([lp[0], 2.55, lp[2]], [0.22, 0.3, 0.22], 0.02));
+    const rr = rustMat(-100, 100, 1, 1), rm = new THREE.Mesh(mergeGeometries(rail.map((g) => g.index ? g.toNonIndexed() : g).map((g) => { g.deleteAttribute("color"); return g; }), false)!, rr.mat);
+    rr.u.uRust.value = 1; rm.castShadow = rm.receiveShadow = true; root.add(rm);
+    Bp.meshes(M, root, { cast: (k) => k !== "hills" });
+  }
+  // the two jars on the crate: glass, water, a nail in each, labels facing the lens (+x)
+  const nailWater = rustMat(0.62, 0.8, 0.14, 0), nailSalt = rustMat(0.62, 0.8, 0.14, 0);
+  for (const [dz, rm, text] of [[0.13, nailWater, "WATER"], [-0.13, nailSalt, "SALT WATER"]] as [number, Rust, string][]) {
+    const c = bch(0, 0.6, dz);
+    const g = new THREE.Mesh(lathe([[0, 0], [0.07, 0], [0.075, 0.01], [0.075, 0.2], [0.068, 0.215], [0.068, 0.23], [0, 0.23]], 28), M("glass")); g.position.set(...c); g.layers.set(OVERLAY); root.add(g);
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.16, 28), M("water")); w.position.set(c[0], c[1] + 0.09, c[2]); w.layers.set(OVERLAY); root.add(w);
+    const n = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.004, 0.14, 8, 12), rm.mat); n.position.set(c[0], c[1] + 0.1, c[2]); n.rotation.z = 0.12; root.add(n);
+    const nh = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.004, 12), rm.mat); nh.position.set(c[0] - 0.008, c[1] + 0.171, c[2]); root.add(nh);
+    const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0765, 0.0765, 0.07, 24, 1, true, Math.PI / 2 - 0.75, 1.5), signMat(paintLabel(text, text === "WATER" ? "#2f63a8" : "#b4462a"), 384, 200, 0.5));
+    lab.position.set(c[0], c[1] + 0.06, c[2]); root.add(lab);
+  }
+  // ================= moving bits =================
+  const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), M("soup"), 60); drops.castShadow = false; drops.frustumCulled = false; drops.count = 0; root.add(drops);
+  const flakeMat = new THREE.MeshStandardMaterial({ color: "#a84f1c", roughness: 0.95, metalness: 0.05 });
+  const flakes = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1, 0), flakeMat, 120); flakes.frustumCulled = false; flakes.count = 0; root.add(flakes);
+  const rain = new THREE.InstancedMesh(new THREE.BoxGeometry(0.006, 0.5, 0.006), new THREE.MeshBasicMaterial({ color: "#c8d6ee", transparent: true, opacity: 0.38, depthWrite: false, fog: false }), 700);
+  rain.layers.set(OVERLAY); rain.frustumCulled = false; rain.count = 0; root.add(rain);
+  const bcv = document.createElement("canvas"); bcv.width = 256; bcv.height = 1024; paintBolt(bcv.getContext("2d")!, 256, 1024);
+  const bt = new THREE.CanvasTexture(bcv); bt.colorSpace = THREE.SRGBColorSpace;
+  const bolt = new THREE.Mesh(new THREE.PlaneGeometry(9, 36), new THREE.MeshBasicMaterial({ map: bt, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0 }));
+  bolt.layers.set(OVERLAY); bolt.position.set(42, 6, -30); bolt.visible = false; root.add(bolt);
+  Bk.meshes(M, root, { cast: () => true });
+  const dyn: Dyn = {
+    bars, rustA, rustB, newBars, stains, pool, grille, drops, flakes, rope, rain, bolt, snow, bowlFloor, saltJar, nailWater, nailSalt,
+    tally: { draw: (n) => { if (n === tallyN) return; tallyN = n; paintTally(tcv.getContext("2d")!, 512, 512, n); ttex.needsUpdate = true; } },
+    mats: { clump: M("clump") as THREE.MeshStandardMaterial, hills: M("hills") as THREE.MeshStandardMaterial, ground: M("ground") as THREE.MeshStandardMaterial, grassy: M("leaves") as THREE.MeshStandardMaterial },
+    lamp, outside,
+  };
+  return { root, dyn };
+};

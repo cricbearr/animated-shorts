@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": script v1 (2026-12-21), waiting for the owner's take
+# "Why He Threw His Soup at the Prison Bars": draft 1 built from script v1 (2026-12-21), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -7,7 +7,7 @@
 - **Title:** Why He Threw His Soup at the Prison Bars
 - **Description:** Every night for six years, a jailed baker threw his soup at the window bars. #shorts #story #animation
 - **Frame 1:** stone tower cell at night, the skinny baker mid-flick, soup arcing onto the iron bars, his face in frame.
-- **KC cameo:** TBD in the shot plan (not in the first 3 s, ≤ 1.5 s).
+- **KC cameo:** peeks over the outer window sill through the bars, in the snow, as the soup splats: f702-738 (23.4-24.6 s, 1.2 s).
 - **Composition:** `SoupbarsShort` (`video/src/videos/soupbars/`, from `starter/`).
 
 ## Facts and sources
@@ -52,3 +52,65 @@
 ```
 Every night for six years, he threw his soup at the bars. You see, he's a baker, locked in a stone tower for a loaf of bread he never stole. The jailer bangs his ladle on the bars. [shouting] "Throw my soup one more time, and you eat half!" But the baker only asks for one thing: "Could I get extra salt?" [laughs] "Salt? Take the whole jar. It's cheaper than soup." So every night, the soup gets saltier, and every night it splashes the bars. Spring, summer, snow, the jailer keeps laughing. [sarcastic] "Feeding the window again, baker?" Drop by drop, the soup runs down to where the bars meet the stone, and the iron turns orange. Then, on the stormiest night of the sixth year, thunder shakes the whole tower. The baker grabs one bar, twists, and it snaps off in his hand like a breadstick. He squeezes through and climbs down into the rain. By morning, the jailer finds an empty cell and a full bowl of soup. [excited] You see, salt water makes iron rust many times faster. It's why everything by the sea rusts first. Six years of salty soup, and those bars were nothing but flakes. A month later, the cell gets new bars and a new prisoner. He spots the orange stains, looks at his soup, and smiles. "Excuse me, could I get some extra salt?"
 ```
+
+## Voice (draft 1)
+- The owner's take of v1 (Alex, sped to 1.2x by him), `voice/take.mp3`; speed untouched. 0.3 s lead, 1.7 s tail.
+- The take ran 69.5 s of speech (3.3 words/s): over the 65 s story limit even after tightening. Two phrases were cut out
+  of the audio (clean breaths, 12 ms crossfades): "It's cheaper than soup." and "Spring, summer, snow," (the seasons are
+  shown through the window instead). The originals are kept as `voice_full.wav` / `words_full.json`.
+- Whisper fixes: "saltwater" -> "salt water", "can I" -> "could I"; the laugh before "Salt?" belongs to the jailer's quote.
+  Word ends extended to where the sound stops, then `tighten_gaps.py` (17 gaps -> 0.28 s).
+- `pace_check.py soupbars --story`: all PASS (64.6 s speech, 3.44 words/s, 0 gaps over 0.4 s). Length 1957 frames = 65.23 s.
+
+## Build (composition `SoupbarsShort`, shared stylized renderer, from `starter/`)
+`video/src/videos/soupbars/`: `story.ts` (shots, layout, cameras, subjects, rust/stain timelines), `scene.ts` (the cell,
+the corridor, the keep from outside 14 m up with the town below, the pier), `mats.ts` (painted sets, the rusting-iron
+shader, stain decals, sign faces), `world.ts` (lights, cast, per-frame props: soup drops, rust, flakes, rope, rain,
+lightning, light shaft and dust motes), `props2d.ts` (arms, bowl, ladle, SALT jar, effect cards, signs), `Soupbars.tsx`.
+Headless check: `video/scripts/soupbars_check.ts`.
+
+| Shot | Frames | Place / light | What happens |
+|---|---|---|---|
+| 1 | 0-108 | cell, golden | frame 1: the baker mid-fling, soup flying into the glowing barred window; the lens rides in to the splats |
+| 2 | 108-176 | cell, golden | arc round him: hand on chest ("he's a baker"), shrug ("locked in") |
+| 3 | 176-206 | keep, golden | the stone keep against the sunset (environment-led, 1 s) |
+| 4 | 206-262 | cell, golden | the notice CRIME: ONE LOAF, across to his face, finger wag on "never" |
+| 5 | 262-400 | cell, golden | the ladle clangs the grille (4 hits), pull back to the two-shot: "you eat half!" |
+| 6 | 400-524 | corridor, golden | the baker through the grille, backlit: one finger, "Could I get extra salt?" |
+| 7 | 524-606 | cell, golden | the jailer laughs and holds up the SALT jar |
+| 8 | 606-740 | cell, golden | salt pours into the soup, the fling, the lens follows the soup to the bars (snow outside, KC peeks) |
+| 9 | 740-842 | cell, golden | the jailer laughing and pointing, "Feeding the window again, baker?" |
+| 10 | 842-916 | macro | one drop runs down the bar |
+| 11 | 916-995 | macro to medium | soup pools at the bar feet, the iron goes orange (time-lapse), pull back to the bars |
+| 12 | 995-1125 | keep, night storm | the keep in rain and lightning, the lens flies in to the window (thunder shake) |
+| 13 | 1125-1252 | window, night | his hands on the bar, the twist, the SNAP (lightning, flakes), the bar held up |
+| 14 | 1252-1331 | keep, night | he squeezes out through the gap (squash), pull back: down the knotted blanket rope |
+| 15 | 1331-1440 | cell, day | morning: the grille open, the jailer walks in, shock; the full bowl in front |
+| 16 | 1440-1535 | pier, day | two jars, WATER and SALT WATER: the nail in salt water goes orange |
+| 17 | 1535-1596 | pier, day | crane to the rusted bike, railing, anchor and lamp post by the sea |
+| 18 | 1596-1705 | cell, day | the jailer pokes the bars with his ladle: they crumble to flakes |
+| 19 | 1705-1760 | cell, golden | a month later: shiny new bars, the orange stains still on the stone |
+| 20 | 1760-1797 | cell, golden | the new prisoner walks in, the grille swings shut |
+| 21 | 1797-1895 | cell, golden | his eyes on the stains, the stains, his soup, the sly grin (sparkle) |
+| 22 | 1895-1957 | cell, golden | "could I get some extra salt?": the jailer's shock, the ladle falls (loop into frame 1) |
+
+- **Signs:** CRIME: ONE LOAF, SALT (jar, in hand and on the floor), WATER / SALT WATER; tally marks grow on the wall.
+- **FX:** shock lines (the jailer finds the empty cell; the last line), sparkle (the grin). Caption accent: "flakes".
+- **Cuts:** 21 hard cuts (one per shot change); every shot keeps the camera moving.
+- **Lighting:** golden (supper at sunset) in the cell, night only for the storm exteriors (17 % of the runtime),
+  day for the morning and the pier. Golden interiors run at expo 1.12 to keep the brightness gate.
+
+## Sound
+`audio/make_audio.py` (shots from `node audio/cuts.mjs`) -> mix.wav (65.23 s, -14.2 LUFS, -1.2 dBTP), stems, cues.md. The
+coin-edge style score (sneaky caper for the baker, march for the jailer, a timpani pulse for the storm, the music-box idea
+for the reveal). SFX: splats, the fling, ladle clangs, salt pouring, drips, rust crackle, rain, wind, thunder, the twist
+and snap, flakes, the squeeze squeak, the rope, boots, the grille, waves and gulls, the ladle clatter. No synthesized
+voices, laughs or crowd chatter.
+
+## QA (RETENTION.md §8) for draft 1
+- [x] pace_check PASS. Frame 1: the baker's face mid-fling and the soup flying at the bars, already moving; line 1 is the
+  strange act with no reason and no outcome; the jailer (stakes: half rations) by ~10 s; the ending loops.
+- [x] framing_check: 0 FAIL, 12 WARN. tsc clean. `soupbars_check.ts`: every frame runs, 0 errors, 104 meshes.
+- [x] KC once, 1.2 s, at 23.4 s. ≤ 2 people in every shot. 3 FX moments, no word burst. 21 cuts (≤ 1 per 3 s).
+- [x] Explainer 3.2 s (the jars) + analogy 2 s. -14 LUFS. Safety ticked above.
+- [ ] motion_check.py, look_check.py and the RENDERING.md §5 visual review on the owner's draft render. Nothing was rendered here.
