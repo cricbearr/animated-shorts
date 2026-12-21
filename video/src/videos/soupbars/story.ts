@@ -20,25 +20,25 @@ export const SHOTS: ShotDef[] = [
   { id: 1, a: 0, b: 108, place: 0, preset: "nightIn" },                 // frame 1: the soup flies at the bars (night)
   { id: 2, a: 108, b: 176, place: 0, preset: "nightIn" },               // "he's a baker, locked in a"
   { id: 3, a: 176, b: 206, place: "out", preset: "golden", expo: 1.05 }, // "stone tower": the keep against the sunset
-  { id: 4, a: 206, b: 262, place: 0, preset: "golden", expo: 1.12 },    // the notice, "a loaf of bread he never stole"
-  { id: 5, a: 262, b: 400, place: 0, preset: "golden", expo: 1.12 },    // the ladle on the grille, "you eat half!"
-  { id: 6, a: 400, b: 524, place: 1, preset: "golden", expo: 1.12 },    // the baker behind the grille: "extra salt?"
-  { id: 7, a: 524, b: 606, place: 0, preset: "golden", expo: 1.12 },    // "Salt? Take the whole jar."
+  { id: 4, a: 206, b: 262, place: 0, preset: "golden", expo: 1.17 },    // the notice, "a loaf of bread he never stole"
+  { id: 5, a: 262, b: 400, place: 0, preset: "golden", expo: 1.17 },    // the ladle on the grille, "you eat half!"
+  { id: 6, a: 400, b: 524, place: 1, preset: "golden", expo: 1.17 },    // the baker behind the grille: "extra salt?"
+  { id: 7, a: 524, b: 606, place: 0, preset: "golden", expo: 1.17 },    // "Salt? Take the whole jar."
   { id: 8, a: 606, b: 740, place: 0, preset: "nightIn" },               // salt into the soup, the soup at the bars (snow, night)
-  { id: 9, a: 740, b: 842, place: 0, preset: "golden", expo: 1.12 },    // the jailer laughing, "Feeding the window again?"
-  { id: 10, a: 842, b: 916, place: 0, preset: "golden", expo: 1.12 },   // macro: a drop runs down the bar
-  { id: 11, a: 916, b: 995, place: 0, preset: "golden", expo: 1.12 },   // where the bars meet the stone; iron turns orange
+  { id: 9, a: 740, b: 842, place: 0, preset: "golden", expo: 1.17 },    // the jailer laughing, "Feeding the window again?"
+  { id: 10, a: 842, b: 916, place: 0, preset: "golden", expo: 1.17 },   // macro: a drop runs down the bar
+  { id: 11, a: 916, b: 995, place: 0, preset: "golden", expo: 1.17 },   // where the bars meet the stone; iron turns orange
   { id: 12, a: 995, b: 1125, place: "out", preset: "night" }, // the storm: the tower, in to the window
   { id: 13, a: 1125, b: 1252, place: "out", preset: "night" }, // grabs, twists, snaps
   { id: 14, a: 1252, b: 1331, place: "out", preset: "night" }, // squeezes through, down the rope
-  { id: 15, a: 1331, b: 1440, place: 0, preset: "day" },                // morning: the jailer, the full bowl
+  { id: 15, a: 1331, b: 1440, place: 0, preset: "day", expo: 1.06 },                // morning: the jailer, the full bowl
   { id: 16, a: 1440, b: 1535, place: "out", preset: "day" },            // pier: two jars, salt water rusts the nail
   { id: 17, a: 1535, b: 1596, place: "out", preset: "day" },            // everything by the sea rusts first
-  { id: 18, a: 1596, b: 1705, place: 0, preset: "day" },                // the ladle pokes the bars: flakes
-  { id: 19, a: 1705, b: 1760, place: 0, preset: "golden", expo: 1.12 }, // a month later: new bars, old stains
-  { id: 20, a: 1760, b: 1797, place: 0, preset: "golden", expo: 1.12 }, // the new prisoner walks in
-  { id: 21, a: 1797, b: 1895, place: 0, preset: "golden", expo: 1.12 }, // spots the stains, looks at his soup, smiles
-  { id: 22, a: 1895, b: T, place: 0, preset: "golden", expo: 1.12 },    // "could I get some extra salt?"
+  { id: 18, a: 1596, b: 1705, place: 0, preset: "day", expo: 1.06 },                // the ladle pokes the bars: flakes
+  { id: 19, a: 1705, b: 1760, place: 0, preset: "golden", expo: 1.17 }, // a month later: new bars, old stains
+  { id: 20, a: 1760, b: 1797, place: 0, preset: "golden", expo: 1.17 }, // the new prisoner walks in
+  { id: 21, a: 1797, b: 1895, place: 0, preset: "golden", expo: 1.17 }, // spots the stains, looks at his soup, smiles
+  { id: 22, a: 1895, b: T, place: 0, preset: "golden", expo: 1.17 },    // "could I get some extra salt?"
 ];
 /** shot starts that are not cuts (the camera runs on continuously): the pier's crane from the jars to the rust */
 export const NO_CUT = [1535];
@@ -67,6 +67,7 @@ export const BK2: V3 = [0.23, 0, -1.11];   // in the two-shot, facing the grille
 export const BK3: V3 = [0.6, 0, -1.4];      // asking for salt, seen from the corridor through the grille
 export const BKW: V3 = [-1.78, 0, -1.4];    // right behind the bars (the storm)
 export const JL: V3 = [2.45, 0, -1.4];      // the jailer behind the grille
+export const JL22: V3 = [2.45, 0, -1.12];   // the last two-shot: to the right of the new prisoner, not behind him
 export const JW: V3 = [-1.28, 0, -0.87];    // the jailer at the window (the morning, the flakes)
 export const KC_AT: V3 = [-2.72, 0.89, -1.33]; // KC peeks over the outer window sill (through the bars)
 /** the morning walk: the jailer comes in through the open grille toward the lens */
@@ -253,7 +254,7 @@ export const SUBJECTS: { shot: number; a?: number; b?: number; box: Box | ((f: n
   { shot: 21, a: 1797, b: 1838, box: { c: [-2.05, 1.05, -1.38], w: 0.2, h: 0.12, d: 0.5 }, note: "the stains" },
   { shot: 21, a: 1886, b: 1895, box: head(NP), note: "the smile" },
   { shot: 22, box: head(NP2, 0.45), note: "two-shot: the new prisoner" },
-  { shot: 22, box: waist(JL), note: "two-shot: the jailer" },
+  { shot: 22, box: waist(JL22), note: "two-shot: the jailer" },
 ];
 const walkAt = (W: { f0: number; f1: number; a: V3; b: V3 }) => (f: number): V3 => {
   const u = Math.max(0, Math.min(1, (f - W.f0) / (W.f1 - W.f0))), e = u * u * (3 - 2 * u) * 0.7 + u * 0.3;

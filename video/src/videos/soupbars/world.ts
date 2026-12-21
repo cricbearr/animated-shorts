@@ -17,7 +17,7 @@ import { buildScene, Dyn } from "./scene";
 import { reach, fist, bowl, ladle, saltJar, fxShock, fxSparkle } from "./props2d";
 import {
   TOTAL, FPS, SHOTS, shotAt, camAt, dofAt, CELL, WIN, DOOR, COR, BAR_X, BAR_Z, BAR_Y0, BAR_Y1, SUN_GOLD, SUN_DAY, SUN_NIGHT,
-  BK1, BK2, BK3, BKW, JL, JW, KC_AT, JWALK, PWALK, NP, NP2, ESC, ROPE_BOT, rustAt, stainAt, thinAt, SNAP, CRUMBLE, THROWS,
+  BK1, BK2, BK3, BKW, JL, JL22, JW, KC_AT, JWALK, PWALK, NP, NP2, ESC, ROPE_BOT, rustAt, stainAt, thinAt, SNAP, CRUMBLE, THROWS,
   flash, dropY, jailerWalk, prisonerWalk, V3,
 } from "./story";
 
@@ -43,8 +43,11 @@ const STORM = {
 const NIGHT_CELL = {
   ...PRESETS.night,
   sun: { col: "#aebfff", I: 1.3, el: 34, inK: 0.7 },
-  env: { ...PRESETS.night.env, in: 2.4 },
-  expo: { out: 1.35, in: 1.7 },
+  // draft 3 read as day: the window showed the night preset's blue sky and clouds at interior exposure. A deep navy
+  // sky with the moon, no clouds, and the room's light from the lantern and candle instead of a lifted exposure.
+  sky: { zen: "#050a1c", mid: "#0b1430", hor: "#17234a", gnd: "#101220", sunCol: [0.55, 0.6, 0.75] as [number, number, number], clouds: 0, disc: 0.9 },
+  env: { ...PRESETS.night.env, in: 1.9 },
+  expo: { out: 1.35, in: 1.42 },
   card: { ...PRESETS.night.card, ambIn: [0.82, 0.68, 0.54] as [number, number, number], sunIn: [0.5, 0.54, 0.68] as [number, number, number], groundIn: [0.66, 0.54, 0.42] as [number, number, number] },
 };
 const SUN_MOON: V3 = (() => { const v: V3 = [-0.85, 0.55, -0.3], l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; })();
@@ -57,7 +60,7 @@ const INT_GOLD = roomLight("sunlit", cellBox, cellOpen, { walls: "#cbb99a", floo
 const INT_DAY = roomLight("sunlit", cellBox, cellOpen, { walls: "#cbb99a", floor: "#9a9282", ceiling: "#6e5038", patches: [{ c: [-1.15, 0, -1.25], w: 1.0, d: 0.9, yaw: 0.2 }], bounceAt: [-1.15, 0.35, -1.25] });
 const INT_NIGHT = roomLight("lamplit", { x0: CELL.x0, x1: CELL.x1, z0: CELL.z0, z1: CELL.z1, h: CELL.h }, [
   { wall: "x0", a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1, kind: "window", k: 0.9 }, { wall: "x1", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, kind: "door" }],
-  { walls: "#e0b884", floor: "#a8865e", ceiling: "#7a5432" });
+  { walls: "#d9a970", floor: "#9a7a52", ceiling: "#6a4628" });
 const INT_COR = roomLight("soft", { x0: COR.x0, x1: COR.x1, z0: COR.z0, z1: COR.z1, h: COR.h }, [
   { wall: "x1", a: -1.9, b: -1.1, y0: 1.35, y1: 2.15, kind: "window" }, { wall: "x0", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, kind: "door", k: 1.3 }], { walls: "#9b958a", floor: "#8a8274" });
 
@@ -177,7 +180,7 @@ export const soupWorld = (): StageWorld => {
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll ?? 0);
     cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const night = s.preset === "night", fl = night ? flash(f) : 0, lamp = s.preset === "nightIn";
-    dyn.lantern.intensity = lamp ? 5.5 * (1 + 0.05 * Math.sin(f * 0.9) + 0.03 * Math.sin(f * 2.3)) : 0; dyn.candle.intensity = lamp ? 1.6 * (1 + 0.12 * Math.sin(f * 1.7)) : 0; dyn.glows.visible = lamp;
+    dyn.lantern.intensity = lamp ? 9 * (1 + 0.05 * Math.sin(f * 0.9) + 0.03 * Math.sin(f * 2.3)) : 0; dyn.candle.intensity = lamp ? 3 * (1 + 0.12 * Math.sin(f * 1.7)) : 0; dyn.glows.visible = lamp;
     const SL: ShotLight = { place: s.place === 1 ? 1 : s.place, shadow: SHADOW[s.id], expo: s.expo };
     const cl = light.apply(scene, cam, SL, { expo: 1 + 0.9 * fl, env: 1 + 1.2 * fl });
     setCardLight(cl);
@@ -320,11 +323,11 @@ export const soupWorld = (): StageWorld => {
     } else if (id === 22) {
       const shocked = f >= F.salt_4 - 2;
       const drop = clamp((f - F.salt_4) / 14);
-      front(jailer, JAILER, SEED.jailer, JL, {
+      front(jailer, JAILER, SEED.jailer, JL22, {
         expr: shocked ? "shock" : "smug", look: -0.6, gesture: shocked ? { name: "up", k: sm((f - F.salt_4 + 2) / 5), t } : { name: "hips", k: 1, t },
         over: (p, g, layer) => { if (layer === "body" && shocked) ladle(p, [372 + 10 * drop, 640 + 320 * drop * drop], -0.8 + 2.6 * drop, g.u); },
       });
-      if (shocked && f < F.salt_4 + 24) fx.show(cam, [JL[0], 1.62, JL[2]], 0.95, (g2) => fxShock(g2, (f - F.salt_4) / 24));
+      if (shocked && f < F.salt_4 + 24) fx.show(cam, [JL22[0], 1.62, JL22[2]], 0.95, (g2) => fxShock(g2, (f - F.salt_4) / 24));
     }
 
     // the new prisoner
@@ -374,7 +377,7 @@ export const soupWorld = (): StageWorld => {
     if (id === 5 && f < 318) for (const x of [F.bangs, F.bangs + 11, F.on - 2, F.bars_2 + 1]) { const dd = f - x; if (dd >= 0 && dd < 8) jit = 0.012 * Math.sin(dd * 3) * (1 - dd / 8); }
     d.grille.rotation.y = ang; d.grille.position.x = 1.72 + jit;
     // stains, the soup pool, the tally, the jar, the morning bowl, the rope, snow
-    const st = stainAt(f); d.stains.forEach((m) => (m.opacity = st));
+    const st = stainAt(f); d.stains.forEach((m, i) => (m.opacity = i === 2 && id >= 12 && id <= 14 ? st * 0.45 : st));
     d.pool.visible = f >= 600 && f < 1705; d.pool.scale.set(0.03 + 0.025 * st, 1, 0.08 + 0.16 * st);
     d.tally.draw(f < 606 ? 22 : f < 995 ? 22 + Math.floor(((f - 606) / 389) * 40) : 63);
     d.saltJar.visible = f >= 606 && f < 1705;

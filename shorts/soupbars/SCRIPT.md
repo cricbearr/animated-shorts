@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 3 (2026-12-21), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 4 (2026-12-21), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -143,3 +143,14 @@ rope hand over hand with the feet stepping); walks use `stroll` (rule added to R
 storm sky without the white clouds; softer, slower lightning; a slower swing into the shot-5 two-shot; shot 8 rerouted;
 a smaller puddle; a closer final two-shot. framing_check 0 FAIL, tsc clean, soupbars_check 0 errors.
 Night now covers shots 1-2, 8 and the storm (about 33 % of the runtime): look_check on the draft 3 render decides.
+
+## Draft 3 review -> draft 4
+Gates on the owner's render: motion all PASS (20 cuts, 0 frozen runs, near-static 8 %), look PASS (brightness 133,
+dark 20 %). The climb, the soup stream and the storm read right. Frame review: the night cell still read as day (the
+window showed a bright blue sky with clouds at interior exposure 1.7, the room evenly bright); the morning bowl still
+looked empty (the soup disc faced down); the new prisoner covered the jailer in the last shot; the outer stains glowed
+like flames under the storm light.
+Fixes: nightIn sky deep navy with the moon and no clouds, interior expo 1.42, a stronger lantern and candle (the room's
+light comes from them), warmer room colours; golden interiors at expo 1.17 and the morning cell at 1.06 for brightness
+headroom; the soup in the bowl as a thin disc facing up; the jailer stands to the prisoner's right in the last shot
+(JL22); the outer stains at 45 % under the storm. framing_check 0 FAIL, soupbars_check 0 errors.

@@ -88,7 +88,7 @@ export const buildScene = (tex: Tex) => {
   // the morning: the full bowl left on the floor under the window
   const bowlFloor = new THREE.Group(); root.add(bowlFloor);
   { const b = new Buckets(); b.add("bowlIn", place(lathe([[0, 0], [0.06, 0], [0.11, 0.03], [0.14, 0.08], [0.146, 0.09]], 28), [0, 0, 0]));
-    b.add("soup", place(new THREE.CircleGeometry(0.136, 28), [0, 0.074, 0], { pitch: -Math.PI / 2 }));
+    b.add("soup", place(new THREE.CylinderGeometry(0.136, 0.12, 0.012, 28), [0, 0.07, 0]));
     b.add("bowlRim", place(new THREE.TorusGeometry(0.143, 0.006, 6, 32), [0, 0.089, 0], { pitch: Math.PI / 2 })); b.meshes(M, bowlFloor); bowlFloor.position.set(...BOWL_AT); }
   // the night cell's practicals: a lantern on the back wall over the cot, a candle on the stool (lit in nightIn shots)
   Bk.add("iron", bbox([0.55, 2.02, C.z0 + 0.1], [0.05, 0.05, 0.18], 0.005), bbox([0.55, 1.86, C.z0 + 0.2], [0.16, 0.24, 0.16], 0.012));
