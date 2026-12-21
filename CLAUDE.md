@@ -64,6 +64,11 @@ lighting, depth, performance), the preset table (`day`, `golden`, `overcast` ver
 checklist on every draft. Published shorts keep their own renderers and are never edited (they import only
 `shared/framing.ts`). Render on a GPU: software WebGL is ~1.7x slower with the shared renderer (RENDERING.md §4).
 
+**2026-12-21 character acting (`skill/CHARACTER_ACTING.md`):** the supported poses (front, 3/4, side, 3/4 rear, rear),
+the locomotion plan (walk/run on any path, feet projected and oriented), dialogue and interaction timing, the overhead
+reach within the proportions (arms +25 % at most) and the known limitations. Validated on the bench
+(`video/src/videos/actingbench/`); Phase 3 moves it into `shared/actor` as opt-in options.
+
 **2026-12-08 acting rules (RETENTION.md §4d, from the owner's review of the socks short):** nobody glides (walk and run
 cycles locked to distance), no pose pops (sit → stand gets in-betweens), mouths move on quoted lines, neutral default
 face with real expressions, hand gestures on every quoted line, layered idle instead of the toy-like sway.
