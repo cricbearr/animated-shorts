@@ -12,7 +12,6 @@
 //            proxy itself gets no AO (aopass.ts), so the drawing never carries a dark halo.
 // Usage per frame: card.draw((pen) => bodyFront(pen, outfit, {...})); card.place(pos, cam, sun, { mirror, floorY }).
 import * as THREE from "three";
-import { getInputProps } from "remotion";
 import { Pen } from "./toon";
 import { cardLit, CARD_LIT } from "./cardlit";
 import { OVERLAY, AO_PROXY } from "../render/layers";
@@ -21,51 +20,46 @@ export const SU = 0.00216; // 1000 design units = 2.16 m
 const BODY = (() => { const g = new THREE.PlaneGeometry(600 * SU, 1000 * SU); g.translate(0, (975 - 500) * SU, 0); return g; })();
 const MW = 120, MH = 200, MU = 600 / MW; // mask size, design units per mask cell
 
-/** multiply decal: dst *= mix(1, tex, uK) (uK fades it out without changing its shape) */
-const multiply = (map: THREE.Texture) => new THREE.ShaderMaterial({
-  uniforms: { map: { value: map }, uK: { value: 1 } },
+/** { "stage": { "debug": "contact" } } (Stage sets this): every decal's whole quad shows magenta by its strength, to check
+ *  where the contact shadows land and how strong they are */
+export const DECAL_DEBUG = { value: 0 };
+/** multiply decal: dst *= 1 - uK * dark * falloff, the radial blob computed in the shader (Phase 4 run 3: the canvas
+ *  blob textures sampled as plain white in the Mac render, so the shadows were invisible; no texture now) */
+const multiply = (dark: number, p: number) => new THREE.ShaderMaterial({
+  uniforms: { uDark: { value: dark }, uP: { value: p }, uK: { value: 1 }, uDbg: DECAL_DEBUG },
   vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  // { "stage": { "debug": "contact" } }: every decal's whole quad shows green-less (magenta) by its strength, to check
-  // where the contact shadows land and how strong they are
-  fragmentShader: (getInputProps() as { stage?: { debug?: string } }).stage?.debug === "contact"
-    ? "uniform sampler2D map; uniform float uK; varying vec2 vUv; void main() { gl_FragColor = vec4(1.0, 0.15 + 0.85 * (1.0 - uK), 1.0, 1.0) * vec4(mix(vec3(1.0), texture2D(map, vUv).rgb, uK), 1.0); }"
-    : "uniform sampler2D map; uniform float uK; varying vec2 vUv; void main() { gl_FragColor = vec4(mix(vec3(1.0), texture2D(map, vUv).rgb, uK), 1.0); }",
+  fragmentShader: `uniform float uDark, uP, uK, uDbg; varying vec2 vUv;
+void main() {
+  float d = min(1.0, length(vUv - 0.5) * 2.0), a = pow(1.0 - d * d * (3.0 - 2.0 * d), uP);
+  float v = 1.0 - uDark * a, lin = pow(v, 2.2); // the old blob was an sRGB texture: keep its linear strength
+  vec3 c = mix(vec3(1.0), vec3(lin, lin, lin * 0.99 + 0.01), uK);
+  gl_FragColor = vec4(c * mix(vec3(1.0), vec3(1.0, 0.15 + 0.85 * (1.0 - uK), 1.0), uDbg), 1.0);
+}`,
   transparent: false, depthWrite: false, fog: false, toneMapped: false,
   blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor,
   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
 });
-/** radial multiply blob: centre darkness k, falloff profile p (higher = tighter core) */
-export const radialBlob = (k: number, p = 1) => {
-  const c = document.createElement("canvas"); c.width = c.height = 128;
-  const g = c.getContext("2d")!, img = g.createImageData(128, 128);
-  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
-    const d = Math.min(1, Math.hypot(x - 63.5, y - 63.5) / 63.5), a = Math.pow(1 - d * d * (3 - 2 * d), p), v = Math.round(255 * (1 - k * a)), i = (y * 128 + x) * 4;
-    img.data[i] = v; img.data[i + 1] = v; img.data[i + 2] = Math.round(v * 0.985 + 3); img.data[i + 3] = 255;
-  }
-  g.putImageData(img, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-};
-let coreTex: THREE.Texture | null = null, poolTex: THREE.Texture | null = null;
-const CORE = () => (coreTex ??= radialBlob(0.66, 2.0)), POOL = () => (poolTex ??= radialBlob(0.24, 1));
-
 /** what the drawing says about contact: feet (x in design units, lift in design units) and the body's mass box */
 type Contact = { feet: { x: number; w: number; lift: number }[]; mass: { x0: number; x1: number; y0: number; y1: number } | null };
 const readContact = (a: Uint8ClampedArray): Contact => {
   const op = (x: number, y: number) => a[(y * MW + x) * 4 + 3] > 20;
-  // feet: column runs in the band just above the soles (design y 800..985); each run's lowest opaque row is its sole
-  const y0 = Math.floor(800 / MU), y1 = Math.min(MH - 1, Math.ceil(985 / MU)), cols: number[] = [];
-  for (let x = 0; x < MW; x++) { let low = -1; for (let y = y1; y >= y0; y--) if (op(x, y)) { low = y; break; } cols.push(low); }
-  const feet: Contact["feet"] = [];
-  for (let x = 0; x < MW;) {
-    if (cols[x] < 0) { x++; continue; }
-    let e = x, low = cols[x];
-    while (e + 1 < MW && cols[e + 1] >= 0) { e++; low = Math.max(low, cols[e]); }
-    // the sole: columns of this run that reach within ~40 design units of its lowest row (the leg above is not the foot)
-    let s0 = -1, s1 = -1;
-    for (let c = x; c <= e; c++) if (cols[c] >= low - 8) { if (s0 < 0) s0 = c; s1 = c; }
-    if (s1 - s0 >= 2) feet.push({ x: ((s0 + s1 + 1) / 2) * MU, w: (s1 - s0 + 1) * MU, lift: Math.max(0, 975 - (low + 1) * MU) });
+  // feet: shoes are wide horizontal blobs, legs are thin lines. In the band above the soles (design y 760..985) keep
+  // every row run at least ~30 design units wide, then merge runs that overlap in x into one foot (its lowest row is
+  // the sole). Phase 4 run 3: grouping by "column has paint somewhere in the band" merged a wide stance into one foot,
+  // because the diagonal legs fill every column between the shoes.
+  const y0 = Math.floor(760 / MU), y1 = Math.min(MH - 1, Math.ceil(985 / MU));
+  const blobs: { x0: number; x1: number; w: number; low: number }[] = [];
+  for (let y = y0; y <= y1; y++) for (let x = 0; x < MW;) {
+    if (!op(x, y)) { x++; continue; }
+    let e = x; while (e + 1 < MW && op(e + 1, y)) e++;
+    if ((e - x + 1) * MU >= 30) {
+      const hit = blobs.find((q) => x <= q.x1 + 1 && e >= q.x0 - 1);
+      if (hit) { hit.x0 = Math.min(hit.x0, x); hit.x1 = Math.max(hit.x1, e); hit.w = Math.max(hit.w, e - x + 1); hit.low = Math.max(hit.low, y); }
+      else blobs.push({ x0: x, x1: e, w: e - x + 1, low: y });
+    }
     x = e + 1;
   }
+  const feet: Contact["feet"] = blobs.map((q) => ({ x: ((q.x0 + q.x1 + 1) / 2) * MU, w: q.w * MU, lift: Math.max(0, 975 - (q.low + 1) * MU) }));
   feet.sort((p, q) => p.lift - q.lift);
   // body mass: rows whose longest opaque run is >= ~65 design units (torso, head; not a pair of spread legs or a thin
   // arm); its width is the median run, so a reaching arm or a held tool does not inflate it
@@ -104,8 +98,8 @@ export class LitCard {
     this.caster = new THREE.Mesh(BODY, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0, side: THREE.DoubleSide }));
     this.caster.customDepthMaterial = depth; this.caster.castShadow = true; this.caster.layers.set(OVERLAY);
     const flat = (m: THREE.Material) => { const x = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); x.rotation.x = -Math.PI / 2; x.layers.set(OVERLAY); x.renderOrder = 0.5; return x; };
-    this.pool = flat(multiply(POOL()));
-    this.cores = [0, 1].map(() => flat(multiply(CORE())));
+    this.pool = flat(multiply(0.24, 1));
+    this.cores = [0, 1].map(() => flat(multiply(0.66, 2.0)));
     this.proxy = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), new THREE.MeshBasicMaterial());
     this.proxy.layers.set(AO_PROXY); this.proxy.castShadow = this.proxy.receiveShadow = false;
     // the AO pass renders with one override material: flag the proxy so its own pixels get no occlusion

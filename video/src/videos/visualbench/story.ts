@@ -83,7 +83,7 @@ const cam4 = (f: number): Cam => {
   return { pos: [p[0] - FWD4[0] * d, 0.46 + 0.06 * u, p[2] - FWD4[2] * d], look: [q[0] + 0.89 * 0.12, 0.95, q[2] + 0.45 * 0.12], fov: N };
 };
 // orbit around where he stops: from a low 3/4 medium round and up over the yard wall to a wide (shared camera move)
-const cam5 = orbit({ c: STOP, a0: 139, a1: 63, r0: 2.5, r1: 5.7, y0: 1.05, y1: 3.05, look0: (f) => add(charPos(f), [0.2, 1.0, 0]), look1: add(STOP, [-1.2, 1.2, -1.5]), fov: W }, 495, 630);
+const cam5 = orbit({ c: STOP, a0: 145, a1: 38, r0: 2.5, r1: 5.7, y0: 1.05, y1: 3.05, look0: (f) => add(charPos(f), [0.2, 1.0, 0]), look1: add(STOP, [-1.2, 1.2, -1.5]), fov: W }, 495, 630);
 export const camAt = (id: number, f: number): Cam => [cam1, cam2, cam3, cam4, cam5][id - 1](f) as Cam;
 export const camFor = (f: number) => camAt(shotAt(f).id, f);
 

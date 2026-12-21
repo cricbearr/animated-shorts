@@ -16,6 +16,7 @@ import { LensBlur } from "./lensblur";
 import { GradeEffect, GradeParams } from "./grade";
 import { OVERLAY } from "./layers";
 import { statsFrame } from "./stats";
+import { DECAL_DEBUG } from "../actor/card";
 
 export type V3 = [number, number, number];
 export type StageFrame = { dof?: { cInf: number; focus: V3 }; grade?: GradeParams };
@@ -48,7 +49,7 @@ const Inner: React.FC<{ world: StageWorld; at?: number }> = ({ world, at }) => {
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADE_STYLIZED, 1),
   }), [scene, cam, o]);
   useEffect(() => () => AOPass.prototype.dispose.call(fx.ao), [fx]);
-  fx.ao.strength = o.ao ?? 0.85; fx.ao.debug = o.debug === "ao" ? 1 : 0;
+  fx.ao.strength = o.ao ?? 0.85; fx.ao.debug = o.debug === "ao" ? 1 : 0; DECAL_DEBUG.value = o.debug === "contact" ? 1 : 0;
   const post = useMemo(() => (
     <EffectComposer multisampling={4}>
       <primitive object={fx.ao} dispose={null} />
