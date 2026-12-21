@@ -1,12 +1,12 @@
 // CHARACTER ACTING BENCH set: the starter's sunlit plaster room (shared builders and the starter's materials), a chalk
 // grid on the floor (0.5 m) so any foot slide shows, a free-standing iron grille whose middle bar bends and snaps, and
-// a stone block with a knotted rope from a ceiling beam.
+// a climbing rope from a ceiling beam.
 import * as THREE from "three";
 import { Buckets, bbox, rod, place } from "../../shared/build/geo";
 import { roomShell, windowIn, doorIn, gableRoof, ground, farLayer, RoomSpec } from "../../shared/build/env";
 import { pbr, Spec } from "../../shared/render/material";
 import { paintAll, specs as starterSpecs } from "../starter/mats";
-import { ROOM as R, WIN, DOOR, GRILLE as G, BLOCK as B, ROPE } from "./story";
+import { ROOM as R, WIN, DOOR, GRILLE as G, ROPE } from "./story";
 
 const SPEC: RoomSpec = {
   x0: R.x0, x1: R.x1, z0: R.z0, z1: R.z1, h: R.h, t: R.t, eave: R.eave, ridge: R.ridge,
@@ -40,11 +40,9 @@ export const buildBench = () => {
   for (const y of [G.y0, G.y1]) Bk.add("iron", bbox([(gx0 + gx1) / 2, y, G.z], [gx1 - gx0, 0.06, 0.07], 0.01));
   for (const x of G.bars) if (x !== G.x) Bk.add("bar", rod([x, G.y0, G.z], [x, G.y1, G.z], 0.017, 12));
   for (const x of [gx0, gx1]) Bk.add("iron", bbox([x, 0.02, G.z], [0.22, 0.04, 0.4], 0.01));
-  // the block and the rope beam
-  Bk.add("quoin", bbox([(B.x0 + B.x1) / 2, B.top / 2, (B.z0 + B.z1) / 2], [B.x1 - B.x0, B.top, B.z1 - B.z0], 0.02));
+  // the rope from a ceiling beam (no knots: a smooth climbing rope, gripped by hands and a foot lock)
   Bk.add("oak", bbox([ROPE.x, ROPE.top + 0.02, ROPE.z], [0.16, 0.16, 1.6], 0.02));
-  Bk.add("rope", rod([ROPE.x, ROPE.top, ROPE.z], [ROPE.x, 0.05, ROPE.z], 0.018, 10));
-  for (const y of ROPE.knots) Bk.add("rope", place(new THREE.SphereGeometry(0.038, 12, 8), [ROPE.x, y, ROPE.z], { scale: [1, 1.3, 1] }));
+  Bk.add("rope", rod([ROPE.x, ROPE.top, ROPE.z], [ROPE.x, 0.05, ROPE.z], 0.02, 10));
   ground(Bk, { center: [6, 0] });
   farLayer(Bk, root, M, { center: [6, 0] });
   Bk.meshes(M, root, { cast: (k) => k !== "ground" && k !== "hills" && k !== "chalk" });

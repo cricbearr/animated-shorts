@@ -417,19 +417,25 @@ const bushyM = (p: Pen, mx: number, y: number, u: number, col: string, k: number
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
-  skin: string, moustache?: string, stout = false, talk?: TalkShape | null, bushy = false) => {
-  const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing, big = isBig(F.eye[0]);
+  skin: string, moustache?: string, stout = false, talk?: TalkShape | null, bushy = false, turn = 0) => {
+  // BENCH: turn slides the features toward the turn, keeps the near eye full and narrows the far one, adds a nose tick
+  const tt = Math.min(1.5, Math.abs(turn)), td = Math.sign(turn) || 1;
+  const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing + 19 * u * turn, big = isBig(F.eye[0]);
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy + (big ? 1 * u : 0);
   for (const side of [-1, 1]) {
-    const x = fx + side * ex;
-    const kind = eyeKind(F.eye[(facing ? side === Math.sign(facing) : side > 0) ? 1 : 0], lid);
-    eye(p, kind, x, ey, u, side, look, skin);
+    const far = tt > 0 && side === td, x = fx + side * ex * (far ? 1 - 0.28 * tt : 1 + 0.04 * tt), ws = far ? 1 - 0.38 * tt : 1;
+    const kind = eyeKind(F.eye[(facing || turn ? side === Math.sign(facing || turn) : side > 0) ? 1 : 0], lid);
+    const g = p.g, [qx, qy] = p.P(x, ey);
+    if (ws !== 1) { g.save(); g.translate(qx, qy); g.scale(ws, 1); g.translate(-qx, -qy); }
+    eye(p, kind, x, ey, u, side, look + 0.5 * turn, skin);
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
     else if (big) taper(p, [x - side * 9 * u, ey + (-16.5 + dI) * u], [x + side * 10 * u, ey + (-16.5 + dO) * u], 5.6 * u, 3 * u);
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
+    if (ws !== 1) g.restore();
   }
-  const mx = cx + 8 * u * facing, my = cy + (bushy ? 27 : big ? 22 : 20) * u;
+  if (tt > 0.35) { const nx = fx + td * ex * 0.55, k = Math.min(1, (tt - 0.35) / 0.4); p.stroke([[nx, ey + 4 * u], [nx + td * 3.5 * k * u, ey + 9.5 * u], [nx - td * 1 * u, ey + 10.5 * u]], 3 * u); }
+  const mx = cx + 8 * u * facing + 21 * u * turn, my = cy + (bushy ? 27 : big ? 22 : 20) * u;
   mouth(p, talk ? TALK[talk] : F.mouth, mx, my, u);
   if (moustache && bushy) bushyM(p, mx, cy + 18.5 * u, u, moustache, 1);
   else if (moustache) for (const s of [-1, 1])
@@ -756,6 +762,19 @@ export type FrontOpts = {
   shoulders?: number;
   /** BENCH: arm swing scale while walking (default 1) */
   armSwing?: number;
+  /** BENCH POSE LIBRARY: body turn toward screen-right (+) / left (-). 0 = front, 1 = three-quarter (45 deg), up to 1.5
+   *  (the last in-between before the side drawing). With `back` the same turns seen from behind (3/4 rear, rear) */
+  turn?: number;
+  /** BENCH: the head's own turn (default = turn): the head leads a turn by a few frames, or looks while the body stays */
+  headTurn?: number;
+  /** BENCH: seen from behind (rear / three-quarter rear): no face, no buttons, hair at the nape */
+  back?: boolean;
+  /** BENCH: the hips and everything above them shifted sideways (design units): weight over the standing foot */
+  hipShift?: number;
+  /** BENCH: the hips lowered (+) in design units (a walk's bob from the locomotion plan, a dip before a turn) */
+  hipDrop?: number;
+  /** BENCH: arm swing -1..1 given directly (from the locomotion plan) instead of from mode + phase */
+  swing?: number;
   /** how far each sock is pulled up [screen-left leg, screen-right leg]: 0 = bunched at the toes, 1 = on; < 0 = bare foot.
    *  Default: both on when the outfit has socks */
   socks?: [number, number];
@@ -1086,12 +1105,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // rise: lean forward first, then the hips lift, then straighten (hands push off the seat during the first half)
   const rk = clamp(pose, 0, 1), hipK = sstep((rk - 0.22) / 0.68), leanK = mode === "rise" ? Math.sin(Math.PI * clamp(rk / 0.9, 0, 1)) ** 1.3 : 0;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
-  const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+  // BENCH pose library: turn (body) and headTurn (head) in quarter-view units, hipShift for weight transfer
+  const tq = clamp(opts.turn ?? 0, -1.5, 1.5), tt = Math.min(1, Math.abs(tq)), dir = Math.sign(tq) || 1, hq = clamp(opts.headTurn ?? tq, -1.5, 1.5), hs = opts.hipShift ?? 0, back = !!opts.back;
+  const H = headBlob(seed, Bd.a, Math.abs(hq) > 0.3 ? Math.sign(hq) : facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
   const bob = am * (mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0);
   const standBot = sole - Bd.legs * HH;
-  const torsoBot = mode === "sit" ? sole - 0.2 * HH : mode === "rise" ? standBot + (1 - hipK) * (1 - seat) * Bd.legs * HH : standBot + bob;
+  const torsoBot = (mode === "sit" ? sole - 0.2 * HH : mode === "rise" ? standBot + (1 - hipK) * (1 - seat) * Bd.legs * HH : standBot + bob) + (opts.hipDrop ?? 0);
   const chin = torsoBot - Bd.torso * HH * (1 - 0.15 * leanK) - breath * 1.6 * u, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = mix(o.pants, INK, 0.55), armCol = o.armInk ? o.jacket : mix(o.jacket, INK, 0.5), footCol = o.boots;
@@ -1131,13 +1152,19 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     // BENCH: each foot at its planted design point; the knee bows out a little more the shorter hip-to-foot gets
     const L0 = sole - 4 * u - (standBot - 0.12 * HH);
     for (const side of [-1, 1] as const) {
-      const [fx, fy, lf] = side < 0 ? opts.plant.l : opts.plant.r, hx = 300 + side * 15 * u;
-      const d = Math.hypot(fx - hx, fy - hipY), bend = Math.sqrt(Math.max(0, (L0 / 2) ** 2 - (d / 2) ** 2));
-      const k: P2 = [(hx + fx) / 2 + side * (1.5 * u + 0.4 * bend), (hipY + fy) / 2 - 0.15 * bend];
-      const leg = curve([hx, hipY], k, [fx, fy]), sk = sockK(side), tip = -Math.min(1, lf / 60) * 5 * u;
+      const [fx, fy, lf] = side < 0 ? opts.plant.l : opts.plant.r, hx = 300 + side * 15 * u * (1 - 0.3 * tt) + hs;
+      const d = Math.hypot(fx - hx, fy - hipY), bend = Math.sqrt(Math.max(0, (L0 / 2) ** 2 - (d / 2) ** 2)), kd = tt > 0.45 ? dir : side, fd = tt > 0.45 ? dir : side;
+      let leg: P2[];
+      if (tt > 0.45) {
+        // turned: a two-bone leg whose knee points the way he faces, foreshortened (it bends partly toward the lens)
+        const dx = fx - hx, dy = fy - hipY, dd = Math.hypot(dx, dy) || 1, h = Math.sqrt(Math.max(0, (L0 / 2) ** 2 - (Math.min(dd, L0) / 2) ** 2)) * 0.55;
+        let nx = -dy / dd, ny = dx / dd; if (nx * kd < 0) { nx = -nx; ny = -ny; }
+        leg = [[hx, hipY], [(hx + fx) / 2 + nx * h, (hipY + fy) / 2 + ny * h], [fx, fy]];
+      } else leg = curve([hx, hipY], [(hx + fx) / 2 + kd * (1.5 * u + 0.4 * bend), (hipY + fy) / 2 - 0.15 * bend], [fx, fy]);
+      const sk = sockK(side), tip = -Math.min(1, lf / 60) * 5 * u, toe = (back ? 6 : 13) * u;
       p.stroke(leg, legW, legCol);
-      if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u + tip], sk, o.sock, u);
-      else footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u + tip], footW, sk < 0 && o.sock ? skin : footCol);
+      if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - fd * 3 * u, fy], [fx + fd * (toe + u), fy + 0.5 * u + tip], sk, o.sock, u);
+      else footStroke(p, [fx - fd * 3 * u, fy], [fx + fd * toe, fy + 0.5 * u + tip], footW, sk < 0 && o.sock ? skin : footCol);
     }
   } else if (o.dress) {
     for (const side of [-1, 1]) {
@@ -1148,30 +1175,33 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else {
     const L = am * (mode === "march" ? lift * 1.25 : mode === "stroll" ? lift * 0.55 : 0);
     for (const [side, ph] of [[-1, 0], [1, 0.5]] as const) {
-      const up = Math.max(0, Math.sin(two * (phase + ph))) * L;
-      const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u, fy = sole - 4 * u - up;
-      const k: P2 = [(hx + fx) / 2 + side * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
+      const up = Math.max(0, Math.sin(two * (phase + ph))) * L, far = tt > 0 && side === dir;
+      const hx = 300 + side * 15 * u * (1 - 0.3 * tt) + hs, fx = 300 + side * 22 * u * (1 - 0.4 * tt) - dir * 5 * u * tt + hs * 0.3, fy = sole - 4 * u - up - (far ? 5 * u * tt : 0);
+      const kd = tt > 0.45 ? dir : side, fd = tt > 0.45 ? dir : side, toe = (back ? 6 : tt > 0.45 ? 11 + 3 * tt : 13) * u;
+      const k: P2 = [(hx + fx) / 2 + kd * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
       const leg = curve([hx, hipY], k, [fx, fy]), sk = sockK(side);
-      p.stroke(leg, legW, legCol);
-      if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u], sk, o.sock, u);
-      else footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, sk < 0 && o.sock ? skin : footCol);
+      p.stroke(leg, legW, far ? mix(legCol, INK, 0.25) : legCol);
+      if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - fd * 3 * u, fy], [fx + fd * (toe + u), fy + 0.5 * u], sk, o.sock, u);
+      else footStroke(p, [fx - fd * 3 * u, fy], [fx + fd * toe, fy + 0.5 * u], footW, sk < 0 && o.sock ? skin : footCol);
     }
   }
   // ---- upper body: rotates about the hips (tilt + a small weight-shift sway on every step) ----
   const sway = am * (mode === "march" ? 1.6 * Math.sin(two * phase) : mode === "stroll" ? 1.0 * Math.sin(two * phase) : 0);
   const A = tilt + sway;
-  p.rot = A ? [rad(A), 300, hipY] : null;
+  p.rot = A || hs ? [rad(A), 300, hipY, hs, 0] : null;
   const dress = !!o.dress && mode !== "sit" && mode !== "fall" && mode !== "rise";
   const T: Blob = { a: ((Bd.tw / 2) * W) / 1.06, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.6, egg: o.build === "stout" ? 0.17 : 0.12,
-    asym: 0.04 * facing, rot: 0, noise: 0.006, seed: seed + 7 };
-  const tcx = 300 + 3 * u * facing, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
-  const shK = opts.shoulders ?? 0, sh = (side: number): P2 => [tcx + side * 0.85 * T.a, chin + 0.12 * HH - shK * 0.07 * HH];
+    asym: 0.04 * facing + 0.05 * tq, rot: 0, noise: 0.006, seed: seed + 7 };
+  T.a *= 1 - 0.13 * tt;
+  const tcx = 300 + 3 * u * facing - dir * 3 * u * tt, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
+  const shK = opts.shoulders ?? 0, sh = (side: number): P2 => [tcx + side * (tt > 0 && side === dir ? 0.85 - 0.3 * tt : 0.85) * T.a, chin + 0.12 * HH - shK * 0.07 * HH];
   const hang = (side: number, fwd: number): [P2, P2, P2] => {
-    const S = sh(side), ex = tcx + side * (1.12 * T.a + 4 * u);
-    const hx = ex + side * 3 * u - side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd);
-    return [S, [ex, S[1] + 0.48 * HH], [hx, chin + 1.04 * HH - Math.abs(fwd) * 9 * u]];
+    const S = sh(side), far = tt > 0 && side === dir, ex = tcx + side * (1.12 * T.a + 4 * u) * (far ? 1 - 0.35 * tt : 1);
+    // front view: the hands swing in and out; turned: forward and back along the way he faces, the forearm lifting
+    const hx = ex + side * 3 * u + (1 - tt) * (-side * 6 * u * Math.max(0, fwd) + side * 4 * u * Math.max(0, -fwd)) + tt * dir * 15 * u * fwd;
+    return [S, [ex + tt * dir * 5 * u * fwd, S[1] + 0.48 * HH], [hx, chin + 1.04 * HH - Math.abs(fwd) * (9 + 6 * tt) * u]];
   };
-  const sw = mode === "march" || mode === "stroll" ? am * Math.sin(two * phase) * (opts.armSwing ?? 1) : 0;
+  const sw = opts.swing ?? (mode === "march" || mode === "stroll" ? am * Math.sin(two * phase) * (opts.armSwing ?? 1) : 0);
   // rifle at the order: butt by the right hip, held by the hanging right hand, muzzle past the crown
   const R0: P2 = [300 + 47 * u, torsoBot + 0.12 * HH], R1: P2 = [300 + 64 * u, crown - 0.32 * HH];
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
@@ -1280,7 +1310,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   if (opts.noArms) arms.length = 0;
   const overInfo = (): OverInfo => {
-    const R2 = (q: P2) => rotAbout(q, rad(A), [300, hipY]);
+    const R2 = (q: P2) => { const r = rotAbout(q, rad(A), [300, hipY]); return [r[0] + hs, r[1]] as P2; };
     return { sh: [R2(sh(-1)), R2(sh(1))], u, HH, chin, hc, hip: hipY, armCol, skin };
   };
   /** the walking frame (prop "walker", 2026-12-11): in front of the legs, posts from the hand grips down to the floor,
@@ -1348,7 +1378,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       if (!o.noButtons) for (let i = 0; i < 4; i++) {
         const y = chin + 0.12 * HH + i * 0.2 * HH;
         if (o.sash && Math.abs(y - (torsoBot - 0.32 * HH)) < 0.08 * HH) continue;
-        p.dot(tcx + 2 * u * facing, y, 2.2 * u + 0.8 * u, INK); p.dot(tcx + 2 * u * facing, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
+        if (back) continue;
+        const bx = tcx + 2 * u * facing + dir * 0.45 * T.a * tt;
+        p.dot(bx, y, 2.2 * u + 0.8 * u, INK); p.dot(bx, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7));
       }
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
@@ -1439,7 +1471,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   if (opts.over) { p.rot = null; opts.over(p, overInfo(), "body"); }
   // ---- head: rotates with the body, plus its own tilt about the chin ----
-  const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
+  const Ah = A + headTilt, [cpx0, cpy] = rotAbout([300, chin], rad(A), [300, hipY]), cpx = cpx0 + hs;
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
   const hcH = hc + Math.max(0, opts.shoulders ?? 0) * 0.045 * HH;
   hatBehind(p, o, H, 300, hcH, light, thick, ow, false);
@@ -1448,10 +1480,14 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, 300, hcH, light, seed, facing, false);
   const brim = hasBrim(o);
-  faceFront(p, 300, hcH, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", talk, o.bushy);
-  { const fx = 300 + 7 * u * facing; faceThings(p, o, [[fx - 13 * u, hcH], [fx + 13 * u, hcH]], [300 + 0.98 * H.a, hcH - 0.05 * H.b], u, false); }
+  if (back) { // the back of the head: hair at the nape under the hat, slid away from the way he faces
+    if (o.hair) p.clip(hp, () => p.ell(300 - 10 * u * hq, hcH + 0.62 * H.b, 0.8 * H.a, 0.42 * H.b, o.hair!, 0));
+  } else {
+    faceFront(p, 300, hcH, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", talk, o.bushy, hq);
+    const fx = 300 + 7 * u * facing + 19 * u * hq; faceThings(p, o, [[fx - 13 * u, hcH], [fx + 13 * u, hcH]], [300 + 0.98 * H.a, hcH - 0.05 * H.b], u, false);
+  }
   // a hand over the face (facepalm) is drawn last, in the body's rotation
-  if (arms.some((a) => a.over)) { p.rot = A ? [rad(A), 300, hipY] : null; for (const a of arms) if (a.over) drawArm(a); }
+  if (arms.some((a) => a.over)) { p.rot = A || hs ? [rad(A), 300, hipY, hs, 0] : null; for (const a of arms) if (a.over) drawArm(a); }
   p.rot = null;
   if (opts.over) opts.over(p, overInfo(), "head");
 };
@@ -1510,6 +1546,17 @@ export type SideOpts = {
   grip?: boolean;
   /** BENCH: draw the near arm over the head (hands reaching up past the face: climbing, hanging) */
   armsOver?: boolean;
+  /** BENCH: the hip lowered (+) / raised (-) in design units (locomotion: bob, the drop at contact, the run's flight) */
+  hipDrop?: number;
+  /** BENCH: procedural arms, [shoulder angle, elbow bend] in degrees (0 = hanging, + = forward) for near and far arm */
+  armAng?: { near: [number, number]; far: [number, number] };
+  /** BENCH: shoulders raised (+) 0..1 (effort, a shrug) */
+  shoulder?: number;
+  /** BENCH: elbows of reaching arms point forward and up instead of down and back (an overhead reach that clears the face) */
+  elbowUp?: boolean;
+  /** BENCH: how far a reaching arm may stretch (x its length, default 1.2). These proportions (a 0.43 m arm under a
+   *  0.45 m head) cannot reach above the hat; the authored overhead reach lets both bones lengthen, rubber-hose style */
+  stretch?: number;
 };
 
 /** two-bone leg, knee bending forward (+x) */
@@ -1591,7 +1638,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
       legs.push({ ank: [knee[0] + l2 * Math.sin(a), knee[1] + l2 * Math.cos(a)], pitch: -a * 0.5, near });
     }
   } else if (opts.legs) {
-    hipY = ankY - legLen * 0.995 + (opts.crouch ?? 0) * 0.2 * legLen;
+    hipY = ankY - legLen * 0.995 + (opts.crouch ?? 0) * 0.2 * legLen + (opts.hipDrop ?? 0);
     for (const [L, near] of [[opts.legs.far, false], [opts.legs.near, true]] as const) legs.push({ ank: [L[0], L[1]], pitch: rad(L[2]), near });
   } else {
     const st = (opts.stance ?? 0) / 2;
@@ -1616,7 +1663,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
   const armCol = o.armInk ? o.jacket : mix(o.jacket, INK, 0.5), farArm = o.armInk ? mix(o.jacket, INK, 0.2) : mix(o.jacket, INK, 0.68);
-  const S: P2 = [tcx + 0.05 * T.a, chin + 0.14 * HH], aLen = 0.95 * HH;
+  const S: P2 = [tcx + 0.05 * T.a, chin + 0.14 * HH - (opts.shoulder ?? 0) * 0.06 * HH], aLen = 0.95 * HH;
   const swingArm = (ang: number): [P2, P2, P2] => {
     const e: P2 = [S[0] + Math.sin(ang) * aLen * 0.5, S[1] + Math.cos(ang) * aLen * 0.5], a2 = ang + rad(16) * Math.sign(ang || 1);
     return [S, e, [e[0] + Math.sin(a2) * aLen * 0.5, e[1] + Math.cos(a2) * aLen * 0.5]];
@@ -1658,15 +1705,26 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     near = [near[0], lerp2(near[1], g.e, gk), lerp2(near[2], g.h, gk)];
     if (gk > 0.6) { nearHand = g.hand; nearDir = g.dir; }
   }
+  if (opts.armAng) {
+    // BENCH: procedural arms (locomotion): the upper arm at the shoulder angle, the forearm bent forward by the elbow angle
+    const arm = (Sh: P2, [a, b]: [number, number]): [P2, P2, P2] => {
+      const A1 = rad(a), A2 = rad(a + b), e: P2 = [Sh[0] + Math.sin(A1) * aLen * 0.5, Sh[1] + Math.cos(A1) * aLen * 0.5];
+      return [Sh, e, [e[0] + Math.sin(A2) * aLen * 0.48, e[1] + Math.cos(A2) * aLen * 0.48]];
+    };
+    near = arm(S, opts.armAng.near); far = arm([S[0] - 4 * u, S[1] - 2 * u], opts.armAng.far); nearHand = "dot"; nearDir = undefined;
+  }
   if (opts.reachNear || opts.reachFar) {
     // BENCH: hands pinned to canvas points; the arm is drawn inside the lean rotation, so undo it first
     const th = -rad(lean), c = Math.cos(th), sn = Math.sin(th);
     const unrot = (q: [number, number]): P2 => { const dx = q[0] - 300, dy = q[1] - hipY; return [300 + dx * c - dy * sn, hipY + dx * sn + dy * c]; };
     const ikArm = (Sh: P2, H0: P2): [P2, P2, P2] => {
+      const st = opts.stretch ?? 1.2;
       let dx = H0[0] - Sh[0], dy = H0[1] - Sh[1], d = Math.hypot(dx, dy) || 1;
-      if (d > aLen * 1.2) { dx *= (aLen * 1.2) / d; dy *= (aLen * 1.2) / d; d = aLen * 1.2; }
-      const Hd: P2 = [Sh[0] + dx, Sh[1] + dy], h = Math.sqrt(Math.max(0, (aLen / 2) ** 2 - (d / 2) ** 2));
-      let nx = -dy / d, ny = dx / d; if (nx * -0.6 + ny * 0.8 < 0) { nx = -nx; ny = -ny; } // the elbow hangs down and back
+      if (d > aLen * st) { dx *= (aLen * st) / d; dy *= (aLen * st) / d; d = aLen * st; }
+      // a stretched reach keeps a little bend at the elbow (both bones lengthen), so it never locks into a straight stick
+      const Le = opts.stretch ? Math.min(aLen * st, Math.max(aLen, d / 0.93)) : aLen;
+      const Hd: P2 = [Sh[0] + dx, Sh[1] + dy], h = Math.sqrt(Math.max(0, (Le / 2) ** 2 - (d / 2) ** 2));
+      let nx = -dy / d, ny = dx / d; const pref: P2 = opts.elbowUp ? [0.85, -0.5] : [-0.6, 0.8]; if (nx * pref[0] + ny * pref[1] < 0) { nx = -nx; ny = -ny; } // elbow down and back (or forward and up)
       return [Sh, [(Sh[0] + Hd[0]) / 2 + nx * h, (Sh[1] + Hd[1]) / 2 + ny * h], Hd];
     };
     if (opts.reachNear) { near = ikArm(S, unrot(opts.reachNear)); nearHand = "dot"; nearDir = undefined; }

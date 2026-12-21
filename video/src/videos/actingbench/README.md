@@ -1,30 +1,40 @@
-# CharacterActingBench (Phase 2 of the character-animation overhaul)
+# CharacterActingBench v2 (Phase 2 of the character-animation overhaul)
 
-A 58.5 s composition (`CharacterActingBench`) in a plain sunlit room with a 0.5 m chalk grid on the floor, so any foot
-slide shows. Each test runs twice, from the same lens: **CURRENT RIG** (how the shorts animate today, soupbars draft 7
-included), then **PROPOSED**. Labels at the top say which is which.
+A 69.7 s composition (`CharacterActingBench`) in a plain sunlit room with a 0.5 m chalk grid on the floor. Each test
+runs twice from the same lens: **CURRENT** (the shared rig as the shorts use it; for test 7, bench v1), then **PROPOSED**.
 
-| # | Frames | Test | What the proposed version changes |
+| # | Frames | Test | Proposed |
 |---|---|---|---|
-| 1 | 0-240 | Walk across the room on a diagonal, turn, walk toward the lens | Side view while the walk crosses the frame (feet planted and foreshortened), a turn, front view with each foot projected from its spot on the floor. Current: the front card glides while the legs cycle in place |
-| 2 | 240-735 | Start and stop; walk styles | A weight shift before the first step, a settle after the stop; normal, brisk, sneaking, hesitant (stops, looks back, goes on), tired, all from one parameter set (`WALKS`) |
-| 3+4 | 735-1035 | "Could I get extra salt?" / "Salt? Take the whole jar." (soupbars voice) | Baker: rocks back, leans in, chin up on the question, palm up on "extra salt", pushed back by the laugh. Jailer: still while listening, eyes and head on the baker, a take (eyes, head, shoulders), the laugh in the shoulders, leans in with an open hand on "take the whole jar" |
-| 5 | 1035-1365 | Grab, pull, snap | Notices the bar, checks over each shoulder (eyes lead the head), turns, crouches, reaches in an arc, hands pinned on the bar, sets his feet, leans back into it (the bar bends with his effort, he trembles at the peak), snap: hands fly back with the piece, he falls back two steps, catches himself, looks at it |
-| 6 | 1365-1755 | Climb up a block, then down a knotted rope | Looks up, crouches, hops to the edge, foot on the wall, pulls up (slow start: his weight), mantles a foot onto the top, stands; reaches for the rope, swings on, goes down hand over hand (each hand grips below the other, then the body lowers), feet pinching the rope, drops and lands with bent knees |
+| 1 | 0-240 | Turn in place: front, 3/4, side, 3/4 rear, rear, and back round | Authored poses with eased turns between them; the eyes lead, the head leads the body by 3 frames, a small dip while turning, arms swing out and settle. Current: the card flips to an edge |
+| 2 | 240-480 | Walk, three-quarter view | The 3/4 pose walking, feet from the locomotion plan planted on the floor, two-bone legs with knees forward, hips shift over the standing foot, the bob, a lean into the walk, arms against the legs. Current: the front card glides |
+| 3 | 480-800 | Walk, speed up into a run, slow down, stop | One locomotion plan: step length, ground time, swing height, hip, lean and arms all follow the speed; short first step, the last step lands where he stops and the other foot closes up. Current: one mode (run) for the whole move |
+| 4+5 | 800-1100 | "Could I get extra salt?" / "Salt? Take the whole jar." | Both in 3/4 facing each other; anticipation, holds, follow-through and recovery on head, shoulders, torso, arm and face together; the jailer's take (eyes, head, shoulders), laugh with a hand on his belly, open-hand offer |
+| 6 | 1100-1460 | Grab, pull, break | Notices, checks over each shoulder (head leads, body follows), turns through 3/4 to side; anticipation; reach; contact (hands settle and close) before any force; feet set; three pulls, the bar gives and springs back each time; the break: hands fly back, two steps back, free arm swings out for balance, head whips, overshoot, settle, looks at the piece |
+| 7 | 1460-1670 | Reaching overhead for the rope | Eyes and chin up first, elbows forward and up, the arm drawn behind the head so the face stays clear, hands close above the hat, up on his toes, shoulders up |
+| 8 | 1670-2090 | Rope: climb up, come down | Reach, jump to hang, foot lock (knees up, feet pinch the rope), stand up on the lock while the hands hold, the lower hand goes over the top, lock again higher (twice); at the top a look down; down hand under hand, feet sliding with the body; controlled release: legs reach down, toes, knees take the weight, then the hands let go one at a time |
+
+## Authored poses vs procedural animation
+
+| Limitation | Solved by |
+|---|---|
+| Paper-thin turns | **Authored poses**: front, 3/4 front, side, 3/4 rear, rear (`turn`, `back` in `rig/toon.ts`); the front drawing also covers in-betweens up to 1.5 quarter (67.5 deg), so the switch to the side drawing happens on a near match. **Procedural**: the yaw curve between them, head-leads-body, dip, arm follow-through |
+| Walking legs like sticks, sliding | **Procedural**: `rig/locomotion.ts` plans the feet along the path; two-bone legs; hip drop, hip shift, lean and arm swing from the plan. **Authored**: the 3/4 leg layout (knees forward, far leg higher, feet pointing the way he faces) |
+| No walk-to-run | **Procedural**: the same plan, its parameters a function of speed |
+| One-arm dialogue | **Procedural** timing (`gestureK`, `bodyK`, lags) over **authored** pose values per line (how far he leans, which hand, where the eyes go): the 3/4 pose makes two people face each other |
+| Grab/pull/break continuity | **Procedural**: hands pinned to the bar, effort pulses, the bar's lagging response, the backward steps from the locomotion plan. **Authored**: the beats (contact, set, three pulls, release, balance) |
+| Overhead reach covers the face | **Authored** overhead-arm pose: elbows forward and up, the arm layered behind the head, and both arm bones lengthen up to 2x (these proportions, a 0.43 m arm under a 0.45 m head, cannot reach above the hat otherwise) |
+| Rope climbing | **Authored** grip and foot-lock positions per phase, **procedural** interpolation and timing between them |
+
+Not solved yet: a true 3/4 *side* walk (the side drawing walking at 3/4 uses foreshortened side feet), back views of
+props and gestures, and arm stretch is a style decision that needs your approval.
 
 ## Where the code is
 
-- `rig/toon.ts`: a fork of `shared/actor/toon.ts`; every addition is opt-in and marked `BENCH:` (front: `plant`,
-  `shoulders`, `armSwing`, continuous `facing`; side: `lean`, `headTilt`, `crouch`, `stance`, `armSwing`, `legs`,
-  `reachNear` / `reachFar` with two-bone arms, `grip`, `armsOver`, forward-knee IK for free legs). With none set the
+- `rig/toon.ts`: a fork of `shared/actor/toon.ts`; every addition is opt-in and marked `BENCH:`. With none set the
   drawing is the shared rig's.
-- `rig/acting2.ts`: `plantFront`, `autoView`, `sideFeet`, `WALKS`, `startStop`, `bodyK`, `lag`, `follow` (deterministic
-  spring), `turn`, `take`, and `onCard` (copied into every short's world today).
-- `world.ts` (the tests), `story.ts` (timeline, layout, cameras), `scene.ts` (the set), `public/actingbench/dialogue.wav`.
+- `rig/locomotion.ts`: the locomotion plan. `rig/acting2.ts`: acting curves, lags, spring, projection helpers.
+- `world.ts` (the tests), `story.ts` (timeline, layout, cameras, the turn curve, the run speed profile), `scene.ts`.
 - Check: `scripts/actingbench_check.ts` (every frame headless, plus a pose sheet of the 2D drawings).
-
-After approval (Phase 3) the `BENCH:` options move into `shared/actor/toon.ts` with the same defaults, the helpers into
-`shared/actor/acting.ts` / `card.ts`, and this fork is deleted. Published shorts are unaffected (defaults unchanged).
 
 ## Render (owner's Mac)
 
@@ -32,14 +42,3 @@ After approval (Phase 3) the `BENCH:` options move into `shared/actor/toon.ts` w
 cd ~/Desktop/animated-shorts && git pull && cd video
 npx remotion render src/index.ts CharacterActingBench out/actingbench/bench.mp4 --scale 0.5 --props '{"post":{"dpr":0.5}}' --concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --codec h264 --crf 18
 ```
-
-## Owner render 1 (2026-12-21) -> fixes
-- Test 1: he walked behind the stone block and out of frame, and the foot nearest the lens was cut off by the bottom
-  of the card (frames 200-220: a leg with no foot). The walk now runs on the left side of the room. In the front-view walk the drawing
-  is raised on the card and the card lowered by the same amount (shared fix in Phase 3: a bottom margin on LitCard).
-- Test 2: the lane ran through the block; it now stops short of it. Tired uses half-shut eyes, not the dazed spirals.
-- Tests 3+4: both characters were cut at the frame edges; closer together, wider lens.
-- Test 5: the bar piece was held vertically across his face; now held forward and up, away from it. The check over the
-  shoulders is bigger (head, shoulders and lean go with the eyes). Turns take 4 frames.
-- Test 6: the camera did not rise with him (head cut on the block and the rope); it now follows his height. On the
-  rope he hangs further back, so his arms reach forward and up instead of across his face.
