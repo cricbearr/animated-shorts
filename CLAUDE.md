@@ -59,8 +59,8 @@ every NEW short is built on the shared renderer by default: `video/src/shared/re
 presets, PBR materials with anti-repetition), `shared/build` (environment builders) and `shared/actor/card.ts` (LitCard
 character integration). Start from the template `video/src/videos/starter/` (its README has the steps), not from
 `bridge`. `skill/RENDERING.md` is the picture standard (environments, materials, character integration, cameras,
-lighting, depth, performance), the preset table (`day` verified; `golden`, `overcast`, `night` only once
-`PRESET_STATUS` says verified) and the QA: the framing, motion, brightness and acting gates plus its §5 visual review
+lighting, depth, performance), the preset table (`day`, `golden`, `overcast` verified; `night` for exteriors only;
+`PRESET_STATUS` in code) and the QA: the framing, motion, brightness and acting gates plus its §5 visual review
 checklist on every draft. Published shorts keep their own renderers and are never edited (they import only
 `shared/framing.ts`). Render on a GPU: software WebGL is ~1.7x slower with the shared renderer (RENDERING.md §4).
 

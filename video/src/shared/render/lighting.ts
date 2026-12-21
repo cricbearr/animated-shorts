@@ -35,8 +35,8 @@ export type PresetName = "day" | "golden" | "overcast" | "night";
  *  waiting for the --presets validation run. Update with the date and evidence when a preset is validated. */
 export const PRESET_STATUS: Record<PresetName, string> = {
   day: "verified 2026-12-21 (VisualBench, Phase 4: brightness 137-138, all gates pass; interiors and exteriors)",
-  golden: "pending: Phase 5 run 1 looked right (warm sky, long shadows) but measured 129; exposure raised 6 %, re-check with --presets=golden,overcast,starter",
-  overcast: "pending: Phase 5 run 1 passed (143) with dim interiors (125-127); interior exposure up, exterior down, re-check",
+  golden: "verified 2026-12-21 (bench, Phase 5 re-check: brightness 133, warm sky, long low shadows; interiors 128)",
+  overcast: "verified 2026-12-21 (bench, Phase 5 re-check: brightness 143, interiors 129-131, exteriors 159-165)",
   night: "verified for EXTERIORS 2026-12-21 (bench: readable moonlit yard at brightness 71-88, dark by design: keep night <= 25 % of the runtime so the short passes look_check); interiors need roomLight('lamplit') + practical lamps, not yet validated",
 };
 export const PRESETS: Record<PresetName, Preset> = {

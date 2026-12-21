@@ -39,12 +39,14 @@ const body = (f: number): Box => { const p = charPos(f); return { c: [p[0], 0.95
 // ---------------- cameras ----------------
 const cam1 = (f: number): Cam => {
   // low in the front-left corner, dollying right while it pans from the doorway to him (keeps moving: motion gate)
-  const u = glide(f / 120), p = charPos(f + 4);
+  const u = glide(f / 150), p = charPos(f + 4); // ease past the cut: still moving when the shot ends
   return { pos: mix3([-2.45, 0.62, -0.4], [-1.55, 0.78, -0.35], u), look: [p[0] + 0.1, 0.98, p[2]], fov: LENS.ultra, roll: 0.01 * (1 - u) };
 };
 // across the table: an arc round him from front-right to front-left (shared orbit), the jug and table edge in the
-// foreground, the dressed back wall behind; a 55 degree arc keeps the frame changing (motion gate) without a cut
-const cam2 = orbit({ c: STAND, a0: 58, a1: 113, r0: 2.1, r1: 2.15, y0: 1.28, y1: 1.18, look0: [STAND[0], 1.24, STAND[2]], fov: LENS.normal }, 120, 240);
+// foreground, the dressed back wall behind; the arc keeps the frame changing (motion gate) without a cut
+// the ease spans 95..265, wider than the shot, so the arc never slows to a stop on screen (run 2: a full ease in and
+// out measured near-static 26 %, median 12 on this 8 s template)
+const cam2 = orbit({ c: STAND, a0: 44, a1: 132, r0: 2.1, r1: 2.15, y0: 1.3, y1: 1.16, look0: [STAND[0], 1.24, STAND[2]], fov: LENS.normal }, 95, 265);
 export const camAt = (id: number, f: number): Cam => [cam1, cam2][id - 1](f);
 
 /** lens blur per shot (cInf px at 1080 wide; 0 = sharp): restrained on mediums, none on environment-led wides */

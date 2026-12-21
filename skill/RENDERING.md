@@ -52,11 +52,11 @@ Pick a preset per shot in `SHOTS` (`preset`), then tune per shot with `ShotLight
 | Preset | Use for | Status (`PRESET_STATUS`) |
 |---|---|---|
 | `day` | Default for every scene (RETENTION.md 4f) | **Verified** 2026-12-21: bench interiors + exteriors, all gates pass |
-| `golden` | Lines that say evening / sunset / dawn: low warm sun, long shadows | Pending the `--presets` validation run |
-| `overcast` | Rain, grey days, a soft calm beat: weak shadows, bright grey sky | Pending the `--presets` validation run |
+| `golden` | Lines that say evening / sunset / dawn: low warm sun, long shadows | **Verified** 2026-12-21: bench brightness 133, interiors 128 |
+| `overcast` | Rain, grey days, a soft calm beat: weak shadows, bright grey sky | **Verified** 2026-12-21: bench brightness 143, interiors 129–131 |
 | `night` | Only where the script says night; ≤ 25 % of the runtime; faces readable | **Verified for exteriors** 2026-12-21: readable moonlit yard at brightness 71–88, dark by design (≤ 25 % of the runtime keeps the short above 130). Interiors need `roomLight("lamplit")` + practical lamps: not yet validated |
 
-A pending preset may be previewed but not used in a short until its status says verified.
+Presets pass the brightness gate on the bench; the motion gate depends on each short's cameras (soft light lowers it, §3.4). A preset or indoor look marked unverified may be previewed but not used in a short until it is validated (`phase4_mac.mjs --presets`).
 
 **Indoor looks** (`roomLight(look, box, openings, { patches, bounceAt })` → `Interior`): the interior's ambient light
 model. Give every room its real openings (`kind: "window" | "door"`).
@@ -214,8 +214,7 @@ owner render before the next draft, RETENTION.md 4g)
 - [ ] **Artefacts:** no shadow acne or peter-panning, no z-fighting, no shimmering on fine textures, no black frames.
 
 ## 6. Known limitations (2026-12-21)
-- `golden` and `overcast` are pending their re-check; `night` is verified for exteriors only; `soft` and `lamplit` indoor
-  looks are unverified.
+- `night` is verified for exteriors only; the `soft` and `lamplit` indoor looks are unverified.
 - Contact shadows under planted feet are subtle from low cameras (the pool under the body reads clearly).
 - Characters are flat cards: integration comes from light, shadows and occlusion, not volume. Strong side light can't
   shade the drawing's form beyond the card's soft side falloff.
