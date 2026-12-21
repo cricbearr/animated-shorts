@@ -67,7 +67,7 @@ export const BK2: V3 = [0.23, 0, -1.11];   // in the two-shot, facing the grille
 export const BK3: V3 = [0.6, 0, -1.4];      // asking for salt, seen from the corridor through the grille
 export const BKW: V3 = [-1.78, 0, -1.4];    // right behind the bars (the storm)
 export const JL: V3 = [2.45, 0, -1.4];      // the jailer behind the grille
-export const JL22: V3 = [2.45, 0, -1.12];   // the last two-shot: to the right of the new prisoner, not behind him
+export const JL22: V3 = [2.45, 0, -1.45];   // the last two-shot: to the right of the new prisoner, not behind him
 export const JW: V3 = [-1.28, 0, -0.87];    // the jailer at the window (the morning, the flakes)
 export const KC_AT: V3 = [-2.72, 0.89, -1.33]; // KC peeks over the outer window sill (through the bars)
 /** the morning walk: the jailer comes in through the open grille toward the lens */
@@ -75,7 +75,7 @@ export const JWALK = { f0: 1338, f1: 1386, a: [2.3, 0, -1.4] as V3, b: [0.55, 0,
 /** the new prisoner walks in through the grille */
 export const PWALK = { f0: 1762, f1: 1794, a: [2.0, 0, -1.4] as V3, b: [0.7, 0, -1.25] as V3 };
 export const NP: V3 = [-1.0, 0, -0.66];     // the new prisoner by the window
-export const NP2: V3 = [0.27, 0, -0.98];   // the new prisoner in the last two-shot
+export const NP2: V3 = [0.09, 0, -1.41];   // the new prisoner in the last two-shot
 /** the storm escape: through the gap (squash), then down the blanket rope */
 export const ESC = { grab: 1252, pull0: 1262, pull1: 1278, out1: 1298, down1: 1331 };
 export const ROPE_TOP: V3 = [-2.4, 1.28, -1.45], ROPE_BOT: V3 = [-2.95, -DROP, -1.45];
@@ -197,7 +197,7 @@ const CAMS: Record<number, (f: number) => Cam> = {
   21: path([[1797, [-1.2, 1.35, -0.95], [-2.05, 1.06, -1.38], LENS.wide], [1838, [-1.1, 1.4, -1.25], [-2.05, 1.08, -1.38], LENS.wide],
     [1858, [-0.3, 1.5, -1.75], [-1.0, 1.44, -0.66], LENS.portrait], [1895, [0.35, 1.5, -0.5], [-1.0, 1.54, -0.66], LENS.portrait]]),
   // 22. "could I get some extra salt?": the new prisoner in front, the jailer behind the grille; the ladle falls
-  22: path([[1895, [-1.6, 1.82, 0.0], [1.5, 1.36, -1.2], LENS.normal], [TOTAL, [-1.25, 1.8, -0.18], [1.6, 1.38, -1.24], LENS.normal]]),
+  22: path([[1895, [-1.82, 1.74, 0.10], [1.03, 1.38, -1.44], LENS.wide], [TOTAL, [-1.60, 1.72, 0.00], [1.03, 1.38, -1.44], LENS.wide]]),
 };
 export const camAt = (id: number, f: number): Cam => CAMS[id](f);
 /** the drop running down the middle-right bar (shot 10) */
