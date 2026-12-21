@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 5 (2026-12-21), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 6 (2026-12-21), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -161,3 +161,8 @@ now reads as night through the window. Left over: the morning bowl's soup washed
 patch; in the last shot the jailer was still half hidden behind the new prisoner and the door jamb.
 Fixes: the bowl holds a darker broth with carrot and herb bits; the last two-shot re-laid out (searched with
 framing_check): the new prisoner left of frame, the jailer centred in the grille on the right, a wide lens.
+
+## Draft 5 review -> draft 6
+The broth reads as soup; the last two-shot shows both faces and the jailer's shock. Gates: cuts PASS (20), near-static
+10 %, but a frozen run 63.25-65.0 s (the last shot's 0.25 m move) and brightness exactly 130 (reported FAIL).
+Fixes: the last shot is a real push-in (0.75 m, toward the pair); golden interiors at expo 1.21 (was 1.17).
