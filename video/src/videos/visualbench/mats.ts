@@ -26,7 +26,7 @@ export const mat = (look: Look, s: Spec) => (look === "new" ? pbr(s) : legacy(s)
 export const paintAll = () => ({
   flag: stone("flag"), sill: stone("sill", ["#a69c88", "#b9ae98", "#c8bda6", "#aea38e"], 0.9),
   quoin: stone("quoin", ["#9c9282", "#b0a591", "#c2b7a2", "#a3998a"], 1.0),
-  plasterIn: plaster("plasterIn", "#f1e6cf"), plasterOut: plaster("plasterOut", "#e9d6b4", 3),
+  plasterIn: plaster("plasterIn", "#e8dcc6"), plasterOut: plaster("plasterOut", "#e9d6b4", 3),
   oak: wood("oak"), benchTop: wood("benchTop", ["#7a5232", "#966640", "#b07c50", "#c79463"], 1.2, 0.6),
   beam: wood("beam", ["#4e3523", "#5f412b", "#755237", "#86603f"], 1.4),
   boards: planks("boards"), gate: planks("gate", ["#6f6a5e", "#857d6c", "#9a9078", "#7c7462"], 1.6, 6),

@@ -29,7 +29,7 @@ type StageOver = { ao?: number; debug?: "ao"; bloom?: number };
 const stageOver = (): StageOver => (getInputProps() as { stage?: StageOver }).stage ?? {};
 
 const makeBloom = (intensity: number) => {
-  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity, luminanceThreshold: 1.1, luminanceSmoothing: 0.25, mipmapBlur: true, levels: 6, radius: 0.55 });
+  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity, luminanceThreshold: 1.25, luminanceSmoothing: 0.25, mipmapBlur: true, levels: 6, radius: 0.55 });
   const mip = b.mipmapBlurPass, setSize = mip.setSize.bind(mip);
   mip.setSize = (w: number, h: number) => setSize(Math.round((1920 * w) / Math.max(h, 1)), 1920);
   return b;
@@ -44,7 +44,7 @@ const Inner: React.FC<{ world: StageWorld; at?: number }> = ({ world, at }) => {
   statsFrame(gl, scene, "stage", f);
   const o = useMemo(stageOver, []);
   const fx = useMemo(() => ({
-    ao: new AOPass(scene, cam), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(o.bloom ?? 0.3),
+    ao: new AOPass(scene, cam), lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }), bloom: makeBloom(o.bloom ?? 0.25),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), grade: new GradeEffect(GRADE_STYLIZED, 1),
   }), [scene, cam, o]);
   useEffect(() => () => AOPass.prototype.dispose.call(fx.ao), [fx]);
