@@ -757,7 +757,7 @@ export type FrontOpts = {
   light?: number; facing?: number; seed?: number;
   /** BENCH: feet planted at these design points [x, ankle y, lift] for the screen-left / screen-right foot. The caller
    *  projects world footholds onto the card (actor2.plantFront), so a planted foot stays put on the floor in any view */
-  plant?: { l: number[]; r: number[] };
+  plant?: { l: number[]; r: number[]; hips?: [number, number] };
   /** BENCH: shoulders raised (+) or dropped (-), -1 .. 1; the head sinks a little into raised shoulders */
   shoulders?: number;
   /** BENCH: arm swing scale while walking (default 1) */
@@ -1166,7 +1166,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     // BENCH: each foot at its planted design point; the knee bows out a little more the shorter hip-to-foot gets
     const L0 = sole - 4 * u - (standBot - 0.12 * HH);
     for (const side of [-1, 1] as const) {
-      const [fx, fy, lf] = side < 0 ? opts.plant.l : opts.plant.r, hx = 300 + side * 15 * u * (1 - 0.3 * tt) + hs;
+      // the hips: projected from the world with the feet when given (a 3/4 walk turns the pelvis with the stride), else fixed
+      const [fx, fy, lf] = side < 0 ? opts.plant.l : opts.plant.r, hx = (opts.plant.hips ? opts.plant.hips[side < 0 ? 0 : 1] : 300 + side * 15 * u * (1 - 0.3 * tt)) + hs;
       const d = Math.hypot(fx - hx, fy - hipY), bend = Math.sqrt(Math.max(0, (L0 / 2) ** 2 - (d / 2) ** 2)), kd = tt > 0.45 ? dir : side, fd = tt > 0.45 ? dir : side;
       let leg: P2[];
       if (tt > 0.45) {

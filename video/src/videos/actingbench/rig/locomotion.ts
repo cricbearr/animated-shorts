@@ -35,6 +35,10 @@ const cache = new Map<string, (f: number) => GaitFrame>();
 export type PathTable = { at: (s: number) => V3; dir: (s: number) => [number, number]; D: number };
 const paths = new Map<string, PathTable>();
 export const pathOf = (key: string) => paths.get(key)!;
+/** every planned foothold of a move: which foot, where along the path (m) and the body distance at which it lands */
+export type Landing = { foot: "A" | "B"; s: number; landS: number };
+const landings = new Map<string, Landing[]>();
+export const landingsOf = (key: string) => landings.get(key) ?? [];
 /** plan a move: posAt(f) is the body's base point per frame (the same function that places the card), [f0, f1] the move */
 export const planGait = (key: string, posAt: (f: number) => V3, f0: number, f1: number, prof?: Partial<WalkProfile>, legM = 0.67) => {
   const hit = cache.get(key); if (hit) return hit;
@@ -64,6 +68,7 @@ export const planGait = (key: string, posAt: (f: number) => V3, f0: number, f1: 
   const first = lands[0]?.L ?? 0.3;
   const seqA: Land[] = [{ p: 0, land: -1e9, lift: 0, L: 0, runK: 0 }], seqB: Land[] = [{ p: 0, land: -1e9, lift: dutyOf(0.6) * first, L: 0, runK: 0 }];
   lands.forEach((l, i) => (i % 2 === 0 ? seqA : seqB).push(l));
+  landings.set(key, [...seqA.slice(1).map((l) => ({ foot: "A" as const, s: l.p, landS: l.land })), ...seqB.slice(1).map((l) => ({ foot: "B" as const, s: l.p, landS: l.land }))]);
   const foot = (seq: Land[], s: number): FootState => {
     for (let j = 0; j < seq.length; j++) {
       const a = seq[j], b = seq[j + 1];

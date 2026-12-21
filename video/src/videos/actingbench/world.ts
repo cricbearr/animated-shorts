@@ -11,9 +11,9 @@ import * as OLD from "../../shared/actor/toon";
 import * as NEW from "./rig/toon";
 import { gait, idle, gestureK, talkShape, changeBlink, moveAt, Word } from "../../shared/actor/acting";
 import { onCard, bodyK, follow, turn, sm, lerp, P2 } from "./rig/acting2";
-import { planGait, sideLegs, pathOf, GaitFrame } from "./rig/locomotion";
+import { planGait, sideLegs, pathOf, landingsOf, GaitFrame } from "./rig/locomotion";
 import { buildBench } from "./scene";
-import { FPS, SEGS, Seg, segIn, camAt, feetPath, FEETW, PRESET, SUN, ROOM, WIN, DOOR, TURN_AT, yawAt, WALK3, RUN, runAt, BAKER_AT, JAILER_AT, CLIP0, GRILLE as G, PULLER, ROPE, ROPE_BASE, V3 } from "./story";
+import { FPS, SEGS, Seg, segIn, camAt, feetPath, FEETW, LOOPS, loopAt, PRESET, SUN, ROOM, WIN, DOOR, TURN_AT, yawAt, WALK3, RUN, runAt, BAKER_AT, JAILER_AT, CLIP0, GRILLE as G, PULLER, ROPE, ROPE_BASE, V3 } from "./story";
 
 const BAKER: OLD.Outfit = { build: "lean", skin: "#e8bf98", hat: "toque", hair: "#3a2a20", jacket: "#ece4d2", buttons: "#b8a888", armInk: true, pants: "#6e5a48", boots: "#4a3426" };
 const JAILER: OLD.Outfit = { build: "stout", skin: "#d49a72", hat: "cap", cap: "#2e3f55", jacket: "#43607e", buttons: "#d8b455", belt: "#2a2220", armInk: true, pants: "#2e3240", boots: "#241c18", moustache: "#3a2618", bushy: true };
@@ -36,7 +36,7 @@ const SHOT: Record<string, ShotLight> = {
   pull: { place: 0, shadow: { c: [-0.9, 1.1, -2.9], r: 2.0 } }, reach: { place: 0, shadow: { c: [1.5, 1.2, -3.2], r: 2.0 } },
   rope: { place: 0, shadow: { c: [1.5, 1.4, -3.2], r: 2.4 } },
 };
-SHOT.reach2 = SHOT.reach; SHOT.feet = { place: 0, shadow: { c: [-0.3, 1, -2.6], r: 2.8 } }; SHOT.rear = SHOT.turn;
+SHOT.loop = { place: 0, shadow: { c: [0, 1, -2.6], r: 2.6 } }; SHOT.reach2 = SHOT.reach; SHOT.feet = { place: 0, shadow: { c: [-0.3, 1, -2.6], r: 2.8 } }; SHOT.rear = SHOT.turn;
 
 // ---------------- the pose library: which authored drawing a yaw uses ----------------
 /** yaw in degrees: 0 front, 45 3/4, 90 side, 135 3/4 rear, 180 rear (+ = toward screen-right). The front drawing covers
@@ -65,6 +65,7 @@ const makeFollow = (segAt: (f: number) => Seg) => (f: number): V3 => {
   const s = segAt(f), lf = f - s.a;
   if (s.id === "run") { const a = runAt(lf - 4), b = runAt(lf - 14); return [(a[0] + b[0]) / 2, 0, a[2]]; }
   if (s.id === "rope") return [0, s.old ? ropeOldY(lf - 6) : ropeY(lf - 6), 0];
+  if (s.id === "loop") { const i = s.a === 0 ? 0 : 1, a = loopAt(i)(lf - 4), b = loopAt(i)(lf - 16); return [(a[0] + b[0]) / 2, 0, (a[2] + b[2]) / 2]; }
   return [0, 0, 0];
 };
 
@@ -85,6 +86,10 @@ export const benchWorld = (list: Seg[] = SEGS): StageWorld => {
   const { root, dyn } = buildBench();
   const light = new StageLight(root, PRESETS[PRESET], SUN, INTERIORS);
   const baker = new LitCard(root), jailer = new LitCard(root);
+  // footprints for the walk validation: a dark print at every planned foothold once the foot has landed on it
+  const PRINTS = 64, prints = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#2a1a10", transparent: true, opacity: 0.55, depthWrite: false }), PRINTS);
+  prints.count = 0; prints.renderOrder = 0.4; root.add(prints);
+  const pm = new THREE.Object3D();
   const v3 = new THREE.Vector3();
   return {
     root,
@@ -96,7 +101,7 @@ export const benchWorld = (list: Seg[] = SEGS): StageWorld => {
       setCardLight(light.apply(scene, cam, SHOT[s.id]));
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), sv = v3.set(...light.sunDir);
       const L = Math.round(Math.atan2(-sv.y, sv.dot(right)) / (Math.PI / 4)) * (Math.PI / 4), sun = light.sunDir;
-      jailer.visible = false; baker.visible = true;
+      jailer.visible = false; baker.visible = true; prints.count = 0;
       const idB = idle(t, SB), idJ = idle(t, SJ);
       const place = (card: LitCard, pos: V3, o: { mirror?: boolean; floorY?: number; sx?: number; sy?: number; air?: boolean; scale?: number } = {}) => {
         card.visible = true;
@@ -119,7 +124,7 @@ export const benchWorld = (list: Seg[] = SEGS): StageWorld => {
       dyn.barUp.rotation.x = -th; dyn.barUp.scale.y = 1 / Math.cos(th); dyn.barUp.visible = !snapped;
       dyn.barPiece.visible = snapped;
 
-      ({ turn: turnTest, walk: walkTest, run: runTest, talk: talkTest, pull: pullTest, reach: reachTest, reach2: reachTest, rope: ropeTest, feet: feetTest, rear: rearTest } as Record<string, (old: boolean, lf: number) => void>)[s.id](s.old, lf);
+      ({ loop: loopTest, turn: turnTest, walk: walkTest, run: runTest, talk: talkTest, pull: pullTest, reach: reachTest, reach2: reachTest, rope: ropeTest, feet: feetTest, rear: rearTest } as Record<string, (old: boolean, lf: number) => void>)[s.id](s.old, lf);
       return { dof: { cInf: 0, focus: [0, 1.2, -2.4] } };
 
       // ======================= 1. turn =======================
@@ -183,16 +188,43 @@ export const benchWorld = (list: Seg[] = SEGS): StageWorld => {
             hipDrop: g.hipDrop, lean, armAng: nearA ? { near: g.armNear, far: g.armFar } : { near: g.armFar, far: g.armNear },
             headTilt: 0.05 * g.hipDrop, expr: "neutral", blink: idB.blink, breath: idB.breath, light: L, seed: SB }); });
         } else {
-          const pa = pt(A, g.A.h * U, 0), pb = pt(B, g.B.h * U, 0), aRight = Number(pa[0]) > Number(pb[0]);
+          // which hip each foot belongs to follows the world (A is the right foot as the card sees it), never the feet's
+          // momentary screen order, so the legs cannot swap when a swinging foot passes the standing one
+          const pa = pt(A, g.A.h * U, 0), pb = pt(B, g.B.h * U, 0), aRight = (A.pr[0] * rt[0] + A.pr[1] * rt[1]) * (pose.mirror ? -1 : 1) > 0;
           const [Lp, Rp, stl, str] = aRight ? [pb, pa, g.B.stance, g.A.stance] : [pa, pb, g.A.stance, g.B.stance];
           const asPlant = (q: number[]) => (oriented ? [q[0], q[1], q[5], q[3], q[4]] : [q[0], q[1], q[5]]);
+          // hips at the same world spacing as the feet, seen from this lens (their screen order follows the feet's sides)
+          const hipAt = (side: number) => { const pr = A.pr, c: V3 = [pos[0] + pr[0] * 0.075 * side, 0.66, pos[2] + pr[1] * 0.075 * side]; return proj(c)[0]; };
+          const hA = hipAt(1), hB = hipAt(-1), hipsLR: [number, number] = aRight ? [hB, hA] : [hA, hB];
+          // keep the hips at least a little apart in the drawing (end-on to the lens the projection collapses them)
+          const mid = (hipsLR[0] + hipsLR[1]) / 2, half = Math.max(12, Math.abs(hipsLR[1] - hipsLR[0]) / 2), hipsXY: [number, number] = [mid - half, mid + half];
           const wl = stl ? 1 : 0.2, wr = str ? 1 : 0.2, hs = 0.3 * ((wl * Lp[0] + wr * Rp[0]) / (wl + wr) - 300);
           const sw = clamp((g.A.s - g.B.s) / 0.35, -1, 1) * 0.9 * sm(g.v / 0.4) * (aRight ? 1 : -1) * (pose.kind === "back" ? -1 : 1);
           card.draw((p) => { p.g.translate(0, -DROP); NEW.bodyFront(p, BAKER, { mode: "stand", turn: pose.turn, back: pose.kind === "back", headTurn: pose.kind === "front" ? clamp(headYaw / 45, -1.5, 1.5) : pose.turn,
-            plant: { l: asPlant(Lp), r: asPlant(Rp) }, hipShift: hs, hipDrop: g.hipDrop * 0.9, swing: sw, tilt: -Math.sign(pose.turn || 0) * 0.45 * lean, look: clamp((headYaw - yaw) / 30, -1, 1),
+            plant: { l: asPlant(Lp), r: asPlant(Rp), hips: oriented ? [hipsXY[0] - (mid - 300), hipsXY[1] - (mid - 300)] : undefined }, hipShift: hs, hipDrop: g.hipDrop * 0.9, swing: sw, tilt: -Math.sign(pose.turn || 0) * 0.45 * lean, look: clamp((headYaw - yaw) / 30, -1, 1),
             headTilt: idB.headTilt * 0.5 + 0.08 * g.hipDrop, expr: "neutral", blink: idB.blink, breath: idB.breath, light: L, seed: SB }); });
         }
         place(card, [base[0], base[1] - DROP * SU * k, base[2]], { scale: k, floorY: 0.008, mirror: pose.mirror });
+        // validation record: the planned footholds and the design points the drawing used for them
+        const dbg = (globalThis as { __walkDbg?: unknown[] }).__walkDbg;
+        if (dbg) { const da = proj(A.F), db = proj(B.F); dbg.push({ kind: pose.kind, DROP, feet: [{ F: A.F, d: da, stance: g.A.stance }, { F: B.F, d: db, stance: g.B.stance }] }); }
+      }
+
+      // ======================= curved-walk validation =======================
+      function loopTest(_old: boolean, lf: number) {
+        const i = s.a === 0 ? 0 : 1, key = `loop${i}`, path = loopAt(i), L = LOOPS[i];
+        walkOriented(baker, key, path, L.f0, L.f1, lf, true);
+        // the prints: every planned foothold whose landing the body has passed, laid along the path, toes turned out
+        const plan = planGait(key, path, L.f0, L.f1, { stride: 0.85 }), g = plan(lf), P = pathOf(key);
+        for (const l of landingsOf(key)) {
+          if (g.s < l.landS || prints.count >= PRINTS) continue;
+          const d = P.dir(l.s), side = l.foot === "A" ? 1 : -1, pr = [-d[1], d[0]], c = P.at(l.s), to = (8 * Math.PI / 180) * side;
+          const td = [d[0] * Math.cos(to) - d[1] * Math.sin(to), d[0] * Math.sin(to) + d[1] * Math.cos(to)];
+          pm.position.set(c[0] + pr[0] * 0.075 * side + td[0] * 0.03, 0.004, c[2] + pr[1] * 0.075 * side + td[1] * 0.03);
+          pm.rotation.set(0, Math.atan2(td[0], td[1]), 0); pm.scale.set(0.032, 1, 0.06); pm.updateMatrix();
+          prints.setMatrixAt(prints.count++, pm.matrix);
+        }
+        prints.instanceMatrix.needsUpdate = true;
       }
 
       // ======================= C. feet on a curving walk =======================

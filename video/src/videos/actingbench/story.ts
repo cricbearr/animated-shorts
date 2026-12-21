@@ -38,6 +38,25 @@ export const SEGS_FOCUS: Seg[] = [
   { id: "rear", a: 860, b: 1040, title: "D  Rear and 3/4 rear poses", old: false },
 ];
 export const TOTAL_FOCUS = 1040;
+/** curved-walk validation (owner's review of the focus render): one continuous loop through every orientation (side,
+ *  3/4, front, 3/4, side, 3/4 rear, rear, 3/4 rear, side) at walking pace, then the other way round slowly; footprints
+ *  mark every planned foothold as it lands (composition CharacterWalkValidation) */
+export const SEGS_WALKVAL: Seg[] = [
+  { id: "loop", a: 0, b: 230, title: "Curved walk: a full loop", old: false, oldLabel: "walking pace, left round" },
+  { id: "loop", a: 230, b: 600, title: "Curved walk: a full loop", old: false, oldLabel: "slow, right round" },
+];
+export const TOTAL_WALKVAL = 600;
+export const LOOP = { c: [0, 0, -2.62] as V3, rx: 1.3, rz: 0.72 };
+/** the two loops (local frames): start at the back centre, walk round with eased start and stop */
+export const LOOPS = [
+  { a: 0, f0: 10, f1: 214, dir: -1 },
+  { a: 230, f0: 12, f1: 352, dir: 1 },
+] as const;
+export const loopAt = (i: number) => (lf: number): V3 => {
+  const L = LOOPS[i], t = Math.min(1, Math.max(0, (lf - L.f0) / (L.f1 - L.f0))), e = 0.5 * t * t * (3 - 2 * t) + 0.5 * t;
+  const th = -Math.PI / 2 + L.dir * 2 * Math.PI * e;
+  return [LOOP.c[0] + LOOP.rx * Math.cos(th), 0, LOOP.c[2] + LOOP.rz * Math.sin(th)];
+};
 export const segIn = (list: Seg[]) => (f: number) => list.find((s) => f >= s.a && f < s.b) ?? list[list.length - 1];
 export const segAt = segIn(SEGS);
 export const PRESET: keyof typeof PRESETS = "day";
@@ -106,6 +125,7 @@ export const camAt = (s: Seg, f: number, follow: (f: number) => V3): Cam => {
   switch (s.id) {
     case "rear":
     case "turn": return { pos: [-0.2, 1.3, -0.35], look: [-0.2, 0.95, -2.3], fov: LENS.normal };
+    case "loop": { const p = follow(f); return { pos: [p[0] * 0.55, 1.95, -0.2], look: [p[0] * 0.85, 0.62, p[2] - 0.1], fov: LENS.ultra }; }
     case "feet":
     case "walk": return { pos: [-0.15, 1.45, -0.25], look: [-0.25, 0.75, -2.5], fov: LENS.ultra };
     case "run": { const x = follow(f)[0]; return { pos: [x * 0.8, 1.05, -0.25], look: [x * 0.88, 0.85, RUN_Z], fov: LENS.wide }; }

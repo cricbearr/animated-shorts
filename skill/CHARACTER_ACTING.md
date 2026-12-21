@@ -1,0 +1,80 @@
+# Character acting: supported poses, systems and known limitations
+
+Outcome of the character-animation overhaul (CharacterActingBench v1-v2, CharacterActingFocus,
+CharacterWalkValidation; 2026-12-21). The work lives in `video/src/videos/actingbench/` (`rig/toon.ts` is a fork of
+`shared/actor/toon.ts` with opt-in `BENCH:` options, `rig/locomotion.ts`, `rig/acting2.ts`). **Status: approved on the
+bench; Phase 3 moves it into `shared/actor` as opt-in options with the current defaults, so published shorts render
+unchanged.** Until then a new short that needs these imports them from the bench folder, not by copying.
+
+## Supported poses (pose library)
+
+| Pose | Drawing | Options |
+|---|---|---|
+| Front | `bodyFront` | `turn: 0` |
+| Three-quarter front | `bodyFront` | `turn: ±1` (±1.5 is the last in-between before the side drawing) |
+| Side | `bodySide` | card `mirror` for screen-left |
+| Three-quarter rear | `bodyFront` | `back: true, turn: ±1` (nose tip, cheek line, hair at the nape) |
+| Rear | `bodyFront` | `back: true, turn: 0` (collar band, centre seam, yoke) |
+
+- Pick the drawing from a yaw (degrees, 0 = facing the lens, ±90 side, 180 rear): `poseOf(yaw)` in `actingbench/world.ts`.
+  Front drawing up to 67.5, side 67.5-112.5, rear beyond.
+- Turns: ease the yaw between held poses (`yawAt` in `actingbench/story.ts`). The head leads the body by about 3 frames
+  (`headTurn`); give it a small dip (`hipDrop`) and an arm follow-through (`swing`). Never flip the card to an edge.
+- Gestures work in every front and rear pose. Facing away, every arm is drawn behind the torso (hands on hips show only
+  the elbows). Props held facing away are not drawn yet (see limitations).
+
+## Locomotion (`rig/locomotion.ts`)
+
+- `planGait(key, posAt, f0, f1, profile)` plans every foothold along the path in the distance domain. It covers walk,
+  brisk walk and run, and walk-to-run and back, from the speed alone. A planted foot cannot slide. The first step is short,
+  the last lands where the body stops and the other foot closes up beside it. It returns hip drop, lean and arm angles.
+- Any path, any direction: `walkOriented` (`actingbench/world.ts`) draws a walk through the pose library from the
+  direction of travel relative to the lens.
+  - Each foothold is projected from the floor, and the card plane moves just in front of the nearest foot, so no foot is
+    cut off at the bottom of the card.
+  - Hips are projected with the feet. Each leg belongs to a hip by world side, so the legs never swap.
+  - Each shoe is drawn from where it points as the lens sees it (`footOriented`): long side-on, a short wide toe cap
+    end-on, the heel pointing away.
+- Walk styles via `WALKS` (normal, brisk, sneak, hesitant, tired): one parameter set, not separate systems.
+
+## Acting
+
+- Dialogue: two people in 3/4 facing each other. Per line, author the pose values and time them with the shared curves:
+  `gestureK` (arm, with anticipation and overshoot), `bodyK` (torso and head, softer, a few frames after the arm),
+  `follow` (spring overlap), `changeBlink`. Coordinate head, shoulders (`shoulders`), torso (`tilt`), arm and face on the
+  same beat. Keep the listener still. Reactions go eyes, then head, then shoulders, each a few frames apart.
+- Physical interactions:
+  - hands pinned to world points (`reachNear` / `reachFar`), with contact before force;
+  - feet set (`legs`), lean, shoulders and effort pulses;
+  - the object responds with a lag;
+  - when resistance goes: the hands fly back, recovery steps come from the locomotion plan, and the free arm swings out
+    for balance.
+- Overhead reach (approved):
+  - shoulders up, chest lifted (`extend`), a small lean back and up on the toes;
+  - elbows forward (`elbowUp`), with the arm layered behind the head;
+  - arms lengthen 25 % at most (`stretch: 1.25`);
+  - put grips where these arms reach: the top hand level with the top of the hat, in front of it. Never a 2x stretch.
+- Rope:
+  - grips are authored per phase within reach;
+  - climbing is a foot lock, standing up on the lock, then the lower hand over the top;
+  - coming down is hand under hand with the feet sliding;
+  - the release is toes first, the knees take the weight, then one hand at a time.
+
+## Checks
+
+- `scripts/actingbench_check.ts` runs every frame headless, writes a pose sheet and reports the longest arm and any hand
+  short of its grip per test.
+- `scripts/walkval_check.ts` measures, for every planted foot, the drawn ankle's offset from its planned foothold and its
+  frame-to-frame slip on screen. On 2026-12-21: 745 samples, 0.00 px and 0.00 px.
+
+## Known limitations
+
+- No true 3/4 side drawing: between 3/4 (45) and side (90) the drawing changes at 67.5 on a near match.
+- Turns are pose-to-pose with eased in-betweens (up to 1.5 quarter); there is no continuous 3D rotation.
+- Rear poses have no props in hand yet. Gestures facing away work, but held props are not drawn from behind.
+- With these proportions (a 0.43 m arm under a 0.45 m head) a hand cannot go above the hat; grips must be placed within
+  reach.
+- A planted foot is exact, but end-on to the lens a long stride can still cross the legs on screen (true perspective;
+  the projected hips keep it mild).
+- Feet are drawn on the card, so a foot far in front of the body shows perspective only through its position and size,
+  not through real depth.

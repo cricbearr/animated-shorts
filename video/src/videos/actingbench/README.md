@@ -56,3 +56,15 @@ The headless check now reports the longest arm and any hand that falls short of 
 (`node -r ./scripts/canvas_shim.cjs out/actingbench_check.cjs "" focus`).
 
 Render: `npx remotion render src/index.ts CharacterActingFocus out/actingbench/focus.mp4 --scale 0.5 --props '{"post":{"dpr":0.5}}' --concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --codec h264 --crf 18`
+
+## Curved-walk validation (owner's review of the focus render): `CharacterWalkValidation`, 20 s
+
+The focus render's part C walked out of frame before it reached the 3/4 and front poses. The validation walks one full loop
+(side, 3/4, front, 3/4, side, 3/4 rear, rear, 3/4 rear, side) at walking pace, then the other way round slowly, with a
+camera that follows. Footprints appear on the floor at every planned foothold as the foot lands on it. Fix found on the way: front and
+rear walks now project the hips with the feet, and each leg belongs to a hip by world side (the legs crossed into an X in
+3/4 front and rear). `scripts/walkval_check.ts`: 745 planted-foot samples, drawn-vs-planned offset 0.00 px, slip 0.00 px.
+
+Render: `npx remotion render src/index.ts CharacterWalkValidation out/actingbench/walkval.mp4 --scale 0.5 --props '{"post":{"dpr":0.5}}' --concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --codec h264 --crf 18`
+
+Production guide: `skill/CHARACTER_ACTING.md`.
