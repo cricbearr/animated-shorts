@@ -26,7 +26,20 @@ export const SEGS: Seg[] = [
   { id: "rope", a: 1790, b: 2090, title: "8  Rope: climb up, come down", old: false },
 ];
 export const TOTAL = 2090;
-export const segAt = (f: number) => SEGS.find((s) => f >= s.a && f < s.b) ?? SEGS[SEGS.length - 1];
+/** the focused follow-up (owner's review of v2): overhead reach within the proportions, the rope with it, orientation-aware
+ *  feet on a curved walk, rear and three-quarter rear poses with gestures (composition CharacterActingFocus) */
+export const SEGS_FOCUS: Seg[] = [
+  { id: "reach2", a: 0, b: 90, title: "A  Reaching overhead", old: true, oldLabel: "BENCH v2: arms stretched to 2x" },
+  { id: "reach2", a: 90, b: 220, title: "A  Reaching overhead", old: false },
+  { id: "rope", a: 220, b: 520, title: "B  Rope, with the new reach", old: false },
+  { id: "feet", a: 520, b: 660, title: "C  Feet on a curving walk", old: true, oldLabel: "BENCH v2: one foot shape, squashed side feet" },
+  { id: "feet", a: 660, b: 800, title: "C  Feet on a curving walk", old: false },
+  { id: "rear", a: 800, b: 860, title: "D  Rear and 3/4 rear poses", old: true, oldLabel: "CURRENT: no rear view" },
+  { id: "rear", a: 860, b: 1040, title: "D  Rear and 3/4 rear poses", old: false },
+];
+export const TOTAL_FOCUS = 1040;
+export const segIn = (list: Seg[]) => (f: number) => list.find((s) => f >= s.a && f < s.b) ?? list[list.length - 1];
+export const segAt = segIn(SEGS);
 export const PRESET: keyof typeof PRESETS = "day";
 
 // ---------------- the room (the starter's proportions) ----------------
@@ -74,17 +87,26 @@ export const CLIP0 = 15.45;
 
 // ---------------- 6: the grille and the bar ----------------
 export const GRILLE = { x: -0.9, z: -3.2, y0: 0.25, y1: 2.05, bars: [-1.26, -1.08, -0.9, -0.72, -0.54], mid: 1.15 };
-export const PULLER: V3 = [-0.9, 0, -2.74];
+export const PULLER: V3 = [-0.9, 0, -2.86];
 
 // ---------------- 7+8: the rope ----------------
 export const ROPE = { x: 1.75, z: -3.25, top: 2.86 };
-export const ROPE_BASE: V3 = [ROPE.x - 0.36, 0, ROPE.z];
+export const ROPE_BASE: V3 = [ROPE.x - 0.3, 0, ROPE.z];
+
+// ---------------- C: a curving walk: across the frame (side), round toward the lens (3/4), then at it (front) ----------------
+export const FEETW = { f0: 10, f1: 124, a: [1.4, 0, -3.35] as V3, c: [-2.0, 0, -3.25] as V3, b: [-1.05, 0, -1.55] as V3 };
+export const feetPath = (lf: number): V3 => {
+  const t = Math.min(1, Math.max(0, (lf - FEETW.f0) / (FEETW.f1 - FEETW.f0))), u = t * t * (3 - 2 * t) * 0.55 + t * 0.45, w = 1 - u;
+  const { a, b, c } = FEETW; return [w * w * a[0] + 2 * w * u * c[0] + u * u * b[0], 0, w * w * a[2] + 2 * w * u * c[2] + u * u * b[2]];
+};
 
 // ---------------- cameras ----------------
-export const camAt = (f: number, follow: (f: number) => V3): Cam => {
-  const s = segAt(f), k = (f - s.a) / (s.b - s.a);
+export const camAt = (s: Seg, f: number, follow: (f: number) => V3): Cam => {
+  const k = (f - s.a) / (s.b - s.a);
   switch (s.id) {
+    case "rear":
     case "turn": return { pos: [-0.2, 1.3, -0.35], look: [-0.2, 0.95, -2.3], fov: LENS.normal };
+    case "feet":
     case "walk": return { pos: [-0.15, 1.45, -0.25], look: [-0.25, 0.75, -2.5], fov: LENS.ultra };
     case "run": { const x = follow(f)[0]; return { pos: [x * 0.8, 1.05, -0.25], look: [x * 0.88, 0.85, RUN_Z], fov: LENS.wide }; }
     case "talk": return { pos: [-0.02, 1.42, -0.3 - 0.08 * k], look: [-0.02, 1.15, -2.5], fov: LENS.wide };

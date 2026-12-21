@@ -42,3 +42,17 @@ props and gestures, and arm stretch is a style decision that needs your approval
 cd ~/Desktop/animated-shorts && git pull && cd video
 npx remotion render src/index.ts CharacterActingBench out/actingbench/bench.mp4 --scale 0.5 --props '{"post":{"dpr":0.5}}' --concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --codec h264 --crf 18
 ```
+
+## Focus follow-up (owner's review of v2): `CharacterActingFocus`, 34.7 s
+
+| Part | Frames | What it shows |
+|---|---|---|
+| A | 0-220 | Overhead reach. Bench v2 (arms stretched to 2x) against the new reach: eyes and chin up, shoulders up (to 1.3), chest lifted (`extend`), a small lean back, up on the toes, elbows out in front with the arm layered behind the head, arms lengthened 13 % at most here (cap 25 %). The grips moved to where these arms reach: the top hand level with the top of the hat, in front of it. He tests the hold with his weight, then lets go |
+| B | 220-520 | The rope with the new reach (grips re-authored per phase: 1.50 / 1.28 m from the floor, then 0.30 m per climb cycle): max arm length 1.21x, no hand ever falls short of its grip |
+| C | 520-800 | One curving walk: across the frame (side), round toward the lens (3/4), at it (front). Bench v2 (side feet squashed by the angle, one foot shape) against orientation-aware feet: every foothold is projected from the floor, and each shoe is drawn from where it points as the lens sees it (long profile side-on, short wide toe cap end-on, heel when pointing away); the pose follows the direction of travel |
+| D | 800-1040 | Rear and 3/4 rear artwork (collar band, centre-back seam, yoke line, hair at the nape, the nose tip and cheek line past the edge in 3/4 rear) and gestures facing away: an open hand, pointing up at the wall, hands on hips (from behind only the elbows show: every arm is layered behind the torso when he faces away) |
+
+The headless check now reports the longest arm and any hand that falls short of its grip per test
+(`node -r ./scripts/canvas_shim.cjs out/actingbench_check.cjs "" focus`).
+
+Render: `npx remotion render src/index.ts CharacterActingFocus out/actingbench/focus.mp4 --scale 0.5 --props '{"post":{"dpr":0.5}}' --concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --codec h264 --crf 18`

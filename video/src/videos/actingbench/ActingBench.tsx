@@ -3,12 +3,13 @@ import React from "react";
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Stage, useOnce } from "../../shared/render/Stage";
 import { benchWorld } from "./world";
-import { TOTAL, SEGS, segAt } from "./story";
+import { TOTAL, SEGS, SEGS_FOCUS, TOTAL_FOCUS, Seg, segIn } from "./story";
 
 export const ACTINGBENCH_FRAMES = TOTAL;
+export const ACTINGFOCUS_FRAMES = TOTAL_FOCUS;
 
-const Label: React.FC = () => {
-  const f = useCurrentFrame(), s = segAt(f);
+const Label: React.FC<{ list: Seg[] }> = ({ list }) => {
+  const f = useCurrentFrame(), s = segIn(list)(f);
   return (
     <AbsoluteFill style={{ justifyContent: "flex-start", alignItems: "center", paddingTop: 90, fontFamily: "Montserrat, Helvetica, Arial, sans-serif" }}>
       <div style={{ background: "rgba(0,0,0,0.62)", color: "white", padding: "18px 34px", borderRadius: 18, textAlign: "center", maxWidth: 980 }}>
@@ -19,14 +20,17 @@ const Label: React.FC = () => {
   );
 };
 
-export const CharacterActingBench: React.FC = () => {
-  const world = useOnce(benchWorld, "character acting bench");
-  const talks = SEGS.filter((s) => s.id === "talk");
+const Bench: React.FC<{ list: Seg[]; label: string }> = ({ list, label }) => {
+  const world = useOnce(() => benchWorld(list), label);
+  const talks = list.filter((s) => s.id === "talk");
   return (
     <AbsoluteFill>
       {world ? <Stage world={world} /> : null}
       {talks.map((s) => <Sequence key={s.a} from={s.a} durationInFrames={s.b - s.a}><Audio src={staticFile("actingbench/dialogue.wav")} /></Sequence>)}
-      <Label />
+      <Label list={list} />
     </AbsoluteFill>
   );
 };
+export const CharacterActingBench: React.FC = () => <Bench list={SEGS} label="character acting bench" />;
+/** the focused follow-up to v2: overhead reach within the proportions, the rope with it, orientation-aware feet, rear poses */
+export const CharacterActingFocus: React.FC = () => <Bench list={SEGS_FOCUS} label="character acting focus" />;

@@ -31,6 +31,10 @@ const stepOf = (v: number, stride: number) => stride * lerp(clamp(0.3 + 0.2 * v,
 const dutyOf = (v: number) => lerp(0.6, 0.34, runOf(v));
 
 const cache = new Map<string, (f: number) => GaitFrame>();
+/** the path of a planned move by distance: point and direction at s (m), for putting the planned feet on the floor */
+export type PathTable = { at: (s: number) => V3; dir: (s: number) => [number, number]; D: number };
+const paths = new Map<string, PathTable>();
+export const pathOf = (key: string) => paths.get(key)!;
 /** plan a move: posAt(f) is the body's base point per frame (the same function that places the card), [f0, f1] the move */
 export const planGait = (key: string, posAt: (f: number) => V3, f0: number, f1: number, prof?: Partial<WalkProfile>, legM = 0.67) => {
   const hit = cache.get(key); if (hit) return hit;
@@ -41,6 +45,12 @@ export const planGait = (key: string, posAt: (f: number) => V3, f0: number, f1: 
   const D = S[n], vAt = (f: number) => { const i = clamp(Math.round((f - f0) * SUB), 1, n - 1); return ((S[i + 1] - S[i - 1]) / 2) * SUB * 30; };
   const fAtS = (s: number) => { let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m] < s) lo = m; else hi = m; } return f0 + hi / SUB; };
   const vAtS = (s: number) => vAt(fAtS(s));
+  {
+    const idx = (s: number) => { let lo = 0, hi = n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m] < s) lo = m; else hi = m; } return [lo, hi] as const; };
+    const at = (s: number): V3 => { const [a, b] = idx(Math.min(Math.max(s, 0), D)), k = (s - S[a]) / Math.max(1e-9, S[b] - S[a]), c = Math.min(1, Math.max(0, k)); return [P[a][0] + (P[b][0] - P[a][0]) * c, 0, P[a][2] + (P[b][2] - P[a][2]) * c]; };
+    const dir = (s: number): [number, number] => { const q = at(Math.max(0, s - 0.05)), r = at(Math.min(D, s + 0.05)), l = Math.hypot(r[0] - q[0], r[2] - q[2]) || 1; return l < 1e-6 ? [1, 0] : [(r[0] - q[0]) / l, (r[2] - q[2]) / l]; };
+    paths.set(key, { at, dir, D });
+  }
   // landings in the distance domain, alternating A, B, A...; the last lands at D, the other foot closes up to D
   const lands: Land[] = [];
   let p = 0;
