@@ -2,7 +2,8 @@
 
 `StarterShort` (8 s, 2 shots): a sunlit plaster room with a window and an open door, a table with a hero prop, one
 character walking in and gesturing. It is the smallest complete use of the shared system and passes the framing check
-and the headless world check. Standards: `skill/RETENTION.md` (story, voice, acting, gates) and `skill/RENDERING.md`
+and the headless world check. Owner's draft 2026-12-21: `motion_check` PASS (near-static 6 %, median change 14, 1 cut),
+`look_check` PASS (brightness 139, 0 % dark). Standards: `skill/RETENTION.md` (story, voice, acting, gates) and `skill/RENDERING.md`
 (picture).
 
 | File | What to change |
