@@ -30,6 +30,14 @@ const NEWBIE: Outfit = { build: "lean", skin: "#f0caa6", hat: "quiff", hair: "#c
 const SEED = { baker: 5, jailer: 43, newbie: 71 };
 
 // ---------------- the places as light sees them ----------------
+/** the storm: the verified night preset under heavy cloud, no moon disc, a darker exposure (the owner: draft 1's night
+ *  was too bright; it ran at night expo x 1.15 with an open blue sky). Lightning lifts it on the flashes. */
+const STORM = {
+  ...PRESETS.night,
+  sky: { zen: "#0c1429", mid: "#1b2646", hor: "#33415f", gnd: "#1b1d28", sunCol: [0.4, 0.45, 0.6] as [number, number, number], clouds: 1, disc: 0 },
+  env: { ...PRESETS.night.env, out: 1.15 },
+  expo: { out: 1.22, in: 1.22 },
+};
 const cellBox = { x0: CELL.x0, x1: CELL.x1, z0: CELL.z0, z1: CELL.z1, h: CELL.h };
 const cellOpen = [
   { wall: "x0" as const, a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1, kind: "window" as const },
@@ -104,7 +112,7 @@ export const soupWorld = (): StageWorld => {
   const { root, dyn } = buildScene(paintAll());
   const L: Record<string, StageLight> = {
     golden: new StageLight(root, PRESETS.golden, SUN_GOLD, [INT_GOLD, INT_COR]),
-    night: new StageLight(root, PRESETS.night, SUN_NIGHT, [INT_DAY, INT_COR]),
+    night: new StageLight(root, STORM, SUN_NIGHT, [INT_DAY, INT_COR]),
     day: new StageLight(root, PRESETS.day, SUN_DAY, [INT_DAY, INT_COR]),
   };
   const baker = new LitCard(root), jailer = new LitCard(root), newbie = new LitCard(root), kc = new LitCard(root);
@@ -143,7 +151,7 @@ export const soupWorld = (): StageWorld => {
     cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const night = s.preset === "night", fl = night ? flash(f) : 0;
     const SL: ShotLight = { place: s.place === 1 ? 1 : s.place, shadow: SHADOW[s.id], expo: s.expo };
-    const cl = light.apply(scene, cam, SL, { expo: 1 + 1.4 * fl, env: 1 + 1.8 * fl });
+    const cl = light.apply(scene, cam, SL, { expo: 1 + 1.1 * fl, env: 1 + 1.6 * fl });
     setCardLight(cl);
     const sun = light.sunDir;
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), sv = new THREE.Vector3(...sun);
@@ -221,7 +229,7 @@ export const soupWorld = (): StageWorld => {
     if (id === 8 && f >= 702 && f < 738) {
       kc.visible = true; const wink = f > 716 && f < 727;
       kc.draw((pen) => drawMascot(pen.g as unknown as Parameters<typeof drawMascot>[0], { pose: "peek", expr: wink ? "wink" : "grin", look: 0.5 }));
-      kc.place([KC_AT[0], KC_AT[1] - 0.05 + 0.05 * sm((f - 702) / 6) - 0.05 * sm((f - 731) / 6), KC_AT[2]], cam, sun, { floorY: 0.17 });
+      kc.place([KC_AT[0], KC_AT[1] + 0.07 - 0.03 + 0.03 * sm((f - 702) / 6) - 0.03 * sm((f - 731) / 6), KC_AT[2]], cam, sun, { floorY: 0.17, scale: 0.5 });
       kc.pool.visible = false; kc.cores.forEach((x) => (x.visible = false));
     }
     // the jailer
@@ -238,7 +246,7 @@ export const soupWorld = (): StageWorld => {
       const up = sm((f - F.take + 6) / 10);
       front(jailer, JAILER, SEED.jailer, JL, {
         expr: f < F.take ? "laugh" : "grin", look: -0.4, talk: f >= F.salt_2 + 8 ? talkOf(JAR_Q, f) : null,
-        ...arms((p, g) => { const H: P2 = [lerp(372, 410, up), lerp(650, 520, up)]; reach(p, g, 0, f < F.take ? [270, 640] : [225, 690]); saltJar(p, H[0] + 4, H[1] - 30, g.u, 0.15 * (1 - up)); reach(p, g, 1, H); }),
+        ...arms((p, g) => { const H: P2 = [lerp(380, 420, up), lerp(560, 400, up)]; reach(p, g, 0, f < F.take ? [270, 640] : [225, 690]); saltJar(p, H[0] + 4, H[1] - 36, g.u * 1.25, 0.15 * (1 - up)); reach(p, g, 1, H); }),
       });
     } else if (id === 9) {
       front(jailer, JAILER, SEED.jailer, JL, {
@@ -360,11 +368,11 @@ export const soupWorld = (): StageWorld => {
       const k = f - tf; if (k < 0 || k > 70) continue;
       const src = cardWorld(cam, BK1, [492, 446]);
       for (let i = 0; i < 16; i++) {
-        const z = -1.78 + hash(i, tf + 9) * 0.78, y = 1.22 + hash(i, tf + 3) * 0.7, dur = 9 + hash(i, tf + 5) * 4, kk = k - i * 0.35, r = 0.012 + hash(i, tf + 7) * 0.014;
+        const z = -1.78 + hash(i, tf + 9) * 0.78, y = 1.22 + hash(i, tf + 3) * 0.7, dur = 9 + hash(i, tf + 5) * 4, kk = k - i * 0.35, r = 0.008 + hash(i, tf + 7) * 0.009;
         if (kk < 0) continue;
         const near = BAR_Z.reduce((a, b) => (Math.abs(b - z) < Math.abs(a - z) ? b : a)), hit = Math.abs(near - z) < 0.04 || y < WIN.y0 + 0.08;
         const tgt: V3 = [BAR_X + 0.025, y, hit ? near : z];
-        if (kk < dur) { const u = kk / dur; set([lerp(src[0], tgt[0], u), lerp(src[1], tgt[1], u) + 0.28 * Math.sin(Math.PI * u), lerp(src[2], tgt[2], u)], r); }
+        if (kk < dur) { const u = kk / dur; set([lerp(src[0], tgt[0], u), lerp(src[1], tgt[1], u) + 0.28 * Math.sin(Math.PI * u), lerp(src[2], tgt[2], u)], r, 2.2); }
         else if (hit) { const a = kk - dur, yy = Math.max(WIN.y0 + 0.05, y - 0.006 * a - 0.0004 * a * a), shrink = 1 - clamp((a - 40) / 16); if (shrink > 0) set([tgt[0], yy, tgt[2]], r * shrink * 0.8, 1.6); }
         else { const a = kk - dur; if (a < 6) set([tgt[0] - 0.08 * a, y - 0.01 * a * a, tgt[2]], r); }
       }

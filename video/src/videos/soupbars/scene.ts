@@ -56,7 +56,7 @@ export const buildScene = (tex: Tex) => {
   decal(stains[1], WIN.z1 - WIN.z0 - 0.1, 0.75, [C.x0 + 0.004, WIN.y0 - 0.38, (WIN.z0 + WIN.z1) / 2], 0, Math.PI / 2);
   decal(stains[2], WIN.z1 - WIN.z0 - 0.05, 1.4, [C.x0 - C.t - 0.004, WIN.y0 - 0.75, (WIN.z0 + WIN.z1) / 2], 0, -Math.PI / 2);
   // the soup pooled round the bar feet
-  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.006, 28), M("soup")); pool.scale.set(0.08, 1, 0.42); pool.position.set(BAR_X, WIN.y0 + 0.04, -1.4); root.add(pool);
+  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.006, 28), M("poolSoup")); pool.scale.set(0.08, 1, 0.42); pool.position.set(BAR_X, WIN.y0 + 0.04, -1.4); root.add(pool);
   // the notice and the tally marks on the x0 wall
   const notice = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44), signMat(paintNotice, 512, 640, 0.55)); notice.position.set(C.x0 + 0.012, 1.6, -0.18); notice.rotation.y = Math.PI / 2; root.add(notice);
   const tcv = document.createElement("canvas"); tcv.width = 512; tcv.height = 512;
@@ -87,15 +87,15 @@ export const buildScene = (tex: Tex) => {
     saltJar.position.set(0.15, 0, C.z0 + 0.5); saltJar.rotation.y = 0.4; }
   // the morning: the full bowl left on the floor under the window
   const bowlFloor = new THREE.Group(); root.add(bowlFloor);
-  { const b = new Buckets(); b.add("bowl", place(lathe([[0, 0], [0.06, 0], [0.11, 0.03], [0.14, 0.08], [0.135, 0.085], [0, 0.085]], 28), [0, 0, 0]));
-    b.add("soup", place(new THREE.CylinderGeometry(0.128, 0.128, 0.01, 28), [0, 0.072, 0])); b.meshes(M, bowlFloor); bowlFloor.position.set(...BOWL_AT); }
+  { const b = new Buckets(); b.add("bowl", place(lathe([[0, 0], [0.06, 0], [0.11, 0.03], [0.14, 0.08], [0.145, 0.088], [0.128, 0.086], [0.1, 0.045], [0.05, 0.028], [0, 0.026]], 28), [0, 0, 0]));
+    b.add("soup", place(new THREE.CylinderGeometry(0.122, 0.1, 0.012, 28), [0, 0.066, 0])); b.meshes(M, bowlFloor); bowlFloor.position.set(...BOWL_AT); }
   // ================= the grille door (hinged at z0 of the opening, swings into the corridor) =================
   const grille = new THREE.Group(); grille.position.set(GRILLE_X, 0, DOOR.z0 + 0.03); root.add(grille);
   { const b = new Buckets(), W = DOOR.z1 - DOOR.z0 - 0.06, H = DOOR.h - 0.04;
     for (let z = 0.06; z < W - 0.02; z += 0.12) b.add("iron", rod([0, 0.03, z], [0, H, z], 0.014, 10));
     for (const y of [0.1, 1.05, H - 0.05]) b.add("iron", bbox([0, y, W / 2], [0.03, 0.05, W], 0.006));
     b.add("iron", bbox([0, H / 2, 0.02], [0.04, H, 0.04], 0.006), bbox([0, H / 2, W - 0.02], [0.04, H, 0.04], 0.006));
-    b.add("brass", bbox([0.04, 1.05, W - 0.1], [0.06, 0.14, 0.1], 0.01));
+    b.add("iron", bbox([0.035, 1.05, W - 0.06], [0.05, 0.09, 0.07], 0.008));
     b.meshes(M, grille); }
   Bk.add("iron", bbox([GRILLE_X, DOOR.h + 0.02, (DOOR.z0 + DOOR.z1) / 2], [0.08, 0.06, DOOR.z1 - DOOR.z0 + 0.1], 0.008));
   // ================= the corridor (behind the grille) =================
@@ -142,16 +142,16 @@ export const buildScene = (tex: Tex) => {
   // the knotted blanket rope from the bars down the wall (after the escape)
   const rope = new THREE.Group(); root.add(rope); rope.visible = false;
   { const b = new Buckets(), mid: V3 = [KX0 - 0.06, WIN.y0 - 0.06, ROPE_TOP[2]];
-    b.add("blanket", rod([BAR_X, 1.3, -1.233], mid, 0.03, 8), rod(mid, ROPE_BOT, 0.028, 8));
-    for (let t = 0.04; t < 1; t += 0.065) { const p: V3 = [mid[0] + (ROPE_BOT[0] - mid[0]) * t, mid[1] + (ROPE_BOT[1] - mid[1]) * t, mid[2]]; b.add("blanket", place(new THREE.SphereGeometry(0.06, 10, 8), p, { scale: [1, 1.3, 1] })); }
-    b.add("blanket", place(new THREE.TorusGeometry(0.035, 0.02, 8, 14), [BAR_X, 1.3, -1.233], { pitch: Math.PI / 2 }));
+    b.add("sheet", rod([BAR_X, 1.3, -1.233], mid, 0.03, 8), rod(mid, ROPE_BOT, 0.028, 8));
+    for (let t = 0.04; t < 1; t += 0.065) { const p: V3 = [mid[0] + (ROPE_BOT[0] - mid[0]) * t, mid[1] + (ROPE_BOT[1] - mid[1]) * t, mid[2]]; b.add("sheet", place(new THREE.SphereGeometry(0.06, 10, 8), p, { scale: [1, 1.3, 1] })); }
+    b.add("sheet", place(new THREE.TorusGeometry(0.035, 0.02, 8, 14), [BAR_X, 1.3, -1.233], { pitch: Math.PI / 2 }));
     b.meshes(M, rope); }
   // ================= outside, 14 m below the cell =================
   const outside = new THREE.Group(); outside.position.y = -DROP; root.add(outside);
   { const Bo = new Buckets();
     ground(Bo, { center: [0, 0], flatR: 30, fieldR: 18 });
     farLayer(Bo, outside, M, { center: [0, 0], seed: 41, houses: [[-38, -24, 0.3], [-46, -12, 1.1], [-34, 8, 0.6], [-52, 4, 0.2], [-44, 22, 0.9], [-30, -40, 0.4], [-58, -30, 1.3], [-26, 30, 0.1]] });
-    for (const [x, z, h] of [[-9, 7, 7], [-12, -8, 6], [8, 9, 8], [11, -10, 6.5], [-16, 1, 7.5]] as [number, number, number][]) tree(Bo, [x, 0, z], { h, seed: x * 7 + z });
+    for (const [x, z, h] of [[-14, -16, 6.5], [12, -14, 6.5], [-6, 18, 7], [16, -2, 7.5]] as [number, number, number][]) tree(Bo, [x, 0, z], { h, seed: x * 7 + z });
     // rocks round the foot of the keep
     for (let i = 0; i < 24; i++) { const a = r() * Math.PI * 2, d = J(5, 8); Bo.add("quoin", place(new THREE.DodecahedronGeometry(J(0.4, 1.1), 0), [1 + Math.cos(a) * d, 0.1, -1.4 + Math.sin(a) * d], { scale: [1, J(0.5, 0.8), 1], yaw: r() * 6, tint: stoneTint(r) })); }
     Bo.meshes(M, outside, { cast: (k) => k !== "ground" && k !== "hills" }); }

@@ -1,11 +1,13 @@
 // SOUPBARS materials: painted texture sets (shared/render/material.ts painters), one Spec per bucket key, plus the
 // rusting iron (a shader patch on MeshStandardMaterial: rust creeps up from the stone, the ends thin to flakes).
 import * as THREE from "three";
-import { pbr, Spec, stone, wood, planks, paintedMetal, mud, roofTiles, leaves, fabric, bark } from "../../shared/render/material";
+import { pbr, Spec, stone, wood, planks, paintedMetal, mud, roofTiles, leaves, fabric, bark, fromSurface } from "../../shared/render/material";
+import { ashlarRelief } from "../../shared/surface";
 
 export const paintAll = () => ({
-  wallIn: stone("sbWallIn", ["#b9a88c", "#c8b799", "#d6c6a8", "#bfae92"], 1.5),
-  tower: stone("sbTower", ["#8a857c", "#9b958a", "#aca598", "#918b80"], 2.2),
+  // draft 2: dressed stone blocks (ashlar) instead of the speckled stone painter, which read as terrazzo
+  wallIn: ashlarRelief("sbWallInA", ["#c4b394", "#cfbe9f", "#b9a888", "#d6c7aa"], { cols: 2, rows: 4, mortar: "#a99878" }),
+  tower: ashlarRelief("sbTowerA", ["#8c877d", "#9a948a", "#817c73", "#a59f94"], { cols: 2, rows: 4, mortar: "#6f6a62" }),
   quoin: stone("sbQuoin", ["#8f877a", "#a39a8a", "#b4ab99", "#998f80"], 1.0),
   flag: stone("sbFlag", ["#8e8676", "#9f9786", "#ada492", "#958d7c"], 0.9),
   sill: stone("sbSill", ["#a49a86", "#b5ab96", "#c4baa4", "#aca28e"], 0.8),
@@ -13,15 +15,15 @@ export const paintAll = () => ({
   plank: planks("sbPlank", ["#6a4a30", "#7d5838", "#916842", "#a37a4e"], 1.6, 6),
   pier: planks("sbPier", ["#7a6a58", "#8e7d68", "#a19078", "#857561"], 2.2, 7),
   iron: paintedMetal("sbIron", "#34332f", 0.5),
-  straw: fabric("sbStraw", "#cfae62", 0.18), blanket: fabric("sbBlanket", "#9a4a36", 0.3, "#c9a46a"),
+  straw: fabric("sbStraw", "#cfae62", 0.18), blanket: fabric("sbBlanket", "#9a4a36", 0.3, "#c9a46a"), sheet: fabric("sbSheet", "#e6dfcf", 0.3, "#cfc4ac"),
   mud: mud(), sand: mud("sbSand", 3.0, ["#cdb48a", "#d8c096", "#e2cba2", "#d2ba90"]),
   tiles: roofTiles(), leaves: leaves(), bark: bark(),
 });
 export type Tex = ReturnType<typeof paintAll>;
 
 export const specs = (T: Tex): Record<string, Spec> => ({
-  wallIn: { key: "wallIn", set: T.wallIn, vcol: true, normal: 1.2 },
-  tower: { key: "tower", set: T.tower, vcol: true, normal: 1.4 },
+  wallIn: { ...fromSurface("wallIn", T.wallIn, { rough: 0.85, meters: 1.7 }), vcol: true },
+  tower: { ...fromSurface("tower", T.tower, { rough: 0.9, meters: 2.2 }), vcol: true },
   quoin: { key: "quoin", set: T.quoin, vcol: true, normal: 1.3 },
   flag: { key: "flag", set: T.flag, vcol: true, normal: 1.2 },
   sill: { key: "sill", set: T.sill, vcol: true },
@@ -32,6 +34,8 @@ export const specs = (T: Tex): Record<string, Spec> => ({
   iron: { key: "iron", set: T.iron, metal: 1 },
   straw: { key: "straw", set: T.straw, sheen: ["#fff0c0", 0.7] },
   blanket: { key: "blanket", set: T.blanket, sheen: ["#ffd8c8", 0.6], side: THREE.DoubleSide },
+  sheet: { key: "sheet", set: T.sheet, sheen: ["#ffffff", 0.5] },
+  poolSoup: { key: "poolSoup", color: "#a9602a", rough: 0.55, metal: 0, clear: 0.2 },
   ground: { key: "ground", set: T.mud, vcol: true, normal: 1.2, vary: "blend" },
   sand: { key: "sand", set: T.sand, vcol: true, normal: 0.9, vary: "blend" },
   tiles: { key: "tiles", set: T.tiles, normal: 1.3, varyK: 1.3 },
@@ -96,8 +100,9 @@ float hh = clamp((vRw.y - uY0) / max(uY1 - uY0, 0.01), 0.0, 1.0);
 float nz = rsF(vRw * 38.0), nz2 = rsF(vRw * 9.0 + 4.0);
 float reach = uRust * 1.35 - min(hh, (1.0 - hh) * 1.8) * 0.85 + (nz2 - 0.5) * 0.35;
 float rK = smoothstep(0.0, 0.18, reach + (nz - 0.5) * 0.25) * step(0.004, uRust);
-vec3 rc = mix(vec3(0.56, 0.2, 0.06), vec3(0.83, 0.42, 0.13), nz);
-rc = mix(rc, vec3(0.36, 0.13, 0.05), smoothstep(0.6, 1.0, reach) * 0.45 * nz2);
+vec3 rc = mix(vec3(0.3, 0.1, 0.035), vec3(0.62, 0.25, 0.07), nz);
+rc = mix(rc, vec3(0.16, 0.06, 0.03), smoothstep(0.55, 0.8, rsF(vRw * 90.0)) * 0.8);
+rc = mix(rc, vec3(0.74, 0.36, 0.1), smoothstep(0.72, 0.9, nz2) * 0.5);
 diffuseColor.rgb = mix(diffuseColor.rgb, rc, rK);`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.93, rK);")
       .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.08, rK);");
@@ -112,9 +117,9 @@ export const stainMat = (seed: number, drips = true) => {
   const g = cv.getContext("2d")!;
   let s = seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
   for (let i = 0; i < 26; i++) {
-    const x = 20 + r() * 216, y = drips ? 6 + r() * 40 : 40 + r() * 176, w = 6 + r() * 16, len = drips ? 60 + r() * 170 : 10 + r() * 30;
+    const x = 20 + r() * 216, y = drips ? 6 + r() * 40 : 40 + r() * 176, w = 10 + r() * 20, len = drips ? 40 + r() * 110 : 10 + r() * 30;
     const gr = g.createLinearGradient(0, y, 0, y + len);
-    gr.addColorStop(0, `rgba(${150 + r() * 40},${60 + r() * 30},${18 + r() * 14},0.85)`); gr.addColorStop(1, "rgba(150,70,25,0)");
+    gr.addColorStop(0, `rgba(${178 + r() * 30},${112 + r() * 26},${52 + r() * 18},0.7)`); gr.addColorStop(1, "rgba(170,112,60,0)");
     g.fillStyle = gr; g.beginPath(); g.ellipse(x, y + len / 2, w / 2, len / 2, (r() - 0.5) * 0.1, 0, Math.PI * 2); g.fill();
   }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;

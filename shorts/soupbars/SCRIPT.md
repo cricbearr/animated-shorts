@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 1 built from script v1 (2026-12-21), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 2 (2026-12-21), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -114,3 +114,17 @@ voices, laughs or crowd chatter.
 - [x] KC once, 1.2 s, at 23.4 s. ≤ 2 people in every shot. 3 FX moments, no word burst. 21 cuts (≤ 1 per 3 s).
 - [x] Explainer 3.2 s (the jars) + analogy 2 s. -14 LUFS. Safety ticked above.
 - [ ] motion_check.py, look_check.py and the RENDERING.md §5 visual review on the owner's draft render. Nothing was rendered here.
+
+## Draft 1 review -> draft 2
+Owner: camera moves felt like 0.5x; the night a little bright. Gates on his draft render: motion FAIL (30 "cuts": 21 real +
+8 lightning flashes + 3 whip pans in shot 21; frozen runs at 28.8, 37.5, 56.8 and 63.3 s), look PASS (dark 15 %).
+Frame review: the storm read as daytime (night expo x 1.15, open blue sky); stains and the red blanket rope read as
+blood under the blue light; the walls read as speckled terrazzo; soup drops were big orange balls; the soup pool glowed
+white; rust looked like clean gold; KC filled the window; the morning bowl had a lid; the jar was hidden behind the
+grille's yellow lock; the camera passed through the baker's head (shot 5), the jailer's (shot 18) and the new prisoner's
+(shot 21); trees crossed the storm and sunset wides.
+Fixes: faster moves (`amp()` spreads the slow paths 1.5-3x, the macro orbits the bar), a STORM preset (night under heavy
+cloud, no moon disc, expo 1.22 instead of 1.55), softer lightning, ashlar block walls, amber stains, an off-white sheet
+rope, smaller stretched drops, a matte soup pool, browner pitted rust, KC at half size, a hollow bowl, a small iron lock,
+the jar held higher, rerouted cameras (shot 21 now opens on the stains), trees moved, the pier crane made one move
+(20 cuts). framing_check 0 FAIL, tsc clean, soupbars_check 0 errors, sound re-made (-14.2 LUFS).
