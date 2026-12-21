@@ -78,6 +78,15 @@ for (const p of PAIRS) for (const id of [p.old, p.new]) for (const f of p.stills
   report.stills.push({ comp: id, frame: f, ...r }); log("still", id, f, r.ok ? r.s + " s" : "FAILED"); save();
 }
 
+// 1b. contact-shadow debug stills: decal quads tinted magenta by strength (VisualBenchNew)
+for (const f of [405, 525, 600]) {
+  const file = path.join(OUT, "stills", `debug_contact_${f}.jpg`), inputProps = { stats: true, stage: { debug: "contact" } };
+  try {
+    await renderStill({ composition: await comp("VisualBenchNew", "angle", inputProps), serveUrl, frame: f, output: file, imageFormat: "jpeg", jpegQuality: 95, scale: 1, inputProps, browserExecutable, chromiumOptions: { gl: "angle" }, timeoutInMilliseconds: 240000 });
+    log("contact debug still", f);
+  } catch (e) { report.errors.push({ comp: "VisualBenchNew", debug: f, text: String(e).slice(0, 400) }); }
+}
+
 // 2. timing, GPU and software
 if (!args.has("--skip-timing")) for (const gl of GLS) for (const p of PAIRS) for (const id of [p.old, p.new]) for (const [a, b] of p.ranges) {
   const stats = [], inputProps = { stats: true };

@@ -25,7 +25,7 @@ export type StageWorld = { root: THREE.Object3D; prepare?: (gl: THREE.WebGLRende
 export const GRADE_STYLIZED: GradeParams = { ky: [0, 0.105, 0.315, 0.635, 0.855, 0.93, 0.985], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
 
 /** review overrides from inputProps: { "stage": { "ao": 0.85, "debug": "ao", "bloom": 0.3 } } */
-type StageOver = { ao?: number; debug?: "ao"; bloom?: number };
+type StageOver = { ao?: number; debug?: "ao" | "contact"; bloom?: number }; // "contact": see actor/card.ts
 const stageOver = (): StageOver => (getInputProps() as { stage?: StageOver }).stage ?? {};
 
 const makeBloom = (intensity: number) => {

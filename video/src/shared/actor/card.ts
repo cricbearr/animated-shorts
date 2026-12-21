@@ -12,6 +12,7 @@
 //            proxy itself gets no AO (aopass.ts), so the drawing never carries a dark halo.
 // Usage per frame: card.draw((pen) => bodyFront(pen, outfit, {...})); card.place(pos, cam, sun, { mirror, floorY }).
 import * as THREE from "three";
+import { getInputProps } from "remotion";
 import { Pen } from "./toon";
 import { cardLit, CARD_LIT } from "./cardlit";
 import { OVERLAY, AO_PROXY } from "../render/layers";
@@ -24,7 +25,11 @@ const MW = 120, MH = 200, MU = 600 / MW; // mask size, design units per mask cel
 const multiply = (map: THREE.Texture) => new THREE.ShaderMaterial({
   uniforms: { map: { value: map }, uK: { value: 1 } },
   vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: "uniform sampler2D map; uniform float uK; varying vec2 vUv; void main() { gl_FragColor = vec4(mix(vec3(1.0), texture2D(map, vUv).rgb, uK), 1.0); }",
+  // { "stage": { "debug": "contact" } }: every decal's whole quad shows green-less (magenta) by its strength, to check
+  // where the contact shadows land and how strong they are
+  fragmentShader: (getInputProps() as { stage?: { debug?: string } }).stage?.debug === "contact"
+    ? "uniform sampler2D map; uniform float uK; varying vec2 vUv; void main() { gl_FragColor = vec4(1.0, 0.15 + 0.85 * (1.0 - uK), 1.0, 1.0) * vec4(mix(vec3(1.0), texture2D(map, vUv).rgb, uK), 1.0); }"
+    : "uniform sampler2D map; uniform float uK; varying vec2 vUv; void main() { gl_FragColor = vec4(mix(vec3(1.0), texture2D(map, vUv).rgb, uK), 1.0); }",
   transparent: false, depthWrite: false, fog: false, toneMapped: false,
   blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor,
   polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
