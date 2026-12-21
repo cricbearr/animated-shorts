@@ -15,7 +15,7 @@ import { Captions } from "../../shared/Captions";
 import { WORDS } from "./captions";
 import { paintAll } from "./mats";
 import { buildScene } from "./scene";
-import { TOTAL, FPS, SHOTS, shotAt, camAt, dofAt, charPos, WALK, GESTURE, SUN, ROOM, WIN, DOOR, V3 } from "./story";
+import { TOTAL, FPS, SHOTS, shotAt, camAt, dofAt, charPos, WALK, GESTURE, GESTURE2, SUN, ROOM, WIN, DOOR, V3 } from "./story";
 
 export const STARTER_FRAMES = TOTAL;
 
@@ -54,13 +54,13 @@ const starterWorld = (): StageWorld => {
       cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       const cl = light.apply(scene, cam, SHOT_LIGHT[s.id]);
       // the character: walk cycle locked to distance, layered idle, a hand gesture on the quoted line (RETENTION.md 4d)
-      const t = f / FPS, id = idle(t, 17), gt = gait(WALK.path, f, WALK.f0, WALK.f1), gk = gestureK(f, GESTURE.f0, GESTURE.f1);
+      const t = f / FPS, id = idle(t, 17), gt = gait(WALK.path, f, WALK.f0, WALK.f1), g1 = gestureK(f, GESTURE.f0, GESTURE.f1), g2 = gestureK(f, GESTURE2.f0, GESTURE2.f1), gk = Math.max(g1, g2);
       const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), sv = new THREE.Vector3(...light.sunDir);
       const canvasLight = Math.round(Math.atan2(-sv.y, sv.dot(right)) / (Math.PI / 4)) * (Math.PI / 4);
       card.draw((pen) => bodyFront(pen, HERO, {
         mode: f < WALK.f1 + 4 ? "march" : "stand", phase: gt.phase, amp: gt.amp, expr: gk > 0.3 ? "grin" : "neutral",
         blink: id.blink, breath: id.breath, tilt: id.tilt, headTilt: id.headTilt, light: canvasLight, seed: 17,
-        gesture: gk > 0 ? { name: "point", k: gk } : undefined,
+        gesture: g2 > 0 ? { name: "palm", k: g2, t } : g1 > 0 ? { name: "point", k: g1 } : undefined,
       }));
       card.place(charPos(f) as V3, cam, light.sunDir, { floorY: 0.008 });
       setCardLight(cl);

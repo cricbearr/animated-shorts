@@ -2,11 +2,11 @@
 // Timeline: 2 shots, 8 s, one character, one room with a sunlit window and a door onto the outside.
 //   S1  0-120    environment-led wide (LENS.ultra): he walks in from the bright doorway toward the table, the camera
 //                dollies and pans with him (character ~25-35 % of the frame height, RETENTION.md 4h)
-//   S2  120-240  medium behind the table (LENS.normal): a slow push while he gestures; restrained lens blur
+//   S2  120-240  medium behind the table (LENS.normal): an arc round him while he gestures; restrained lens blur
 // framing_check.mjs reads SHOTS, camAt and SUBJECTS from this file. Replace the layout, path and cameras per story.
 import { LENS, Box } from "../../shared/framing";
 import { moveAt, V3 } from "../../shared/actor/acting";
-import { glide, mix3 } from "../../shared/render/camera";
+import { glide, mix3, orbit } from "../../shared/render/camera";
 import type { PRESETS } from "../../shared/render/lighting";
 export type { V3 };
 
@@ -32,7 +32,7 @@ export const SUN: V3 = (() => { const v = [-0.7, 0.6, -0.4], l = Math.hypot(...v
 // ---------------- the character ----------------
 const DOOR_IN: V3 = [3.3, 0, -2.05], STAND: V3 = [-1.2, 0, -2.62];
 export const WALK = { f0: 6, f1: 112, path: moveAt(DOOR_IN, STAND, 6, 112, 0.22) };
-export const GESTURE = { f0: 160, f1: 196 };
+export const GESTURE = { f0: 150, f1: 186 }, GESTURE2 = { f0: 200, f1: 232 };
 export const charPos = (f: number): V3 => WALK.path(Math.min(Math.max(f, WALK.f0), WALK.f1));
 const body = (f: number): Box => { const p = charPos(f); return { c: [p[0], 0.95, p[2]], w: 0.8, h: 1.9, d: 0.4 }; };
 
@@ -42,11 +42,9 @@ const cam1 = (f: number): Cam => {
   const u = glide(f / 120), p = charPos(f + 4);
   return { pos: mix3([-2.45, 0.62, -0.4], [-1.55, 0.78, -0.35], u), look: [p[0] + 0.1, 0.98, p[2]], fov: LENS.ultra, roll: 0.01 * (1 - u) };
 };
-const cam2 = (f: number): Cam => {
-  // across the table at chest height, a slow push and drift (the table edge in the foreground)
-  const u = glide((f - 120) / 120);
-  return { pos: mix3([-0.55, 1.22, -0.2], [-0.95, 1.18, -0.6], u), look: mix3([-1.25, 1.22, -2.62], [-1.2, 1.28, -2.62], u), fov: LENS.normal, roll: 0.012 - 0.02 * u };
-};
+// across the table: an arc round him from front-right to front-left (shared orbit), the jug and table edge in the
+// foreground, the dressed back wall behind; a 55 degree arc keeps the frame changing (motion gate) without a cut
+const cam2 = orbit({ c: STAND, a0: 58, a1: 113, r0: 2.1, r1: 2.15, y0: 1.28, y1: 1.18, look0: [STAND[0], 1.24, STAND[2]], fov: LENS.normal }, 120, 240);
 export const camAt = (id: number, f: number): Cam => [cam1, cam2][id - 1](f);
 
 /** lens blur per shot (cInf px at 1080 wide; 0 = sharp): restrained on mediums, none on environment-led wides */

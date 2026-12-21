@@ -35,9 +35,9 @@ export type PresetName = "day" | "golden" | "overcast" | "night";
  *  waiting for the --presets validation run. Update with the date and evidence when a preset is validated. */
 export const PRESET_STATUS: Record<PresetName, string> = {
   day: "verified 2026-12-21 (VisualBench, Phase 4: brightness 137-138, all gates pass; interiors and exteriors)",
-  golden: "pending validation (Phase 5 --presets run)",
-  overcast: "pending validation (Phase 5 --presets run)",
-  night: "pending validation (Phase 5 --presets run); night only where the script says (RETENTION.md 4f)",
+  golden: "pending: Phase 5 run 1 looked right (warm sky, long shadows) but measured 129; exposure raised 6 %, re-check with --presets=golden,overcast,starter",
+  overcast: "pending: Phase 5 run 1 passed (143) with dim interiors (125-127); interior exposure up, exterior down, re-check",
+  night: "verified for EXTERIORS 2026-12-21 (bench: readable moonlit yard at brightness 71-88, dark by design: keep night <= 25 % of the runtime so the short passes look_check); interiors need roomLight('lamplit') + practical lamps, not yet validated",
 };
 export const PRESETS: Record<PresetName, Preset> = {
   day: {
@@ -51,14 +51,14 @@ export const PRESETS: Record<PresetName, Preset> = {
     sun: { col: "#ffb877", I: 3.4, el: 12, inK: 0.6 },
     sky: { zen: "#5d78b8", mid: "#e8b08a", hor: "#ffd59a", gnd: "#b09070", sunCol: [1.0, 0.7, 0.42], clouds: 0.9, disc: 1 },
     env: { zen: "#9aa6c8", mid: "#e8c4a8", ground: [0.45, 0.33, 0.22], out: 1.1, in: 1.8, bounce: 2.8 },
-    fog: { near: 25, far: 360 }, expo: { out: 1.1, in: 1.15 },
+    fog: { near: 25, far: 360 }, expo: { out: 1.17, in: 1.24 }, // Phase 5 run 1: 129 overall, interiors 124
     card: { ambIn: [0.66, 0.58, 0.52], ambOut: [0.6, 0.56, 0.6], sunIn: [0.7, 0.5, 0.32], sunOut: [0.7, 0.5, 0.32], groundIn: [0.66, 0.54, 0.44], groundOut: [0.66, 0.5, 0.36] },
   },
   overcast: { // soft light, weak shadows, bright grey sky
     sun: { col: "#f4f6fa", I: 1.0 },
     sky: { zen: "#a9b6c6", mid: "#cbd3dc", hor: "#e6eaee", gnd: "#a8a49c", sunCol: [0.3, 0.3, 0.3], clouds: 0.6, disc: 0 },
     env: { zen: "#d0d8e2", mid: "#e2e6ea", ground: [0.4, 0.38, 0.34], out: 1.6, in: 2.0, bounce: 0.6 },
-    fog: { near: 20, far: 260 }, expo: { out: 1.1, in: 1.15 },
+    fog: { near: 20, far: 260 }, expo: { out: 1.02, in: 1.24 }, // Phase 5 run 1: interiors 125-127, exteriors 168-174
     card: { ambIn: [0.86, 0.84, 0.82], ambOut: [0.86, 0.86, 0.88], sunIn: [0.2, 0.2, 0.2], sunOut: [0.2, 0.2, 0.2], groundIn: [0.62, 0.6, 0.56], groundOut: [0.6, 0.58, 0.54] },
   },
   night: { // a clear, readable moonlit night (RETENTION.md 4f: night only where the script says, faces readable)

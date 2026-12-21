@@ -29,8 +29,16 @@ export const buildScene = (tex: Tex) => {
   Bk.add("table", bbox([tx, T.top - 0.03, tz], [tw, 0.06, td], 0.012));
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) Bk.add("oak", bbox([tx + sx * (tw / 2 - 0.07), (T.top - 0.06) / 2, tz + sz * (td / 2 - 0.06)], [0.07, T.top - 0.06, 0.07], 0.01, { tint: J(0.9, 1.05) }));
   Bk.add("oak", bbox([tx, T.top - 0.11, T.z1 - 0.05], [tw - 0.16, 0.08, 0.03], 0.008), bbox([tx, T.top - 0.11, T.z0 + 0.05], [tw - 0.16, 0.08, 0.03], 0.008));
-  Bk.add("cloth", bbox([tx, T.top + 0.004, tz], [0.42, 0.006, td + 0.24], 0.002));
-  Bk.add("hero", place(lathe([[0, 0], [0.07, 0], [0.095, 0.06], [0.1, 0.13], [0.07, 0.2], [0.045, 0.24], [0.055, 0.27], [0, 0.27]], 32), [tx + 0.12, T.top, tz + 0.05]));
+  Bk.add("cloth", bbox([tx, T.top + 0.004, tz], [0.42, 0.006, td - 0.08], 0.002));
+  // the hero prop sits at the table's end, clear of his body from both camera setups
+  Bk.add("hero", place(lathe([[0, 0], [0.07, 0], [0.095, 0.06], [0.1, 0.13], [0.07, 0.2], [0.045, 0.24], [0.055, 0.27], [0, 0.27]], 32), [T.x0 + 0.2, T.top, tz + 0.05]));
+  // the back wall behind him: a shelf with jars and a framed picture, so the medium shot has a dressed background
+  const wz = R.z0 + 0.13; // inner face of the back wall + half the shelf depth
+  Bk.add("oak", bbox([-1.2, 1.72, wz], [1.1, 0.04, 0.22], 0.006), bbox([-1.68, 1.62, wz + 0.02], [0.04, 0.16, 0.16], 0.004), bbox([-0.72, 1.62, wz + 0.02], [0.04, 0.16, 0.16], 0.004));
+  for (const [x, h, c] of [[-1.55, 0.22, "cloth"], [-1.32, 0.16, "hero"], [-1.05, 0.26, "iron"], [-0.85, 0.14, "cloth"]] as [number, number, string][])
+    Bk.add(c, place(lathe([[0, 0], [0.05, 0], [0.06, h * 0.5], [0.04, h * 0.9], [0.045, h], [0, h]], 20), [x, 1.74, wz]));
+  Bk.add("beam", bbox([-0.15, 1.55, R.z0 + 0.03], [0.56, 0.44, 0.04], 0.008));
+  Bk.add("cloth", bbox([-0.15, 1.55, R.z0 + 0.055], [0.46, 0.34, 0.01], 0.002));
   // a chair beside the table
   const cx = T.x1 + 0.45, cz = tz + 0.05;
   Bk.add("oak", bbox([cx, 0.44, cz], [0.42, 0.04, 0.42], 0.008));

@@ -54,7 +54,7 @@ Pick a preset per shot in `SHOTS` (`preset`), then tune per shot with `ShotLight
 | `day` | Default for every scene (RETENTION.md 4f) | **Verified** 2026-12-21: bench interiors + exteriors, all gates pass |
 | `golden` | Lines that say evening / sunset / dawn: low warm sun, long shadows | Pending the `--presets` validation run |
 | `overcast` | Rain, grey days, a soft calm beat: weak shadows, bright grey sky | Pending the `--presets` validation run |
-| `night` | Only where the script says night; ≤ 25 % of the runtime; faces readable | Pending the `--presets` validation run |
+| `night` | Only where the script says night; ≤ 25 % of the runtime; faces readable | **Verified for exteriors** 2026-12-21: readable moonlit yard at brightness 71–88, dark by design (≤ 25 % of the runtime keeps the short above 130). Interiors need `roomLight("lamplit")` + practical lamps: not yet validated |
 
 A pending preset may be previewed but not used in a short until its status says verified.
 
@@ -130,7 +130,8 @@ exposure, never from lifting the shadows.
   ~25 % plain floor or sky.
 - The camera keeps moving: pushes, arcs, cranes and tracks that end on the subject (`push`, `orbit`, `track`).
   Avoid moves that ease to a full stop for long: without world ink, frames change a little less between frames, and a
-  slow-ending orbit is where `motion_check` fails (bench run 3: median 13.95).
+  slow-ending orbit is where `motion_check` fails (bench run 3: median 13.95). Softer light lowers it further: the
+  same bench cameras measured 15 in `day` but 13 in `golden` and `overcast`, so soft-light shorts need livelier moves.
 - Lens blur (`dofAt`): restrained on mediums (cInf ≤ 5), strong only on macro inserts; environment-led wides sharp.
 - No prop hides the subject for more than 0.5 s (the bench's headless sight-line check, `visualbench_check.ts`, shows
   how to test this).
@@ -213,7 +214,8 @@ owner render before the next draft, RETENTION.md 4g)
 - [ ] **Artefacts:** no shadow acne or peter-panning, no z-fighting, no shimmering on fine textures, no black frames.
 
 ## 6. Known limitations (2026-12-21)
-- `golden`, `overcast` and `night` are pending validation; `soft` and `lamplit` indoor looks are unverified.
+- `golden` and `overcast` are pending their re-check; `night` is verified for exteriors only; `soft` and `lamplit` indoor
+  looks are unverified.
 - Contact shadows under planted feet are subtle from low cameras (the pool under the body reads clearly).
 - Characters are flat cards: integration comes from light, shadows and occlusion, not volume. Strong side light can't
   shade the drawing's form beyond the card's soft side falloff.

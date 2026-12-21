@@ -2,7 +2,7 @@
 //   REMOTION_TMP=/tmp/remotion-tmp node scripts/phase4_mac.mjs            (everything, ~40-70 min)
 //   ... node scripts/phase4_mac.mjs --skip-drafts                          (no full-length drafts)
 //   ... node scripts/phase4_mac.mjs --skip-timing                          (stills, software stills and drafts only)
-//   ... node scripts/phase4_mac.mjs --presets                              (Phase 5 only: golden / overcast / night on
+//   ... node scripts/phase4_mac.mjs --presets[=golden,overcast,night,starter] (Phase 5 only: golden / overcast / night on
 //       VisualBenchNew, stills + half-res drafts, and the StarterShort template; ~10 min)
 // Bundles once, then for the pairs old renderer -> new shared renderer (same geometry, cameras, animation):
 //   VisualBenchOld -> VisualBenchNew, WetphoneShort (published, untouched) -> WetphoneRelit
@@ -75,10 +75,12 @@ const still = async (id, gl, f, file) => {
 };
 
 // Phase 5 preset validation (--presets): the same bench shots under each preset + the starter template, then stop
-if (args.has("--presets")) {
+const presetArg = process.argv.find((a) => a.startsWith("--presets"));
+if (presetArg) {
+  const only = presetArg.includes("=") ? presetArg.split("=")[1].split(",") : null;
   fs.mkdirSync(path.join(OUT, "presets"), { recursive: true });
   const jobs = [...["golden", "overcast", "night"].map((p) => ({ id: "VisualBenchNew", tag: p, props: { bench: { preset: p } }, frames: [45, 195, 315, 405, 525, 600] })),
-    { id: "StarterShort", tag: "starter", props: {}, frames: [20, 90, 150, 220] }];
+    { id: "StarterShort", tag: "starter", props: {}, frames: [20, 90, 150, 220] }].filter((j) => !only || only.includes(j.tag));
   for (const j of jobs) {
     for (const f of j.frames) {
       const file = path.join(OUT, "presets", `${j.tag}_${f}.jpg`);
