@@ -205,8 +205,11 @@ export class StageLight {
     this.envIn = this.interiors.map((I) => indoorEnv(pm, I));
     pm.dispose();
   }
-  /** set the sun, shadow frustum, ambient light, fog and exposure for one shot; returns the card light for the place */
-  apply(scene: THREE.Scene, cam: THREE.Camera, L: ShotLight, o: { expo?: number; env?: number } = {}) {
+  /** set the sun, shadow frustum, ambient light, fog and exposure for one shot; returns the card light for the place.
+   *  o.sky (2026-12-21, soupbars visual review): multiplies the sky dome's exposure only. Interior shots run the higher
+   *  interior exposure, which also lifted the sky seen through windows and blew it out; ~0.7-0.85 keeps a window view
+   *  readable without darkening the room. Default 1 = the old behaviour (opt-in, nothing else changes). */
+  apply(scene: THREE.Scene, cam: THREE.Camera, L: ShotLight, o: { expo?: number; env?: number; sky?: number } = {}) {
     const P = this.preset, inside = L.place !== "out", s = L.shadow, v = this.sunDir;
     const ex = (L.expo ?? 1) * (inside ? P.expo.in : P.expo.out) * (o.expo ?? 1);
     this.sky.position.copy(cam.position);
@@ -221,7 +224,7 @@ export class StageLight {
     this.bounce.intensity = I?.bounceAt ? P.env.bounce * ex : 0;
     if (I?.bounceAt) this.bounce.position.set(...I.bounceAt);
     this.fog.color.set(P.sky.hor); this.fog.near = P.fog.near; this.fog.far = P.fog.far;
-    this.skyMat.uniforms.uExpo.value = ex;
+    this.skyMat.uniforms.uExpo.value = ex * (o.sky ?? 1);
     scene.fog = this.fog; scene.background = null;
     const c = P.card;
     return { amb: inside ? c.ambIn : c.ambOut, sun: inside ? c.sunIn : c.sunOut, ground: inside ? c.groundIn : c.groundOut };

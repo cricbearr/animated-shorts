@@ -162,6 +162,9 @@ exposure, never from lifting the shadows.
 - Highlights keep detail: bloom only above luminance 1.25 (sun disc, lamps, sun glints); the grade rolls off the top
   (`GRADE_STYLIZED` ends at 0.985). If a shot still clips (> ~10 % near-white), lower `ShotLight.expo` for that shot or
   darken the brightest surface's albedo, never by lowering the whole preset.
+- Window views from interiors (2026-12-21, soupbars review): the sky dome runs the shot's exposure, so the interior
+  exposure blew window skies out. Pass `light.apply(..., { sky: 0.7–0.85 })` on interior shots that look at a window
+  (opt-in; default 1). The landscape outside still takes the interior light, so keep it calm and mid-toned.
 - Brightness gate unchanged: `look_check.py` ≥ 130 mean, ≤ 30 % dark samples, dark windows only where the script says.
 
 ### 3.6 Environmental depth

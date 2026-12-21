@@ -14,6 +14,7 @@ import { drawMascot } from "../../shared/mascot";
 import { F, THROW_Q, SALT_Q, JAR_Q, FEED_Q, EXCUSE_Q } from "./beats";
 import { paintAll } from "./mats";
 import { buildScene, Dyn } from "./scene";
+import { loadKit } from "./town";
 import { reach, fist, bowl, ladle, saltJar, fxShock, fxSparkle } from "./props2d";
 import {
   TOTAL, FPS, SHOTS, shotAt, camAt, dofAt, CELL, WIN, DOOR, COR, BAR_X, BAR_Z, BAR_Y0, BAR_Y1, SUN_GOLD, SUN_DAY, SUN_NIGHT,
@@ -48,7 +49,8 @@ const NIGHT_CELL = {
   sky: { zen: "#050a1c", mid: "#0b1430", hor: "#17234a", gnd: "#101220", sunCol: [0.55, 0.6, 0.75] as [number, number, number], clouds: 0, disc: 0.9 },
   env: { ...PRESETS.night.env, in: 1.9 },
   expo: { out: 1.35, in: 1.42 },
-  card: { ...PRESETS.night.card, ambIn: [0.82, 0.68, 0.54] as [number, number, number], sunIn: [0.5, 0.54, 0.68] as [number, number, number], groundIn: [0.66, 0.54, 0.42] as [number, number, number] },
+  // visual review: a cooler ambient (it read as the golden shots); the warmth stays in the lantern and candle pools
+  card: { ...PRESETS.night.card, ambIn: [0.78, 0.72, 0.66] as [number, number, number], sunIn: [0.46, 0.53, 0.74] as [number, number, number], groundIn: [0.62, 0.55, 0.48] as [number, number, number] },
 };
 const SUN_MOON: V3 = (() => { const v: V3 = [-0.85, 0.55, -0.3], l = Math.hypot(...v); return [v[0] / l, v[1] / l, v[2] / l]; })();
 const cellBox = { x0: CELL.x0, x1: CELL.x1, z0: CELL.z0, z1: CELL.z1, h: CELL.h };
@@ -60,7 +62,7 @@ const INT_GOLD = roomLight("sunlit", cellBox, cellOpen, { walls: "#cbb99a", floo
 const INT_DAY = roomLight("sunlit", cellBox, cellOpen, { walls: "#cbb99a", floor: "#9a9282", ceiling: "#6e5038", patches: [{ c: [-1.15, 0, -1.25], w: 1.0, d: 0.9, yaw: 0.2 }], bounceAt: [-1.15, 0.35, -1.25] });
 const INT_NIGHT = roomLight("lamplit", { x0: CELL.x0, x1: CELL.x1, z0: CELL.z0, z1: CELL.z1, h: CELL.h }, [
   { wall: "x0", a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1, kind: "window", k: 0.9 }, { wall: "x1", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, kind: "door" }],
-  { walls: "#d9a970", floor: "#9a7a52", ceiling: "#6a4628" });
+  { walls: "#cfab80", floor: "#94785a", ceiling: "#5e4632" });
 const INT_COR = roomLight("soft", { x0: COR.x0, x1: COR.x1, z0: COR.z0, z1: COR.z1, h: COR.h }, [
   { wall: "x1", a: -1.9, b: -1.1, y0: 1.35, y1: 2.15, kind: "window" }, { wall: "x0", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h, kind: "door", k: 1.3 }], { walls: "#9b958a", floor: "#8a8274" });
 
@@ -124,8 +126,9 @@ class FxCard {
 }
 
 // ---------------- the world ----------------
-export const soupWorld = (): StageWorld => {
-  const { root, dyn } = buildScene(paintAll());
+export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<StageWorld> => {
+  const kit = await loadKit(load);
+  const { root, dyn } = buildScene(paintAll(), kit);
   const L: Record<string, StageLight> = {
     golden: new StageLight(root, PRESETS.golden, SUN_GOLD, [INT_GOLD, INT_COR]),
     night: new StageLight(root, STORM, SUN_NIGHT, [INT_DAY, INT_COR]),
@@ -182,7 +185,7 @@ export const soupWorld = (): StageWorld => {
     const night = s.preset === "night", fl = night ? flash(f) : 0, lamp = s.preset === "nightIn";
     dyn.lantern.intensity = lamp ? 9 * (1 + 0.05 * Math.sin(f * 0.9) + 0.03 * Math.sin(f * 2.3)) : 0; dyn.candle.intensity = lamp ? 3 * (1 + 0.12 * Math.sin(f * 1.7)) : 0; dyn.glows.visible = lamp;
     const SL: ShotLight = { place: s.place === 1 ? 1 : s.place, shadow: SHADOW[s.id], expo: s.expo };
-    const cl = light.apply(scene, cam, SL, { expo: 1 + 0.9 * fl, env: 1 + 1.2 * fl });
+    const cl = light.apply(scene, cam, SL, { expo: 1 + 0.9 * fl, env: 1 + 1.2 * fl, sky: s.sky ?? (s.place !== "out" && s.preset !== "nightIn" ? 0.78 : 1) });
     setCardLight(cl);
     const sun = light.sunDir;
     const right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), sv = new THREE.Vector3(...sun);
@@ -202,14 +205,20 @@ export const soupWorld = (): StageWorld => {
       card.place(pos, cam, sun, { floorY: 0.008, mirror: ex.mirror });
       if (ex.sx !== undefined || ex.sy !== undefined) { card.card.scale.x *= ex.sx ?? 1; card.card.scale.y *= ex.sy ?? 1; card.caster.scale.x *= ex.sx ?? 1; card.caster.scale.y *= ex.sy ?? 1; }
     };
-    const side = (card: LitCard, o: Outfit, seed: number, pos: V3, so: Parameters<typeof bodySide>[2], mirror = false) => {
+    const side = (card: LitCard, o: Outfit, seed: number, pos: V3, so: Parameters<typeof bodySide>[2], mirror = false, after?: (p: Pen) => void) => {
       const id = idle(t, seed);
       card.visible = true;
-      card.draw((pen) => bodySide(pen, o, { mode: "stand", blink: id.blink, breath: id.breath, light: canvasLight, seed, ...so }));
+      card.draw((pen) => { bodySide(pen, o, { mode: "stand", blink: id.blink, breath: id.breath, light: canvasLight, seed, ...so }); after?.(pen); });
       card.place(pos, cam, sun, { floorY: 0.008, mirror });
     };
     const arms = (fn: (p: Pen, g: OverInfo) => void): Partial<FrontOpts> => ({ noArms: true, over: (p, g, layer) => { if (layer === "body") fn(p, g); } });
     const id = s.id;
+    // visual review (character integration): darker contact shadows indoors, where the feet stand on flagstones
+    const inside = s.place !== "out";
+    for (const c of [baker, jailer, newbie]) {
+      (c.pool.material as THREE.ShaderMaterial).uniforms.uDark.value = inside ? 0.34 : 0.24;
+      c.cores.forEach((m) => ((m.material as THREE.ShaderMaterial).uniforms.uDark.value = inside ? 0.78 : 0.66));
+    }
 
     // the baker
     if (id === 1 || id === 8 && f < 706) {
@@ -234,8 +243,11 @@ export const soupWorld = (): StageWorld => {
     } else if (id === 5 && f >= 318) {
       side(baker, BAKER, SEED.baker, BK2, { expr: f < F.eat ? "nervous" : "worry" });
     } else if (id === 6) {
-      const g = gest(f, F.one_2, F.could - 2, "count", 1) ?? gest(f, F.could, 524, "palm", 1);
-      front(baker, BAKER, SEED.baker, BK3, { expr: f < F.one_2 ? "neutral" : "smile", look: 0.1, talk: f >= F.could - 1 ? talkOf(SALT_Q, f) : null, gesture: g });
+      // visual review: in profile toward the jailer (the lens is inside the cell, three-quarter)
+      const g = gestureK(f, F.one_2 - 6, F.could - 2) || gestureK(f, F.could - 6, 524);
+      side(baker, BAKER, SEED.baker, BK3, { expr: f < F.one_2 ? "neutral" : "smile", talk: f >= F.could - 1 ? talkOf(SALT_Q, f) : null, gesture: g > 0 ? { name: f < F.could ? "up" : "palm", k: g, t } : undefined });
+    } else if (id === 7) {
+      front(baker, BAKER, SEED.baker, BK3, { expr: f < F.take ? "smile" : "worry", look: 0.4 });
     } else if (id === 12 || id === 13) {
       // behind the bars: the grip on the middle bar follows the bar (hands drawn at its points as seen from the lens)
       const bar = dyn.bars[2], gp = (dy: number): V3 => { v.set(0, dy, 0).applyMatrix4(bar.matrixWorld); return [v.x + 0.02, v.y, v.z]; };
@@ -293,16 +305,20 @@ export const soupWorld = (): StageWorld => {
       } else {
         front(jailer, JAILER, SEED.jailer, JL, { expr: "angry", look: -0.6, talk: talkOf(THROW_Q, f), gesture: gest(f, F.throw, F.time + 2, "wag", -1) ?? gest(f, F.you_2, 400, "point", -1) });
       }
+    } else if (id === 6) {
+      // soft behind the grille, listening, in profile toward the baker
+      side(jailer, JAILER, SEED.jailer, JL, { expr: f < F.could ? "doubt" : "grin" }, true);
     } else if (id === 7) {
-      const up = sm((f - F.take + 6) / 10);
-      front(jailer, JAILER, SEED.jailer, JL, {
-        expr: f < F.take ? "laugh" : "grin", look: -0.4, talk: f >= F.salt_2 + 8 ? talkOf(JAR_Q, f) : null,
-        ...arms((p, g) => { const H: P2 = [lerp(380, 420, up), lerp(560, 400, up)]; reach(p, g, 0, f < F.take ? [270, 640] : [225, 690]); saltJar(p, H[0] + 4, H[1] - 36, g.u * 1.25, 0.15 * (1 - up)); reach(p, g, 1, H); }),
-      });
+      // visual review: in profile from the corridor, the SALT jar raised in the near hand
+      const up = sm((f - F.take + 6) / 10), u = 2.24 * 1.25;
+      side(jailer, JAILER, SEED.jailer, JL, { expr: f < F.take ? "laugh" : "grin", talk: f >= F.salt_2 + 8 ? talkOf(JAR_Q, f) : null, gesture: { name: "palm", k: up, t } }, true,
+        (p) => { if (up > 0.05) saltJar(p, lerp(338, 418, up), lerp(650, 492, up) - 36 * up, u, 0.15 * (1 - up)); });
     } else if (id === 9) {
-      front(jailer, JAILER, SEED.jailer, JL, {
-        expr: f < F.feeding ? "laugh" : "smug", look: -0.5, talk: f >= F.feeding - 1 ? talkOf(FEED_Q, f) : null,
-        gesture: gest(f, 744, F.feeding - 4, "point", -1) ?? gest(f, F.window, 842, "palm", -1), headTilt: f < F.feeding ? 4 * Math.sin(f * 0.6) : 0,
+      // visual review: low from down the corridor, his profile against the grille
+      const gp = gestureK(f, 738, F.feeding - 4), gw = gestureK(f, F.window - 6, 842);
+      side(jailer, JAILER, SEED.jailer, JL, {
+        expr: f < F.feeding ? "laugh" : "smug", talk: f >= F.feeding - 1 ? talkOf(FEED_Q, f) : null,
+        gesture: gp > 0 ? { name: "point", k: gp, t } : gw > 0 ? { name: "palm", k: gw, t } : undefined,
       });
     } else if (id === 15) {
       const p = jailerWalk(f), g = gait(jailerWalk, f, JWALK.f0, JWALK.f1);
@@ -381,6 +397,9 @@ export const soupWorld = (): StageWorld => {
     d.pool.visible = f >= 600 && f < 1705; d.pool.scale.set(0.03 + 0.025 * st, 1, 0.08 + 0.16 * st);
     d.tally.draw(f < 606 ? 22 : f < 995 ? 22 + Math.floor(((f - 606) / 389) * 40) : 63);
     d.saltJar.visible = f >= 606 && f < 1705;
+    // the emptied SALT jars pile up on the shelf over the six years (gone with the new prisoner)
+    const empties = f < 606 || f >= 1705 ? 0 : f < 995 ? 1 + Math.floor(((f - 606) / 389) * 4) : 5;
+    d.shelfJars.children.forEach((g, i) => (g.visible = i < empties));
     d.bowlFloor.visible = f >= 1331 && f < 1705;
     d.rope.visible = f >= 1252 && f < 1705;
     const winter = f >= 690 && f < 760;
@@ -394,6 +413,7 @@ export const soupWorld = (): StageWorld => {
     // the jars on the pier: the nail in salt water rusts first
     const tl = id === 16 ? clamp((f - 1452) / 70) : id === 17 ? 1 : 0;
     d.nailSalt.u.uRust.value = tl; d.nailWater.u.uRust.value = 0.1 * tl;
+    d.waterSalt.color.set("#8fc6da").lerp(new THREE.Color("#c9925a"), 0.7 * tl);
     // lightning: the bolt behind the keep in the wide
     d.bolt.visible = id === 12 && fl > 0.2 && f < 1060; (d.bolt.material as THREE.MeshBasicMaterial).opacity = fl; d.bolt.lookAt(cam.position);
     // rain in front of the lens on the storm shots

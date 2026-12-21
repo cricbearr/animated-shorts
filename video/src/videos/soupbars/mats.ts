@@ -6,8 +6,10 @@ import { ashlarRelief } from "../../shared/surface";
 
 export const paintAll = () => ({
   // draft 2: dressed stone blocks (ashlar) instead of the speckled stone painter, which read as terrazzo
-  wallIn: ashlarRelief("sbWallInA", ["#c4b394", "#cfbe9f", "#b9a888", "#d6c7aa"], { cols: 2, rows: 4, mortar: "#a99878" }),
-  tower: ashlarRelief("sbTowerA", ["#8c877d", "#9a948a", "#817c73", "#a59f94"], { cols: 2, rows: 4, mortar: "#6f6a62" }),
+  // visual review: more, smaller blocks per tile (fewer repeats), a less saturated limestone; the keep's tones closer
+  // together (draft 6 read as a checkerboard from outside)
+  wallIn: ashlarRelief("sbWallInB", ["#bcae96", "#c6b9a2", "#b1a38b", "#cdc0a9", "#aa9c85"], { cols: 4, rows: 8, mortar: "#9a8e7a" }),
+  tower: ashlarRelief("sbTowerB", ["#8f8a80", "#97928a", "#8a857b", "#9c968c", "#858077"], { cols: 4, rows: 8, mortar: "#6f6a62" }),
   quoin: stone("sbQuoin", ["#8f877a", "#a39a8a", "#b4ab99", "#998f80"], 1.0),
   flag: stone("sbFlag", ["#8e8676", "#9f9786", "#ada492", "#958d7c"], 0.9),
   sill: stone("sbSill", ["#a49a86", "#b5ab96", "#c4baa4", "#aca28e"], 0.8),
@@ -22,10 +24,10 @@ export const paintAll = () => ({
 export type Tex = ReturnType<typeof paintAll>;
 
 export const specs = (T: Tex): Record<string, Spec> => ({
-  wallIn: { ...fromSurface("wallIn", T.wallIn, { rough: 0.85, meters: 1.7 }), vcol: true },
-  tower: { ...fromSurface("tower", T.tower, { rough: 0.9, meters: 2.2 }), vcol: true },
+  wallIn: { ...fromSurface("wallIn", T.wallIn, { rough: 0.85, meters: 2.6 }), vcol: true, vary: "blend", varyK: 1.2 },
+  tower: { ...fromSurface("tower", T.tower, { rough: 0.9, meters: 3.2 }), vcol: true, vary: "blend", varyK: 1.2 },
   quoin: { key: "quoin", set: T.quoin, vcol: true, normal: 1.3 },
-  flag: { key: "flag", set: T.flag, vcol: true, normal: 1.2 },
+  flag: { key: "flag", set: T.flag, vcol: true, normal: 1.2, vary: "blend" },
   sill: { key: "sill", set: T.sill, vcol: true },
   oak: { key: "oak", set: T.oak, vcol: true },
   beam: { key: "beam", set: T.beam, vcol: true, normal: 1.4 },
@@ -58,6 +60,12 @@ export const specs = (T: Tex): Record<string, Spec> => ({
   herb: { key: "herb", color: "#4f7f2e", rough: 0.6, metal: 0 },
   pot: { key: "pot", color: "#2c2c2e", rough: 0.4, metal: 0.8 },
   sea: { key: "sea", color: "#2b6c8c", rough: 0.1, metal: 0, envK: 1.3, clear: 0.6 },
+  boat: { key: "boat", color: "#2f5d8a", rough: 0.55, metal: 0, clear: 0.3 },
+  boatRim: { key: "boatRim", color: "#e8e2d2", rough: 0.6, metal: 0 },
+  buoy: { key: "buoy", color: "#c8372a", rough: 0.45, metal: 0, clear: 0.4 },
+  rope: { key: "rope", color: "#b89a68", rough: 0.9, metal: 0 },
+  lighthouse: { key: "lighthouse", color: "#efece4", rough: 0.7, metal: 0 },
+  saltPile: { key: "saltPile", color: "#f6f4ee", rough: 0.85, metal: 0 },
   foam: { key: "foam", color: "#eef3f4", rough: 0.6, metal: 0 },
   snow: { key: "snow", color: "#eef2f8", rough: 0.75, metal: 0 },
   glass: { key: "glass", color: "#e6f3f6", rough: 0.05, metal: 0, opacity: 0.22, envK: 1.8 },
@@ -84,9 +92,10 @@ float rsF(vec3 p) { return 0.55 * rsN(p) + 0.3 * rsN(p * 2.3 + 7.1) + 0.15 * rsN
 export type Rust = { mat: THREE.MeshStandardMaterial; u: { uRust: { value: number }; uThin: { value: number }; uY0: { value: number }; uY1: { value: number }; uLen: { value: number } } };
 /** iron that rusts: uRust 0 (clean dark iron) .. 1 (orange to the top); rust starts where the soup pools (world y near
  *  uY0, the stone sill) and at the top end (uY1), patchy; uThin 0..1 eats the ends of the rod (local y, length uLen) */
-export const rustMat = (y0: number, y1: number, len: number, rust = 0): Rust => {
+export const rustMat = (y0: number, y1: number, len: number, rust = 0, paint?: string): Rust => {
   const u = { uRust: { value: rust }, uThin: { value: 0 }, uY0: { value: y0 }, uY1: { value: y1 }, uLen: { value: len } };
-  const mat = new THREE.MeshStandardMaterial({ color: "#3a3936", roughness: 0.42, metalness: 0.85 });
+  // paint: old painted iron (the rust breaks through the paint) instead of bare dark iron
+  const mat = new THREE.MeshStandardMaterial({ color: paint ?? "#3a3936", roughness: paint ? 0.55 : 0.42, metalness: paint ? 0.25 : 0.85 });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vRw; uniform float uThin, uLen;")

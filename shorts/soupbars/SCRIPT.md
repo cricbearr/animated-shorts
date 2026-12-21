@@ -166,3 +166,21 @@ framing_check): the new prisoner left of frame, the jailer centred in the grille
 The broth reads as soup; the last two-shot shows both faces and the jailer's shock. Gates: cuts PASS (20), near-static
 10 %, but a frozen run 63.25-65.0 s (the last shot's 0.25 m move) and brightness exactly 130 (reported FAIL).
 Fixes: the last shot is a real push-in (0.75 m, toward the pair); golden interiors at expo 1.21 (was 1.17).
+
+## Draft 6 visual review -> draft 7 (owner's brief: environment, cinematography, lighting, character integration)
+Narration, timing, cuts, acting and story unchanged (audio not re-rendered: SHOTS are the same).
+- Environment: mixed-size flagstone courses; desaturated ashlar walls and tower; a shelf where the emptied SALT jars
+  pile up over the six years; soot over the lantern; a worn floor path. Outside: rolling patchwork fields and a Kenney
+  CC0 town (market square, houses, trees; `town.ts`, `public/soupbars/kenney/`) instead of dotted mud and box houses;
+  the keep got arrow slits, a gate, moss and a rock mound. The pier is a set: a workbench with large jars, spilt salt,
+  the sea, a moored boat, bollards, a rope coil, a buoy and a lighthouse; each iron thing rusts from its own paint;
+  the salt-water jar clouds orange as its nail rusts.
+- Cameras: 2 low three-quarter with the window behind; 3 from among the rooftops, looking up; 4 rack focus notice ->
+  face; 6 three-quarter from inside the cell (baker in profile, jailer soft behind the grille); 7 from the corridor at
+  the jailer's shoulder (profile, jar raised, baker soft); 8 slightly high on the bowl; 9 low down the corridor
+  (jailer's profile against the grille); 19 a lateral slide along the wall; 20 three-quarter from the cell's corner.
+- Lighting: the sky dome gets its own exposure (shared `StageLight.apply` option `sky`, RENDERING.md §3.5): 0.78 for
+  window views, 0.82 on the pier, so the sky keeps its colour. The night cell is cooler, its warmth in the lamp pools.
+- Characters: profiles in 6, 7, 9; darker contact shadows indoors.
+- Gates here: tsc clean, framing_check 0 FAIL (19 WARN), soupbars_check every frame runs, 0 errors, 136 meshes,
+  town kit 20 pieces. Brightness to be checked on the owner's draft (the night change and the darker sky can lower it).

@@ -15,7 +15,9 @@ export type Cam = { pos: V3; look: V3; fov: number; roll?: number };
 /** place: 0 = the cell, 1 = the corridor (camera behind the grille), "out" = outside (tower, pier) */
 /** nightIn = the cell at night, lamplit (a lantern and a candle, the moon through the bars): the owner wants the soup thrown
  *  at night, as the narration says */
-export type ShotDef = { id: number; a: number; b: number; place: number | "out"; preset: keyof typeof PRESETS | "nightIn"; expo?: number };
+/** sky: the sky dome's own exposure (StageLight.apply o.sky); interiors default to 0.78 in world.ts so window views keep
+ *  their colour, the pier's bright day sky is set lower per shot */
+export type ShotDef = { id: number; a: number; b: number; place: number | "out"; preset: keyof typeof PRESETS | "nightIn"; expo?: number; sky?: number };
 export const SHOTS: ShotDef[] = [
   { id: 1, a: 0, b: 108, place: 0, preset: "nightIn" },                 // frame 1: the soup flies at the bars (night)
   { id: 2, a: 108, b: 176, place: 0, preset: "nightIn" },               // "he's a baker, locked in a"
@@ -32,8 +34,8 @@ export const SHOTS: ShotDef[] = [
   { id: 13, a: 1125, b: 1252, place: "out", preset: "night" }, // grabs, twists, snaps
   { id: 14, a: 1252, b: 1331, place: "out", preset: "night" }, // squeezes through, down the rope
   { id: 15, a: 1331, b: 1440, place: 0, preset: "day", expo: 1.06 },                // morning: the jailer, the full bowl
-  { id: 16, a: 1440, b: 1535, place: "out", preset: "day" },            // pier: two jars, salt water rusts the nail
-  { id: 17, a: 1535, b: 1596, place: "out", preset: "day" },            // everything by the sea rusts first
+  { id: 16, a: 1440, b: 1535, place: "out", preset: "day", sky: 0.82 },            // pier: two jars, salt water rusts the nail
+  { id: 17, a: 1535, b: 1596, place: "out", preset: "day", sky: 0.82 },            // everything by the sea rusts first
   { id: 18, a: 1596, b: 1705, place: 0, preset: "day", expo: 1.06 },                // the ladle pokes the bars: flakes
   { id: 19, a: 1705, b: 1760, place: 0, preset: "golden", expo: 1.21 }, // a month later: new bars, old stains
   { id: 20, a: 1760, b: 1797, place: 0, preset: "golden", expo: 1.21 }, // the new prisoner walks in
@@ -138,33 +140,38 @@ export const flash = (f: number) => {
 };
 
 const B = (x: number, y: number, z: number) => bch(x, y, z);
-const PIER = path([[1440, B(1.3, 1.02, 0.4), B(0, 0.74, 0), LENS.wide], [1525, B(0.85, 0.95, -0.05), B(0, 0.74, 0), LENS.wide],
+const PIER = path([[1440, B(1.7, 1.32, 0.45), B(0, 1.04, 0), LENS.wide], [1525, B(1.3, 1.22, -0.08), B(0, 1.05, 0), LENS.wide],
   [1596, B(1.0, 1.75, 1.45), B(-1.7, 0.6, 0.15), LENS.wide]]);
 const CAMS: Record<number, (f: number) => Cam> = {
   // 1. frame 1: the baker mid-fling on the left, the soup arcing into the glowing barred window on the right; the lens
   //    rides the soup in to the bars (splats, drips)
   1: path([[0, [0.75, 1.3, -0.92], [-2.0, 1.48, -0.97], LENS.ultra], [48, [0.62, 1.33, -0.95], [-2.0, 1.49, -1.0], LENS.ultra],
     [100, [-0.74, 1.55, -1.32], [-2.22, 1.5, -1.4], LENS.normal], [108, [-0.82, 1.55, -1.33], [-2.22, 1.5, -1.4], LENS.normal]]),
-  // 2. an arc round the baker: "he's a baker" (hand on chest), "locked in a"
-  2: path(amp([[108, [0.55, 1.42, -0.1], [-1.05, 1.28, -0.7], LENS.portrait], [176, [0.62, 1.4, -1.25], [-1.05, 1.3, -0.68], LENS.portrait]], 1.5)),
+  // 2. low three-quarter on the baker, the barred window behind him: "he's a baker" (hand on chest), "locked in a"
+  //    (visual review: was a level frontal arc)
+  2: path([[108, [0.8, 1.0, 0.05], [-1.05, 1.18, -0.68], LENS.portrait], [176, [0.82, 1.05, -0.32], [-1.05, 1.2, -0.68], LENS.portrait]]),
   // 3. the keep against the sunset from the far side (backlit, the sun in front of the lens)
-  3: path(amp([[176, [24, -5.5, 18], [0.8, -2.5, -1.4], LENS.wide], [206, [21.5, -5, 15.5], [0.8, -2.2, -1.4], LENS.wide]], 1.8)),
+  //    (visual review: from among the town's rooftops, looking up at it)
+  3: path(amp([[176, [19.5, -8.3, 16.5], [0.8, -3.4, -1.4], LENS.wide], [206, [17.8, -7.9, 14.6], [0.8, -3.0, -1.4], LENS.wide]], 1.6)),
   // 4. the notice on the wall ("CRIME: ONE LOAF"), then across to his face: "he never stole"
   4: path([[206, [-1.12, 1.58, 0.12], [-2.0, 1.6, -0.18], LENS.normal], [226, [-1.05, 1.57, 0.1], [-1.95, 1.58, -0.24], LENS.normal],
     [250, [0.2, 1.52, -0.02], [-1.05, 1.5, -0.66], LENS.portrait], [262, [0.25, 1.52, -0.1], [-1.05, 1.5, -0.66], LENS.portrait]]),
   // 5. the ladle bangs the grille (close on the jailer), then the lens pulls back to the two-shot: the baker in front
   5: path([[262, [0.95, 1.5, -1.08], [2.45, 1.45, -1.4], LENS.portrait], [312, [0.75, 1.52, -1.02], [2.45, 1.45, -1.4], LENS.portrait], [345, [0.45, 1.7, -0.2], [2.1, 1.4, -1.32], LENS.normal],
     [385, [-1.85, 1.85, -0.05], [1.6, 1.3, -1.2], LENS.wide], [400, [-1.8, 1.86, -0.02], [1.6, 1.3, -1.2], LENS.wide]]),
-  // 6. from the corridor, through the grille: the baker asks for one thing (backlit by the window behind him)
-  6: path([[400, [4.45, 1.5, -1.6], [0.6, 1.4, -1.4], LENS.portrait], [524, [2.6, 1.55, -1.32], [0.6, 1.42, -1.4], LENS.portrait]]),
+  // 6. three-quarter from inside the cell: the baker in profile in front asks for one thing, the jailer soft behind the
+  //    grille (visual review: was frontal through the grille)
+  6: path([[400, [-1.2, 1.45, 0.1], [1.06, 1.2, -1.4], LENS.wide], [524, [-1.0, 1.46, -0.02], [0.97, 1.2, -1.4], LENS.wide]]),
   // 7. the jailer laughs and holds up the SALT jar
-  7: path(amp([[524, [0.3, 1.44, -0.55], [2.45, 1.38, -1.4], LENS.portrait], [606, [0.5, 1.46, -0.95], [2.45, 1.4, -1.4], LENS.portrait]], 2.2)),
+  //    (visual review: from the corridor at his shoulder, his profile and the jar, the cell soft behind)
+  7: path([[524, [4.3, 1.52, 0.1], [1.99, 1.2, -1.4], LENS.wide], [606, [4.1, 1.52, -0.06], [2.06, 1.2, -1.4], LENS.wide]]),
   // 8. salt pours into the soup (close), then the lens follows the flung soup to the bars: snow outside, orange creeping,
   //    KC peeks over the outer sill through the bars (702-738)
-  8: path([[606, [0.15, 1.25, -0.3], [-1.05, 1.22, -0.7], LENS.normal], [680, [0.08, 1.27, -0.42], [-1.08, 1.24, -0.74], LENS.normal],
+  8: path([[606, [0.22, 1.62, -0.2], [-1.05, 1.18, -0.72], LENS.normal], [680, [0.1, 1.6, -0.36], [-1.08, 1.2, -0.74], LENS.normal],
     [708, [-0.5, 1.5, -1.38], [-2.0, 1.48, -1.38], LENS.normal], [740, [-0.88, 1.52, -1.3], [-2.22, 1.5, -1.4], LENS.normal]]),
   // 9. the jailer at the grille, laughing, "Feeding the window again, baker?"
-  9: path(amp([[740, [0.0, 1.4, -2.6], [2.45, 1.4, -1.45], LENS.portrait], [842, [0.35, 1.42, -2.1], [2.45, 1.42, -1.4], LENS.portrait]], 2.0)),
+  //    (visual review: low, from down the corridor, his profile against the grille)
+  9: path([[740, [3.95, 0.95, -3.0], [2.45, 1.17, -1.4], LENS.portrait], [842, [4.05, 0.98, -2.6], [2.45, 1.18, -1.4], LENS.portrait]]),
   // 10. macro: one drop runs down the bar (the lens rides down with it)
   10: (f) => { const y = dropY(f); const a = 0.5 - ((f - 842) / 74) * 1.0; return { pos: [BAR_X + Math.cos(a) * 0.5, y + 0.04, -1.233 + Math.sin(a) * 0.5], look: [BAR_X, y - 0.02, -1.233], fov: LENS.portrait }; },
   // 11. where the bars meet the stone: the soup pools, the iron goes orange; pull back to all the bars and the baker's grin
@@ -182,17 +189,19 @@ const CAMS: Record<number, (f: number) => Cam> = {
   // 15. morning: low by the full bowl, the jailer comes in through the open grille (shock), the lens sinks to the bowl
   15: path([[1331, [-1.72, 0.62, -1.2], [1.2, 1.0, -1.32], LENS.wide], [1380, [-1.55, 0.6, -1.15], [1.0, 0.98, -1.3], LENS.wide],
     [1440, [-1.6, 0.58, -1.2], [-0.9, 0.1, -1.22], LENS.wide]]),
-  // 16. on the pier: two jars on a crate, WATER and SALT WATER; the nail in salt water goes orange first
+  // 16. on the pier: two jars on a workbench, the sea behind, WATER and SALT WATER; the nail in salt water goes orange first
   16: (f) => PIER(f),
-  // 17. crane up off the crate to the rusted bike, railing and anchor, the sea behind
+  // 17. crane up off the bench to the rusted bike, railing and anchor, the sea behind
   17: (f) => PIER(f),
   // 18. the jailer pokes the bars with his ladle: they crumble to flakes
   18: path([[1596, [0.6, 1.45, -0.55], [-2.1, 1.42, -1.15], LENS.wide], [1650, [0.3, 1.45, -0.75], [-2.15, 1.45, -1.25], LENS.wide],
     [1705, [-0.6, 1.45, -1.62], [-2.22, 1.42, -1.4], LENS.normal]]),
   // 19. a month later: shiny new bars, the old orange stains still on the stone
-  19: path(amp([[1705, [-0.55, 1.36, -1.05], [-2.22, 1.3, -1.4], LENS.wide], [1760, [-0.45, 1.42, -1.15], [-2.22, 1.36, -1.4], LENS.wide]], 3.0)),
+  //    (visual review: a lateral slide along the wall instead of a push-in)
+  19: path([[1705, [-0.72, 1.38, -0.55], [-2.22, 1.32, -1.25], LENS.wide], [1760, [-0.72, 1.42, -2.2], [-2.22, 1.36, -1.55], LENS.wide]]),
   // 20. the grille swings, the new prisoner walks in (the jailer behind him)
-  20: path(amp([[1760, [-1.3, 1.45, -0.55], [1.4, 1.3, -1.32], LENS.normal], [1797, [-1.1, 1.45, -0.62], [1.2, 1.3, -1.3], LENS.normal]], 2.5)),
+  //    (visual review: three-quarter from the cell's corner)
+  20: path(amp([[1760, [-1.7, 1.5, 0.12], [1.35, 1.3, -1.4], LENS.normal], [1797, [-1.45, 1.48, -0.05], [1.2, 1.3, -1.35], LENS.normal]], 1.8)),
   // 21. by the window: his eyes on the stains, the stains, his soup, the smile
   21: path([[1797, [-1.2, 1.35, -0.95], [-2.05, 1.06, -1.38], LENS.wide], [1838, [-1.1, 1.4, -1.25], [-2.05, 1.08, -1.38], LENS.wide],
     [1858, [-0.3, 1.5, -1.75], [-1.0, 1.44, -0.66], LENS.portrait], [1895, [0.35, 1.5, -0.5], [-1.0, 1.54, -0.66], LENS.portrait]]),
@@ -208,8 +217,11 @@ export const dofAt = (f: number): { cInf: number; focus: V3 } => {
   const s = shotAt(f).id;
   if (s === 10) return { cInf: 14, focus: [BAR_X, dropY(f), -1.233] };
   if (s === 11 && f < 952) return { cInf: 12, focus: [BAR_X, 1.06, -1.36] };
-  if (s === 16) return { cInf: 4, focus: bch(0, 0.75, 0) };
+  if (s === 16) return { cInf: 4, focus: bch(0, 1.05, 0) };
   if (s === 21 && f >= 1810 && f < 1846) return { cInf: 8, focus: [-2.05, 1.06, -1.35] };
+  // shot 4: rack focus from the notice to his face as the lens turns (visual review)
+  if (s === 4) { const k = Math.max(0, Math.min(1, (f - 226) / 20)), e = k * k * (3 - 2 * k); return { cInf: 5, focus: mixV([CELL.x0, 1.6, -0.18], [BK1[0], 1.55, BK1[2]], e) }; }
+  if (s === 9) return { cInf: 4, focus: [JL[0], 1.5, JL[2]] };
   if ([2, 6, 7, 21].includes(s)) return { cInf: 4, focus: s === 6 ? [BK3[0], 1.5, BK3[2]] : s === 7 ? [JL[0], 1.5, JL[2]] : s === 2 ? [BK1[0], 1.5, BK1[2]] : [NP[0], 1.5, NP[2]] };
   return { cInf: 0, focus: [0, 1.4, -1] };
 };
@@ -229,8 +241,10 @@ export const SUBJECTS: { shot: number; a?: number; b?: number; box: Box | ((f: n
   { shot: 5, a: 262, b: 318, box: head(JL, 0.6), note: "the jailer banging" },
   { shot: 5, a: 382, b: 400, box: waist(JL), note: "two-shot: the jailer" },
   { shot: 5, a: 382, b: 400, box: head(BK2, 0.45), note: "two-shot: the baker" },
-  { shot: 6, box: waist(BK3), note: "the baker through the grille" },
-  { shot: 7, box: waist(JL), note: "the jailer with the jar" },
+  { shot: 6, box: waist(BK3), note: "the baker in profile" },
+  { shot: 6, box: waist(JL), note: "the jailer soft behind the grille" },
+  { shot: 7, box: waist(JL), note: "the jailer in profile with the jar" },
+  { shot: 7, box: waist(BK3), note: "the baker soft in the cell" },
   { shot: 8, a: 606, b: 680, box: { c: [BK1[0], 1.25, BK1[2]], w: 0.55, h: 0.6, d: 0.3 }, note: "salt into the soup" },
   { shot: 8, a: 725, b: 740, box: { c: [BAR_X, 1.5, -1.4], w: 0.12, h: 0.7, d: 0.6 }, note: "the splash" },
   { shot: 9, box: waist(JL), note: "the jailer laughing" },
@@ -244,7 +258,7 @@ export const SUBJECTS: { shot: number; a?: number; b?: number; box: Box | ((f: n
   { shot: 14, a: 1320, b: 1331, box: { c: [-2.75, -5, -1.4], w: 1.5, h: 13, d: 1.0 }, note: "down the rope (environment-led)" },
   { shot: 15, a: 1360, b: 1392, box: (f) => waist(jailerWalk(f)), note: "the jailer walks in" },
   { shot: 15, a: 1434, b: 1440, box: { c: [-0.9, 0.1, -1.22], w: 0.3, h: 0.16, d: 0.3 }, note: "the full bowl" },
-  { shot: 16, a: 1440, b: 1520, box: { c: [BEACH[0], 0.76, 0], w: 0.18, h: 0.32, d: 0.42 }, note: "the two jars" },
+  { shot: 16, a: 1440, b: 1520, box: { c: [BEACH[0], 1.07, 0], w: 0.26, h: 0.42, d: 0.6 }, note: "the two jars on the bench" },
   { shot: 17, a: 1586, b: 1596, box: { c: [BEACH[0] - 1.6, 0.6, 0.15], w: 0.9, h: 1.1, d: 1.2 }, note: "rusted bike, railing, anchor (environment-led)" },
   { shot: 18, a: 1596, b: 1640, box: waist(JW), note: "the jailer pokes" },
   { shot: 18, a: 1596, b: 1640, box: BARS, note: "the bars" },
