@@ -22,6 +22,7 @@ import { EyecowsShort, EYECOWS_FRAMES, EyecowsCover } from "./videos/eyecows/Eye
 import { WetphoneShort, WETPHONE_FRAMES, WetphoneCover } from "./videos/wetphone/Wetphone";
 import { StarterShort, STARTER_FRAMES } from "./videos/starter/Starter";
 import { CharacterActingBench, ACTINGBENCH_FRAMES, CharacterActingFocus, ACTINGFOCUS_FRAMES, CharacterWalkValidation, WALKVAL_FRAMES } from "./videos/actingbench/ActingBench";
+import { EggdropShort, EGGDROP_FRAMES } from "./videos/eggdrop/Eggdrop";
 import { SoupbarsShort, SOUPBARS_FRAMES } from "./videos/soupbars/Soupbars";
 import { VisualBenchNew, VisualBenchOld, VISUALBENCH_FRAMES } from "./videos/visualbench/VisualBench";
 import { WetphoneRelit, WETPHONERELIT_FRAMES } from "./videos/wetphonerelit/WetphoneRelit";
@@ -68,6 +69,7 @@ export const Root: React.FC = () => (
       <Composition id="CharacterActingBench" component={CharacterActingBench} durationInFrames={ACTINGBENCH_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CharacterActingFocus" component={CharacterActingFocus} durationInFrames={ACTINGFOCUS_FRAMES} fps={30} width={1080} height={1920} />
       <Composition id="CharacterWalkValidation" component={CharacterWalkValidation} durationInFrames={WALKVAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="EggdropShort" component={EggdropShort} durationInFrames={EGGDROP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SoupbarsShort" component={SoupbarsShort} durationInFrames={SOUPBARS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="WetphoneCover" component={WetphoneCover} width={1080} height={1920} />
     <Composition id="ClapsShort" component={ClapsShort} durationInFrames={CLAPS_FRAMES} fps={30} width={1080} height={1920} />
