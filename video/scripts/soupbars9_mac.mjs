@@ -5,6 +5,7 @@
 //   2. three 20-frame ranges of each (cell, storm, pier): seconds per frame, start-up, peak memory, draw calls, triangles,
 //      texture memory (shared/render/stats.ts)
 //   3. the half-res draft 9 with its sound
+//   --after skips draft 8 (its frames and timings are already in): only draft 9 is rendered, ~6 min
 // Everything lands in out/soupbars9/ and out/soupbars9.zip: attach the zip in the chat. --dry only bundles and checks.
 import fs from "node:fs";
 if (process.env.REMOTION_TMP) { fs.mkdirSync(process.env.REMOTION_TMP, { recursive: true }); process.env.TEMP = process.env.TMP = process.env.TMPDIR = process.env.REMOTION_TMP; }
@@ -14,7 +15,7 @@ import { execFileSync } from "node:child_process";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 
-const DRY = process.argv.includes("--dry"), BEFORE = "5cbc4bc", ID = "SoupbarsShort";
+const DRY = process.argv.includes("--dry"), KS = process.argv.includes("--after") ? ["after"] : ["before", "after"], BEFORE = "5cbc4bc", ID = "SoupbarsShort";
 const browserExecutable = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", chromiumOptions = { gl: process.env.GL || "angle" };
 const OUT = path.resolve("out/soupbars9"), old = path.join(os.tmpdir(), `soupbars-before-${process.pid}`);
 const FRAMES = [78, 192, 408, 888, 948, 1026, 1062, 1170, 1320, 1428, 1527, 1572, 1599, 1728, 1812], RANGES = [[400, 419], [1040, 1059], [1540, 1559]];
@@ -35,14 +36,13 @@ setInterval(() => { peakKB = Math.max(peakKB, treeKB()); }, 500).unref();
 
 let ok = true;
 try {
-  git("worktree", "add", "--detach", "--force", old, BEFORE);
-  fs.symlinkSync(path.resolve("node_modules"), path.join(old, "video/node_modules"));
+  if (KS.length > 1) { git("worktree", "add", "--detach", "--force", old, BEFORE); fs.symlinkSync(path.resolve("node_modules"), path.join(old, "video/node_modules")); }
   const serve = {};
-  for (const [k, dir] of [["before", path.join(old, "video")], ["after", path.resolve(".")]]) { log("bundling", k); serve[k] = await bundle({ entryPoint: path.join(dir, "src/index.ts"), publicDir: path.join(dir, "public"), rootDir: dir }); }
+  for (const [k, dir] of [["before", path.join(old, "video")], ["after", path.resolve(".")]].filter(([k]) => KS.includes(k))) { log("bundling", k); serve[k] = await bundle({ entryPoint: path.join(dir, "src/index.ts"), publicDir: path.join(dir, "public"), rootDir: dir }); }
   const comp = (k, inputProps) => selectComposition({ serveUrl: serve[k], id: ID, inputProps, browserExecutable, chromiumOptions });
-  if (DRY) { for (const k of ["before", "after"]) { const c = await comp(k, {}); log("ok", k, c.durationInFrames, "frames", c.width, "x", c.height); } }
+  if (DRY) { for (const k of KS) { const c = await comp(k, {}); log("ok", k, c.durationInFrames, "frames", c.width, "x", c.height); } }
   else {
-    for (const k of ["before", "after"]) {
+    for (const k of KS) {
       const c = await comp(k, {});
       for (const f of FRAMES) try {
         await renderStill({ composition: c, serveUrl: serve[k], frame: f, output: path.join(OUT, k, `${f}.jpg`), imageFormat: "jpeg", jpegQuality: 92, scale: 1, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000,
@@ -50,7 +50,7 @@ try {
       } catch (e) { report.errors.push({ k, f, text: String(e).slice(0, 400) }); log("FAILED", k, f); }
     }
     const inputProps = { stats: true };
-    for (const k of ["before", "after"]) { const c = await comp(k, inputProps); for (const [a, b] of RANGES) {
+    for (const k of KS) { const c = await comp(k, inputProps); for (const [a, b] of RANGES) {
       const stats = []; peakKB = treeKB(); const t0 = Date.now(); let t1 = 0;
       try {
         await renderMedia({ composition: c, serveUrl: serve[k], codec: "h264", crf: 18, outputLocation: path.join(OUT, "timing", `${k}_${a}.mp4`), inputProps, frameRange: [a, b], concurrency: 1, scale: 1, browserExecutable, chromiumOptions, timeoutInMilliseconds: 300000,
@@ -66,6 +66,6 @@ try {
     fs.rmSync(silent);
   }
 } catch (e) { ok = false; report.errors.push({ text: String(e.stack ?? e).slice(0, 1500) }); console.error(e); }
-finally { save(); try { git("worktree", "remove", "--force", old); } catch { log("could not remove", old); } }
+finally { save(); if (KS.length > 1) try { git("worktree", "remove", "--force", old); } catch { log("could not remove", old); } }
 if (!DRY) { const zip = path.resolve("out/soupbars9.zip"); fs.rmSync(zip, { force: true }); try { execFileSync("zip", ["-qr", zip, ".", "-x", "timing/*"], { cwd: OUT }); log(ok ? "done: attach video/out/soupbars9.zip" : "finished with an error: attach video/out/soupbars9.zip anyway"); } catch { log("zip failed: attach the folder video/out/soupbars9"); } }
 process.exit(ok ? 0 : 1);

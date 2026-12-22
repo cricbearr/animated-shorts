@@ -114,8 +114,10 @@ export const paintLabel = (text: string, col: string) => (g: CanvasRenderingCont
   g.strokeStyle = col; g.lineWidth = 14; g.strokeRect(10, 10, w - 20, h - 20);
   g.fillStyle = col; g.textAlign = "center"; g.textBaseline = "middle";
   const words = text.split(" ");
-  g.font = `900 ${words.length > 1 ? 74 : 96}px Montserrat, Arial Black, sans-serif`;
-  words.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (words.length - 1) / 2) * 82));
+  // the words stay inside the border whatever the label's shape
+  const font = (px: number) => { g.font = `900 ${px}px Montserrat, Arial Black, sans-serif`; }, base = words.length > 1 ? 74 : 96; font(base);
+  const k = Math.min(1, (w - 64) / Math.max(...words.map((t) => g.measureText(t).width)), words.length > 1 ? (h - 44) / (82 * words.length) : 1); font(base * k);
+  words.forEach((t, i) => g.fillText(t, w / 2, h / 2 + (i - (words.length - 1) / 2) * 82 * k));
 };
 /** a lightning bolt with a glow (additive) */
 export const paintBolt = (g: CanvasRenderingContext2D, w: number, h: number) => {

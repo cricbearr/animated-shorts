@@ -28,6 +28,9 @@ console.log("meshes", calls, "triangles", (tris / 1e6).toFixed(2), "M", "instanc
 const cam = new THREE.PerspectiveCamera(52, 9 / 16, 0.02, 1500);
 const cards: THREE.Mesh[] = []; w.root.traverse((o: any) => { if (o.isMesh && o.material?.map?.isCanvasTexture && o.geometry?.type === "PlaneGeometry" && o.renderOrder === 1) cards.push(o); });
 const seen = new Map<number, number>(); let errors = 0;
+// every visible instanced mesh must have been placed: an untouched matrix is a unit-size copy at the world's origin
+// (draft 9: 90 unplaced dust specks were a 2 m white ball in the cell)
+const insts: THREE.InstancedMesh[] = []; w.root.traverse((o: any) => { if (o.isInstancedMesh) insts.push(o); }); const I0 = new THREE.Matrix4(), Mi = new THREE.Matrix4(); let unplaced = 0;
 // ---- the layout sheet ----
 const want = (process.argv[2] ?? "").split(",").filter(Boolean).map(Number), CW = 216, CH = 384, COLS = 8;
 const sheet = createCanvas(CW * COLS, CH * Math.max(1, Math.ceil(want.length / COLS))), sg = sheet.getContext("2d");
@@ -64,11 +67,12 @@ const layout = (f: number, ox: number, oy: number) => {
 const arm = new Map<number, [number, number]>();
 for (let f = 0; f < TOTAL; f++) {
   try { w.frame(f, cam, scene); } catch (e) { errors++; if (errors < 5) console.log("frame", f, "shot", shotAt(f).id, String(e)); }
+  for (const m of insts) { let v: THREE.Object3D | null = m; while (v && v.visible) v = v.parent; if (v || !m.count) continue; for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, Mi); if (Mi.equals(I0)) { unplaced++; if (unplaced < 4) console.log("unplaced instance: frame", f, "shot", shotAt(f).id, "of", m.count); break; } } }
   { const id = shotAt(f).id, a = arm.get(id) ?? [0, 0]; if (REACH.max > 0 || REACH.short > 0) arm.set(id, [Math.max(a[0], REACH.max), a[1] + (REACH.short ? 1 : 0)]); if (REACH.short && process.env.SHORTS) console.log("short reach", f); REACH.max = 0; REACH.short = 0; }
   { const n = want.indexOf(f); if (n >= 0) layout(f, (n % COLS) * CW, Math.floor(n / COLS) * CH); }
   cards.forEach((c, i) => { if (c.visible) seen.set(i, (seen.get(i) ?? 0) + 1); });
 }
-console.log("frames", TOTAL, "cards", cards.length, "visible frames per card", [...seen.entries()].map(([i, n]) => `${i}:${n}`).join(" "), "errors", errors);
+console.log("frames", TOTAL, "cards", cards.length, "visible frames per card", [...seen.entries()].map(([i, n]) => `${i}:${n}`).join(" "), "errors", errors, "unplaced instances", unplaced);
 console.log("pinned hands, per shot: longest arm (x its length), frames where a hand misses its grip:", [...arm.entries()].map(([i, [m, n]]) => `s${i} ${m.toFixed(2)}/${n}`).join("  "));
 if (want.length) { writeFileSync("out/soupbars_layout.png", sheet.toBuffer("image/png")); console.log("layout out/soupbars_layout.png"); }
 };

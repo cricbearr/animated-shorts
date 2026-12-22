@@ -135,7 +135,8 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     for (let i = 0; i < 90; i++) {
       const e = 0.15 + hash(i, 11) * 2.6, z = WIN.z0 + 0.1 + hash(i, 12) * 0.8, y = WIN.y0 + 0.1 + hash(i, 13) * 0.8, dr = f * 0.004;
       v.set(CELL.x0 + d.x * e, y + d.y * e + 0.05 * Math.sin(f * 0.02 + i), z + d.z * e + 0.04 * Math.sin(f * 0.017 + i * 1.7) + dr * (hash(i, 14) - 0.5));
-      q.identity(); m4.compose(v, q, new THREE.Vector3(1, 1, 1).multiplyScalar((0.0018 + hash(i, 15) * 0.0016) * clamp(v.distanceTo(eye) / 1.4, 0.15, 1))); // smaller, and never big blobs right at the lens motes.setMatrixAt(i, m4);
+      q.identity(); m4.compose(v, q, new THREE.Vector3(1, 1, 1).multiplyScalar((0.0018 + hash(i, 15) * 0.0016) * clamp(v.distanceTo(eye) / 1.4, 0.15, 1))); // smaller, and never big blobs right at the lens
+      motes.setMatrixAt(i, m4);
     }
     motes.count = 90; motes.instanceMatrix.needsUpdate = true;
   };
@@ -193,8 +194,8 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     if (id === 5 && f < 318) for (const x of [F.bangs, F.bangs + 11, F.on - 2, F.bars_2 + 1]) { const dd = f - x; if (dd >= 0 && dd < 8) jit = 0.012 * Math.sin(dd * 3) * (1 - dd / 8); }
     d.grille.rotation.y = ang; d.grille.position.x = 1.72 + jit;
     // stains, the soup pool, the tally, the jar, the morning bowl, the rope, snow
-    const st = stainAt(f); d.stains.forEach((m, i) => (m.opacity = id >= 12 && id <= 14 ? st * 0.15 : st)); // the blue storm light turns the orange red
-    d.pool.visible = f >= 600 && f < 1705 && !(id >= 12 && id <= 14); d.pool.scale.set(0.03 + 0.025 * st, 1, 0.08 + 0.16 * st);
+    const st = stainAt(f); d.stains.forEach((m, i) => (m.opacity = id >= 12 && id <= 14 ? st * 0.06 : st)); // the blue storm light turns the orange red
+    d.pool.visible = f >= 600 && f < 1705 && !(id >= 12 && id <= 14); d.pool.scale.set(0.042 + 0.03 * st, 1, 0.08 + 0.16 * st);
     d.tally.draw(f < 606 ? 22 : f < 995 ? 22 + Math.floor(((f - 606) / 389) * 40) : 63);
     d.saltJar.visible = f >= 606 && f < 1705;
     // the emptied SALT jars pile up on the shelf over the six years (gone with the new prisoner)
@@ -214,7 +215,7 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     // the jars on the pier: the nail in salt water rusts first
     const tl = id === 16 ? clamp((f - 1452) / 70) : id === 17 ? 1 : 0;
     d.nailSalt.u.uRust.value = tl; d.nailWater.u.uRust.value = 0.1 * tl;
-    d.waterSalt.color.set("#8fc6da").lerp(new THREE.Color("#c9925a"), 0.7 * tl);
+    d.waterSalt.color.set("#6fb4cc").lerp(new THREE.Color("#e08a34"), 0.85 * tl); d.waterSalt.opacity = 0.2 + 0.16 * tl; // clouds orange, so the two jars differ at a glance
     // lightning: the bolt behind the keep in the wide
     d.bolt.visible = id === 12 && fl > 0.2 && f < 1060; (d.bolt.material as THREE.MeshBasicMaterial).opacity = fl; d.bolt.lookAt(cam.position);
     // rain in front of the lens on the storm shots

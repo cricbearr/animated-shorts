@@ -43,7 +43,7 @@ export const onWall = (w: Wall, s: RoomSpec) => {
  *  leave true reveals; gable triangles; a stone plinth band and alternating corner quoins outside */
 export const roomShell = (Bk: Buckets, s: RoomSpec) => {
   const r = rng(s.seed ?? 7), ti = s.ti ?? 0.12, kIn = s.keys?.inner ?? "plasterIn", kOut = s.keys?.outer ?? "plasterOut", kQ = s.keys?.quoin ?? "quoin";
-  const box = (k: string, c: V3, sz: V3) => Bk.add(k, bbox(c, sz, 0.006, { off: s.continuous ? [0, 0] : [r() * 5, r() * 5] }));
+  const box = (k: string, c: V3, sz: V3) => Bk.add(k, bbox(c, sz, s.continuous ? 0 : 0.006, { off: s.continuous ? [0, 0] : [r() * 5, r() * 5] }));
   for (const w of ["x0", "x1", "z0", "z1"] as Wall[]) {
     const W = onWall(w, s), xw = W.along === "z";
     const inLo = xw ? s.z0 : s.x0, inHi = xw ? s.z1 : s.x1, outLo = inLo - s.t, outHi = inHi + s.t;

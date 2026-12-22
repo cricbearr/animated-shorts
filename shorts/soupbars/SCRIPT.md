@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 9 (2026-12-22), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 9b (2026-12-22), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -219,3 +219,17 @@ Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
   `mud`, `plaster`). Rendered comparison: `node scripts/soupbars9_mac.mjs` on the owner's Mac.
 - Known and not touched (outside the approved scope): draft 8 failed `look_check` (128, needs 130) and `motion_check` (3 near-still
   runs: 13.25-15, 17.5-18.5, 19-20 s).
+
+## Draft 9 render review -> 9b (15 matched frames, full draft, Mac timings)
+- Worked: straight masonry, window head, gate, slits, corner stones, calm stone, storm ground, jars, pier paint, wall stains, bench
+  edge, salt.
+- Bugs of draft 9, fixed: a comment swallowed the dust placement (90 specks as a 2 m white ball in the cell, 12-17, 24-28, 44-48,
+  58-65 s; `soupbars_check` now fails on unplaced instances); the field surface tiled as a dotted grid (fade 34 m -> 15 m).
+- Fell short, reworked: hard black patches on the bars (tiger stripes -> soft brown mottling), white glare and spiked ends on the
+  puddle, the dark shore made the headlands float more (-> their foot fades into the haze), salt nail lost against the rusty
+  railing (brighter, its water clouds orange), seam lines beside openings (no bevel between wall pieces), lit slits pale (-> warm),
+  flat orange ovals on the ledge, WATER label over its border.
+- Mac (M2), draft 8 -> 9: cell 0.099 -> 0.103 s/frame, storm 0.110 -> 0.120, pier 0.102 -> 0.105; peak memory 1240 -> 1065, 1250 ->
+  1102, 1186 -> 1046 MB; material textures 246 -> 264 MB; draw calls 110 -> 110, 174 -> 174, 82 -> 86. Draft 2.1 min.
+- Gates on draft 9: brightness just under 130 (FAIL, and the white ball lifted it), dark 24 % PASS, 3 near-still runs FAIL (as draft 8).
+

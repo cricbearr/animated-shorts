@@ -32,7 +32,7 @@ export type Dyn = {
 const puddleGeo = () => {
   const N = 56, rings: [number, number][] = [[0.55, 0.0025], [0.86, 0.0023], [0.96, 0.0014], [1, 0]], pos = [0, 0.0025, 0], idx: number[] = [];
   const edge = (a: number) => 1 + 0.13 * Math.sin(a * 3 + 0.7) + 0.09 * Math.sin(a * 5 + 2.1) + 0.05 * Math.sin(a * 9 + 0.4);
-  for (const [k, y] of rings) for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, e = k * (1 + (edge(a) - 1) * k); pos.push(Math.cos(a) * e, y, Math.sin(a) * e); }
+  for (const [k, y] of rings) for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, e = k * (1 + (edge(a) - 1) * k); const q = (v: number) => Math.sign(v) * Math.abs(v) ** 0.72; pos.push(q(Math.cos(a)) * e, y, q(Math.sin(a)) * e); } // blunt ends: scaled long, a round blob tapers to spikes
   for (let i = 0; i < N; i++) { const j = (i + 1) % N; idx.push(0, 1 + j, 1 + i); for (let q = 0; q < rings.length - 1; q++) { const a = 1 + q * N; idx.push(a + i, a + j, a + N + i, a + j, a + N + j, a + N + i); } }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 };
@@ -150,7 +150,7 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   for (const z of [-2.3, -0.6]) Bk.add("beam", bbox([cxm, COR.h - 0.1, z], [cx1 - cx0, 0.2, 0.16], 0.02, { tint: 0.75 }));
   // far wall (x1) with a small window, side walls; all stone 0.55 thick, outer faces are the keep
   const WT = 0.4, cw = { z0: -1.9, z1: -1.1, y0: 1.35, y1: 2.15 };
-  const wall = (k: string, c: V3, s: V3) => { r(); r(); Bk.add(k, bbox(c, s, 0.008)); }; // one texture origin for every wall: the courses run on past the openings (the two r() keep the later random sequence)
+  const wall = (k: string, c: V3, s: V3) => { r(); r(); Bk.add(k, bbox(c, s, 0)); }; // one texture origin for every wall: the courses run on past the openings (the two r() keep the later random sequence)
   wall("tower", [cx1 + WT / 2, C.eave / 2, (COR.z0 - C.t + cw.z0) / 2], [WT, C.eave, cw.z0 - COR.z0 + C.t]);
   wall("tower", [cx1 + WT / 2, C.eave / 2, (cw.z1 + COR.z1 + C.t) / 2], [WT, C.eave, COR.z1 + C.t - cw.z1]);
   wall("tower", [cx1 + WT / 2, cw.y0 / 2, (cw.z0 + cw.z1) / 2], [WT, cw.y0, cw.z1 - cw.z0]);
@@ -182,8 +182,8 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   // (draft 9: four stones round each opening; one solid slab used to cover the slit)
   const slitFrame = (ax: "x" | "z", d: number, y: number, t: number) => { const b = (dt: number, dy: number, w: number, h: number) => Bk.add("quoin", bbox(ax === "x" ? [d, y + dy, t + dt] : [t + dt, y + dy, d], ax === "x" ? [0.05, h, w] : [w, h, 0.05], 0));
     b(-0.12, 0, 0.1, 0.9); b(0.12, 0, 0.1, 0.9); b(0, 0.51, 0.4, 0.12); b(0, -0.51, 0.4, 0.12); };
-  for (const [y, z, lit] of [[-3, -2.6, 1], [-7.5, -0.4, 0], [-11.5, -2.2, 0]] as [number, number, number][]) { Bk.add(lit ? "lampGlow" : "iron", bbox([KX0 - 0.01, y, z], [0.02, 0.9, 0.14], 0.004)); slitFrame("x", KX0 - 0.03, y, z); }
-  for (const [y, x, lit] of [[-2.5, 0.6, 0], [-7, 3.4, 1], [1.5, 3.2, 0]] as [number, number, number][]) { Bk.add(lit ? "lampGlow" : "iron", bbox([x, y, KZ1 + 0.01], [0.14, 0.9, 0.02], 0.004)); slitFrame("z", KZ1 + 0.03, y, x); }
+  for (const [y, z, lit] of [[-3, -2.6, 1], [-7.5, -0.4, 0], [-11.5, -2.2, 0]] as [number, number, number][]) { Bk.add(lit ? "slit" : "iron", bbox([KX0 - 0.01, y, z], [0.02, 0.9, 0.14], 0.004)); slitFrame("x", KX0 - 0.03, y, z); }
+  for (const [y, x, lit] of [[-2.5, 0.6, 0], [-7, 3.4, 1], [1.5, 3.2, 0]] as [number, number, number][]) { Bk.add(lit ? "slit" : "iron", bbox([x, y, KZ1 + 0.01], [0.14, 0.9, 0.02], 0.004)); slitFrame("z", KZ1 + 0.03, y, x); }
   // corner stones (draft 9): two courses high, long and short sides in turn, a hand's breadth proud of the wall; bevelled
   // only near the window, where the lens comes close
   for (const cx of [KX0, KX1]) for (const cz of [KZ0, KZ1]) { const ex = cx === KX0 ? 1 : -1, ez = cz === KZ0 ? 1 : -1;
@@ -232,10 +232,10 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
     for (const z of [-2.3, 2.3]) Bp.add("foam", place(new THREE.TorusGeometry(0.2, 0.025, 6, 20), P(-2.2, -1.14, z), { pitch: Math.PI / 2 }));
     const sea = new THREE.Mesh(new THREE.CircleGeometry(900, 64), M("sea")); sea.rotation.x = -Math.PI / 2; sea.position.set(...P(0, -1.15, 0)); sea.receiveShadow = true; root.add(sea);
     for (const [x, z, sx, sy, sz] of [[-260, -90, 140, 32, 60], [-300, 70, 170, 40, 80], [-230, 210, 130, 26, 60], [-180, -230, 120, 22, 70]] as [number, number, number, number, number][])
-      Bp.add("hills", place(new THREE.IcosahedronGeometry(1, 3), P(x, -sy * 0.4, z), { scale: [sx, sy, sz], tint: [0.5, 0.58, 0.4] }));
-    // a dark rocky shore and a line of surf at the foot of each headland, so they stand in the water instead of over the haze
-    for (const [x, z, sx, sz] of [[-260, -90, 140, 60], [-300, 70, 170, 80], [-230, 210, 130, 60], [-180, -230, 120, 70]] as [number, number, number, number][])
-      Bp.add("shore", place(new THREE.CylinderGeometry(0.93, 0.96, 4.5, 40, 1), P(x, 0.4, z), { scale: [sx, 1, sz] })), Bp.add("foam", place(new THREE.CylinderGeometry(0.975, 0.985, 0.9, 40, 1), P(x, -1.1, z), { scale: [sx, 1, sz] }));
+      { // each headland fades into the haze at its foot (a hard edge there made it float over the misty water)
+        const g = place(new THREE.IcosahedronGeometry(1, 4), P(x, -sy * 0.4, z), { scale: [sx, sy, sz], tint: [0.5, 0.58, 0.4] }), gp = g.attributes.position, gc = g.attributes.color as THREE.BufferAttribute;
+        for (let i = 0; i < gp.count; i++) { const u = Math.max(0, Math.min(1, (gp.getY(i) + 1.2) / (sy * 0.34))), h = 1 - u * u * (3 - 2 * u); gc.setXYZ(i, 0.5 + 0.55 * h, 0.58 + 0.52 * h, 0.4 + 0.78 * h); }
+        Bp.add("hills", g); }
     // a lighthouse on the far headland
     Bp.add("lighthouse", place(new THREE.CylinderGeometry(2.2, 3.2, 18, 16), P(-300, 30, 70)));
     for (const y of [24, 31]) Bp.add("buoy", place(new THREE.CylinderGeometry(2.55, 2.8, 2.2, 16), P(-300, y, 70)));
@@ -267,18 +267,18 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   // anchor bare iron, the lamp post and bollards black paint
   { const iron = (paint: string | undefined, rust: number, gs: THREE.BufferGeometry[], top = 1.1) => {
       // rust from the deck up and from the top edge down, ragged, with the old paint left between (draft 9)
-      const rm = rustMat(0, top, 1, rust, paint, paint ? { keep: 0.35, patch: 1.5 } : { keep: 0.6 }), m = new THREE.Mesh(mergeGeometries(gs.map((g) => g.index ? g.toNonIndexed() : g).map((g) => { if (g.getAttribute("color")) g.deleteAttribute("color"); return g; }), false)!, rm.mat);
+      const rm = rustMat(0, top, 1, rust, paint, paint ? { keep: 0.5, patch: 1.5 } : { keep: 1 }), m = new THREE.Mesh(mergeGeometries(gs.map((g) => g.index ? g.toNonIndexed() : g).map((g) => { if (g.getAttribute("color")) g.deleteAttribute("color"); return g; }), false)!, rm.mat);
       m.castShadow = m.receiveShadow = true; root.add(m); };
     const rail: THREE.BufferGeometry[] = [];
     for (let z = -2.2; z <= 2.21; z += 0.55) rail.push(rod(P(-2.2, 0, z), P(-2.2, 1.0, z), 0.026, 10));
     rail.push(rod(P(-2.2, 1.0, -2.25), P(-2.2, 1.0, 2.25), 0.028, 10), rod(P(-2.2, 0.55, -2.25), P(-2.2, 0.55, 2.25), 0.02, 10));
-    iron("#e4dfd2", 0.42, rail);
+    iron("#e4dfd2", 0.36, rail);
     const wheel = (c: V3) => { const g = new THREE.TorusGeometry(0.31, 0.022, 8, 40); g.rotateY(Math.PI / 2); g.translate(...c); return g; };
     const w1 = P(-1.98, 0.33, 0.35), w2 = P(-1.98, 0.33, 1.4), crank = P(-1.98, 0.36, 0.86), seat = P(-1.98, 0.92, 0.72), head = P(-1.98, 0.95, 1.25), bike: THREE.BufferGeometry[] = [];
     bike.push(wheel(w1), wheel(w2), rod(w1, crank, 0.022), rod(crank, seat, 0.024), rod(seat, head, 0.024), rod(crank, head, 0.026), rod(head, w2, 0.02), rod(w1, seat, 0.018),
       rod(head, P(-1.98, 1.05, 1.15), 0.02), rod(P(-1.98, 1.05, 1.15), P(-2.1, 1.05, 1.15), 0.02), rod(P(-1.98, 1.05, 1.15), P(-1.86, 1.05, 1.15), 0.02));
     for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; for (const w of [w1, w2]) bike.push(rod(w, [w[0], w[1] + Math.sin(a) * 0.3, w[2] + Math.cos(a) * 0.3], 0.005, 4)); }
-    iron("#2f7a57", 0.42, bike);
+    iron("#2f7a57", 0.36, bike);
     const an = P(-1.75, 0, -0.8), anchor: THREE.BufferGeometry[] = [];
     anchor.push(rod([an[0], 0.05, an[2]], [an[0] + 0.05, 1.05, an[2] - 0.05], 0.035, 12));
     { const g = new THREE.TorusGeometry(0.34, 0.035, 10, 24, Math.PI); g.rotateZ(Math.PI); g.rotateY(Math.PI / 2 + 0.3); g.translate(an[0], 0.38, an[2]); anchor.push(g); }
@@ -286,11 +286,11 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
     iron(undefined, 1, anchor);
     const lp = P(-2.1, 0, -1.8), post: THREE.BufferGeometry[] = [rod(lp, [lp[0], 2.4, lp[2]], 0.045, 12), bbox([lp[0], 2.55, lp[2]], [0.22, 0.3, 0.22], 0.02)];
     for (const z of [-1.2, 1.25]) post.push(place(new THREE.CylinderGeometry(0.11, 0.13, 0.38, 14), P(-2.05, 0.19, z)), place(new THREE.SphereGeometry(0.14, 12, 8), P(-2.05, 0.4, z), { scale: [1, 0.5, 1] }));
-    iron("#23282c", 0.42, post, 2.7);
+    iron("#23282c", 0.24, post, 2.7);
   }
   // the two jars on the bench, large: glass, water, a nail in each, labels facing the lens (+x); the salt-water jar's
   // water clouds orange as its nail rusts (world.ts)
-  const nailWater = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0 }), nailSalt = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0, tone: 1.45 }), jar = jarGlass(), rings: THREE.BufferGeometry[] = [];
+  const nailWater = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0 }), nailSalt = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0, tone: 1.6 }), jar = jarGlass(), rings: THREE.BufferGeometry[] = [];
   const waterSalt = (M("water") as THREE.MeshStandardMaterial).clone();
   for (const [dz, rm, text] of [[0.17, nailWater, "WATER"], [-0.17, nailSalt, "SALT WATER"]] as [number, Rust, string][]) {
     const c = bch(0, 0.89, dz), k = 1.6;
@@ -300,7 +300,7 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
     const w = new THREE.Mesh(new THREE.CylinderGeometry(0.068 * k, 0.068 * k, 0.16 * k, 28), text === "WATER" ? M("water") : waterSalt); w.position.set(c[0], c[1] + 0.09 * k, c[2]); w.layers.set(OVERLAY); w.renderOrder = 1; root.add(w);
     const n = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.008, 0.24, 12, 12), rm.mat); n.position.set(c[0], c[1] + 0.145, c[2]); n.rotation.z = 0.12; root.add(n);
     const nh = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.009, 16), rm.mat); nh.position.set(c[0] - 0.014, c[1] + 0.264, c[2]); root.add(nh);
-    const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0765 * k, 0.0765 * k, 0.052 * k, 24, 1, true, Math.PI / 2 - 0.75, 1.5), signMat(paintLabel(text, text === "WATER" ? "#2f63a8" : "#b4462a"), 384, 200, 0.5));
+    const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0765 * k, 0.0765 * k, 0.052 * k, 24, 1, true, Math.PI / 2 - 0.75, 1.5), signMat(paintLabel(text, text === "WATER" ? "#2f63a8" : "#b4462a"), 384, 150, 0.5));
     lab.position.set(c[0], c[1] + 0.036 * k, c[2]); lab.renderOrder = 3; root.add(lab);
   }
   { const t = new THREE.Mesh(mergeGeometries(rings, false)!, M("waterLine")); t.layers.set(OVERLAY); t.renderOrder = 1.5; root.add(t); }
