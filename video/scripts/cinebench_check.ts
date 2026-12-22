@@ -9,7 +9,8 @@ import { resolve } from "node:path";
 import { createCanvas } from "@napi-rs/canvas";
 import { soupWorld } from "../src/videos/soupbars/world";
 import { directedWorld } from "../src/videos/cinebench/world";
-import { A, B, takeAt } from "../src/videos/cinebench/takes";
+import { A, B, PICTURES, SAMPLES } from "../src/videos/cinebench/takes";
+import { pictureAt } from "../src/videos/cinebench/direct";
 import { shotAt } from "../src/videos/soupbars/story";
 
 const W = 270, H = 480;
@@ -68,8 +69,8 @@ const main = async () => {
     const cols = Math.min(8, want.length), sheet = createCanvas(W * cols, (H + 22) * Math.ceil(want.length / cols)), g = sheet.getContext("2d"); g.fillStyle = "#111"; g.fillRect(0, 0, sheet.width, sheet.height);
     for (let f = A; f < B; f++) { try { w.frame(f, cam, scene); } catch (e) { if (err++ < 3) console.log(name, f, String(e)); }
       const n = want.indexOf(f); if (n < 0) continue; const c = createCanvas(W, H), im = c.getContext("2d").createImageData(W, H); im.data.set(shoot(w.root, cam, sun)); c.getContext("2d").putImageData(im as any, 0, 0);
-      const x = (n % cols) * W, y = Math.floor(n / cols) * (H + 22); g.drawImage(c, x, y + 22); g.fillStyle = "#fff"; g.font = "15px sans-serif"; g.fillText(`${(f / 30).toFixed(1)} s  f${f}  ${name === "now" ? "shot " + shotAt(f).id : takeAt(f).id}`, x + 6, y + 16); }
-    writeFileSync(`out/cinebench_${name}.png`, sheet.toBuffer("image/png")); console.log(name, "frames", B - A, "errors", err);
+      const x = (n % cols) * W, y = Math.floor(n / cols) * (H + 22); g.drawImage(c, x, y + 22); g.fillStyle = "#fff"; g.font = "15px sans-serif"; g.fillText(`${(f / 30).toFixed(1)} s  f${f}  ${name === "now" ? "shot " + shotAt(f).id : pictureAt(PICTURES, f).id}`, x + 6, y + 16); }
+    writeFileSync(`out/cinebench_${name}.png`, sheet.toBuffer("image/png")); console.log(name, "frames", B - A, "errors", err, name === "directed" ? `renders ${SAMPLES.length} moments` : "");
   }
 };
 main().catch((e) => { console.error(e); process.exit(1); });

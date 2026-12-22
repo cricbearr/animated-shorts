@@ -1,43 +1,43 @@
-// CINEBENCH: the soup short's frames 262-606 (8.7-20.2 s), re-directed. Same words, sound, set, light, characters and lines.
-// Frames are the published short's own, so every beat (F.x) is the word it names.
+// CINEBENCH v2: the soup short's frames 262-606 (8.7-20.2 s) as ONE continuous camera, no cuts. Same words, sound, set, light,
+// characters and lines. Frames are the published short's own, so every beat (F.x) is the word it names.
 //
-// The idea behind it: the scene is a change of power. The jailer starts huge and above, the baker small and below; the one
-// quiet question turns it round, and the last picture is the baker's grin.
+// The idea: we are locked in with the baker, so the lens never leaves his cell. It turns to whoever holds the power: the
+// jailer, the baker who has to answer him, the jailer again, and last the baker, because he won.
+// The one pass (owner's rule: one per short, and it must tell the story): on "take the whole jar" the salt comes between the bars, close
+// to the lens, and the lens turns with it to the baker. It is the thing that will break the bars.
 import { LENS } from "../../shared/framing";
 import { F } from "../soupbars/beats";
-import { SIZE, Take, V3 } from "./direct";
+import { camera, samplesOf, Hit, Picture, V3 } from "./direct";
 
 export const A = 262, B = 606;
 export const JAILER_AT: V3 = [2.45, 0, -1.4];
-/** the baker stays where he is for the whole scene, then takes two steps to the bars to ask (published: three spots, by cut) */
+/** the baker stays where he is for the whole scene, then takes two steps toward the bars to ask (published: three spots, by cut) */
 export const STEP = { f0: 418, f1: 452, a: [0.23, 0, -1.5] as V3, b: [0.45, 0, -1.5] as V3 };
 const sm = (u: number) => { const t = Math.max(0, Math.min(1, u)); return t * t * (3 - 2 * t); };
 export const bakerAt = (f: number): V3 => { const k = sm((f - STEP.f0) / (STEP.f1 - STEP.f0)); return [STEP.a[0] + (STEP.b[0] - STEP.a[0]) * k, 0, STEP.a[2]]; };
 const bakerHead = (f: number): V3 => { const p = bakerAt(f); return [p[0], 1.44, p[2]]; };
 const jailerHead: V3 = [JAILER_AT[0], 1.53, JAILER_AT[2]];
-export const JAR: V3 = [2.0, 1.22, -1.73];
 /** the ladle's four hits on the grille (as published) */
 export const HITS = [F.bangs, F.bangs + 11, F.on - 2, F.bars_2 + 1];
+/** the salt: raised, pushed between the bars, carried round with the lens (world.ts draws it) */
+export const SALT = { up: 553, push: 561, in: 572, from: [2.2, 1.17, -1.05] as V3, near: { sx: 0.62, sy: -0.08, dist: 0.34 }, end: { sx: 0.52, sy: -0.2, dist: 0.74 } };
 
-// The line between the two of them runs along x; every take stays on its +z side, so the baker is always screen-left looking
-// right and the jailer screen-right looking left, whichever way the lens faces.
-export const TAKES: Take[] = [
-  { id: "threat", a: 262, b: 372, why: "Low behind the baker: his back fills the foreground, the jailer stands over him past the bars. Each clang kicks the lens. On \"Throw my soup\" the lens lunges past his shoulder into the jailer's face.",
-    start: { on: jailerHead, size: 4.3, az: -78.5, el: -13, at: [0.3, 0.14], lens: LENS.ultra },
-    moves: [{ f: F.throw - 7, n: 26, ease: "lunge", to: { size: 1.14, az: -79, el: -11, at: [0.02, 0.22], lens: LENS.portrait, roll: 5 } }],
-    creep: 0.22, hits: HITS.map((h) => [h, 0.55] as [number, number]).concat([[F.one, 0.25]]),
-    focus: { on: jailerHead, blur: 5 } },
-  { id: "small", a: 372, b: 524, why: "\"You eat half\": from over the jailer's shoulder, high, the baker is small. Then the lens comes down, passes between the bars and stops eye to eye with him for the one quiet question.",
-    start: { on: bakerHead, size: 3.9, az: 77, el: 17, at: [-0.2, 0.14], lens: LENS.wide },
-    moves: [{ f: F.half - 2, n: 20, to: { size: 4.4, el: 19 } }, { f: F.the_4 - 14, n: 60, to: { size: 1.2, az: 74, el: 1, at: [0, 0.24], lens: LENS.normal } }, { f: F.i - 2, n: 26, to: { size: 0.98 } }],
-    creep: 0.1, focus: { on: bakerHead, blur: 5 } },
-  { id: "laugh", a: 524, b: 566, why: "The laugh lands on the cut: below him in the corridor, tilted, the lens swinging round as he throws his head back.",
-    start: { on: jailerHead, size: 1.15, az: -13, el: -24, at: [-0.05, 0.34], lens: LENS.normal, roll: -7 },
-    moves: [{ f: 520, n: 62, ease: "settle", to: { az: 16, size: 1.4, roll: -3 } }],
-    creep: 0, hits: [[F.salt_2, 0.4]], focus: { on: jailerHead, blur: 4 } },
-  { id: "jar", a: 566, b: B, why: "The jar comes in huge and sharp; on \"jar\" the focus pulls to the baker's grin behind it, and the lens goes to him. He won.",
-    start: { on: JAR, size: 0.92, az: 76, el: 3, at: [0.36, -0.08], lens: LENS.normal },
-    moves: [{ f: F.whole - 3, n: 30, to: { on: bakerHead, size: 1.17, az: 90, el: 0, at: [0, 0.2] } }],
-    creep: 0.1, focus: { on: JAR, blur: 9, rack: { f: F.whole + 3, n: 12, on: bakerHead } } },
+export const PICTURES: Picture[] = [
+  { id: "threat", why: "From behind the baker: his back in front, the jailer filling the door past the bars.",
+    on: jailerHead, size: 4.3, az: -71.5, el: -4, at: [0.4, 0.12], lens: LENS.ultra, blur: 5, creep: 0.3 },
+  { id: "shout", why: "\"Throw my soup one more time\": the lens leaves the baker's shoulder and takes the shout in the face.",
+    join: { f: F.throw - 8, n: 26, ease: "lunge" }, on: jailerHead, size: 1.22, az: -71, el: -5, at: [0, 0.24], lens: LENS.wide, roll: 2.5, blur: 5, creep: 0.4 },
+  { id: "small", why: "\"And you eat half\": turn to the man it is aimed at, seen from a little above, alone in the cell.",
+    join: { f: F.half - 21, n: 24, ease: "whip" }, on: bakerHead, size: 1.85, az: 62, el: 13, at: [-0.05, 0.22], lens: LENS.ultra, blur: 3, creep: 0.3 },
+  { id: "ask", why: "The quiet question: come down to his eyes and stay there. One slow push, nothing else.",
+    join: { f: F.but + 8, n: 60 }, on: bakerHead, size: 1.1, az: 60, el: 0, at: [0, 0.26], lens: LENS.normal, blur: 5, creep: 0.32 },
+  { id: "laugh", why: "\"Salt?\": the turn lands on the laugh.",
+    join: { f: F.salt + 7, n: 21, ease: "whip" }, on: jailerHead, size: 1.66, az: -71, el: -4, at: [0, 0.4], lens: LENS.wide, blur: 5, creep: 0.25 },
+  { id: "salt", why: "The salt comes through the bars, and the lens turns with it to the baker's grin. He won.",
+    join: { f: 573, n: 21, ease: "whip" }, on: bakerHead, size: 1.45, az: 62, el: 1, at: [-0.24, 0.36], lens: LENS.wide, blur: 4, creep: 0.4 },
 ];
-export const takeAt = (f: number) => TAKES.find((t) => f >= t.a && f < t.b) ?? TAKES[TAKES.length - 1];
+const KICKS: Hit[] = [...HITS.map((h) => [h, 0.5] as Hit), [F.salt_2, 0.3]];
+export const camAt = (f: number) => camera(PICTURES, KICKS, f, A);
+/** every moment the Mac renders: slow frames once, fast frames several times and averaged (true motion blur) */
+export const SAMPLES: { f: number; n: number; t: number }[] = [];
+for (let f = A; f < B; f++) { const n = samplesOf(PICTURES, f, A); for (let i = 0; i < n; i++) SAMPLES.push({ f, n, t: f + (0.5 * i) / n }); }
