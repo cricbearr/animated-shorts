@@ -1,4 +1,4 @@
-// Look v2 surface kit (skill/SKILL.md "Look v2: textured surfaces", RETENTION.md §4c): hand-painted surfaces with
+// Look v2 surface kit (RETENTION.md §4c; the original recipe is linked in skill/HISTORY.md): hand-painted surfaces with
 // relief, drawn on canvases (no image files). Every painter first builds a HEIGHT field (pieces high, joints low,
 // small noise), then a COLOUR map (4-6 tones picked per piece, a lit lip on the top-left, a shade lip on the bottom-right,
 // soft dark joints, speckle) and a NORMAL map (Sobel of the height field). twoTone materials light with three's

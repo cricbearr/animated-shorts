@@ -26,7 +26,8 @@ and the headless world check. Owner's draft 2026-12-21: `motion_check` PASS (nea
 3. **Places (`scene.ts`, `mats.ts`):** build each place at real scale from the builders; 5–8 props per room; a hero
    prop with a strong silhouette and a contrasting colour. Describe each room's light with `roomLight("sunlit" |
    "soft" | "lamplit", box, openings, { patches, bounceAt })`; put the sun patch where the sun through the window lands.
-4. **Characters (`<Name>.tsx`):** a new `Outfit` per character; acting from `acting.ts` (`gait` for every move,
+4. **Characters (`<Name>.tsx`):** a new `Outfit` per character; poses beyond front and side, and walks on any path, from
+   `skill/CHARACTER_ACTING.md`; acting from `acting.ts` (`gait` for every move,
    `idle`, `gestureK`, `talkShape` on quoted lines); one `LitCard` per on-screen character; `place()` every frame.
 5. **Cameras:** lens by subject width, a `SUBJECTS` box per setup, keep every camera moving (pushes, arcs, tracks
    that end on the subject); environment-led shots ≤ 3 s each and ≤ 30 % of the runtime.
@@ -38,10 +39,6 @@ and the headless world check. Owner's draft 2026-12-21: `motion_check` PASS (nea
    # copy scripts/starter_check.ts to scripts/<name>_check.ts, point its imports at the short, then:
    npx esbuild scripts/<name>_check.ts --bundle --platform=node --format=cjs --external:@napi-rs/canvas --outfile=out/<name>_check.cjs && node -r ./scripts/canvas_shim.cjs out/<name>_check.cjs
    ```
-7. **Draft on the owner's Mac** (Claude never renders):
-   ```
-   cd video && npx remotion render src/index.ts <Name>Short out/<name>/draft.mp4 --scale 0.5 --props '{"post":{"dpr":0.5}}' --concurrency=1 --browser-executable "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --codec h264 --crf 18
-   ```
-   Then `motion_check.py`, `look_check.py` and the visual review (`skill/RENDERING.md` §5) on the attached draft.
-8. **Final after approval:** the same command with `--scale 1` and no `--props`, then mux the sound with ffmpeg
-   (CLAUDE.md "Rendering").
+7. **Draft:** the owner renders it with the command in `skill/SKILL.md` step 9; then `motion_check.py`, `look_check.py` and the
+   visual review (`skill/RENDERING.md` §5) on the attached draft.
+8. **Final after approval:** same place, final flags.

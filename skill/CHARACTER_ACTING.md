@@ -1,10 +1,16 @@
 # Character acting: supported poses, systems and known limitations
 
-Outcome of the character-animation overhaul (CharacterActingBench v1-v2, CharacterActingFocus,
-CharacterWalkValidation; 2026-12-21). The work lives in `video/src/videos/actingbench/` (`rig/toon.ts` is a fork of
-`shared/actor/toon.ts` with opt-in `BENCH:` options, `rig/locomotion.ts`, `rig/acting2.ts`). **Status: approved on the
-bench; Phase 3 moves it into `shared/actor` as opt-in options with the current defaults, so published shorts render
-unchanged.** Until then a new short that needs these imports them from the bench folder, not by copying.
+**Status: approved on the bench and closed by the owner on 2026-12-22.** The rig lives in `video/src/videos/actingbench/rig/`
+(`toon.ts`, a fork of `shared/actor/toon.ts` with opt-in `BENCH:` options, plus `locomotion.ts`, `orient.ts`, `acting2.ts`).
+A short that needs these poses imports them from there, never by copying (`videos/soupbars/cast.ts` is the first example).
+Moving the rig into `shared/actor` (Phase 3) is on hold until the owner asks for it.
+
+## The owner's closing decisions
+1. The supported orientations and the limitations below are the documented scope; design shots within them.
+2. Rear-facing prop interactions are a known future enhancement. Until then, nobody holds a prop with his back to the lens.
+3. Overhead interactions are designed around reachable grips: put the grip where the arm gets to, never stretch the arm to the grip.
+4. Continuous rotation is used only when a shot genuinely needs it. The default is a held pose, a turn, a held pose.
+5. The mild leg crossover on long strides toward the lens is true perspective and stays. Never distort the anatomy to hide it.
 
 ## Supported poses (pose library)
 
@@ -16,7 +22,8 @@ unchanged.** Until then a new short that needs these imports them from the bench
 | Three-quarter rear | `bodyFront` | `back: true, turn: ±1` (nose tip, cheek line, hair at the nape) |
 | Rear | `bodyFront` | `back: true, turn: 0` (collar band, centre seam, yoke) |
 
-- Pick the drawing from a yaw (degrees, 0 = facing the lens, ±90 side, 180 rear): `poseOf(yaw)` in `actingbench/world.ts`.
+- Pick the drawing from a yaw (degrees, 0 = facing the lens, ±90 side, 180 rear): `poseOf(yaw)` in `rig/orient.ts`
+  (`yawOf` gives the yaw of somebody facing a world direction).
   Front drawing up to 67.5, side 67.5-112.5, rear beyond.
 - Turns: ease the yaw between held poses (`yawAt` in `actingbench/story.ts`). The head leads the body by about 3 frames
   (`headTurn`); give it a small dip (`hipDrop`) and an arm follow-through (`swing`). Never flip the card to an edge.
@@ -28,7 +35,7 @@ unchanged.** Until then a new short that needs these imports them from the bench
 - `planGait(key, posAt, f0, f1, profile)` plans every foothold along the path in the distance domain. It covers walk,
   brisk walk and run, and walk-to-run and back, from the speed alone. A planted foot cannot slide. The first step is short,
   the last lands where the body stops and the other foot closes up beside it. It returns hip drop, lean and arm angles.
-- Any path, any direction: `walkOriented` (`actingbench/world.ts`) draws a walk through the pose library from the
+- Any path, any direction: `drawWalk` (`rig/orient.ts`) draws a walk through the pose library from the
   direction of travel relative to the lens.
   - Each foothold is projected from the floor, and the card plane moves just in front of the nearest foot, so no foot is
     cut off at the bottom of the card.
