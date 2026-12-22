@@ -5,7 +5,9 @@
 // - Everything that repeats in a kit varies here: length (2 or 3 cells), wall and roof colour, half-timber or boarded upper
 //   floor, which bays have windows, chimney, a side wing, roof pitch and scale.
 import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { staticFile } from "remotion";
 import { rng } from "../render/noise";
 import { V3 } from "./geo";
 
@@ -13,6 +15,15 @@ export type Kit = Map<string, THREE.Object3D>;
 /** the pieces house() needs: copy these .glb files to public/<short>/kenney */
 export const HOUSE_KIT = ["wall", "wall-door", "wall-window-shutters", "wall-window-small", "wall-window-glass", "wall-detail-cross", "wall-wood", "wall-wood-window-shutters",
   "wall-wood-window-glass", "roof-gable", "roof-high-gable", "chimney"] as const;
+
+/** loads the pieces from public/<dir>/<name>.glb before frame 1 (a piece that fails to load is left out). `load`: a headless check
+ *  passes its own loader (files from disk) */
+export const loadKit = async (names: readonly string[], dir: string, load?: (name: string) => Promise<THREE.Object3D>): Promise<Kit> => {
+  const kit: Kit = new Map(), loader = new GLTFLoader();
+  const one = load ?? ((n: string) => loader.loadAsync(staticFile(`${dir}/${n}.glb`)).then((g) => g.scene as THREE.Object3D));
+  await Promise.all(names.map((n) => one(n).then((o) => kit.set(n, o)).catch(() => undefined)));
+  return kit;
+};
 
 export type Paint = { wall: string; timber: string; board: string; roof: string; stone: string; cloth?: string };
 export const WALLS = ["#d9c9a6", "#cfbb95", "#ddd0b4", "#c9b596", "#d3bf9f"], ROOFS = ["#94543a", "#a3643f", "#86503f", "#6c706c", "#5f665f", "#7d6a52"], TIMBER = ["#5b412d", "#4d3828", "#6a4d35"];

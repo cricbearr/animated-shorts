@@ -34,7 +34,7 @@ sound      muxed with ffmpeg after the render (unchanged)
 | Presets | `day`, `golden`, `overcast`, `night` + indoor looks `sunlit`, `soft`, `lamplit` (`roomLight()`) | `shared/render/lighting.ts` |
 | Materials | Height-field painters → colour + normal + AO/roughness maps; `pbr(spec)`; anti-repetition in the shader | `shared/render/material.ts` |
 | Builders | Room shells, windows, doors, roofs, floors, stone walls, ground, cobbles, stones, puddles, trees, barrels, grass, far layer | `shared/build/env.ts`, `shared/build/geo.ts` |
-| Village and plants (opt-in) | Cottage and two-storey house from Kenney pieces; broadleaf, poplar, conifer, bush in one style, near and far (`farLayer({ plants })`) | `shared/build/village.ts`, `shared/build/plants.ts`; example `videos/soupbars/town.ts` |
+| Village and plants (opt-in) | Cottage and two-storey house from Kenney pieces; broadleaf, poplar, conifer, bush in one style, near and far (`farLayer({ plants })`) | `shared/build/village.ts`, `shared/build/plants.ts`; how to use: §3.8 |
 | Characters | LitCard: scene-lit card, full-silhouette sun shadow, contact shadows read from the drawing, AO proxy, ambient + grounding | `shared/actor/card.ts`, `cardlit.ts` |
 | Cameras | `LENS` (incl. `ultra` 68), `fitShot`, `glide`, `mix3`, `push`, `orbit`, `track` | `shared/framing.ts`, `shared/render/camera.ts` |
 | Layers | 0 = world (AO); 3 `OVERLAY` = cards, sky, glass, water, beams (no AO); 4 `AO_PROXY` = seen only by AO | `shared/render/layers.ts` |
@@ -154,6 +154,23 @@ exposure, never from lifting the shadows.
 - Use a `puddle` (half-res reflector) at most once per place. Shadow map: one 4096 map; do not add shadowed lights.
 - Measure with `{"stats": true}` (or `scripts/phase4_mac.mjs`) when a scene grows.
 
+### 3.8 Village and plants (approved 2026-12-22, opt-in)
+Seen in soupbars draft 11; working example: `videos/soupbars/town.ts`. Nothing uses them unless a short asks.
+- **Houses** (`shared/build/village.ts`): copy the `HOUSE_KIT` pieces and `Textures/colormap.png` from `assets/kenney/fantasy-town-kit/`
+  to `public/<name>/kenney/`, then `kit = await loadKit(HOUSE_KIT, "<name>/kenney")` and `house(kit, [x, y, z], yaw, { kind: "cottage" |
+  "house", seed })` (the door faces yaw; 0 = +z). Options: `scale`, `cells` 2-3, `wing`. `kitPiece` repaints any other town-kit
+  piece (stall, cart, fence).
+- **Plants** (`shared/build/plants.ts`): `plant("broadleaf" | "poplar" | "conifer" | "bush", [x, y, z], { h, seed, wide?, far? })`, h in metres.
+  Use `far: true` from about 55 m, and for every bush. Far tree lines: `farLayer(..., { plants: { y: (x, z) => groundHeight } })`.
+- **Materials:** add two Specs to `mats.ts`: `plants: { key: "plants", set: T.leaves, vcol: true, normal: 0.8, vary: "blend" }` and
+  `village: { key: "village", vcol: true, rough: 0.9, metal: 0, vary: "tone", varyK: 1.4 }`.
+- **Merge:** all houses into one mesh and all near plants into another (`mergeGeometries`). The far layer casts no shadow
+  (`cast: (k) => k !== "plants"`).
+- **Variety:** give every piece its own seed, turn doors toward something (a square, a lane), leave uneven gaps, keep houses ≥ 8 m
+  apart. In a night storm, dim both materials with the ground.
+- **Cost:** cottage 800-1,900 triangles, house 1,300-2,600, near tree 150-850, far tree 70-330. No new texture.
+- **Locked look:** `scripts/assets_check.ts` fails if an approved shape changes. A new look goes behind an option.
+
 ## 4. Render cost
 Renders run on the owner's Mac (commands: SKILL.md step 9). On its GPU a frame takes about 0.1 s at 1080p, so a half-res draft
 is under a minute and a 50 s final about 3 minutes, with a peak of about 1.5 GB. Pictures match between GPUs, so the draft and
@@ -180,4 +197,7 @@ frames, before starting the next draft.
 - `night` is verified for exteriors only; the `soft` and `lamplit` indoor looks are unverified.
 - Contact shadows under planted feet are subtle from low cameras; the pool under the body reads clearly.
 - Characters are flat cards: integration comes from light, shadows and occlusion, not volume.
+- Village houses have painted colours but no surface texture, and trunks borrow the leaf texture: keep them at least ~10 m from the lens
+  (nearest seen in an approved render: about 25 m). Up close use `tree()` and real builders. Plants do not sway, and a season
+  tint colours their trunks too.
 - `WetphoneRelit` (a published short through the new renderer) is a regression test, not a way to remaster old shorts.

@@ -4,25 +4,17 @@
 // market square, with stalls, a fountain and a cart from the same kit, and the four shared plants (shared/build/plants.ts).
 // All of it is repainted into vertex colours: the village is one mesh, the near plants one mesh, and the kit's texture is gone.
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { staticFile } from "remotion";
 import { rng } from "../../shared/render/noise";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { worldUV, V3 } from "../../shared/build/geo";
 export type { Kit };
-import { HOUSE_KIT, house, kitPiece, type Kit } from "../../shared/build/village";
+import { HOUSE_KIT, house, kitPiece, loadKit as loadPieces, type Kit } from "../../shared/build/village";
 import { plant, PlantKind } from "../../shared/build/plants";
 
 export const KIT = [...HOUSE_KIT, "stall-red", "stall-green", "fountain-round", "cart", "fence"] as const;
 
-/** loads the pieces (an empty kit where loading fails, e.g. the headless check: the valley is then built without a town) */
-/** load: the headless check passes its own loader (files from disk); the render uses staticFile */
-export const loadKit = async (load?: (name: string) => Promise<THREE.Object3D>): Promise<Kit> => {
-  const kit: Kit = new Map(), loader = new GLTFLoader();
-  const one = load ?? ((n: string) => loader.loadAsync(staticFile(`soupbars/kenney/${n}.glb`)).then((g) => g.scene as THREE.Object3D));
-  await Promise.all(KIT.map((n) => one(n).then((o) => kit.set(n, o as THREE.Group)).catch(() => undefined)));
-  return kit;
-};
+/** loads the pieces (an empty kit where loading fails: the valley is then built without a village) */
+export const loadKit = (load?: (name: string) => Promise<THREE.Object3D>): Promise<Kit> => loadPieces(KIT, "soupbars/kenney", load);
 
 /** the valley floor's height (metres above the foot of the keep) */
 export const valleyY = (x: number, z: number) => { const d = Math.hypot(x, z), k = Math.max(0, Math.min(1, (d - 26) / 70)); return k * k * (7 * Math.sin(x * 0.03) * Math.cos(z * 0.027) + 5) + 0.25 * Math.sin(x * 0.21) * Math.sin(z * 0.17); };

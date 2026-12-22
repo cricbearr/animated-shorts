@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 11 (2026-12-22, package 3: new houses and plants), waiting for the owner's render; draft 10 is approved
+# "Why He Threw His Soup at the Prison Bars": draft 11 (2026-12-22), approved by the owner; the final render is next
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -266,3 +266,29 @@ Story, timing, cameras, sound, acting, lighting presets and renderer unchanged.
   54,000 and 4 -> 2; no new texture, the kit colormap gone. The Mac run measures the totals.
 - Checks: tsc, framing 0 FAIL, 1957 frames 0 errors, shaders compile, `farLayer` / `tree` / `barrel` defaults and the starter scene
   byte-identical to 783edd4. Placement checked on flat colour sketches through the real cameras, not on a render.
+
+## Draft 11 approved: environment asset overhaul complete (2026-12-22)
+All three packages of the audit are approved and in. How to reuse the houses and plants: RENDERING.md §3.8.
+
+Final measurements (owner's M2, 8 GB, 1080 x 1920, same run, draft 10 -> draft 11, all passes counted):
+
+| Place | s per frame | Draw calls | Triangles | Peak memory (MB) |
+|---|---|---|---|---|
+| Cell (400-419) | 0.101 -> 0.101 | 111 -> 107 | 473,153 -> 538,346 | 1,190 -> 1,346 |
+| Sunset wide (180-199) | 0.103 -> 0.101 | 139 -> 135 | 480,463 -> 545,656 | 1,301 -> 1,332 |
+| Valley macro (850-869) | 0.093 -> 0.092 | 95 -> 91 | 468,019 -> 533,212 | 1,379 -> 1,259 |
+| Storm (1040-1059) | 0.109 -> 0.109 | 177 -> 173 | 493,591 -> 558,784 | 1,269 -> 1,215 |
+
+Texture memory 263.7 -> 262.4 MB, shadow map 256 MB, half-res draft 2.1 min, 0 errors. Budget: 180 draw calls, 1.5 M triangles, 400 MB.
+Triangles rose by 65,193 in every place: twice the 30,800 counted per colour pass, because the count is over all passes.
+Peak memory moves by +156 to -120 MB between places, so it is run-to-run noise rather than a trend.
+Gates: near-static 7 %, median change 19, 19 cuts, 0 still runs, brightness 130.2 (needs 130), dark 18 %: all PASS.
+
+Regression against 5cbc4bc (before the overhaul), by comparing code and data, not pixels:
+- All 20 published shorts compile to byte-identical code, with identical own assets.
+- Starter: geometry, textures, material settings, patched shader source, cameras and character path identical; its own files
+  unchanged. The new-renderer bench and the acting bench are identical too.
+- After approval the kit loader moved from `town.ts` to `village.ts`: 12 sampled frames of this short have an identical scene.
+
+Known limits: brightness passes by 0.2 only, so any darker change to this short fails the gate; the storm is 7 draw calls under the
+limit; the warm patch at the right edge of shot 6; the asset limits in RENDERING.md §6.

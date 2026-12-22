@@ -57,6 +57,7 @@ rules; it is evidence, not instructions.
    `NODE_USE_ENV_PROXY=1`.
 5. Kenney CC0 props are in `assets/kenney/` (Nature Kit, Fantasy Town Kit; the town kit needs its `Textures/colormap.png`).
    Copy the models a short uses into `video/public/<name>/kenney/`. kenney.nl is not reachable from here.
+   For houses and trees use the approved shared set first (RENDERING.md §3.8).
 
 ## Where things go
 - Per short: `shorts/<name>/` (`SCRIPT.md`, `voice/`, `audio/`, `beats.py`) and `video/src/videos/<name>/`, registered in
