@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 9c (2026-12-22), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 9d (2026-12-22), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -240,4 +240,5 @@ Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
 - The salt jar's water read mauve (orange over blue sea): deeper orange, more opaque.
 - Mac: cell 0.101 s/frame, storm 0.122, pier 0.148 (one run; 0.105 in draft 9 with more triangles, so probably the machine);
   peak 1039 / 1120 / 871 MB, textures 264 MB, draw calls 111 / 177 / 83. Brightness 128 (FAIL), dark 24 %, 3 near-still runs (FAIL).
-
+- 9c check (6 frames): the grid is gone, fields clean; nail orange. The salt water was still lilac -> it now multiplies what is behind
+  it (amber filter) instead of laying half-clear orange over blue (9d).

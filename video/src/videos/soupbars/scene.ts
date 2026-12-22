@@ -23,7 +23,7 @@ export type Dyn = {
   bars: THREE.Mesh[]; rustA: Rust; rustB: Rust; newBars: THREE.Mesh[];
   stains: THREE.MeshStandardMaterial[]; pool: THREE.Mesh;
   grille: THREE.Group; drops: THREE.InstancedMesh; flakes: THREE.InstancedMesh; rope: THREE.Group; rain: THREE.InstancedMesh; bolt: THREE.Mesh;
-  snow: THREE.Group; bowlFloor: THREE.Group; saltJar: THREE.Group; nailWater: Rust; nailSalt: Rust; waterSalt: THREE.MeshStandardMaterial;
+  snow: THREE.Group; bowlFloor: THREE.Group; saltJar: THREE.Group; nailWater: Rust; nailSalt: Rust; waterSalt: THREE.MeshBasicMaterial;
   tally: { draw: (n: number) => void }; mats: { clump: THREE.MeshStandardMaterial; hills: THREE.MeshStandardMaterial; ground: THREE.MeshStandardMaterial; grassy: THREE.MeshStandardMaterial };
   lamp: THREE.PointLight; outside: THREE.Group; lantern: THREE.PointLight; candle: THREE.PointLight; glows: THREE.Group; shelfJars: THREE.Group;
 };
@@ -291,7 +291,8 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   // the two jars on the bench, large: glass, water, a nail in each, labels facing the lens (+x); the salt-water jar's
   // water clouds orange as its nail rusts (world.ts)
   const nailWater = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0 }), nailSalt = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0, tone: 1.6 }), jar = jarGlass(), rings: THREE.BufferGeometry[] = [];
-  const waterSalt = (M("water") as THREE.MeshStandardMaterial).clone();
+  // tinted water filters what is behind it (multiply): orange laid over the blue sea as a half-clear layer mixes to lilac
+  const waterSalt = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });
   for (const [dz, rm, text] of [[0.17, nailWater, "WATER"], [-0.17, nailSalt, "SALT WATER"]] as [number, Rust, string][]) {
     const c = bch(0, 0.89, dz), k = 1.6;
     const g = new THREE.Mesh(lathe([[0, 0], [0.07, 0], [0.075, 0.01], [0.075, 0.2], [0.068, 0.215], [0.068, 0.23], [0, 0.23]].map(([a, b]) => [a * k, b * k] as [number, number]), 28), jar); g.position.set(...c); g.layers.set(OVERLAY); g.renderOrder = 2; root.add(g);
