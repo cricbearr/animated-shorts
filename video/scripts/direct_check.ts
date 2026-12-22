@@ -13,7 +13,9 @@ const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 ok("a shot without creep holds perfectly still", same(camera(S, 0).pos, camera(S, 59).pos) && same(camera(S, 0).look, camera(S, 59).look));
 ok("a cut lands on its frame", !same(camera(S, 59.99).pos, camera(S, 60).pos) && shotAt(S, 59).id === "still" && shotAt(S, 60).id === "reveal");
 ok("nothing moves before a travel starts", same(camera(S, 60), camera(S, 100)));
-let j = 0; for (let f = 60; f < 249; f += 0.5) j = Math.max(j, Math.hypot(...camera(S, f + 0.5).pos.map((x, i) => x - camera(S, f).pos[i]))); ok(`travel never jumps (largest half-frame step ${j.toFixed(2)} m)`, j < 0.6);
+const step = (a: number, b: number, h: number) => { let m = 0; for (let f = a; f < b; f += h) m = Math.max(m, Math.hypot(...camera(S, f + h).pos.map((x, i) => x - camera(S, f).pos[i])) / h); return m; }; // metres per frame
+ok(`a glide stays calm (${step(60, 170, 0.5).toFixed(2)} m a frame at most)`, step(60, 170, 0.5) < 0.15);
+ok("a whip is fast but never jumps", Math.abs(step(170, 249, 0.02) / step(170, 249, 0.5) - 1) < 0.15); // a jump would look faster the closer you look
 ok("no motion blur on holds, cuts, pushes and follows", blurred(0, 170) === 0 && blurred(190, 260) === 0);
 ok(`motion blur on the fast middle of a whip (${blurred(170, 190)} of 20 frames)`, blurred(170, 190) >= 5 && blurred(170, 190) < 20);
 const c = camera(S, 150), p = project(c, inFrame(c, 0.3, -0.4, 2)); ok("inFrame and project agree", Math.abs(p.x - 0.3) + Math.abs(p.y + 0.4) + Math.abs(p.z - 2) < 1e-6);
