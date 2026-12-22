@@ -1,0 +1,24 @@
+// Holding 3D props with 2D hands. The body stays the approved drawing; the working arms are drawn on a second card a little closer to the
+// lens, from the body's own shoulders to where the prop's grip really is, so a hand can sit between the parts of a prop.
+import * as THREE from "three";
+import { LitCard, SU } from "../../../shared/actor/card";
+import { onCard, type P2 } from "../../../shared/actor/rig/acting2";
+import type { OverInfo, Pen } from "../../../shared/actor/rig/toon";
+import type { V3 } from "../../../shared/render/direct";
+
+export class HandCard {
+  card: LitCard; private base: V3 = [0, 0, 0]; private body: V3 = [0, 0, 0]; private cam!: THREE.Camera; private pen: Pen | null = null;
+  constructor(root: THREE.Object3D, private ahead = 0.16) { this.card = new LitCard(root); }
+  /** the feet of the body card; the hand card stands `ahead` metres in front of it, turned the same way */
+  begin(cam: THREE.Camera, body: V3) { const d = Math.hypot(cam.position.x - body[0], cam.position.z - body[2]) || 1; this.cam = cam; this.body = body; this.base = [body[0] + ((cam.position.x - body[0]) / d) * this.ahead, body[1], body[2] + ((cam.position.z - body[2]) / d) * this.ahead]; }
+  /** a world point as seen by this lens, in the drawing's units */
+  see(p: V3): P2 { return onCard(this.cam, this.base, p); }
+  /** a point of the body drawing (its shoulder, say) in this card's units */
+  from(q: P2): P2 { const c = this.cam.position, yaw = Math.atan2(c.x - this.body[0], c.z - this.body[2]), x = (q[0] - 300) * SU, y = (975 - q[1]) * SU; return this.see([this.body[0] + Math.cos(yaw) * x, this.body[1] + y, this.body[2] - Math.sin(yaw) * x]); }
+  draw(fn: (g: Pen) => void, sun: V3) { this.card.visible = true; this.card.draw(fn); this.card.place(this.base, this.cam, sun, { floorY: -9 }); const c = this.card; c.pool.visible = c.proxy.visible = false; c.cores.forEach((x) => (x.visible = false)); }
+}
+/** an arm from the body's shoulder to a hand, elbow dropping naturally; the hand stays our round palm */
+export const drawArm = (g: Pen, i: OverInfo, sh: P2, h: P2, o: { bend?: number; out?: number; k?: number; palm?: boolean } = {}) => {
+  const k = o.k ?? 0.82, e: P2 = [(sh[0] + h[0]) / 2 + (o.out ?? 26) * k, Math.max(sh[1], h[1]) + (o.bend ?? 26) * k], pts: P2[] = Array.from({ length: 13 }, (_, n) => { const t = n / 12, a = (1 - t) ** 2, b = 2 * t * (1 - t), c = t * t; return [a * sh[0] + b * (e[0] * 1.0) + c * h[0], a * sh[1] + b * e[1] + c * h[1]]; });
+  g.stroke(pts, 25 * k); g.stroke(pts, 16.5 * k, i.armCol); if (o.palm !== false) g.ell(h[0], h[1], 15 * k, 14 * k, i.skin, 5);
+};
