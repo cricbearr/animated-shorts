@@ -1,34 +1,23 @@
 // SOUPBARS world logic (no React: the headless check runs it too) for the short on the shared stylized renderer (from the starter template, README.md there).
 //   world  scene.ts (cell, corridor, keep, pier)    light  StageLight per preset (golden, night, day)
-//   cast   shared rig drawings on LitCards: the baker, the jailer, the new prisoner, KC (cameo in the corridor)
+//   cast   cast.ts: the baker, the jailer, the new prisoner, KC, on LitCards
 //   props  2D in the hands (props2d.ts), 3D in the world (soup drops, rust, flakes, rope, rain)
 import * as THREE from "three";
 import type { StageWorld } from "../../shared/render/Stage";
 import { StageLight, PRESETS, ShotLight, roomLight, PresetName } from "../../shared/render/lighting";
 import { OVERLAY } from "../../shared/render/layers";
-import { LitCard, SU } from "../../shared/actor/card";
 import { setCardLight } from "../../shared/actor/cardlit";
-import { bodyFront, bodySide, Outfit, Pen, OverInfo, Expr, FrontOpts, GestureOpt } from "../../shared/actor/toon";
-import { gait, idle, gestureK, talkShape, Word } from "../../shared/actor/acting";
-import { drawMascot } from "../../shared/mascot";
-import { F, THROW_Q, SALT_Q, JAR_Q, FEED_Q, EXCUSE_Q } from "./beats";
+import { F } from "./beats";
 import { paintAll } from "./mats";
 import { buildScene, Dyn } from "./scene";
 import { loadKit } from "./town";
-import { reach, fist, bowl, ladle, saltJar, fxShock, fxSparkle } from "./props2d";
+import { makeCast, cardWorld } from "./cast";
 import {
   TOTAL, FPS, SHOTS, shotAt, camAt, dofAt, CELL, WIN, DOOR, COR, BAR_X, BAR_Z, BAR_Y0, BAR_Y1, SUN_GOLD, SUN_DAY, SUN_NIGHT,
-  BK1, BK2, BK3, BKW, JL, JL22, JW, KC_AT, JWALK, PWALK, NP, NP2, ESC, ROPE_BOT, rustAt, stainAt, thinAt, SNAP, CRUMBLE, THROWS,
-  flash, dropY, jailerWalk, prisonerWalk, V3,
+  BK1, rustAt, stainAt, thinAt, SNAP, CRUMBLE, THROWS, flash, dropY, barGrip, barBend, V3,
 } from "./story";
 
 export const SOUPBARS_FRAMES = TOTAL;
-
-// ---------------- the cast (new for this short) ----------------
-const BAKER: Outfit = { build: "lean", skin: "#e8bf98", hat: "toque", hair: "#3a2a20", jacket: "#ece4d2", buttons: "#b8a888", armInk: true, pants: "#6e5a48", boots: "#4a3426" };
-const JAILER: Outfit = { build: "stout", skin: "#d49a72", hat: "cap", cap: "#2e3f55", jacket: "#43607e", buttons: "#d8b455", belt: "#2a2220", armInk: true, pants: "#2e3240", boots: "#241c18", moustache: "#3a2618", bushy: true };
-const NEWBIE: Outfit = { build: "lean", skin: "#f0caa6", hat: "quiff", hair: "#cf6a28", jacket: "#b4573a", sleeve: "short", armInk: true, pants: "#56606e", boots: "#3b2f28", noButtons: true };
-const SEED = { baker: 5, jailer: 43, newbie: 71 };
 
 // ---------------- the places as light sees them ----------------
 /** the storm: the verified night preset under heavy cloud, no moon disc, a darker exposure (the owner: draft 1's night
@@ -81,37 +70,8 @@ const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const sm = (x: number) => { const c = clamp(x); return c * c * (3 - 2 * c); };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const hash = (i: number, k = 0) => { let h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16; return ((h >>> 0) % 100000) / 100000; };
-type P2 = [number, number];
-/** a world point seen on the card of somebody standing at `base` (design units), following the lens's ray to the card */
-const onCard = (cam: THREE.Camera, base: V3, P: V3): P2 => {
-  const c = cam.position, yaw = Math.atan2(c.x - base[0], c.z - base[2]), nx = Math.sin(yaw), nz = Math.cos(yaw);
-  const dx = P[0] - c.x, dy = P[1] - c.y, dz = P[2] - c.z;
-  const t = ((base[0] - c.x) * nx + (base[2] - c.z) * nz) / (dx * nx + dz * nz || 1e-6);
-  const X = c.x + dx * t - base[0], Y = c.y + dy * t - base[1], Z = c.z + dz * t - base[2];
-  return [300 + (X * nz - Z * nx) / SU, 975 - Y / SU];
-};
-/** a design point on the card of somebody at `base` as a world point */
-const cardWorld = (cam: THREE.Camera, base: V3, d: P2): V3 => {
-  const c = cam.position, yaw = Math.atan2(c.x - base[0], c.z - base[2]);
-  const X = (d[0] - 300) * SU, Y = (975 - d[1]) * SU;
-  return [base[0] + Math.cos(yaw) * X, base[1] + Y, base[2] - Math.sin(yaw) * X];
-};
-const talkOf = (line: Word[], f: number) => talkShape(line, f / FPS);
-const gest = (f: number, f0: number, f1: number, name: GestureOpt["name"], side?: -1 | 1): GestureOpt | undefined => { const k = gestureK(f, f0 - 6, f1); return k > 0 ? { name, k, side, t: f / FPS } : undefined; };
-
-/** the fling: hand path for the bowl hand (screen-right), k = frames since the soup left the bowl */
-const fling = (k: number): { H: P2; tilt: number; fill: number } => {
-  const rest: P2 = [338, 640], wind: P2 = [272, 612], peak: P2 = [478, 452], fol: P2 = [492, 488];
-  if (k < -16 || k > 40) return { H: rest, tilt: 0, fill: 1 };
-  if (k < -5) { const u = sm((k + 16) / 11); return { H: [lerp(rest[0], wind[0], u), lerp(rest[1], wind[1], u)], tilt: -0.35 * u, fill: 1 }; }
-  if (k < 1) { const u = sm((k + 5) / 6); return { H: [lerp(wind[0], peak[0], u), lerp(wind[1], peak[1], u)], tilt: lerp(-0.35, 1.9, u), fill: 1 - 0.8 * u }; }
-  if (k < 14) { const u = sm((k - 1) / 13); return { H: [lerp(peak[0], fol[0], u), lerp(peak[1], fol[1], u)], tilt: lerp(1.9, 2.1, u), fill: 0.1 }; }
-  const u = sm((k - 14) / 26); return { H: [lerp(fol[0], rest[0], u), lerp(fol[1], rest[1], u)], tilt: lerp(2.1, 0, u), fill: 0.1 + 0.4 * u };
-};
-const lastThrow = (f: number) => { let k = 999; for (const t of THROWS) if (f - t >= -16 && f - t < k) k = f - t; return k; };
-
 /** an effect card: a camera-facing plane with its own canvas (shock lines, sparkle) */
-class FxCard {
+export class FxCard {
   mesh: THREE.Mesh; private cv = document.createElement("canvas"); private tex: THREE.CanvasTexture;
   constructor(root: THREE.Object3D) {
     this.cv.width = this.cv.height = 500; this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.SRGBColorSpace;
@@ -135,8 +95,8 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     nightIn: new StageLight(root, NIGHT_CELL, SUN_MOON, [INT_NIGHT, INT_COR]),
     day: new StageLight(root, PRESETS.day, SUN_DAY, [INT_DAY, INT_COR]),
   };
-  const baker = new LitCard(root), jailer = new LitCard(root), newbie = new LitCard(root), kc = new LitCard(root);
   const fx = new FxCard(root), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1);
+  const cast = makeCast(root, dyn, fx);
   const soupMat = (dyn.drops.material as THREE.Material);
   const streams = [0, 1, 2].map(() => { const m = new THREE.Mesh(new THREE.BufferGeometry(), soupMat); m.frustumCulled = false; m.visible = false; root.add(m); return m; });
   /** a tube through pts with a radius per point (8 sides, capped by the taper) */
@@ -150,6 +110,9 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     for (let i = 0; i < P.length - 1; i++) for (let j = 0; j < S; j++) { const a = i * S + j, b = i * S + ((j + 1) % S), c = a + S, e = b + S; idx.push(a, c, b, b, c, e); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(idx); return g;
   };
+  // the middle bar gets its own geometry, bent per frame from its rest shape
+  dyn.bars[2].geometry = dyn.bars[2].geometry.clone(); dyn.bars[2].frustumCulled = false;
+  const barRest = (dyn.bars[2].geometry.attributes.position.array as Float32Array).slice();
   const rainPos: number[][] = Array.from({ length: 700 }, (_, i) => [hash(i, 1) * 8 - 4, hash(i, 2) * 8, 1 + hash(i, 3) * 9]);
   // the light shaft through the barred window (golden and morning) and dust motes drifting in it
   const shaft = (dir: V3, k: number) => {
@@ -196,171 +159,7 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     shaftGold.visible = gold; shaftDay.visible = day; motes.visible = gold || day;
     if (gold || day) moteAt(gold ? L.golden.sunDir : L.day.sunDir, f);
 
-    // ---------------- the cast ----------------
-    baker.visible = jailer.visible = newbie.visible = kc.visible = false; fx.mesh.visible = false;
-    const front = (card: LitCard, o: Outfit, seed: number, pos: V3, fo: FrontOpts, ex: { mirror?: boolean; sx?: number; sy?: number } = {}) => {
-      const id = idle(t, seed);
-      card.visible = true;
-      card.draw((pen) => bodyFront(pen, o, { mode: "stand", blink: id.blink, breath: id.breath, tilt: id.tilt, headTilt: id.headTilt, light: canvasLight, seed, ...fo, ...(fo.headTilt !== undefined ? { headTilt: id.headTilt + fo.headTilt } : {}) }));
-      card.place(pos, cam, sun, { floorY: 0.008, mirror: ex.mirror });
-      if (ex.sx !== undefined || ex.sy !== undefined) { card.card.scale.x *= ex.sx ?? 1; card.card.scale.y *= ex.sy ?? 1; card.caster.scale.x *= ex.sx ?? 1; card.caster.scale.y *= ex.sy ?? 1; }
-    };
-    const side = (card: LitCard, o: Outfit, seed: number, pos: V3, so: Parameters<typeof bodySide>[2], mirror = false, after?: (p: Pen) => void) => {
-      const id = idle(t, seed);
-      card.visible = true;
-      card.draw((pen) => { bodySide(pen, o, { mode: "stand", blink: id.blink, breath: id.breath, light: canvasLight, seed, ...so }); after?.(pen); });
-      card.place(pos, cam, sun, { floorY: 0.008, mirror });
-    };
-    const arms = (fn: (p: Pen, g: OverInfo) => void): Partial<FrontOpts> => ({ noArms: true, over: (p, g, layer) => { if (layer === "body") fn(p, g); } });
-    const id = s.id;
-    // visual review (character integration): darker contact shadows indoors, where the feet stand on flagstones
-    const inside = s.place !== "out";
-    for (const c of [baker, jailer, newbie]) {
-      (c.pool.material as THREE.ShaderMaterial).uniforms.uDark.value = inside ? 0.34 : 0.24;
-      c.cores.forEach((m) => ((m.material as THREE.ShaderMaterial).uniforms.uDark.value = inside ? 0.78 : 0.66));
-    }
-
-    // the baker
-    if (id === 1 || id === 8 && f < 706) {
-      const k = lastThrow(f), fg = fling(k), pour = id === 8 && f < 676;
-      front(baker, BAKER, SEED.baker, BK1, {
-        expr: id === 1 ? (f < 60 ? "scheme" : "smug") : pour ? "scheme" : "sly", look: pour ? 0.2 : 0.6,
-        ...arms((p, g) => {
-          if (pour) {
-            const tip = -1.95 + 0.12 * Math.sin(f * 0.5);
-            reach(p, g, 0, [262, 650]); bowl(p, 300, 640, g.u, 0, 1); reach(p, g, 1, [348, 560]); saltJar(p, 352, 548, g.u, tip, 1); fist(p, [262, 650], g.u, g.skin);
-          } else {
-            reach(p, g, 0, k > -16 && k < 30 ? [176, 640] : [262, 650]);
-            bowl(p, fg.H[0] + 6, fg.H[1] - 10, g.u, fg.tilt, fg.fill); reach(p, g, 1, fg.H);
-          }
-        }),
-      });
-    } else if (id === 2) {
-      front(baker, BAKER, SEED.baker, BK1, { expr: f < F.locked ? "worry" : "pained", look: -0.2, gesture: gest(f, F.hes, F.locked - 4, "chest", 1) ?? gest(f, F.locked, 190, "shrug") });
-    } else if (id === 4) {
-      const wag = gest(f, F.never, 258, "wag", 1);
-      front(baker, BAKER, SEED.baker, BK1, { expr: f < F.never ? "worry" : "pained", headTilt: f > F.never ? 5 * Math.sin((f - F.never) * 0.45) : 0, gesture: wag });
-    } else if (id === 5 && f >= 318) {
-      side(baker, BAKER, SEED.baker, BK2, { expr: f < F.eat ? "nervous" : "worry" });
-    } else if (id === 6) {
-      // visual review: in profile toward the jailer (the lens is inside the cell, three-quarter)
-      const g = gestureK(f, F.one_2 - 6, F.could - 2) || gestureK(f, F.could - 6, 524);
-      side(baker, BAKER, SEED.baker, BK3, { expr: f < F.one_2 ? "neutral" : "smile", talk: f >= F.could - 1 ? talkOf(SALT_Q, f) : null, gesture: g > 0 ? { name: f < F.could ? "up" : "palm", k: g, t } : undefined });
-    } else if (id === 7) {
-      front(baker, BAKER, SEED.baker, BK3, { expr: f < F.take ? "smile" : "worry", look: 0.4 });
-    } else if (id === 12 || id === 13) {
-      // behind the bars: the grip on the middle bar follows the bar (hands drawn at its points as seen from the lens)
-      const bar = dyn.bars[2], gp = (dy: number): V3 => { v.set(0, dy, 0).applyMatrix4(bar.matrixWorld); return [v.x + 0.02, v.y, v.z]; };
-      bar.updateMatrixWorld();
-      const grip = id === 13 && f >= SNAP.grip - 6;
-      const hA = onCard(cam, BKW, gp(-0.2)), hB = onCard(cam, BKW, gp(0.08));
-      const ex: Expr = id === 12 ? "scheme" : f < SNAP.twist0 ? "angry" : f < SNAP.snap ? "pained" : f < SNAP.hold ? "wow" : "joy";
-      front(baker, BAKER, SEED.baker, BKW, grip ? { expr: ex, look: 0.0, ...arms((p, g) => { reach(p, g, 0, hA); reach(p, g, 1, hB); }) } : { expr: ex, look: 0 });
-    } else if (id === 14) {
-      // the escape, climbed with hands and feet: grab the sill, pull up onto it, crawl out through the gap, then down the
-      // knotted sheet rope hand over hand, the feet stepping down the knots
-      const E = ESC, sill = (dz: number): V3 => [CELL.x0 - 0.02, WIN.y0 + 0.03, -1.4 + dz];
-      const ropeX = (y: number) => -2.61 + (ROPE_BOT[0] + 2.61) * clamp((WIN.y0 - 0.06 - y) / (WIN.y0 - 0.06 - ROPE_BOT[1]));
-      if (f < E.out1) {
-        const pull = sm((f - E.pull0) / (E.pull1 - E.pull0)), out = sm((f - E.pull1) / (E.out1 - E.pull1)), sq = Math.sin(Math.PI * out);
-        const pos: V3 = [lerp(BKW[0], -2.72, out), lerp(0, WIN.y0 + 0.02, pull) - 0.35 * sm((out - 0.7) / 0.3), BKW[2] - 0.03 * out];
-        // hands: on the inner sill while pulling up, then out to the outer sill and the rope's top knot
-        const hA: V3 = out < 0.5 ? sill(-0.17) : [lerp(-2.0, -2.6, (out - 0.5) * 2), WIN.y0 + 0.02 - 0.15 * Math.max(0, out - 0.5) * 2, -1.55];
-        const hB: V3 = out < 0.5 ? sill(0.17) : [ropeX(WIN.y0 - 0.3 * (out - 0.5) * 2), WIN.y0 - 0.3 * (out - 0.5) * 2, -1.38];
-        const reachK = sm((f - E.grab) / 8);
-        const knee = f >= E.pull0 && f < E.pull1 + 6 ? 0.25 + 0.25 * sm((f - E.pull0) / (E.pull1 - E.pull0)) : 0;
-        const A = onCard(cam, pos, hA), Bh = onCard(cam, pos, hB);
-        front(baker, BAKER, SEED.baker, pos, {
-          mode: knee > 0 || out > 0 ? "stroll" : "stand", phase: knee > 0 ? knee : (f - E.pull1) * 0.08, amp: knee > 0 ? 1 : 0.7 * (1 - out), lift: 70,
-          expr: sq > 0.3 ? "pained" : pull > 0.2 ? "angry" : "scheme",
-          ...arms((p, g) => { reach(p, g, 0, [lerp(250, A[0], reachK), lerp(620, A[1], reachK)]); reach(p, g, 1, [lerp(350, Bh[0], reachK), lerp(620, Bh[1], reachK)]); }),
-        }, { sx: 1 - 0.42 * sq, sy: 1 - 0.4 * sq });
-      } else {
-        // hand over hand: each hand grips a knot above the head, lets go and grips lower while the other holds
-        const w = clamp((f - E.out1) / (E.down1 - E.out1)), feetY = WIN.y0 - 0.35 - w * 2.6, cyc = (f - E.out1) / 9;
-        const grip = (ph: number) => { const c = (cyc + ph) % 1; return feetY + 1.9 + (c < 0.5 ? 0.12 - 0.24 * (c / 0.5) : -0.12 + 0.24 * ((c - 0.5) / 0.5)) * 0.9; };
-        const pos: V3 = [ropeX(feetY + 1) - 0.1, feetY, -1.45];
-        const A = onCard(cam, pos, [ropeX(grip(0)), grip(0), -1.45]), Bh = onCard(cam, pos, [ropeX(grip(0.5)), grip(0.5), -1.45]);
-        front(baker, BAKER, SEED.baker, pos, {
-          mode: "stroll", phase: (cyc * 0.5) % 1, amp: 0.8, lift: 60, expr: "joy",
-          ...arms((p, g) => { reach(p, g, 0, [A[0] - 14, A[1]]); reach(p, g, 1, [Bh[0] + 14, Bh[1]]); }),
-        });
-      }
-    }
-
-    // KC peeks over the outer sill through the bars while the soup splats (shot 8, in the snow)
-    if (id === 8 && f >= 702 && f < 738) {
-      kc.visible = true; const wink = f > 716 && f < 727;
-      kc.draw((pen) => drawMascot(pen.g as unknown as Parameters<typeof drawMascot>[0], { pose: "peek", expr: wink ? "wink" : "grin", look: 0.5 }));
-      kc.place([KC_AT[0], KC_AT[1] + 0.07 - 0.03 + 0.03 * sm((f - 702) / 6) - 0.03 * sm((f - 731) / 6), KC_AT[2]], cam, sun, { floorY: 0.17, scale: 0.5 });
-      kc.pool.visible = false; kc.cores.forEach((x) => (x.visible = false));
-    }
-    // the jailer
-    if (id === 5) {
-      if (f < 318) {
-        const strikes = [F.bangs, F.bangs + 11, F.on - 2, F.bars_2 + 1], ks = strikes.map((x) => f - x).filter((d) => d > -8).sort((a, b) => Math.abs(a) - Math.abs(b))[0] ?? 99;
-        const sw = ks < 0 ? sm((ks + 8) / 8) : 1 - sm(ks / 6) * 0.9;
-        const H: P2 = [lerp(410, 352, sw), lerp(410, 560, sw)], a = lerp(-2.3, 0.7, sw);
-        front(jailer, JAILER, SEED.jailer, JL, { expr: "angry", look: -0.3, ...arms((p, g) => { reach(p, g, 0, [230, 680]); ladle(p, H, a, g.u); reach(p, g, 1, H); }) });
-      } else {
-        front(jailer, JAILER, SEED.jailer, JL, { expr: "angry", look: -0.6, talk: talkOf(THROW_Q, f), gesture: gest(f, F.throw, F.time + 2, "wag", -1) ?? gest(f, F.you_2, 400, "point", -1) });
-      }
-    } else if (id === 6) {
-      // soft behind the grille, listening, in profile toward the baker
-      side(jailer, JAILER, SEED.jailer, JL, { expr: f < F.could ? "doubt" : "grin" }, true);
-    } else if (id === 7) {
-      // visual review: in profile from the corridor, the SALT jar raised in the near hand
-      const up = sm((f - F.take + 6) / 10), u = 2.24 * 1.25;
-      side(jailer, JAILER, SEED.jailer, JL, { expr: f < F.take ? "laugh" : "grin", talk: f >= F.salt_2 + 8 ? talkOf(JAR_Q, f) : null, gesture: { name: "palm", k: up, t } }, true,
-        (p) => { if (up > 0.05) saltJar(p, lerp(338, 418, up), lerp(650, 492, up) - 36 * up, u, 0.15 * (1 - up)); });
-    } else if (id === 9) {
-      // visual review: low from down the corridor, his profile against the grille
-      const gp = gestureK(f, 738, F.feeding - 4), gw = gestureK(f, F.window - 6, 842);
-      side(jailer, JAILER, SEED.jailer, JL, {
-        expr: f < F.feeding ? "laugh" : "smug", talk: f >= F.feeding - 1 ? talkOf(FEED_Q, f) : null,
-        gesture: gp > 0 ? { name: "point", k: gp, t } : gw > 0 ? { name: "palm", k: gw, t } : undefined,
-      });
-    } else if (id === 15) {
-      const p = jailerWalk(f), g = gait(jailerWalk, f, JWALK.f0, JWALK.f1);
-      const shock = f >= F.empty - 6;
-      front(jailer, JAILER, SEED.jailer, p, {
-        mode: f < JWALK.f1 + 3 ? "stroll" : "stand", lift: 42, phase: g.phase, amp: g.amp, expr: shock ? (f < F.full ? "shock" : "wow") : "neutral", look: shock ? -0.4 : 0,
-        gesture: f >= F.full - 4 ? gest(f, F.full, 1440, "point", -1) : shock ? { name: "up", k: sm((f - F.empty + 6) / 6), t } : undefined,
-      });
-      if (f >= F.empty && f < F.empty + 26) fx.show(cam, [p[0], 1.62, p[2]], 0.95, (g2) => fxShock(g2, (f - F.empty) / 26));
-    } else if (id === 18) {
-      const poke = f >= CRUMBLE.poke - 8 ? sm((f - CRUMBLE.poke + 8) / 8) * (1 - 0.6 * sm((f - CRUMBLE.poke - 6) / 10)) : 0;
-      front(jailer, JAILER, SEED.jailer, JW, {
-        expr: f < CRUMBLE.f0 ? "smug" : f < CRUMBLE.f0 + 18 ? "shock" : "dazed", look: 0.7,
-        ...arms((p, g) => { const H: P2 = [lerp(380, 450, poke), lerp(610, 560, poke)]; reach(p, g, 0, [228, 690]); ladle(p, H, lerp(-0.6, -0.15, poke), g.u); reach(p, g, 1, H); }),
-      });
-    } else if (id === 20) {
-      front(jailer, JAILER, SEED.jailer, JL, { expr: "smug", look: -0.3, gesture: { name: "hips", k: 1, t } });
-    } else if (id === 22) {
-      const shocked = f >= F.salt_4 - 2;
-      const drop = clamp((f - F.salt_4) / 14);
-      front(jailer, JAILER, SEED.jailer, JL22, {
-        expr: shocked ? "shock" : "smug", look: -0.6, gesture: shocked ? { name: "up", k: sm((f - F.salt_4 + 2) / 5), t } : { name: "hips", k: 1, t },
-        over: (p, g, layer) => { if (layer === "body" && shocked) ladle(p, [372 + 10 * drop, 640 + 320 * drop * drop], -0.8 + 2.6 * drop, g.u); },
-      });
-      if (shocked && f < F.salt_4 + 24) fx.show(cam, [JL22[0], 1.62, JL22[2]], 0.95, (g2) => fxShock(g2, (f - F.salt_4) / 24));
-    }
-
-    // the new prisoner
-    if (id === 20) {
-      const p = prisonerWalk(f), g = gait(prisonerWalk, f, PWALK.f0, PWALK.f1);
-      front(newbie, NEWBIE, SEED.newbie, p, { mode: f < PWALK.f1 + 3 ? "stroll" : "stand", lift: 42, phase: g.phase, amp: g.amp, expr: "neutral", look: -0.3 });
-    } else if (id === 21) {
-      const lookDown = f >= F.looks - 4 && f < F.smiles - 2, grin = f >= F.smiles - 3;
-      front(newbie, NEWBIE, SEED.newbie, NP, {
-        expr: grin ? "sly" : lookDown ? "scheme" : "doubt", look: f < F.looks ? 0.8 : 0, headTilt: lookDown ? 6 : 0,
-        ...arms((p, g) => { reach(p, g, 0, [262, 650]); reach(p, g, 1, [338, 650]); bowl(p, 300, 646, g.u, 0, 1); fist(p, [262, 650], g.u, g.skin); fist(p, [338, 650], g.u, g.skin); }),
-      });
-      if (f >= F.smiles && f < F.smiles + 20) fx.show(cam, cardWorld(cam, NP, [362, 330]), 0.35, (g2) => fxSparkle(g2, (f - F.smiles) / 20));
-    } else if (id === 22) {
-      const g = gestureK(f, F.could_2 - 6, TOTAL);
-      side(newbie, NEWBIE, SEED.newbie, NP2, { expr: "smile", talk: talkOf(EXCUSE_Q, f), gesture: g > 0 ? { name: "palm", k: g, t } : undefined });
-    }
+    cast(f, s, cam, sun, canvasLight);
     return { dof: dofAt(f) };
   };
 
@@ -378,10 +177,11 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
       b.position.set(BAR_X, (BAR_Y0 + BAR_Y1) / 2, BAR_Z[i]); b.rotation.set(0, 0, 0); b.scale.set(1, 1, 1);
       if ((i === 1 || i === 3) && crumble > 0.3) { const k = sm((crumble - 0.3) / 0.7); b.scale.set(1 - 0.5 * k, 1 - k, 1 - 0.5 * k); b.position.y = BAR_Y0 + (BAR_Y1 - BAR_Y0) * (1 - k) / 2; }
       // the grille-side jitter of the bars when the ladle bangs is on the grille; the middle bar's twist and snap:
-      if (i === 2 && f >= SNAP.twist0 && f < 1252) {
-        const tw = clamp((f - SNAP.twist0) / 8), wob = f < SNAP.snap ? 0.06 * Math.sin((f - SNAP.twist0) * 1.4) * tw : 0;
-        const u = sm((f - SNAP.snap) / 20);
-        b.rotation.x = wob + 0.55 * u; b.position.x = BAR_X + 0.24 * u; b.position.y += 0.1 * u; b.scale.y = 1 - 0.08 * u;
+      // the middle bar bends in his hands until it snaps (cast.ts then carries the piece in his hand)
+      if (i === 2) {
+        const pa = b.geometry.attributes.position as THREE.BufferAttribute, k = f >= 1130 && f < SNAP.snap ? barGrip(f).k : 0, cy = (BAR_Y0 + BAR_Y1) / 2;
+        for (let n = 0; n < pa.count; n++) { const y = barRest[n * 3 + 1], [dx, dz] = barBend(cy + y, k); pa.setXYZ(n, barRest[n * 3] + dx, y, barRest[n * 3 + 2] + dz); }
+        pa.needsUpdate = true;
       }
       b.updateMatrixWorld();
     });
@@ -393,8 +193,8 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     if (id === 5 && f < 318) for (const x of [F.bangs, F.bangs + 11, F.on - 2, F.bars_2 + 1]) { const dd = f - x; if (dd >= 0 && dd < 8) jit = 0.012 * Math.sin(dd * 3) * (1 - dd / 8); }
     d.grille.rotation.y = ang; d.grille.position.x = 1.72 + jit;
     // stains, the soup pool, the tally, the jar, the morning bowl, the rope, snow
-    const st = stainAt(f); d.stains.forEach((m, i) => (m.opacity = i === 2 && id >= 12 && id <= 14 ? st * 0.45 : st));
-    d.pool.visible = f >= 600 && f < 1705; d.pool.scale.set(0.03 + 0.025 * st, 1, 0.08 + 0.16 * st);
+    const st = stainAt(f); d.stains.forEach((m, i) => (m.opacity = id >= 12 && id <= 14 ? st * 0.15 : st)); // the blue storm light turns the orange red
+    d.pool.visible = f >= 600 && f < 1705 && !(id >= 12 && id <= 14); d.pool.scale.set(0.03 + 0.025 * st, 1, 0.08 + 0.16 * st);
     d.tally.draw(f < 606 ? 22 : f < 995 ? 22 + Math.floor(((f - 606) / 389) * 40) : 63);
     d.saltJar.visible = f >= 606 && f < 1705;
     // the emptied SALT jars pile up on the shelf over the six years (gone with the new prisoner)

@@ -24,8 +24,7 @@ export const reach = (p: Pen, g: OverInfo, side: 0 | 1, H: P2, hand = true) => {
   if (hand) fist(p, H, g.u, g.skin);
 };
 export const fist = (p: Pen, H: P2, u: number, skin: string) => {
-  p.ell(H[0], H[1], 10.5 * u, 9.6 * u, skin, 2.6 * u);
-  for (const k of [-1, 0, 1]) p.stroke([[H[0] + k * 4.6 * u, H[1] - 1 * u], [H[0] + k * 4.6 * u, H[1] + 6 * u]], 1.4 * u);
+  p.ell(H[0], H[1], 10.5 * u, 9.6 * u, skin, 2.6 * u); // round, no knuckles (RETENTION.md 4g)
 };
 
 /** the wooden soup bowl: tilt (rad, + = tipping toward screen-right), fill 0..1 of soup showing */

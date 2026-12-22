@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 6 (2026-12-21), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 8 (2026-12-22), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -184,3 +184,21 @@ Narration, timing, cuts, acting and story unchanged (audio not re-rendered: SHOT
 - Characters: profiles in 6, 7, 9; darker contact shadows indoors.
 - Gates here: tsc clean, framing_check 0 FAIL (19 WARN), soupbars_check every frame runs, 0 errors, 136 meshes,
   town kit 20 pieces. Brightness to be checked on the owner's draft (the night change and the darker sky can lower it).
+
+## Draft 7 -> draft 8: the approved character acting (`skill/CHARACTER_ACTING.md`)
+Narration, timing, cuts, sound and story unchanged. The cast moved to `soupbars/cast.ts` and draws with the bench rig
+(`actingbench/rig`, walks through `rig/orient.ts`) until Phase 3 moves it into `shared/actor`.
+- Throw (1, 8): wind-up, drive through the release, follow-through, recovery; head and shoulders turned to the bars.
+- Dialogue (5, 6, 7, 9, 22): 3/4 and side poses towards the other person, leans and head accents on the stressed words, the
+  listener reacts. Shot 7: the jar's label reads the right way round and the baker is visible past the door jamb.
+- The bar (13): two fists on the bar at reachable heights (1.2 and 1.4 m), three pulls that bend it under the hands, the
+  snap throws him back, he comes up holding the piece and bites it on "breadstick".
+- The escape (14): hauls up on the bars, folds through the gap over the sill, hangs side-on, goes down hand under hand with
+  the feet on the rope. Arms at most 1.23x (limit 1.25), no grip missed.
+- Walks (15, 20): planted, oriented feet. 15: the take is eyes, head, held beat, recoil, then he points at the bowl. 20: the
+  jailer walks the new prisoner in and pushes him through.
+- Ladle (18, 22): side-on, the tip meets the bar twice; in 22 he holds it from the start and drops it on "salt".
+- Storm shots: puddle and wall streaks faded (they read as blood in blue light). Fists have no knuckle lines.
+- Cameras eased in 5, 13, 14 and 18 so faces stay in frame.
+- Checks: tsc, framing 0 FAIL, `soupbars_check` 0 errors in 1957 frames (it now also draws a layout sheet for given frames).
+  Motion and look checks wait for the render.
