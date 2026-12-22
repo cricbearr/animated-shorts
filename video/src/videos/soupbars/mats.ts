@@ -1,18 +1,18 @@
 // SOUPBARS materials: painted texture sets (shared/render/material.ts painters), one Spec per bucket key, plus the
 // rusting iron (a shader patch on MeshStandardMaterial: rust creeps up from the stone, the ends thin to flakes).
 import * as THREE from "three";
-import { pbr, Spec, stone, wood, planks, paintedMetal, mud, roofTiles, leaves, fabric, bark, fromSurface } from "../../shared/render/material";
+import { pbr, Spec, calmStone, wood, planks, paintedMetal, mud, roofTiles, leaves, fabric, bark, fromSurface } from "../../shared/render/material";
 import { ashlarRelief } from "../../shared/surface";
 
 export const paintAll = () => ({
   // draft 2: dressed stone blocks (ashlar) instead of the speckled stone painter, which read as terrazzo
   // visual review: more, smaller blocks per tile (fewer repeats), a less saturated limestone; the keep's tones closer
   // together (draft 6 read as a checkerboard from outside)
-  wallIn: ashlarRelief("sbWallInB", ["#bcae96", "#c6b9a2", "#b1a38b", "#cdc0a9", "#aa9c85"], { cols: 4, rows: 8, mortar: "#9a8e7a" }),
-  tower: ashlarRelief("sbTowerB", ["#8f8a80", "#97928a", "#8a857b", "#9c968c", "#858077"], { cols: 4, rows: 8, mortar: "#6f6a62" }),
-  quoin: stone("sbQuoin", ["#8f877a", "#a39a8a", "#b4ab99", "#998f80"], 1.0),
-  flag: stone("sbFlag", ["#8e8676", "#9f9786", "#ada492", "#958d7c"], 0.9),
-  sill: stone("sbSill", ["#a49a86", "#b5ab96", "#c4baa4", "#aca28e"], 0.8),
+  wallIn: ashlarRelief("sbWallInB", ["#bcae96", "#c3b69f", "#b5a78f", "#c7baa3", "#b0a28b"], { cols: 4, rows: 8, mortar: "#9a8e7a" }),
+  tower: ashlarRelief("sbTowerB", ["#8f8a80", "#959087", "#8b867c", "#98938a", "#88837a"], { cols: 4, rows: 8, mortar: "#6f6a62" }),
+  quoin: calmStone("sbQuoin", ["#8f877a", "#a39a8a", "#b4ab99", "#998f80"], 1.0),
+  flag: calmStone("sbFlag", ["#8e8676", "#9f9786", "#ada492", "#958d7c"], 0.9),
+  sill: calmStone("sbSill", ["#a49a86", "#b5ab96", "#c4baa4", "#aca28e"], 0.8),
   oak: wood("sbOak"), beam: wood("sbBeam", ["#4e3523", "#5f412b", "#755237", "#86603f"], 1.4),
   plank: planks("sbPlank", ["#6a4a30", "#7d5838", "#916842", "#a37a4e"], 1.6, 6),
   pier: planks("sbPier", ["#7a6a58", "#8e7d68", "#a19078", "#857561"], 2.2, 7),
@@ -24,8 +24,9 @@ export const paintAll = () => ({
 export type Tex = ReturnType<typeof paintAll>;
 
 export const specs = (T: Tex): Record<string, Spec> => ({
-  wallIn: { ...fromSurface("wallIn", T.wallIn, { rough: 0.85, meters: 2.6 }), vcol: true, vary: "blend", varyK: 1.2 },
-  tower: { ...fromSurface("tower", T.tower, { rough: 0.9, meters: 3.2 }), vcol: true, vary: "blend", varyK: 1.2 },
+  // draft 9: never vary "blend" on masonry (its second sample is rotated 37 degrees: slanted blocks across the walls)
+  wallIn: { ...fromSurface("wallIn", T.wallIn, { rough: 0.85, meters: 2.6 }), vcol: true, varyK: 1.2 },
+  tower: { ...fromSurface("tower", T.tower, { rough: 0.9, meters: 3.2 }), vcol: true, varyK: 1.2 },
   quoin: { key: "quoin", set: T.quoin, vcol: true, normal: 1.3 },
   flag: { key: "flag", set: T.flag, vcol: true, normal: 1.2, vary: "blend" },
   sill: { key: "sill", set: T.sill, vcol: true },
@@ -37,8 +38,8 @@ export const specs = (T: Tex): Record<string, Spec> => ({
   straw: { key: "straw", set: T.straw, sheen: ["#fff0c0", 0.7] },
   blanket: { key: "blanket", set: T.blanket, sheen: ["#ffd8c8", 0.6], side: THREE.DoubleSide },
   sheet: { key: "sheet", set: T.sheet, sheen: ["#ffffff", 0.5] },
-  poolSoup: { key: "poolSoup", color: "#a9602a", rough: 0.55, metal: 0, clear: 0.2 },
-  ground: { key: "ground", set: T.mud, vcol: true, normal: 1.2, vary: "blend" },
+  poolSoup: { key: "poolSoup", color: "#8f4a1a", rough: 0.42, metal: 0, envK: 0.6 },
+  ground: { key: "ground", set: T.mud, vcol: true, normal: 1.1, vary: "blend" },
   sand: { key: "sand", set: T.sand, vcol: true, normal: 0.9, vary: "blend" },
   tiles: { key: "tiles", set: T.tiles, normal: 1.3, varyK: 1.3 },
   clump: { key: "clump", set: T.leaves, normal: 1.0, vary: "blend" },
@@ -59,7 +60,7 @@ export const specs = (T: Tex): Record<string, Spec> => ({
   carrot: { key: "carrot", color: "#e0742a", rough: 0.5, metal: 0 },
   herb: { key: "herb", color: "#4f7f2e", rough: 0.6, metal: 0 },
   pot: { key: "pot", color: "#2c2c2e", rough: 0.4, metal: 0.8 },
-  sea: { key: "sea", color: "#2b6c8c", rough: 0.1, metal: 0, envK: 1.3, clear: 0.6 },
+  sea: { key: "sea", color: "#2b6c8c", rough: 0.22, metal: 0, envK: 0.8, clear: 0.25 },
   boat: { key: "boat", color: "#2f5d8a", rough: 0.55, metal: 0, clear: 0.3 },
   boatRim: { key: "boatRim", color: "#e8e2d2", rough: 0.6, metal: 0 },
   buoy: { key: "buoy", color: "#c8372a", rough: 0.45, metal: 0, clear: 0.4 },
@@ -68,8 +69,9 @@ export const specs = (T: Tex): Record<string, Spec> => ({
   saltPile: { key: "saltPile", color: "#f6f4ee", rough: 0.85, metal: 0 },
   foam: { key: "foam", color: "#eef3f4", rough: 0.6, metal: 0 },
   snow: { key: "snow", color: "#eef2f8", rough: 0.75, metal: 0 },
-  glass: { key: "glass", color: "#e6f3f6", rough: 0.05, metal: 0, opacity: 0.22, envK: 1.8 },
-  water: { key: "water", color: "#8fc6da", rough: 0.08, metal: 0, opacity: 0.42, envK: 1.4 },
+  water: { key: "water", color: "#6fb4cc", rough: 0.08, metal: 0, opacity: 0.2, envK: 0.6 },
+  waterLine: { key: "waterLine", color: "#4f8fa8", rough: 0.2, metal: 0, opacity: 0.75 },
+  shore: { key: "shore", color: "#5f6a4c", rough: 1, metal: 0 },
   brass: { key: "brass", color: "#c9a046", rough: 0.35, metal: 0.9 },
   lampGlow: { key: "lampGlow", color: "#ffd9a0", emissive: "#ffb85a", emissiveI: 2.2, rough: 0.5, metal: 0 },
   crate: { key: "crate", set: T.plank, vcol: true },
@@ -89,11 +91,14 @@ float rsN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f)
              mix(mix(rsH(i + vec3(0,0,1)), rsH(i + vec3(1,0,1)), f.x), mix(rsH(i + vec3(0,1,1)), rsH(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float rsF(vec3 p) { return 0.55 * rsN(p) + 0.3 * rsN(p * 2.3 + 7.1) + 0.15 * rsN(p * 5.1 + 3.3); }
 `;
-export type Rust = { mat: THREE.MeshStandardMaterial; u: { uRust: { value: number }; uThin: { value: number }; uY0: { value: number }; uY1: { value: number }; uLen: { value: number } } };
+export type Rust = { mat: THREE.MeshStandardMaterial; u: { uRust: { value: number }; uThin: { value: number }; uY0: { value: number }; uY1: { value: number }; uLen: { value: number }; uKeep: { value: number }; uPatch: { value: number }; uTone: { value: number } } };
 /** iron that rusts: uRust 0 (clean dark iron) .. 1 (orange to the top); rust starts where the soup pools (world y near
- *  uY0, the stone sill) and at the top end (uY1), patchy; uThin 0..1 eats the ends of the rod (local y, length uLen) */
-export const rustMat = (y0: number, y1: number, len: number, rust = 0, paint?: string): Rust => {
-  const u = { uRust: { value: rust }, uThin: { value: 0 }, uY0: { value: y0 }, uY1: { value: y1 }, uLen: { value: len } };
+ *  uY0, the stone sill) and at the top end (uY1), patchy; uThin 0..1 eats the ends of the rod (local y, length uLen).
+ *  Draft 9: keep = how much of the iron stays bare in patches even at full rust, patch = how ragged the rust front is (old
+ *  paint breaks up in patches), tone = brightness of the rust. y0 / y1 are WORLD heights of the piece: a wide range such as
+ *  -100..100 rusts everything evenly and hides the paint */
+export const rustMat = (y0: number, y1: number, len: number, rust = 0, paint?: string, o: { keep?: number; patch?: number; tone?: number } = {}): Rust => {
+  const u = { uRust: { value: rust }, uThin: { value: 0 }, uY0: { value: y0 }, uY1: { value: y1 }, uLen: { value: len }, uKeep: { value: o.keep ?? 1 }, uPatch: { value: o.patch ?? 0.35 }, uTone: { value: o.tone ?? 1 } };
   // paint: old painted iron (the rust breaks through the paint) instead of bare dark iron
   const mat = new THREE.MeshStandardMaterial({ color: paint ?? "#3a3936", roughness: paint ? 0.55 : 0.42, metalness: paint ? 0.25 : 0.85 });
   mat.onBeforeCompile = (sh) => {
@@ -108,20 +113,22 @@ vec4 rw = vec4(transformed, 1.0);
 rw = instanceMatrix * rw;
 #endif
 vRw = (modelMatrix * rw).xyz;`);
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRw; uniform float uRust, uY0, uY1;\n" + RUST_NOISE)
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vRw; uniform float uRust, uY0, uY1, uKeep, uPatch, uTone;\n" + RUST_NOISE)
       .replace("#include <color_fragment>", `#include <color_fragment>
 float hh = clamp((vRw.y - uY0) / max(uY1 - uY0, 0.01), 0.0, 1.0);
 float nz = rsF(vRw * 38.0), nz2 = rsF(vRw * 9.0 + 4.0);
-float reach = uRust * 1.35 - min(hh, (1.0 - hh) * 1.8) * 0.85 + (nz2 - 0.5) * 0.35;
+float reach = uRust * 1.35 - min(hh, (1.0 - hh) * 1.8) * 0.85 + (nz2 - 0.5) * uPatch - uKeep * 1.7 * smoothstep(0.57, 0.7, rsF(vRw * 13.0 + 21.0));
 float rK = smoothstep(0.0, 0.18, reach + (nz - 0.5) * 0.25) * step(0.004, uRust);
-vec3 rc = mix(vec3(0.3, 0.1, 0.035), vec3(0.62, 0.25, 0.07), nz);
+vec3 rc = mix(vec3(0.2, 0.07, 0.03), vec3(0.56, 0.21, 0.055), smoothstep(0.3, 0.68, nz));
 rc = mix(rc, vec3(0.16, 0.06, 0.03), smoothstep(0.55, 0.8, rsF(vRw * 90.0)) * 0.8);
-rc = mix(rc, vec3(0.74, 0.36, 0.1), smoothstep(0.72, 0.9, nz2) * 0.5);
+rc = mix(rc, vec3(0.7, 0.31, 0.08), smoothstep(0.56, 0.76, nz2) * 0.55) * uTone;
 diffuseColor.rgb = mix(diffuseColor.rgb, rc, rK);`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.93, rK);")
-      .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.08, rK);");
+      .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, 0.08, rK);")
+      // flaky relief near the lens only (it would shimmer on a thin bar far away)
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\nfloat rNear = rK * 0.55 * (1.0 - smoothstep(0.7, 2.2, length(vViewPosition)));\nnormal = normalize(normal + rNear * (vec3(rsF(vRw * 150.0), rsF(vRw * 150.0 + 31.0), rsF(vRw * 150.0 + 67.0)) - 0.5) * 2.0);");
   };
-  mat.customProgramCacheKey = () => "sbRust";
+  mat.customProgramCacheKey = () => "sbRust9";
   return { mat, u };
 };
 
@@ -138,6 +145,55 @@ export const stainMat = (seed: number, drips = true) => {
   }
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
   return new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, roughness: 0.9, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+};
+
+/** soup that ran down the wall for years (draft 9): a wet band under the sill and uneven orange runs from it, each its own
+ *  length and width with a slightly deeper middle; the top edge is the sill, so no run starts on bare stone */
+export const runsMat = (seed: number) => {
+  const S = 512, cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+  const g = cv.getContext("2d")!;
+  let s = seed * 9301 + 49297; const r = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+  const fade = (len: number, c: string, a: number) => { const gr = g.createLinearGradient(0, 0, 0, len); gr.addColorStop(0, `rgba(${c},${a})`); gr.addColorStop(0.45, `rgba(${c},${a * 0.62})`); gr.addColorStop(1, `rgba(${c},0)`); return gr; };
+  // one run: a wandering, tapering ribbon from the sill down
+  const run = (x0: number, w0: number, len: number, wob: number, ph: number, c: string, a: number) => {
+    const L: [number, number][] = [], R: [number, number][] = [];
+    for (let y = -4; y <= len; y += 6) { const t = Math.max(0, y / len), x = x0 + wob * Math.sin(ph + y * 0.016), w = w0 * (1 + 0.5 * Math.exp(-y / 16)) * (1 - 0.72 * t ** 1.4) * (1 + 0.16 * Math.sin(ph * 2 + y * 0.05)); L.push([x - w, y]); R.push([x + w, y]); }
+    g.fillStyle = fade(len, c, a); g.beginPath(); [...L, ...R.reverse()].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill();
+  };
+  // broad faint washes first, then the runs, each with a slightly deeper middle. Orange, never red-brown: thin dark drips
+  // with beads read as blood (checked on the texture)
+  for (let i = 0; i < 16; i++) run(r() * S, 26 + r() * 40, 40 + r() * 150, 4, r() * 6.3, "222,146,66", 0.16 + 0.12 * r());
+  for (let i = 0; i < 26; i++) {
+    const x0 = 8 + r() * (S - 16), len = 60 + 380 * r() ** 1.9, w0 = 6 + r() * 13, wob = 2 + r() * 5, ph = r() * 6.3, k = 0.3 + 0.3 * r();
+    run(x0, w0, len, wob, ph, "214,128,48", k); run(x0 + 1, w0 * 0.42, len * 0.82, wob, ph, "190,98,32", k * 0.8);
+  }
+  // soft sides, so the decal never ends in a straight vertical cut
+  { const e = g.createLinearGradient(0, 0, S, 0); e.addColorStop(0, "rgba(0,0,0,0)"); e.addColorStop(0.05, "rgba(0,0,0,1)"); e.addColorStop(0.95, "rgba(0,0,0,1)"); e.addColorStop(1, "rgba(0,0,0,0)"); g.globalCompositeOperation = "destination-in"; g.fillStyle = e; g.fillRect(0, 0, S, S); g.globalCompositeOperation = "source-over"; }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, roughness: 0.9, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+};
+
+/** jar glass (draft 9): clear where you look straight through it, a darker blue-green edge where the wall turns away. It
+ *  writes depth, so the lens blur keeps the jar's outline sharp instead of smearing it with the sea behind */
+export const jarGlass = () => {
+  const m = new THREE.MeshStandardMaterial({ color: "#3f7f8c", roughness: 0.06, metalness: 0, transparent: true, opacity: 1, envMapIntensity: 0.7 });
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace("#include <opaque_fragment>", "float jE = pow(1.0 - clamp(abs(dot(normalize(normal), normalize(vViewPosition))), 0.0, 1.0), 2.2);\ndiffuseColor.a = mix(0.05, 0.72, jE);\n#include <opaque_fragment>"); };
+  m.customProgramCacheKey = () => "sbJar";
+  return m;
+};
+
+/** the valley floor (draft 9): the field colours stay in the vertex colours; near the tower the packed-earth set adds a real
+ *  surface, faded out by 34 m so nothing tiles in the window views (draft 6 showed a repeating dotted ground there) */
+export const valleyMat = (T: Tex) => {
+  const d = (T.mud.map.image as { data: Uint8Array }).data, sum = [0, 0, 0], n = d.length / 4;
+  for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) { const c = d[i + k] / 255; sum[k] += c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }
+  const mean = `vec3(${sum.map((v) => (v / n).toFixed(5)).join(", ")})`;
+  const m = pbr({ key: "sbValley", set: T.mud, vcol: true, normal: 1.1, vary: "blend", varyK: 0.8 }) as THREE.MeshStandardMaterial, prev = m.onBeforeCompile, pk = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r);
+    const a = sh.fragmentShader; sh.fragmentShader = a.replace("diffuseColor *= atT;", `float vNear = 1.0 - smoothstep(16.0, 34.0, length(vAtW.xz - vec2(1.2, -1.4)));\ndiffuseColor.rgb *= mix(vec3(1.0), atT.rgb / ${mean}, vNear);`)
+      .replace("mapN.xy *= normalScale;", "mapN.xy *= normalScale * vNear;"); };
+  m.customProgramCacheKey = () => pk() + "|valley";
+  return m;
 };
 
 /** a flat sign / label face: unlit-looking (emissive from its own texture) so the words read (SKILL.md sign rule) */

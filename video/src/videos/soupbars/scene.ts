@@ -2,18 +2,18 @@
 // window in the x0 wall, the grille door in the x1 wall), the jailer's corridor, the keep seen from outside (the cell 14 m
 // up, the town and hills below), and a pier by the sea for the explainer. Returns the root and the moving parts.
 import * as THREE from "three";
-import { Buckets, bbox, lathe, place, rod } from "../../shared/build/geo";
+import { Buckets, bbox, lathe, place, rod, worldUV } from "../../shared/build/geo";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { roomShell, farLayer, RoomSpec, stoneTint } from "../../shared/build/env";
 import { rng } from "../../shared/render/noise";
 import { OVERLAY } from "../../shared/render/layers";
-import { Tex, specs, matFor, rustMat, stainMat, signMat, Rust } from "./mats";
+import { Tex, specs, matFor, rustMat, stainMat, runsMat, jarGlass, valleyMat, signMat, Rust } from "./mats";
 import { Kit, valley, town } from "./town";
 import { paintNotice, paintTally, paintLabel, paintBolt } from "./props2d";
 import { CELL as C, WIN, DOOR, COR, BAR_X, BAR_Y0, BAR_Y1, BAR_Z, GRILLE_X, DROP, bch, ROPE_TOP, ROPE_BOT, V3 } from "./story";
 
 export const CELL_SPEC: RoomSpec = {
-  x0: C.x0, x1: C.x1, z0: C.z0, z1: C.z1, h: C.h, t: C.t, ti: 0.14, eave: C.eave, plinth: 0, quoins: false,
+  x0: C.x0, x1: C.x1, z0: C.z0, z1: C.z1, h: C.h, t: C.t, ti: 0.14, eave: C.eave, plinth: 0, quoins: false, continuous: true,
   keys: { inner: "wallIn", outer: "tower", quoin: "quoin" },
   openings: [{ wall: "x0", a: WIN.z0, b: WIN.z1, y0: WIN.y0, y1: WIN.y1 }, { wall: "x1", a: DOOR.z0, b: DOOR.z1, y0: 0, y1: DOOR.h }],
 };
@@ -28,8 +28,18 @@ export type Dyn = {
   lamp: THREE.PointLight; outside: THREE.Group; lantern: THREE.PointLight; candle: THREE.PointLight; glows: THREE.Group; shelfJars: THREE.Group;
 };
 
+/** spilt soup: an irregular unit blob (world.ts scales it) lying flush on the stone, 2.5 mm deep with a rounded edge */
+const puddleGeo = () => {
+  const N = 56, rings: [number, number][] = [[0.55, 0.0025], [0.86, 0.0023], [0.96, 0.0014], [1, 0]], pos = [0, 0.0025, 0], idx: number[] = [];
+  const edge = (a: number) => 1 + 0.13 * Math.sin(a * 3 + 0.7) + 0.09 * Math.sin(a * 5 + 2.1) + 0.05 * Math.sin(a * 9 + 0.4);
+  for (const [k, y] of rings) for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, e = k * (1 + (edge(a) - 1) * k); pos.push(Math.cos(a) * e, y, Math.sin(a) * e); }
+  for (let i = 0; i < N; i++) { const j = (i + 1) % N; idx.push(0, 1 + j, 1 + i); for (let q = 0; q < rings.length - 1; q++) { const a = 1 + q * N; idx.push(a + i, a + j, a + N + i, a + j, a + N + j, a + N + i); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+};
+
 export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   const M = matFor(specs(tex)), root = new THREE.Group(), Bk = new Buckets(), r = rng(23), J = (a: number, b: number) => a + (b - a) * r();
+  const r9 = rng(905), J9 = (a: number, b: number) => a + (b - a) * r9(); // draft 9's additions: their own sequence, so nothing else in the world moves
   // ================= the cell =================
   roomShell(Bk, CELL_SPEC);
   // flagstone floor (each slab its own tone and offset), joint shadow from the gaps
@@ -52,19 +62,20 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   // the window: a deep stone sill through the wall, a lintel, the bars set into both
   Bk.add("sill", bbox([C.x0 - C.t / 2 + 0.02, WIN.y0 + 0.012, (WIN.z0 + WIN.z1) / 2], [C.t + 0.12, 0.05, WIN.z1 - WIN.z0 + 0.06], 0.01));
   Bk.add("sill", bbox([C.x0 - C.t - 0.06, WIN.y0 - 0.04, (WIN.z0 + WIN.z1) / 2], [0.16, 0.08, WIN.z1 - WIN.z0 + 0.2], 0.012));
-  Bk.add("quoin", bbox([C.x0 - C.t / 2, WIN.y1 + 0.06, (WIN.z0 + WIN.z1) / 2], [C.t + 0.02, 0.12, WIN.z1 - WIN.z0 + 0.12], 0.012));
+  // (1 cm below the wall over it: at the same height the two showed through each other)
+  Bk.add("quoin", bbox([C.x0 - C.t / 2, WIN.y1 + 0.05, (WIN.z0 + WIN.z1) / 2], [C.t + 0.02, 0.12, WIN.z1 - WIN.z0 + 0.12], 0.012));
   const len = BAR_Y1 - BAR_Y0, rustA = rustMat(WIN.y0, WIN.y1, len, 0.12), rustB = rustMat(WIN.y0, WIN.y1, len, 0.12), rustNew = rustMat(WIN.y0, WIN.y1, len, 0);
   const barGeo = new THREE.CylinderGeometry(0.017, 0.017, len, 14, 24);
   const bars = BAR_Z.map((z, i) => { const m = new THREE.Mesh(barGeo, i === 1 || i === 3 ? rustB.mat : rustA.mat); m.position.set(BAR_X, (BAR_Y0 + BAR_Y1) / 2, z); m.castShadow = m.receiveShadow = true; root.add(m); return m; });
   const newBars = BAR_Z.map((z) => { const m = new THREE.Mesh(barGeo, rustNew.mat); m.position.set(BAR_X, (BAR_Y0 + BAR_Y1) / 2, z); m.castShadow = m.receiveShadow = true; m.visible = false; root.add(m); return m; });
   // stains: on the sill, down the inner wall under the window, down the outer face
-  const stains = [stainMat(3, false), stainMat(5), stainMat(9)];
+  const stains = [stainMat(3, false), runsMat(5), runsMat(9)];
   const decal = (m: THREE.Material, w: number, h: number, pos: V3, rotX: number, rotY: number) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.set(...pos); q.rotation.set(rotX, rotY, 0, "YXZ"); q.receiveShadow = true; root.add(q); };
   decal(stains[0], WIN.z1 - WIN.z0, C.t + 0.05, [C.x0 - C.t / 2 + 0.02, WIN.y0 + 0.039, (WIN.z0 + WIN.z1) / 2], -Math.PI / 2, Math.PI / 2);
   decal(stains[1], WIN.z1 - WIN.z0 - 0.1, 0.75, [C.x0 + 0.004, WIN.y0 - 0.38, (WIN.z0 + WIN.z1) / 2], 0, Math.PI / 2);
   decal(stains[2], WIN.z1 - WIN.z0 - 0.05, 1.4, [C.x0 - C.t - 0.004, WIN.y0 - 0.75, (WIN.z0 + WIN.z1) / 2], 0, -Math.PI / 2);
   // the soup pooled round the bar feet
-  const pool = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.006, 28), M("poolSoup")); pool.scale.set(0.08, 1, 0.42); pool.position.set(BAR_X, WIN.y0 + 0.04, -1.4); root.add(pool);
+  const pool = new THREE.Mesh(puddleGeo(), M("poolSoup")); pool.scale.set(0.08, 1, 0.42); pool.position.set(BAR_X, WIN.y0 + 0.0395, -1.4); pool.receiveShadow = true; root.add(pool);
   // the notice and the tally marks on the x0 wall
   const notice = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.44), signMat(paintNotice, 512, 640, 0.55)); notice.position.set(C.x0 + 0.012, 1.6, -0.18); notice.rotation.y = Math.PI / 2; root.add(notice);
   const tcv = document.createElement("canvas"); tcv.width = 512; tcv.height = 512;
@@ -139,7 +150,7 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   for (const z of [-2.3, -0.6]) Bk.add("beam", bbox([cxm, COR.h - 0.1, z], [cx1 - cx0, 0.2, 0.16], 0.02, { tint: 0.75 }));
   // far wall (x1) with a small window, side walls; all stone 0.55 thick, outer faces are the keep
   const WT = 0.4, cw = { z0: -1.9, z1: -1.1, y0: 1.35, y1: 2.15 };
-  const wall = (k: string, c: V3, s: V3) => Bk.add(k, bbox(c, s, 0.008, { off: [r() * 5, r() * 5] }));
+  const wall = (k: string, c: V3, s: V3) => { r(); r(); Bk.add(k, bbox(c, s, 0.008)); }; // one texture origin for every wall: the courses run on past the openings (the two r() keep the later random sequence)
   wall("tower", [cx1 + WT / 2, C.eave / 2, (COR.z0 - C.t + cw.z0) / 2], [WT, C.eave, cw.z0 - COR.z0 + C.t]);
   wall("tower", [cx1 + WT / 2, C.eave / 2, (cw.z1 + COR.z1 + C.t) / 2], [WT, C.eave, COR.z1 + C.t - cw.z1]);
   wall("tower", [cx1 + WT / 2, cw.y0 / 2, (cw.z0 + cw.z1) / 2], [WT, cw.y0, cw.z1 - cw.z0]);
@@ -168,15 +179,25 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   // string courses and arrow slits on the faces (detail at the scale of the wides)
   for (const y of [-4.5, -9.5]) Bk.add("quoin", bbox([kxm, y, kzm], [KX1 - KX0 + 0.1, 0.18, KZ1 - KZ0 + 0.1], 0.02));
   // arrow slits (two lit from inside: people live in the keep), each with a stone surround
-  for (const [y, z, lit] of [[-3, -2.6, 1], [-7.5, -0.4, 0], [-11.5, -2.2, 0]] as [number, number, number][]) { Bk.add(lit ? "lampGlow" : "iron", bbox([KX0 - 0.01, y, z], [0.02, 0.9, 0.14], 0.004)); Bk.add("quoin", bbox([KX0 - 0.03, y, z], [0.04, 1.1, 0.34], 0.01)); }
-  for (const [y, x, lit] of [[-2.5, 0.6, 0], [-7, 3.4, 1], [1.5, 3.2, 0]] as [number, number, number][]) { Bk.add(lit ? "lampGlow" : "iron", bbox([x, y, KZ1 + 0.01], [0.14, 0.9, 0.02], 0.004)); Bk.add("quoin", bbox([x, y, KZ1 + 0.03], [0.34, 1.1, 0.04], 0.01)); }
+  // (draft 9: four stones round each opening; one solid slab used to cover the slit)
+  const slitFrame = (ax: "x" | "z", d: number, y: number, t: number) => { const b = (dt: number, dy: number, w: number, h: number) => Bk.add("quoin", bbox(ax === "x" ? [d, y + dy, t + dt] : [t + dt, y + dy, d], ax === "x" ? [0.05, h, w] : [w, h, 0.05], 0));
+    b(-0.12, 0, 0.1, 0.9); b(0.12, 0, 0.1, 0.9); b(0, 0.51, 0.4, 0.12); b(0, -0.51, 0.4, 0.12); };
+  for (const [y, z, lit] of [[-3, -2.6, 1], [-7.5, -0.4, 0], [-11.5, -2.2, 0]] as [number, number, number][]) { Bk.add(lit ? "lampGlow" : "iron", bbox([KX0 - 0.01, y, z], [0.02, 0.9, 0.14], 0.004)); slitFrame("x", KX0 - 0.03, y, z); }
+  for (const [y, x, lit] of [[-2.5, 0.6, 0], [-7, 3.4, 1], [1.5, 3.2, 0]] as [number, number, number][]) { Bk.add(lit ? "lampGlow" : "iron", bbox([x, y, KZ1 + 0.01], [0.14, 0.9, 0.02], 0.004)); slitFrame("z", KZ1 + 0.03, y, x); }
+  // corner stones (draft 9): two courses high, long and short sides in turn, a hand's breadth proud of the wall; bevelled
+  // only near the window, where the lens comes close
+  for (const cx of [KX0, KX1]) for (const cz of [KZ0, KZ1]) { const ex = cx === KX0 ? 1 : -1, ez = cz === KZ0 ? 1 : -1;
+    for (let i = 0; i < Math.round((DROP + C.eave) / 0.8); i++) { const y = -DROP + 0.4 + i * 0.8, lx = i % 2 ? 0.95 : 0.55, lz = i % 2 ? 0.55 : 0.95, k = J9(0.9, 1.08), near = cx === KX0 && y > -4;
+      Bk.add("quoin", bbox([cx + ex * (lx / 2 - 0.035), y, cz + ez * (lz / 2 - 0.035)], [lx, 0.775, lz], near ? 0.02 : 0, { seg: 1, tint: k, off: [i * 1.7, ex + ez * 2] })); } }
   // the gate at the foot (+z face): an arched oak door in a deep stone surround, iron studs
   const gx = 1.2, gy = -DROP;
-  Bk.add("quoin", bbox([gx, gy + 1.4, KZ1 + 0.12], [2.0, 2.8, 0.25], 0.03), place(new THREE.TorusGeometry(0.8, 0.14, 8, 18, Math.PI), [gx, gy + 2.3, KZ1 + 0.2]));
-  Bk.add("oak", bbox([gx, gy + 1.15, KZ1 + 0.06], [1.45, 2.3, 0.08], 0.01), place(new THREE.CircleGeometry(0.72, 18, 0, Math.PI), [gx, gy + 2.3, KZ1 + 0.1]));
+  // draft 9: jambs and arch stones round an open doorway (a solid block used to cover the door), vertical boards
+  for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) Bk.add("quoin", bbox([gx + sd * (i % 2 ? 0.89 : 0.93), gy + 0.2875 + i * 0.575, KZ1 + 0.12], [i % 2 ? 0.34 : 0.42, 0.56, 0.25], 0.02, { seg: 1, tint: J9(0.88, 1.06), off: [i * 1.3, sd] }));
+  for (let i = 0; i < 9; i++) { const a = ((i + 0.5) / 9) * Math.PI; Bk.add("quoin", bbox([gx + Math.cos(a) * 0.89, gy + 2.3 + Math.sin(a) * 0.89, KZ1 + 0.12], [0.34, i === 4 ? 0.34 : 0.29, 0.25], 0.02, { seg: 1, roll: a, tint: J9(0.88, 1.06), off: [i * 0.7, 2] })); }
+  Bk.add("plank", bbox([gx, gy + 1.15, KZ1 + 0.06], [1.45, 2.3, 0.08], 0.01, { rot: true, seg: 1 }), worldUV(place(new THREE.CircleGeometry(0.73, 18, 0, Math.PI), [gx, gy + 2.3, KZ1 + 0.1]), [0, 0], true));
   for (let i = 0; i < 12; i++) Bk.add("iron", place(new THREE.SphereGeometry(0.03, 6, 4), [gx - 0.55 + (i % 4) * 0.37, gy + 0.5 + Math.floor(i / 4) * 0.7, KZ1 + 0.11]));
   // the rock the keep stands on: a broad mound at its foot
-  Bk.add("quoin", place(new THREE.IcosahedronGeometry(1, 3), [kxm, gy - 2.3, kzm], { scale: [11, 2.6, 10], tint: [0.8, 0.78, 0.72] }));
+  Bk.add("quoin", place(new THREE.IcosahedronGeometry(1, 3), [kxm, gy - 2.3, kzm], { scale: [11, 2.6, 10], tint: [0.8, 0.78, 0.72], metric: true }));
   const moss = stainMat(17); moss.color.set("#46603a"); moss.opacity = 0.55;
   for (const [x, z, ry, h] of [[KX0 - 0.006, 0.2, -Math.PI / 2, 5], [KX0 - 0.006, -3.1, -Math.PI / 2, 7], [3.6, KZ1 + 0.006, 0, 6], [-1.2, KZ1 + 0.006, 0, 4]] as [number, number, number, number][]) {
     const q = new THREE.Mesh(new THREE.PlaneGeometry(1.4, h), moss); q.position.set(x, -DROP + h / 2 + 0.2, z); q.rotation.y = ry; root.add(q); }
@@ -194,7 +215,7 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
     // rocks round the foot of the keep
     for (let i = 0; i < 24; i++) { const a = r() * Math.PI * 2, d = J(5, 8); Bo.add("quoin", place(new THREE.DodecahedronGeometry(J(0.4, 1.1), 0), [1 + Math.cos(a) * d, 0.1, -1.4 + Math.sin(a) * d], { scale: [1, J(0.5, 0.8), 1], yaw: r() * 6, tint: stoneTint(r) })); }
     Bo.meshes(M, outside, { cast: (k) => k !== "ground" && k !== "hills" }); }
-  const fields = valley(); outside.add(fields);
+  const fields = valley(valleyMat(tex)); outside.add(fields);
   const tw = town(kit); if (tw) outside.add(tw);
   // snow on the outer sill and the window view (winter)
   const snow = new THREE.Group(); snow.visible = false; root.add(snow);
@@ -212,15 +233,24 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
     const sea = new THREE.Mesh(new THREE.CircleGeometry(900, 64), M("sea")); sea.rotation.x = -Math.PI / 2; sea.position.set(...P(0, -1.15, 0)); sea.receiveShadow = true; root.add(sea);
     for (const [x, z, sx, sy, sz] of [[-260, -90, 140, 32, 60], [-300, 70, 170, 40, 80], [-230, 210, 130, 26, 60], [-180, -230, 120, 22, 70]] as [number, number, number, number, number][])
       Bp.add("hills", place(new THREE.IcosahedronGeometry(1, 3), P(x, -sy * 0.4, z), { scale: [sx, sy, sz], tint: [0.5, 0.58, 0.4] }));
+    // a dark rocky shore and a line of surf at the foot of each headland, so they stand in the water instead of over the haze
+    for (const [x, z, sx, sz] of [[-260, -90, 140, 60], [-300, 70, 170, 80], [-230, 210, 130, 60], [-180, -230, 120, 70]] as [number, number, number, number][])
+      Bp.add("shore", place(new THREE.CylinderGeometry(0.93, 0.96, 4.5, 40, 1), P(x, 0.4, z), { scale: [sx, 1, sz] })), Bp.add("foam", place(new THREE.CylinderGeometry(0.975, 0.985, 0.9, 40, 1), P(x, -1.1, z), { scale: [sx, 1, sz] }));
     // a lighthouse on the far headland
     Bp.add("lighthouse", place(new THREE.CylinderGeometry(2.2, 3.2, 18, 16), P(-300, 30, 70)));
     for (const y of [24, 31]) Bp.add("buoy", place(new THREE.CylinderGeometry(2.55, 2.8, 2.2, 16), P(-300, y, 70)));
     Bp.add("lampGlow", place(new THREE.CylinderGeometry(1.8, 1.8, 2.2, 12), P(-300, 40.2, 70)));
     // the workbench (trestles, a two-board top) and the salt spilt by its jar
-    Bp.add("plank", bbox(P(0, 0.86, 0), [0.62, 0.06, 1.4], 0.008, { rot: true }));
+    Bp.add("plank", bbox(P(0, 0.86, 0), [0.6, 0.06, 1.38], 0.004, { rot: true }));
+    // plain oak edging (the boards' joints used to run down the edge as black ticks)
+    for (const sd of [-1, 1]) Bp.add("oak", bbox(P(sd * 0.309, 0.86, 0), [0.022, 0.064, 1.424], 0.004), bbox(P(0, 0.86, sd * 0.701), [0.6, 0.064, 0.022], 0.004));
     for (const z of [-0.55, 0.55]) for (const dx of [-0.22, 0.22]) Bp.add("oak", place(new THREE.CylinderGeometry(0.03, 0.035, 0.86, 8), P(dx, 0.42, z), { roll: dx * 0.35 }));
     for (const z of [-0.55, 0.55]) Bp.add("oak", bbox(P(0, 0.6, z), [0.5, 0.05, 0.05], 0.006));
-    Bp.add("saltPile", place(new THREE.ConeGeometry(0.06, 0.035, 14), P(0.12, 0.907, -0.36)), place(new THREE.SphereGeometry(0.03, 8, 6), P(0.18, 0.892, -0.3), { scale: [1, 0.3, 1] }));
+    // spilt salt: a low uneven heap and loose grains round it
+    { const heap = new THREE.SphereGeometry(0.062, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), hp = heap.attributes.position;
+      for (let i = 0; i < hp.count; i++) { const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i), a = Math.atan2(z, x), d = Math.hypot(x, z) / 0.062, k = 1 + 0.16 * Math.sin(a * 3 + 1) + 0.09 * Math.sin(a * 7); hp.setXYZ(i, x * k, 0.028 * Math.max(0, 1 - d) ** 0.8 * (1 + 0.25 * Math.sin(x * 160) * Math.sin(z * 190)) + y * 0.05, z * k); }
+      heap.computeVertexNormals(); Bp.add("saltPile", place(heap, P(0.12, 0.8895, -0.36)));
+      const sr = rng(77); for (let i = 0; i < 46; i++) { const a = sr() * 6.283, d = 0.05 + 0.1 * sr() ** 1.6, k = 0.0022 + 0.003 * sr(); Bp.add("saltPile", bbox(P(0.12 + Math.cos(a) * d, 0.89 + k / 2, -0.36 + Math.sin(a) * d * 1.2), [k, k, k], 0, { yaw: sr() * 3 })); } }
     // the boat moored below the edge, its line to a bollard; a buoy further out
     const hull = new THREE.SphereGeometry(1, 22, 10, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
     Bp.add("boat", place(hull, P(-3.7, -1.02, 0.7), { scale: [0.72, 0.36, 2.0], yaw: 0.12 }));
@@ -235,19 +265,20 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   }
   // the rusted ironwork, each in its own state: the railing's white paint breaking up, the bike's green paint, the
   // anchor bare iron, the lamp post and bollards black paint
-  { const iron = (paint: string | undefined, rust: number, gs: THREE.BufferGeometry[]) => {
-      const rm = rustMat(-100, 100, 1, rust, paint), m = new THREE.Mesh(mergeGeometries(gs.map((g) => g.index ? g.toNonIndexed() : g).map((g) => { if (g.getAttribute("color")) g.deleteAttribute("color"); return g; }), false)!, rm.mat);
+  { const iron = (paint: string | undefined, rust: number, gs: THREE.BufferGeometry[], top = 1.1) => {
+      // rust from the deck up and from the top edge down, ragged, with the old paint left between (draft 9)
+      const rm = rustMat(0, top, 1, rust, paint, paint ? { keep: 0.35, patch: 1.5 } : { keep: 0.6 }), m = new THREE.Mesh(mergeGeometries(gs.map((g) => g.index ? g.toNonIndexed() : g).map((g) => { if (g.getAttribute("color")) g.deleteAttribute("color"); return g; }), false)!, rm.mat);
       m.castShadow = m.receiveShadow = true; root.add(m); };
     const rail: THREE.BufferGeometry[] = [];
     for (let z = -2.2; z <= 2.21; z += 0.55) rail.push(rod(P(-2.2, 0, z), P(-2.2, 1.0, z), 0.026, 10));
     rail.push(rod(P(-2.2, 1.0, -2.25), P(-2.2, 1.0, 2.25), 0.028, 10), rod(P(-2.2, 0.55, -2.25), P(-2.2, 0.55, 2.25), 0.02, 10));
-    iron("#d8d2c4", 0.8, rail);
+    iron("#e4dfd2", 0.42, rail);
     const wheel = (c: V3) => { const g = new THREE.TorusGeometry(0.31, 0.022, 8, 40); g.rotateY(Math.PI / 2); g.translate(...c); return g; };
     const w1 = P(-1.98, 0.33, 0.35), w2 = P(-1.98, 0.33, 1.4), crank = P(-1.98, 0.36, 0.86), seat = P(-1.98, 0.92, 0.72), head = P(-1.98, 0.95, 1.25), bike: THREE.BufferGeometry[] = [];
     bike.push(wheel(w1), wheel(w2), rod(w1, crank, 0.022), rod(crank, seat, 0.024), rod(seat, head, 0.024), rod(crank, head, 0.026), rod(head, w2, 0.02), rod(w1, seat, 0.018),
       rod(head, P(-1.98, 1.05, 1.15), 0.02), rod(P(-1.98, 1.05, 1.15), P(-2.1, 1.05, 1.15), 0.02), rod(P(-1.98, 1.05, 1.15), P(-1.86, 1.05, 1.15), 0.02));
     for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; for (const w of [w1, w2]) bike.push(rod(w, [w[0], w[1] + Math.sin(a) * 0.3, w[2] + Math.cos(a) * 0.3], 0.005, 4)); }
-    iron("#2e6a4e", 0.7, bike);
+    iron("#2f7a57", 0.42, bike);
     const an = P(-1.75, 0, -0.8), anchor: THREE.BufferGeometry[] = [];
     anchor.push(rod([an[0], 0.05, an[2]], [an[0] + 0.05, 1.05, an[2] - 0.05], 0.035, 12));
     { const g = new THREE.TorusGeometry(0.34, 0.035, 10, 24, Math.PI); g.rotateZ(Math.PI); g.rotateY(Math.PI / 2 + 0.3); g.translate(an[0], 0.38, an[2]); anchor.push(g); }
@@ -255,21 +286,24 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
     iron(undefined, 1, anchor);
     const lp = P(-2.1, 0, -1.8), post: THREE.BufferGeometry[] = [rod(lp, [lp[0], 2.4, lp[2]], 0.045, 12), bbox([lp[0], 2.55, lp[2]], [0.22, 0.3, 0.22], 0.02)];
     for (const z of [-1.2, 1.25]) post.push(place(new THREE.CylinderGeometry(0.11, 0.13, 0.38, 14), P(-2.05, 0.19, z)), place(new THREE.SphereGeometry(0.14, 12, 8), P(-2.05, 0.4, z), { scale: [1, 0.5, 1] }));
-    iron("#1f2326", 0.75, post);
+    iron("#23282c", 0.42, post, 2.7);
   }
   // the two jars on the bench, large: glass, water, a nail in each, labels facing the lens (+x); the salt-water jar's
   // water clouds orange as its nail rusts (world.ts)
-  const nailWater = rustMat(0.9, 1.15, 0.22, 0), nailSalt = rustMat(0.9, 1.15, 0.22, 0);
+  const nailWater = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0 }), nailSalt = rustMat(0.9, 1.2, 0.24, 0, undefined, { keep: 0, tone: 1.45 }), jar = jarGlass(), rings: THREE.BufferGeometry[] = [];
   const waterSalt = (M("water") as THREE.MeshStandardMaterial).clone();
   for (const [dz, rm, text] of [[0.17, nailWater, "WATER"], [-0.17, nailSalt, "SALT WATER"]] as [number, Rust, string][]) {
     const c = bch(0, 0.89, dz), k = 1.6;
-    const g = new THREE.Mesh(lathe([[0, 0], [0.07, 0], [0.075, 0.01], [0.075, 0.2], [0.068, 0.215], [0.068, 0.23], [0, 0.23]].map(([a, b]) => [a * k, b * k] as [number, number]), 28), M("glass")); g.position.set(...c); g.layers.set(OVERLAY); root.add(g);
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.068 * k, 0.068 * k, 0.16 * k, 28), text === "WATER" ? M("water") : waterSalt); w.position.set(c[0], c[1] + 0.09 * k, c[2]); w.layers.set(OVERLAY); root.add(w);
-    const n = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.006, 0.22, 8, 12), rm.mat); n.position.set(c[0], c[1] + 0.16, c[2]); n.rotation.z = 0.12; root.add(n);
-    const nh = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 12), rm.mat); nh.position.set(c[0] - 0.013, c[1] + 0.272, c[2]); root.add(nh);
-    const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0765 * k, 0.0765 * k, 0.07 * k, 24, 1, true, Math.PI / 2 - 0.75, 1.5), signMat(paintLabel(text, text === "WATER" ? "#2f63a8" : "#b4462a"), 384, 200, 0.5));
-    lab.position.set(c[0], c[1] + 0.06 * k, c[2]); root.add(lab);
+    const g = new THREE.Mesh(lathe([[0, 0], [0.07, 0], [0.075, 0.01], [0.075, 0.2], [0.068, 0.215], [0.068, 0.23], [0, 0.23]].map(([a, b]) => [a * k, b * k] as [number, number]), 28), jar); g.position.set(...c); g.layers.set(OVERLAY); g.renderOrder = 2; root.add(g);
+    // the water's surface line and the thick lip and foot of the glass
+    for (const [y, rad, th] of [[0.17 * k, 0.0685 * k, 0.0022], [0.226 * k, 0.0675 * k, 0.004], [0.006 * k, 0.073 * k, 0.004]]) rings.push(place(new THREE.TorusGeometry(rad, th, 5, 32), [c[0], c[1] + y, c[2]], { pitch: Math.PI / 2 }));
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.068 * k, 0.068 * k, 0.16 * k, 28), text === "WATER" ? M("water") : waterSalt); w.position.set(c[0], c[1] + 0.09 * k, c[2]); w.layers.set(OVERLAY); w.renderOrder = 1; root.add(w);
+    const n = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.008, 0.24, 12, 12), rm.mat); n.position.set(c[0], c[1] + 0.145, c[2]); n.rotation.z = 0.12; root.add(n);
+    const nh = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.009, 16), rm.mat); nh.position.set(c[0] - 0.014, c[1] + 0.264, c[2]); root.add(nh);
+    const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.0765 * k, 0.0765 * k, 0.052 * k, 24, 1, true, Math.PI / 2 - 0.75, 1.5), signMat(paintLabel(text, text === "WATER" ? "#2f63a8" : "#b4462a"), 384, 200, 0.5));
+    lab.position.set(c[0], c[1] + 0.036 * k, c[2]); lab.renderOrder = 3; root.add(lab);
   }
+  { const t = new THREE.Mesh(mergeGeometries(rings, false)!, M("waterLine")); t.layers.set(OVERLAY); t.renderOrder = 1.5; root.add(t); }
   // ================= moving bits =================
   const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), M("soup"), 60); drops.castShadow = false; drops.frustumCulled = false; drops.count = 0; root.add(drops);
   const flakeMat = new THREE.MeshStandardMaterial({ color: "#a84f1c", roughness: 0.95, metalness: 0.05 });

@@ -24,6 +24,9 @@ export type Opening = { wall: Wall; a: number; b: number; y0: number; y1: number
 export type RoomSpec = {
   x0: number; x1: number; z0: number; z1: number; h: number; t: number; ti?: number; eave: number; ridge?: number;
   openings: Opening[]; keys?: { inner?: string; outer?: string; quoin?: string }; plinth?: number; quoins?: boolean; seed?: number;
+  /** masonry walls: every wall piece keeps the same texture origin, so the stone courses run on past the openings and round
+   *  the corners (default false: each piece starts at a random point, which suits plaster) */
+  continuous?: boolean;
 };
 
 // ---------------------------------------------------------------- walls
@@ -40,7 +43,7 @@ export const onWall = (w: Wall, s: RoomSpec) => {
  *  leave true reveals; gable triangles; a stone plinth band and alternating corner quoins outside */
 export const roomShell = (Bk: Buckets, s: RoomSpec) => {
   const r = rng(s.seed ?? 7), ti = s.ti ?? 0.12, kIn = s.keys?.inner ?? "plasterIn", kOut = s.keys?.outer ?? "plasterOut", kQ = s.keys?.quoin ?? "quoin";
-  const box = (k: string, c: V3, sz: V3) => Bk.add(k, bbox(c, sz, 0.006, { off: [r() * 5, r() * 5] }));
+  const box = (k: string, c: V3, sz: V3) => Bk.add(k, bbox(c, sz, 0.006, { off: s.continuous ? [0, 0] : [r() * 5, r() * 5] }));
   for (const w of ["x0", "x1", "z0", "z1"] as Wall[]) {
     const W = onWall(w, s), xw = W.along === "z";
     const inLo = xw ? s.z0 : s.x0, inHi = xw ? s.z1 : s.x1, outLo = inLo - s.t, outHi = inHi + s.t;

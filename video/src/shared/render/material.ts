@@ -75,6 +75,14 @@ export const stone = (key = "stone", pal = ["#8f8778", "#a49b8a", "#b8ae9b", "#9
   return { h, c: lerp3(c, mul(c, 0.82), stain), r: 0.78 + 0.12 * fine - 0.1 * stain, m: 0 };
 });
 
+/** worked stone for close shots (opt-in; `stone` is unchanged): the same broad tones without the chisel ribs and the hundreds
+ *  of sharp pits, which read as cork or wicker near the lens; a few soft worn chips instead (2026-12-22, soupbars audit) */
+export const calmStone = (key: string, pal = ["#8f8778", "#a49b8a", "#b8ae9b", "#9a9282"], meters = 1.2) => build(key, 1024, meters, 2.2, 0.8, (x, y, u, v) => {
+  const big = fbm(u, v, 3, 3, 11, 4), mid = fbm(u, v, 9, 9, 12, 3), fine = vnoise(u, v, 200, 200, 13), chip = smooth(0.7, 0.8, fbm(u, v, 14, 14, 77, 3));
+  const c = mul(tone(pal, big * 1.3 - 0.15 + 0.25 * (mid - 0.5)), 0.95 + 0.06 * fine - 0.09 * chip);
+  return { h: 0.5 + 0.2 * big + 0.12 * mid + 0.015 * fine - 0.05 * chip, c, r: 0.82 + 0.08 * fine, m: 0 };
+});
+
 /** lime plaster: broad trowel waves, soft blotches, a few hairline cracks; very matte */
 export const plaster = (key = "plaster", base = "#efe4cf", meters = 2.5) => build(key, 1024, meters, 1.4, 0.6, (x, y, u, v) => {
   const trowel = fbm(u, v, 5, 5, 21, 4), blot = fbm(u, v, 3, 3, 22, 3), fine = vnoise(u, v, 300, 300, 23);

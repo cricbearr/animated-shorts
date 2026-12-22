@@ -9,6 +9,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { staticFile } from "remotion";
 import { rng } from "../../shared/render/noise";
+import { worldUV } from "../../shared/build/geo";
 
 export const KIT = ["wall", "wall-window-shutters", "wall-window-small", "wall-wood", "wall-wood-window-shutters", "wall-wood-window-small", "wall-door",
   "wall-wood-door", "roof-point", "roof-high-point", "chimney", "stall-red", "stall-green", "tree-high-round", "tree", "tree-crooked", "fountain-round", "cart", "fence", "lantern"] as const;
@@ -24,7 +25,7 @@ export const loadKit = async (load?: (name: string) => Promise<THREE.Object3D>):
 };
 
 /** the fields: rolling ground (flat round the keep's rock), patchwork colours in big soft-edged plots */
-export const valley = (): THREE.Mesh => {
+export const valley = (mat: THREE.Material): THREE.Mesh => {
   const S = 420, g = new THREE.PlaneGeometry(S, S, 180, 180); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, col: number[] = [];
   const pal: [number, number, number][] = [[0.42, 0.55, 0.26], [0.36, 0.48, 0.22], [0.62, 0.58, 0.3], [0.5, 0.56, 0.28], [0.47, 0.4, 0.26], [0.4, 0.52, 0.3]];
@@ -35,11 +36,11 @@ export const valley = (): THREE.Mesh => {
     // plots: a rotated grid of fields, edges softened by sampling a few neighbours' colours
     const u = x * 0.86 + z * 0.5, v = -x * 0.5 + z * 0.86, cu = Math.floor(u / 22), cv = Math.floor(v / 15);
     const c = pal[Math.floor(h(cu, cv) * pal.length)], fu = u / 22 - cu, fv = v / 15 - cv, edge = Math.min(fu, 1 - fu, fv, 1 - fv);
-    const hedge = edge < 0.035 ? 0.72 : 1, n = 0.92 + 0.16 * h(Math.floor(x * 1.3), Math.floor(z * 1.3)), near = d < 24 ? 0.85 : 1;
+    const hedge = edge < 0.035 ? 0.72 : 1, n = 0.97 + 0.06 * h(Math.floor(x * 1.3), Math.floor(z * 1.3)), near = d < 24 ? 0.85 : 1;
     col.push(c[0] * hedge * n * near, c[1] * hedge * n * near, c[2] * hedge * n * near);
   }
   g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+  worldUV(g); const m = new THREE.Mesh(g, mat);
   m.receiveShadow = true; return m;
 };
 

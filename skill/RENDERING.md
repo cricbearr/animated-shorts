@@ -93,7 +93,10 @@ exposure, never from lifting the shadows.
   painters) through `pbr(spec)`. No flat fills near a lens.
 - Anti-repetition is on by default (`vary: "tone"`: slow world-space tone, warmth and roughness drift). Use
   `vary: "blend"` only on featureless organic surfaces (mud, bark, leaves, flagstone grain); never on surfaces with
-  distinct marks (plaster cracks, knots, boards, tiles, rugs), where the second sample doubles them.
+  distinct marks (masonry, plaster cracks, knots, boards, tiles, rugs), where the second sample doubles them (on masonry it
+  lays slanted blocks across the wall).
+- Stone near the lens uses `calmStone`; `stone` has fine ribs and pits that read as cork up close. Masonry rooms set
+  `continuous: true` in their `RoomSpec` so the courses run on past the openings.
 - Vary per piece: `bbox(..., { tint, off })` gives each board, slab or block its own tone and texture offset;
   instanced stones take `stoneTint()` (greys, ochre, rust, a few dark ones).
 - Albedo stays physical: walls and floors below ~0.75 (`#e8dcc6` is the brightest plaster used), so sunlit surfaces keep

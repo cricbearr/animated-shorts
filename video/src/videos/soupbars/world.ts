@@ -130,12 +130,12 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
   const shaftGold = shaft(L.golden.sunDir, 0.07), shaftDay = shaft(L.day.sunDir, 0.04);
   const motes = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 4), new THREE.MeshBasicMaterial({ color: "#fff1d0", transparent: true, opacity: 0.55, depthWrite: false, fog: false }), 90);
   motes.layers.set(OVERLAY); motes.frustumCulled = false; root.add(motes);
-  const moteAt = (dir: V3, f: number) => {
+  const moteAt = (dir: V3, f: number, eye: THREE.Vector3) => {
     const d = new THREE.Vector3(-dir[0], -dir[1], -dir[2]).normalize();
     for (let i = 0; i < 90; i++) {
       const e = 0.15 + hash(i, 11) * 2.6, z = WIN.z0 + 0.1 + hash(i, 12) * 0.8, y = WIN.y0 + 0.1 + hash(i, 13) * 0.8, dr = f * 0.004;
       v.set(CELL.x0 + d.x * e, y + d.y * e + 0.05 * Math.sin(f * 0.02 + i), z + d.z * e + 0.04 * Math.sin(f * 0.017 + i * 1.7) + dr * (hash(i, 14) - 0.5));
-      q.identity(); m4.compose(v, q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.0035 + hash(i, 15) * 0.003)); motes.setMatrixAt(i, m4);
+      q.identity(); m4.compose(v, q, new THREE.Vector3(1, 1, 1).multiplyScalar((0.0018 + hash(i, 15) * 0.0016) * clamp(v.distanceTo(eye) / 1.4, 0.15, 1))); // smaller, and never big blobs right at the lens motes.setMatrixAt(i, m4);
     }
     motes.count = 90; motes.instanceMatrix.needsUpdate = true;
   };
@@ -157,7 +157,7 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     world(dyn, f, s.id, cam, fl);
     const inCell = s.place !== "out", gold = inCell && s.preset === "golden", day = inCell && s.preset === "day";
     shaftGold.visible = gold; shaftDay.visible = day; motes.visible = gold || day;
-    if (gold || day) moteAt(gold ? L.golden.sunDir : L.day.sunDir, f);
+    if (gold || day) moteAt(gold ? L.golden.sunDir : L.day.sunDir, f, cam.position);
 
     cast(f, s, cam, sun, canvasLight);
     return { dof: dofAt(f) };
@@ -206,8 +206,9 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     d.snow.visible = winter;
     // seasons outside the window: summer at the start, autumn while the salt goes in, winter at the splash, spring after
     const season = f < 560 ? [1, 1, 1] : f < 690 ? [1.45, 1.0, 0.55] : f < 760 ? [2.1, 1.75, 2.9] : [1, 1.05, 0.95];
-    d.mats.hills.color.setRGB(season[0], season[1], season[2]); d.mats.clump.color.setRGB(season[0] * 0.95, season[1] * 0.95, season[2] * 0.95);
-    d.mats.ground.color.setRGB(winter ? 3.2 : 1, winter ? 3.5 : 1, winter ? 4.4 : 1); d.mats.grassy.color.setRGB(season[0], season[1], season[2]);
+    const st9 = id >= 12 && id <= 14 ? [0.34, 0.38, 0.44] : [1, 1, 1]; // the storm: the open ground sat 2-3 times brighter than the keep and read as snow
+    d.mats.hills.color.setRGB(season[0] * st9[0], season[1] * st9[1], season[2] * st9[2]); d.mats.clump.color.setRGB(season[0] * 0.95, season[1] * 0.95, season[2] * 0.95);
+    d.mats.ground.color.setRGB(winter ? 3.2 : st9[0], winter ? 3.5 : st9[1], winter ? 4.4 : st9[2]); d.mats.grassy.color.setRGB(season[0], season[1], season[2]);
     // the corridor lantern
     d.lamp.intensity = f < 995 || f >= 1705 ? 1.4 : f >= 1331 ? 0.5 : 0;
     // the jars on the pier: the nail in salt water rusts first

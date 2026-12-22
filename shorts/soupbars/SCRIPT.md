@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 8 (2026-12-22), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 9 (2026-12-22), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -202,3 +202,20 @@ Narration, timing, cuts, sound and story unchanged. The cast moved to `soupbars/
 - Cameras eased in 5, 13, 14 and 18 so faces stay in frame.
 - Checks: tsc, framing 0 FAIL, `soupbars_check` 0 errors in 1957 frames (it now also draws a layout sheet for given frames).
   Motion and look checks wait for the render.
+
+## Draft 8 -> draft 9: the asset audit's packages 1 and 2 (approved; package 3, new houses and trees, is not started)
+Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
+- B1 walls: masonry no longer mixes in a rotated second sample; block tones a little closer.
+- B2: one texture origin for all walls (`roomShell` option `continuous`), window head 1 cm below the wall over it.
+- B3: the gate has jambs, arch stones and a visible boarded door; six arrow slits open (two lit); corner stones on the keep.
+- B4: `calmStone` (new opt-in painter) on sills, lintels, flagstones and the keep's base; the base is at real scale.
+- B5: rust keeps patches of bare iron, deeper browns, flaky relief near the lens; pier paint shows (white railing, green
+  bike, black lamp post): the pieces had a -100..100 height range, which rusted them evenly.
+- B6: clear jar glass with a dark edge, lip and water line; thicker nails above lower labels; the salt nail brighter orange.
+- B7: irregular flush puddle; stains redrawn as soft orange runs (thin dark drips read as blood).
+- B8: storm ground and hills darkened in shots 12-14; packed-earth surface near the keep, faded out by 34 m.
+- B9: oak bench edging, smaller dust, shoreline under the pier's headlands, uneven salt heap with grains.
+- Checks: tsc, framing 0 FAIL, 1957 frames 0 errors, all shaders compile. Shared defaults byte-identical (room shell, `stone`,
+  `mud`, `plaster`). Rendered comparison: `node scripts/soupbars9_mac.mjs` on the owner's Mac.
+- Known and not touched (outside the approved scope): draft 8 failed `look_check` (128, needs 130) and `motion_check` (3 near-still
+  runs: 13.25-15, 17.5-18.5, 19-20 s).
