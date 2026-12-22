@@ -21,17 +21,19 @@ lens gets there, and why. `shared/render/direct.ts` solves the camera from that.
 - No shot without a reason: if `why` is hard to write, drop the shot.
 
 ## Rules learned on the bench
-- **Close-ups:** end a push at 1.1 m of frame height or more. Tighter than that and the drawing looks blown up.
+- **Close-ups:** end a push at about 1.3 m of frame height (head ~45 % of the frame). Tighter than that and the drawing looks blown up.
 - **Bars, fences, posts:** keep the sight line to the face in the same gap at both ends of a move, or a bar sweeps across the face. A wider
-  lens closer to the gap opens it without enlarging the face.
+  lens (69-74) closer to the gap opens it without enlarging the face.
+- **After changing a size or lens, redraw the storyboard:** a wider frame moves the lens back, and it can end up inside a wall.
 - **A prop that travels with the lens** (`inFrame`) stays below the chin and clear of the subtitle, and gets the focus while it matters (`pulls`).
 - **Fast turns** (`ease: "whip"`): land on the word, then rest at least 8 frames. Don't turn twice within 0.8 s.
 - **Characters** are placed with `shared/actor/rig/stand.ts`: say where they stand and whom they face (`facing(from, to)`), and the right
   drawing follows from the lens. Walks: `drawWalk`. Held props can't be seen from behind yet.
 
 ## Motion blur
-Return `moments: (f) => moments(SCENE, f)` from the world. `Stage` then draws fast frames at several moments and averages them, in any normal
-render. Worlds without `moments` are drawn exactly as before. For a quick draft: `--props '{"post":{"dpr":0.5},"stage":{"blur":false}}'`.
+Return `moments: (f) => moments(SCENE, f)` from the world. It is selective (owner, 2026-12-22): only the fast middle of a `whip` is blurred, along
+its direction. Pushes, follows, lunges, orbits and holds stay sharp. `Stage` averages the moments in any normal render, draft or final; worlds
+without `moments` are drawn exactly as before (checked frame by frame against the published soup short). For a quick draft: `--props '{"post":{"dpr":0.5},"stage":{"blur":false}}'`.
 
 ## Steps for the pilot
 1. **Plan:** write the shots, then print `plan(SCENE)` and put the table in `SCRIPT.md`. Clear its notes or say why one stands.

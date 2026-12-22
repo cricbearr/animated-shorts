@@ -24,7 +24,7 @@ export const HITS = [F.bangs, F.bangs + 11, F.on - 2, F.bars_2 + 1];
  *  in the frame, under the faces, while the cell turns behind it */
 export const SALT = { up: 553, push: 560, gap: 568, in: 575, from: [2.16, 1.2, -1.02] as V3, bars: [1.72, 1.135, -1.03] as V3 };
 export const saltAt = (f: number, cam: Cam): V3 => {
-  const u = sm((f - SALT.in) / 15), sx = lp(0.64, 0.52, u), sy = lp(-0.28, -0.2, sm((f - SALT.in - 6) / 12)), far = lp(0.32, 0.74, u), one = inFrame(cam, sx, sy, 1)[0] - cam.pos[0];
+  const u = sm((f - SALT.in) / 15), sx = lp(0.61, 0.52, u), sy = lp(-0.28, -0.2, sm((f - SALT.in - 6) / 12)), far = lp(0.32, 0.74, u), one = inFrame(cam, sx, sy, 1)[0] - cam.pos[0];
   const held = inFrame(cam, sx, sy, one > 0.01 ? Math.min(far, (1.655 - cam.pos[0]) / one) : far); // once inside, it never swings back through the bars
   if (f >= SALT.in) return held;
   const from: V3 = [SALT.from[0], SALT.from[1] - 0.2 * (1 - sm((f - SALT.up) / 8)), SALT.from[2]];
@@ -37,15 +37,15 @@ export const SCENE: Scene = {
     { id: "threat", who: "the jailer, over the baker's shoulder", why: "We stand with the baker: his back in front, the jailer filling the door past the bars.",
       on: jailerHead, size: 4.3, az: -71.5, el: -4, at: [0.4, 0.12], lens: LENS.ultra, blur: 5, creep: 0.3 },
     { id: "shout", who: "the jailer", why: "\"Throw my soup one more time\": the lens leaves the baker's shoulder and takes the shout in the face, through one gap in the bars.",
-      join: { f: F.bars_2, n: 22, ease: "lunge" }, on: jailerHead, size: 1.45, az: -79, el: -5, at: [0, 0.24], lens: LENS.ultra, roll: 2.5, blur: 5, creep: 0.25 },
+      join: { f: F.bars_2, n: 22, ease: "lunge" }, on: jailerHead, size: 1.45, az: -79, el: -5, at: [0, 0.24], lens: 74, roll: 2.5, blur: 5, creep: 0.15 },
     { id: "small", who: "the baker", why: "\"And you eat half\": turn to the man it is aimed at, seen from a little above, alone in the cell.",
       join: { f: F.half - 21, n: 24, ease: "whip" }, on: bakerHead, size: 1.85, az: 62, el: 13, at: [-0.05, 0.22], lens: LENS.ultra, blur: 3, creep: 0.3 },
     { id: "ask", who: "the baker", why: "The quiet question: come down to his eyes and stay there. One slow push, nothing else.",
-      join: { f: F.but + 8, n: 60 }, on: bakerHead, size: 1.27, az: 60, el: 0, at: [0, 0.24], lens: LENS.normal, blur: 5, creep: 0.28 },
+      join: { f: F.but + 8, n: 60 }, on: bakerHead, size: 1.44, az: 60, el: 0, at: [0, 0.26], lens: LENS.ultra, blur: 5, creep: 0.25 },
     { id: "laugh", who: "the jailer", why: "\"Salt?\": the turn lands on the laugh.",
-      join: { f: F.salt + 7, n: 21, ease: "whip" }, on: jailerHead, size: 1.57, az: -70.8, el: -4, at: [0, 0.38], lens: LENS.ultra, blur: 5, creep: 0.12 },
+      join: { f: F.salt + 7, n: 21, ease: "whip" }, on: jailerHead, size: 1.56, az: -71.2, el: -4, at: [0, 0.38], lens: 69, blur: 5, creep: 0.1 },
     { id: "salt", who: "the baker and the salt", why: "The salt comes through the bars, and the lens turns with it to the baker's grin. He won.", pass: "the salt jar",
-      join: { f: 573, n: 21, ease: "whip" }, on: bakerHead, size: 1.45, az: 62, el: 1, at: [-0.24, 0.36], lens: LENS.wide, blur: 4, creep: 0.3 },
+      join: { f: 573, n: 21, ease: "whip" }, on: bakerHead, size: 1.58, az: 62, el: 1, at: [-0.24, 0.36], lens: LENS.ultra, blur: 4, creep: 0.3 },
   ],
   hits: [...HITS.map((h) => [h, 0.5] as [number, number]), [F.salt_2, 0.3]],
   pulls: [{ f: 562, n: 9, on: saltAt, until: 582, back: 9 }], // the label is sharp while it matters, then the grin

@@ -48,7 +48,7 @@ export const MyShort = () => { const w = useOnce(world, "my short"); return <Abs
 ```
 
 ## Checks
-`framing_check.mjs` (cameras), `motion_check.py` and `look_check.py` (drafts), `starter_check.ts` (headless world
+`direct_check.ts` (the direction layer), `storyboard.ts` (flat storyboards for any world), `framing_check.mjs` (cameras), `motion_check.py` and `look_check.py` (drafts), `starter_check.ts` (headless world
 build, copy per short), `visualbench_check.ts` (bench build, sight lines, budget), `relit_check.ts` (legacy path),
 `phase4_mac.mjs` (regression run on the Mac: comparison stills, GPU and software timing, memory, drafts;
 `--presets` validates golden / overcast / night).

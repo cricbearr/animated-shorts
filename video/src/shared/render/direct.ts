@@ -8,7 +8,7 @@ export type Spot = V3 | ((f: number) => V3);
 /** shot sizes: metres of world the frame height covers at the subject. A head with its hat is ~0.95 m: below ~1.2 the drawing itself feels blown up */
 export const SIZE = { ECU: 0.42, CU: 1.2, MCU: 1.45, MS: 1.85, FULL: 2.6, WIDE: 4.4 } as const;
 
-/** glide: even in and out, a considered move. lunge: off fast, lands soft, follows a sudden action. whip: a turn of the head */
+/** glide: even in and out, a considered move. lunge: off fast, lands soft, follows a sudden action. whip: a fast turn of the head, the only one with motion blur */
 export type Ease = "glide" | "lunge" | "whip";
 /** travel: leave the last shot at frame f and arrive n frames later. cut: the new shot simply starts at frame f */
 export type Join = { f: number; n: number; ease?: Ease } | { cut: number };
@@ -100,8 +100,13 @@ const shift = (s: Scene, f: number): number => {
   for (const [x, y] of [[0, 0], [-0.7, 0.7], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7]]) { const p = project(b, inFrame(a, x, y, d)); m = Math.max(m, p.z <= 0 ? 960 : Math.hypot((p.x - x) * 540, (p.y - y) * 960)); }
   return m;
 };
-/** the moments a frame is drawn at for motion blur (half-open shutter); one moment when the lens is slow. Give it to StageWorld.moments */
-export const moments = (s: Scene, f: number): number[] => { const px = shift(s, f), n = px < 14 ? 1 : Math.min(32, Math.ceil(px / 9)); return Array.from({ length: n }, (_, i) => f + (0.5 * i) / n); };
+/** the moments a frame is drawn at for motion blur (half-open shutter); give it to StageWorld.moments. Selective on purpose (owner,
+ *  2026-12-22): only the fast middle of a whip turn is blurred, along its own direction. Pushes, follows, lunges and holds are always
+ *  one clean picture, and so is the landing of a whip, where a small smear would only double the face */
+export const moments = (s: Scene, f: number): number[] => {
+  const j = shotAt(s, f).join, px = j && !isCut(j) && j.ease === "whip" && f < j.f + j.n ? shift(s, f) : 0;
+  const n = px < 24 ? 1 : Math.min(40, Math.ceil(px / 6)); return Array.from({ length: n }, (_, i) => f + (0.5 * i) / n);
+};
 
 /** the shot plan as rows, and what to look at again before rendering. It informs; it is not a gate */
 export const plan = (s: Scene, fps = 30) => {

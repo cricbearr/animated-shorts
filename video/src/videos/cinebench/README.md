@@ -1,5 +1,7 @@
 # Cinebench: the same scene, published and as one continuous camera (2026-12-22)
 
+**Approved by the owner on 2026-12-22 and closed.** Last refinements: bars frame the jailer's face, the baker's close-up is 13 % smaller, only whip turns are blurred.
+
 11.5 s of the published soup short (frames 262-606) with the same words, sound, set, light and characters; only the direction differs.
 **Bench only**, registered in its own `index.ts`. It runs on the shared direction layer, so it is also the worked example for `skill/DIRECTING.md`.
 
