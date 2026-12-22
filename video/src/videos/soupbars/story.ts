@@ -23,11 +23,11 @@ export const SHOTS: ShotDef[] = [
   { id: 2, a: 108, b: 176, place: 0, preset: "nightIn" },               // "he's a baker, locked in a"
   { id: 3, a: 176, b: 206, place: "out", preset: "golden", expo: 1.05 }, // "stone tower": the keep against the sunset
   { id: 4, a: 206, b: 262, place: 0, preset: "golden", expo: 1.21 },    // the notice, "a loaf of bread he never stole"
-  { id: 5, a: 262, b: 400, place: 0, preset: "golden", expo: 1.21 },    // the ladle on the grille, "you eat half!"
-  { id: 6, a: 400, b: 524, place: 1, preset: "golden", expo: 1.21 },    // the baker behind the grille: "extra salt?"
-  { id: 7, a: 524, b: 606, place: 0, preset: "golden", expo: 1.21 },    // "Salt? Take the whole jar."
+  { id: 5, a: 262, b: 400, place: 0, preset: "golden", expo: 1.40, sky: 0.67 },    // the ladle on the grille, "you eat half!"
+  { id: 6, a: 400, b: 524, place: 1, preset: "golden", expo: 1.36, sky: 0.69 },    // the baker behind the grille: "extra salt?"
+  { id: 7, a: 524, b: 606, place: 0, preset: "golden", expo: 1.57, sky: 0.60 },    // "Salt? Take the whole jar."
   { id: 8, a: 606, b: 740, place: 0, preset: "nightIn" },               // salt into the soup, the soup at the bars (snow, night)
-  { id: 9, a: 740, b: 842, place: 0, preset: "golden", expo: 1.21 },    // the jailer laughing, "Feeding the window again?"
+  { id: 9, a: 740, b: 842, place: 0, preset: "golden", expo: 1.65, sky: 0.57 },    // the jailer laughing, "Feeding the window again?"
   { id: 10, a: 842, b: 916, place: 0, preset: "golden", expo: 1.21 },   // macro: a drop runs down the bar
   { id: 11, a: 916, b: 995, place: 0, preset: "golden", expo: 1.21 },   // where the bars meet the stone; iron turns orange
   { id: 12, a: 995, b: 1125, place: "out", preset: "night" }, // the storm: the tower, in to the window
@@ -39,8 +39,8 @@ export const SHOTS: ShotDef[] = [
   { id: 18, a: 1596, b: 1705, place: 0, preset: "day", expo: 1.06 },                // the ladle pokes the bars: flakes
   { id: 19, a: 1705, b: 1760, place: 0, preset: "golden", expo: 1.21 }, // a month later: new bars, old stains
   { id: 20, a: 1760, b: 1797, place: 0, preset: "golden", expo: 1.21 }, // the new prisoner walks in
-  { id: 21, a: 1797, b: 1895, place: 0, preset: "golden", expo: 1.21 }, // spots the stains, looks at his soup, smiles
-  { id: 22, a: 1895, b: T, place: 0, preset: "golden", expo: 1.21 },    // "could I get some extra salt?"
+  { id: 21, a: 1797, b: 1895, place: 0, preset: "golden", expo: 1.33, sky: 0.71 }, // spots the stains, looks at his soup, smiles
+  { id: 22, a: 1895, b: T, place: 0, preset: "golden", expo: 1.40, sky: 0.67 },    // "could I get some extra salt?"
 ];
 /** shot starts that are not cuts (the camera runs on continuously): the pier's crane from the jars to the rust */
 export const NO_CUT = [1535];
@@ -183,10 +183,12 @@ const CAMS: Record<number, (f: number) => Cam> = {
     [385, [-1.85, 1.85, -0.05], [1.6, 1.3, -1.2], LENS.wide], [400, [-1.8, 1.86, -0.02], [1.6, 1.3, -1.2], LENS.wide]]),
   // 6. three-quarter from inside the cell: the baker in profile in front asks for one thing, the jailer soft behind the
   //    grille (visual review: was frontal through the grille)
-  6: path([[400, [-1.2, 1.45, 0.1], [1.06, 1.2, -1.4], LENS.wide], [524, [-1.0, 1.46, -0.02], [0.97, 1.2, -1.4], LENS.wide]]),
+  //    (draft 10: the lens swings across the two of them; it stood still for 1.75 s)
+  6: path([[400, [-1.42, 1.27, -0.07], [1.16, 1.2, -1.21], LENS.wide], [524, [-1.5, 1.44, 0.03], [0.8, 1.42, -1.44], LENS.wide]]),
   // 7. the jailer laughs and holds up the SALT jar
   //    (visual review: from the corridor at his shoulder, his profile and the jar, the cell soft behind)
-  7: path([[524, [4.3, 1.52, 0.1], [1.99, 1.2, -1.4], LENS.wide], [606, [4.1, 1.52, -0.06], [2.06, 1.2, -1.4], LENS.wide]]),
+  //    (draft 10: a real push-in; it stood still twice for 1 s)
+  7: path([[524, [4.38, 1.44, 0], [2.15, 1.22, -1.32], LENS.wide], [606, [3.73, 1.42, -0.08], [2.17, 1.1, -1.66], LENS.wide]]),
   // 8. salt pours into the soup (close), then the lens follows the flung soup to the bars: snow outside, orange creeping,
   //    KC peeks over the outer sill through the bars (702-738)
   8: path([[606, [0.22, 1.62, -0.2], [-1.05, 1.18, -0.72], LENS.normal], [680, [0.1, 1.6, -0.36], [-1.08, 1.2, -0.74], LENS.normal],

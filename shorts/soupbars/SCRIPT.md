@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 9d (2026-12-22), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 10 (2026-12-22), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -242,3 +242,9 @@ Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
   peak 1039 / 1120 / 871 MB, textures 264 MB, draw calls 111 / 177 / 83. Brightness 128 (FAIL), dark 24 %, 3 near-still runs (FAIL).
 - 9c check (6 frames): the grid is gone, fields clean; nail orange. The salt water was still lilac -> it now multiplies what is behind
   it (amber filter) instead of laying half-clear orange over blue (9d).
+- **Draft 10 (2026-12-22):** the two failed gates of the 9b render. Story, sound and acting unchanged.
+  - Still moments (13.25-15.0, 17.5-18.5, 19.0-20.0 s): shot 6 now swings across the baker and the jailer, shot 7 pushes in
+    on the jar. Set movement about 6x more; both faces stay clear on the line sheets.
+  - Brightness 128 (gate 130): `expo` up in shots 5, 6, 7, 9, 21, 22 (most in the corridor shots 7 and 9), with `sky` down by
+    the same ratio so the window view does not change. Estimated 130.4-131.7 from the 9b pixels; the render decides.
+    The night cell and the storm are untouched.
