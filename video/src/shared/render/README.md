@@ -13,6 +13,7 @@ modules (only `shared/framing.ts`), so nothing here changes them.
 | `render/material.ts` | painters `stone`, `plaster`, `wood`, `planks`, `paintedMetal`, `copper`, `fabric`, `mud`, `cobble`, `roofTiles`, `bark`, `leaves`, `rug`; `pbr(spec)`, `Spec`, `TexSet`, `fromSurface`, `paintedSets`, `antiTile` | A painter returns `{ map, normal, orm, meters }` from one height field (seamless, 1024²). `pbr` is cached by `spec.key`. `vary`: `"tone"` (default) / `"blend"` / `"off"`. |
 | `render/noise.ts` | `rng`, `vnoise`, `fbm`, `voronoi`, `smooth`, ... | Seeded, tileable; the painters' maths. |
 | `render/camera.ts` | `glide`, `mix3`, `add3`, `push`, `orbit`, `track` | Camera moves returning `(f) => { pos, look, fov, roll }`. `LENS` and `fitShot` are in `shared/framing.ts` (`LENS.ultra` = 68). |
+| `render/direct.ts` | `Scene`, `Shot`, `camera`, `moments`, `plan`, `inFrame`, `project`, `SIZE` | Trial (`skill/DIRECTING.md`): shots described as pictures, joined by travel or cuts, solved into one camera. `moments` on a `StageWorld` turns on motion blur; without it `Stage` draws as before. |
 | `render/aopass.ts` | `AOPass` | Horizon AO from world normals + depth; skips `OVERLAY`, sees `AO_PROXY`. |
 | `render/lensblur.ts`, `render/grade.ts`, `render/lfb.ts` | `LensBlur`, `GradeEffect`, light-loop chunk | Used by `Stage` and `cardlit`. |
 | `render/layers.ts` | `OVERLAY` (3), `AO_PROXY` (4) | Cards, sky, glass, water, beams on `OVERLAY`; AO stand-ins on `AO_PROXY`. |
@@ -21,6 +22,7 @@ modules (only `shared/framing.ts`), so nothing here changes them.
 | `build/geo.ts` | `bbox`, `place`, `lathe`, `rod`, `curtain`, `rock`, `instanced`, `Buckets`, `prep`, `worldUV` | `bbox(c, size, bevel, { tint, off, rot, roll })`; `Buckets.add(key, ...geos)` then `meshes(matFor, root, { cast })`. |
 | `build/env.ts` | `roomShell`, `windowIn`, `doorIn`, `gableRoof`, `onWall`, `stoneWall`, `ground`, `cobbles`, `scatterStones`, `stoneTint`, `puddle`, `animatePuddle`, `tree`, `foliageGeo`, `barrel`, `farLayer`, `grassTufts`, `RoomSpec` | Default material keys: `plasterIn`, `plasterOut`, `quoin`, `oak`, `sill`, `glass`, `iron`, `gate`, `beam`, `tiles`, `ground`, `wet`, `mortar`, `stave`, `bark`, `leaves`, `clump`, `hills`. |
 | `actor/card.ts` | `LitCard`, `SU`, `DECAL_DEBUG` | `draw(fn)` then `place(pos, cam, sunDir, { mirror, floorY, walk, scale })`; `visible`. Contact shadows and the AO proxy are read from the drawing each frame. |
+| `actor/rig/` | `stand`, `facing`, `ownArms` (`stand.ts`), `poseOf`, `yawOf`, `drawWalk` (`orient.ts`), `bodyFront`, `bodySide` (`toon.ts`) | The pose-library rig (`skill/CHARACTER_ACTING.md`): the drawing follows from where a person stands, whom they face and the lens. |
 | `actor/cardlit.ts` | `cardLit`, `setCardLight`, `CARD_LIT`, `CardLight` | Scene lighting for card materials (also used by `relight.ts`). |
 
 ## Minimal world

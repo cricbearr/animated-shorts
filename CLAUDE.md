@@ -11,6 +11,7 @@ rendered with three.js inside Remotion. Picture, music and SFX are all code; onl
 | start a new short | `skill/SKILL.md` (the steps), `skill/RETENTION.md` (story, voice, picture and QA rules) |
 | pitch topics | `skill/ANALYTICS.md` (results), then RETENTION.md §1–1d |
 | build or change the picture | `skill/RENDERING.md`, `video/src/videos/starter/README.md` |
+| direct the camera (trial: the pilot short only) | `skill/DIRECTING.md` |
 | animate characters | `skill/CHARACTER_ACTING.md`, RETENTION.md §4d |
 | draw KC | `skill/MASCOT.md` |
 | make a thumbnail | `skill/thumbnail-learnings.md` |

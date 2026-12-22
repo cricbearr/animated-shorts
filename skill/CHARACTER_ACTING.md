@@ -1,9 +1,9 @@
 # Character acting: supported poses, systems and known limitations
 
-**Status: approved on the bench and closed by the owner on 2026-12-22.** The rig lives in `video/src/videos/actingbench/rig/`
-(`toon.ts`, a fork of `shared/actor/toon.ts` with opt-in `BENCH:` options, plus `locomotion.ts`, `orient.ts`, `acting2.ts`).
-A short that needs these poses imports them from there, never by copying (`videos/soupbars/cast.ts` is the first example).
-Moving the rig into `shared/actor` (Phase 3) is on hold until the owner asks for it.
+**Status: approved on the bench and closed by the owner on 2026-12-22; moved to `video/src/shared/actor/rig/` the same day at his request**
+(`toon.ts`, a fork of `shared/actor/toon.ts` with opt-in `BENCH:` options, plus `locomotion.ts`, `orient.ts`, `acting2.ts` and `stand.ts`).
+New shorts that need these poses import them from there, never by copying. `videos/actingbench/rig/` stays as the frozen copy that the
+published soup short was made with: don't edit it. To place somebody and let the lens choose the drawing, use `stand` and `facing`.
 
 ## The owner's closing decisions
 1. The supported orientations and the limitations below are the documented scope; design shots within them.

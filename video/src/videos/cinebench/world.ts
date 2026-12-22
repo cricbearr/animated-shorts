@@ -7,11 +7,11 @@ import { StageLight, PRESETS, ShotLight, roomLight } from "../../shared/render/l
 import { OVERLAY } from "../../shared/render/layers";
 import { setCardLight } from "../../shared/actor/cardlit";
 import { LitCard } from "../../shared/actor/card";
-import type { Pen, OverInfo } from "../../shared/actor/toon";
 import { gestureK, talkShape, changeBlink, idle } from "../../shared/actor/acting";
-import * as RIG from "../actingbench/rig/toon";
-import { bodyK, sm, lerp, onCard, P2 } from "../actingbench/rig/acting2";
-import { drawWalk, poseOf, yawOf } from "../actingbench/rig/orient";
+import * as RIG from "../../shared/actor/rig/toon";
+import { bodyK, sm, lerp, onCard, P2 } from "../../shared/actor/rig/acting2";
+import { drawWalk } from "../../shared/actor/rig/orient";
+import { drawnLight, facing, ownArms, stand } from "../../shared/actor/rig/stand";
 import { paintAll } from "../soupbars/mats";
 import { buildScene } from "../soupbars/scene";
 import { loadKit } from "../soupbars/town";
@@ -19,8 +19,8 @@ import { BAKER, JAILER } from "../soupbars/cast";
 import { F, THROW_Q, SALT_Q, JAR_Q } from "../soupbars/beats";
 import { reach, fist, ladle, saltJar } from "../soupbars/props2d";
 import { CELL, WIN, DOOR, COR, BAR_X, BAR_Y0, BAR_Y1, BAR_Z, SUN_GOLD } from "../soupbars/story";
-import { V3 } from "./direct";
-import { camAt, bakerAt, STEP, HITS, JAILER_AT, SALT } from "./takes";
+import type { V3 } from "../../shared/render/direct";
+import { camAt, momentsAt, saltAt, bakerAt, STEP, HITS, JAILER_AT, SALT } from "./takes";
 
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const hash = (i: number, k = 0) => { let h = (i * 374761393 + k * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; h ^= h >>> 16; return ((h >>> 0) % 100000) / 100000; };
@@ -38,7 +38,7 @@ const INT_COR = roomLight("soft", { x0: COR.x0, x1: COR.x1, z0: COR.z0, z1: COR.
 /** one camera, one light: nothing may change while the lens turns (the published shots ran 1.36-1.57 here) */
 const LIGHT: ShotLight & { sky: number } = { place: 0, expo: 1.46, sky: 0.65, shadow: { c: [1.1, 1.2, -1.35], r: 3.4 } };
 
-export const directedWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<StageWorld> => {
+export const directedWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<StageWorld & { cast: Record<"baker" | "jailer" | "hand", LitCard> }> => {
   const { root, dyn: d } = buildScene(paintAll(), await loadKit(load));
   const light = new StageLight(root, PRESETS.golden, SUN_GOLD, [INT_GOLD, INT_COR]);
   const baker = new LitCard(root), jailer = new LitCard(root), hand = new LitCard(root);
@@ -75,25 +75,17 @@ export const directedWorld = async (load?: Parameters<typeof loadKit>[0]): Promi
     cam.fov = c.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     light.sun.visible = light.sky.visible = light.bounce.visible = true;
     setCardLight(light.apply(scene, cam, LIGHT, { sky: LIGHT.sky })); dust(f, cam.position);
-    const sun = light.sunDir, right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion), cl = Math.round(Math.atan2(-sun[1], new THREE.Vector3(...sun).dot(right)) / (Math.PI / 4)) * (Math.PI / 4);
+    const sun = light.sunDir, cl = drawnLight(cam, sun);
     let jit = 0; for (const x of HITS) { const dd = f - x; if (dd >= 0 && dd < 8) jit = 0.012 * Math.sin(dd * 3) * (1 - dd / 8); }
     d.grille.rotation.y = 0; d.grille.position.x = 1.72 + jit;
 
-    /** somebody standing at `at` facing the world direction `to`: the drawing (front, 3/4, side, rear) follows from the lens */
-    const stand = (card: LitCard, o: RIG.Outfit, seed: number, at: V3, to: [number, number], act: { front?: RIG.FrontOpts; side?: RIG.SideOpts }) => {
-      const pose = poseOf(yawOf(cam, at, to)), i = idle(t, seed); card.visible = true;
-      if (pose.kind === "side") { const x = act.side ?? {}; card.draw((g) => RIG.bodySide(g, o, { mode: "stand", stance: 24, light: cl, seed, breath: i.breath, ...x, blink: Math.max(Number(i.blink), Number(x.blink ?? 0)), headTilt: i.headTilt * 0.4 + (x.headTilt ?? 0) })); }
-      else { const x = act.front ?? {}; card.draw((g) => RIG.bodyFront(g, o, { mode: "stand", light: cl, seed, breath: i.breath, turn: pose.turn, headTurn: pose.turn, back: pose.kind === "back", ...x, blink: Math.max(Number(i.blink), Number(x.blink ?? 0)), tilt: i.tilt * 0.5 + (x.tilt ?? 0), headTilt: i.headTilt * 0.5 + (x.headTilt ?? 0) })); }
-      card.place(at, cam, sun, { mirror: pose.mirror }); return pose;
-    };
-    const arms = (fn: (g: Pen, i: OverInfo) => void): Partial<RIG.FrontOpts> => ({ noArms: true, over: (g, i, layer) => { if (layer === "body") fn(g, i); } });
     baker.visible = jailer.visible = hand.visible = false;
-    const IN: [number, number] = [-1, 0], OUT: [number, number] = [1, 0]; // the jailer faces into the cell, the baker faces the grille
+    const JB = facing(JAILER_AT, STEP.b), BJ = facing(STEP.b, JAILER_AT); // each faces the other
 
     // ---- the baker: flinches at every clang, shrinks from the shout, sinks at "half", steps up and asks, reads the salt, grins ----
     if (f < F.and) {
       const near = HITS.map((x) => f - x).filter((n) => n >= 0 && n < 8).sort((a, b) => a - b)[0], jolt = near === undefined ? 0 : Math.exp(-near / 2.5), shout = bodyK(f, F.throw + 2, 372, 4, 10);
-      stand(baker, BAKER, 5, bakerAt(f), OUT, { front: { shoulders: 0.8 * jolt + 0.7 * shout, hipDrop: 6 * jolt + 12 * shout, headTilt: 3 * jolt, tilt: 3 * shout, expr: "nervous" }, side: { shoulder: 0.8 * jolt + 0.6 * shout, lean: -5 * shout, expr: "nervous" } });
+      stand({ cam, sun, card: baker, outfit: BAKER, seed: 5, t, at: bakerAt(f), to: BJ, act: { front: { shoulders: 0.8 * jolt + 0.7 * shout, hipDrop: 6 * jolt + 12 * shout, headTilt: 3 * jolt, tilt: 3 * shout, expr: "nervous" }, side: { shoulder: 0.8 * jolt + 0.6 * shout, lean: -5 * shout, expr: "nervous" } } });
     } else {
       const sink = bodyK(f, F.half + 2, F.the_4 - 4, 7, 14), one = gestureK(f, F.one_2 - 4, F.thing + 8), breath = Math.sin(Math.PI * clamp((f - F.could + 14) / 12)), ask = gestureK(f, F.extra - 6, 530), rise = bodyK(f, F.extra - 2, 530, 6, 10), got = bodyK(f, 592, 640, 6, 8);
       const i = idle(t, 5), w = drawWalk({ cam, card: baker, outfit: BAKER, seed: 5, light: cl, key: "cineStep", posAt: bakerAt, f0: STEP.f0, f1: STEP.f1, f, idle: i, stride: 0.75,
@@ -107,22 +99,18 @@ export const directedWorld = async (load?: Parameters<typeof loadKit>[0]): Promi
     if (f < F.throw + 1) {
       const ks = HITS.map((x) => f - x).filter((n) => n > -8).sort((a, b) => Math.abs(a) - Math.abs(b))[0] ?? 99;
       const sw = ks < 0 ? sm((ks + 8) / 8) : 1 - sm(ks / 6) * 0.9, hit = ks >= 0 && ks < 7 ? Math.exp(-ks / 2.2) : 0, H: P2 = [lerp(410, 352, sw), lerp(410, 560, sw)], an = lerp(-2.3, 0.7, sw);
-      stand(jailer, JAILER, 43, JAILER_AT, IN, { front: { ...face([[262, "stern"], [F.bangs - 6, "angry"]], f), tilt: lerp(5, -5, sw), hipDrop: 9 * hit, hipShift: lerp(8, -6, sw), shoulders: lerp(0.6, 0, sw), headTilt: lerp(-4, 3, sw) + 4 * hit * Math.sin(ks * 2.4),
-        ...arms((g, i) => { reach(g, i, 0, [226, 676 - 10 * hit]); ladle(g, H, an, i.u); reach(g, i, 1, H); }) } });
+      stand({ cam, sun, card: jailer, outfit: JAILER, seed: 43, t, at: JAILER_AT, to: JB, act: { front: { ...face([[262, "stern"], [F.bangs - 6, "angry"]], f), tilt: lerp(5, -5, sw), hipDrop: 9 * hit, hipShift: lerp(8, -6, sw), shoulders: lerp(0.6, 0, sw), headTilt: lerp(-4, 3, sw) + 4 * hit * Math.sin(ks * 2.4),
+        ...ownArms((g, i) => { reach(g, i, 0, [226, 676 - 10 * hit]); ladle(g, H, an, i.u); reach(g, i, 1, H); }) } } });
     } else if (f < 450) {
       const wag = gestureK(f, F.throw - 4, F.time + 2), loom = bodyK(f, F.throw - 1, 372, 6, 8);
-      stand(jailer, JAILER, 43, JAILER_AT, IN, { front: { expr: "angry", talk: talkShape(THROW_Q, t), tilt: -3 * loom, hipDrop: 14 * loom, headTilt: 5 * loom + 1.5 * Math.sin((f - F.throw) * 0.55) * wag, shoulders: 0.4 * wag + 0.3 * loom, gesture: wag > 0 ? { name: "wag", k: wag, side: -1, t } : undefined } });
+      stand({ cam, sun, card: jailer, outfit: JAILER, seed: 43, t, at: JAILER_AT, to: JB, act: { front: { expr: "angry", talk: talkShape(THROW_Q, t), tilt: -3 * loom, hipDrop: 14 * loom, headTilt: 5 * loom + 1.5 * Math.sin((f - F.throw) * 0.55) * wag, shoulders: 0.4 * wag + 0.3 * loom, gesture: wag > 0 ? { name: "wag", k: wag, side: -1, t } : undefined } } });
     } else {
       const l = bodyK(f, F.salt_2 - 4, 575, 4, 9), b = l * Math.abs(Math.sin((f - F.salt_2) * 0.52)), tk = f >= F.salt_2 + 8 ? talkShape(JAR_Q, t) : null, up = sm((f - SALT.up) / 8);
-      stand(jailer, JAILER, 43, JAILER_AT, IN, { front: { expr: "laugh", talk: tk, tilt: 5 * l, headTilt: -8 * l + 5 * b, shoulders: 0.8 * b, hipDrop: 7 * b,
-        ...arms((g, i) => { reach(g, i, 0, [lerp(226, 268, sm((f - 520) / 6)), 640 - 9 * b]); if (up <= 0) reach(g, i, 1, [386, 672 - 6 * b]); }) } });
+      stand({ cam, sun, card: jailer, outfit: JAILER, seed: 43, t, at: JAILER_AT, to: JB, act: { front: { expr: "laugh", talk: tk, tilt: 5 * l, headTilt: -8 * l + 5 * b, shoulders: 0.8 * b, hipDrop: 7 * b,
+        ...ownArms((g, i) => { reach(g, i, 0, [lerp(226, 268, sm((f - 520) / 6)), 640 - 9 * b]); if (up <= 0) reach(g, i, 1, [386, 672 - 6 * b]); }) } } });
       if (up > 0) { // the salt, in world space: up at his chest, between two bars, then it keeps its place in the frame while the cell turns behind it
-        const fw = cam.getWorldDirection(new THREE.Vector3()), rt = right, uv = new THREE.Vector3().crossVectors(rt, fw), T = Math.tan((c.fov * Math.PI) / 360);
-        const u = sm((f - SALT.in) / 15), far = lerp(SALT.near.dist, SALT.end.dist, u), sx = lerp(SALT.near.sx, SALT.end.sx, u), sy = lerp(SALT.near.sy, SALT.end.sy, u);
-        const toX = fw.x + rt.x * sx * T * 9 / 16 + uv.x * sy * T, dist = toX > 0.01 ? Math.min(far, (1.66 - cam.position.x) / toX) : far; // once inside, it never swings back through the bars
-        const held = cam.position.clone().addScaledVector(fw, dist).addScaledVector(rt, sx * dist * T * 9 / 16).addScaledVector(uv, sy * dist * T);
-        const go = sm((f - SALT.push) / (SALT.in - SALT.push)), J = new THREE.Vector3(SALT.from[0], SALT.from[1] - 0.2 * (1 - up), SALT.from[2]).lerp(held, go), base: V3 = [J.x, 0, J.z], H = onCard(cam, base, [J.x, J.y - 0.05, J.z]);
-        const S = new THREE.Vector3(2.38, 1.13, -1.16), ahead = S.clone().sub(cam.position).dot(fw), s2: P2 = ahead > 0.3 ? onCard(cam, base, [S.x, S.y, S.z]) : [900, 520], E: P2 = [clamp(s2[0], 120, 900), clamp(s2[1], 300, 800)], k = 0.82, mid: P2 = [(H[0] + E[0]) / 2, (H[1] + E[1]) / 2 + 26];
+        const J = saltAt(moment, c), base: V3 = [J[0], 0, J[2]], H = onCard(cam, base, [J[0], J[1] - 0.05, J[2]]), fw = cam.getWorldDirection(new THREE.Vector3()), go = sm((f - SALT.push) / (SALT.in - SALT.push));
+        const S = new THREE.Vector3(2.38, 1.13, -1.16), ahead = S.clone().sub(cam.position).dot(fw), s2: P2 = ahead > 0.3 ? onCard(cam, base, [S.x, S.y, S.z]) : [900, 520], E: P2 = [clamp(s2[0], 120, 900), clamp(s2[1], 300, 800)], k = f < SALT.in ? lerp(0.72, 0.56, go) : lerp(0.56, 0.82, sm((f - SALT.in) / 15)), mid: P2 = [(H[0] + E[0]) / 2, (H[1] + E[1]) / 2 + 26];
         hand.visible = true;
         hand.draw((g) => { g.stroke([E, mid, H], 19 * k, "#241726"); g.stroke([E, mid, H], 13 * k, JAILER.jacket as string); saltJar(g, H[0], H[1] - 30 * k, k, 0.05 * Math.sin(f * 0.6) * (1 - go), 0); fist(g, [H[0] + 5, H[1] + 2], k, JAILER.skin!); });
         hand.place(base, cam, sun, { floorY: -9 }); hand.pool.visible = hand.proxy.visible = false; hand.cores.forEach((x) => (x.visible = false)); hand.caster.visible = false;
@@ -130,5 +118,5 @@ export const directedWorld = async (load?: Parameters<typeof loadKit>[0]): Promi
     }
     return { dof: { cInf: c.blur, focus: c.focus } };
   };
-  return { root, prepare: (gl) => light.prepare(gl), frame };
+  return { root, prepare: (gl) => light.prepare(gl), frame, moments: momentsAt, cast: { baker, jailer, hand } };
 };
