@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 11 (2026-12-22), approved by the owner; the final render is next
+# "Why He Threw His Soup at the Prison Bars": final render checked (2026-12-22), ready to upload
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -292,3 +292,9 @@ Regression against 5cbc4bc (before the overhaul), by comparing code and data, no
 
 Known limits: brightness passes by 0.2 only, so any darker change to this short fails the gate; the storm is 7 draw calls under the
 limit; the warm patch at the right edge of shot 6; the asset limits in RENDERING.md §6.
+
+## Final render QA (2026-12-22): PASS
+1080 x 1920, 30 fps, 1957 frames, 65.2 s, 17 Mbit/s, AAC 48 kHz stereo. Sound identical to the approved draft; every frame matches it
+(lowest PSNR 32.6 dB against the half-res draft). No black, white or frozen frames, no silences. -14.2 LUFS, true peak -0.9 dBTP (target
+-1). Near-static 6 %, median change 19, 19 cuts, 0 still runs, brightness 130, dark 18 %. The flagged in-shot jumps (649-676, 1671) are
+blinks, the salt jar leaving the hand and the jailer's dizzy turn.
