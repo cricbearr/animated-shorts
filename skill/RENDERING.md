@@ -34,6 +34,7 @@ sound      muxed with ffmpeg after the render (unchanged)
 | Presets | `day`, `golden`, `overcast`, `night` + indoor looks `sunlit`, `soft`, `lamplit` (`roomLight()`) | `shared/render/lighting.ts` |
 | Materials | Height-field painters → colour + normal + AO/roughness maps; `pbr(spec)`; anti-repetition in the shader | `shared/render/material.ts` |
 | Builders | Room shells, windows, doors, roofs, floors, stone walls, ground, cobbles, stones, puddles, trees, barrels, grass, far layer | `shared/build/env.ts`, `shared/build/geo.ts` |
+| Village and plants (opt-in) | Cottage and two-storey house from Kenney pieces; broadleaf, poplar, conifer, bush in one style, near and far (`farLayer({ plants })`) | `shared/build/village.ts`, `shared/build/plants.ts`; example `videos/soupbars/town.ts` |
 | Characters | LitCard: scene-lit card, full-silhouette sun shadow, contact shadows read from the drawing, AO proxy, ambient + grounding | `shared/actor/card.ts`, `cardlit.ts` |
 | Cameras | `LENS` (incl. `ultra` 68), `fitShot`, `glide`, `mix3`, `push`, `orbit`, `track` | `shared/framing.ts`, `shared/render/camera.ts` |
 | Layers | 0 = world (AO); 3 `OVERLAY` = cards, sky, glass, water, beams (no AO); 4 `AO_PROXY` = seen only by AO | `shared/render/layers.ts` |

@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 10 (2026-12-22), rendered and reviewed, waiting for the owner's approval
+# "Why He Threw His Soup at the Prison Bars": draft 11 (2026-12-22, package 3: new houses and plants), waiting for the owner's render; draft 10 is approved
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -203,7 +203,7 @@ Narration, timing, cuts, sound and story unchanged. The cast moved to `soupbars/
 - Checks: tsc, framing 0 FAIL, `soupbars_check` 0 errors in 1957 frames (it now also draws a layout sheet for given frames).
   Motion and look checks wait for the render.
 
-## Draft 8 -> draft 9: the asset audit's packages 1 and 2 (approved; package 3, new houses and trees, is not started)
+## Draft 8 -> draft 9: the asset audit's packages 1 and 2 (package 3 came in draft 11)
 Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
 - B1 walls: masonry no longer mixes in a rotated second sample; block tones a little closer.
 - B2: one texture origin for all walls (`roomShell` option `continuous`), window head 1 cm below the wall over it.
@@ -216,7 +216,7 @@ Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
 - B8: storm ground and hills darkened in shots 12-14; packed-earth surface near the keep, faded out by 34 m.
 - B9: oak bench edging, smaller dust, shoreline under the pier's headlands, uneven salt heap with grains.
 - Checks: tsc, framing 0 FAIL, 1957 frames 0 errors, all shaders compile. Shared defaults byte-identical (room shell, `stone`,
-  `mud`, `plaster`). Rendered comparison: `node scripts/soupbars9_mac.mjs` on the owner's Mac.
+  `mud`, `plaster`). Rendered comparison: `node scripts/soupbars9_mac.mjs` (now `soupbars11_mac.mjs`) on the owner's Mac.
 - Known and not touched (outside the approved scope): draft 8 failed `look_check` (128, needs 130) and `motion_check` (3 near-still
   runs: 13.25-15, 17.5-18.5, 19-20 s).
 
@@ -251,3 +251,18 @@ Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
 - **Draft 10 render review:** all gates pass: near-static 7 %, median change 18, 19 cuts, 0 still runs, brightness 131, dark 18 %.
   Salt water is amber. Left as is: a warm patch on the wall at the right edge of shot 6 for its first second.
   Mac: cell 0.102 s/frame, storm 0.140, pier 0.119; peak 1080 / 883 / 887 MB; textures and draw calls unchanged.
+
+## Draft 10 (approved) -> draft 11: the asset audit's package 3
+Story, timing, cameras, sound, acting, lighting presets and renderer unchanged.
+- C1 houses: `shared/build/village.ts` (new, opt-in): a cottage and a two-storey house from Kenney pieces with ridge roofs, 2-3
+  cells long, optional side wing, half-timber or boarded upper floor, own wall / roof / timber colours, pitch and scale. The kit's
+  palette is repainted into vertex colours (cream, brown timber, terracotta, slate), so its texture is no longer used. 19 houses:
+  7 round the square, 9 in a loose second row, 3 round the keep. Stalls, fountain, cart and fence got the same colours.
+- C2 plants: `shared/build/plants.ts` (new, opt-in): broadleaf, poplar, conifer, bush on the leaf set already loaded; every plant
+  grown from its own seed; a light version for distance. The far tree lines use the same four (`farLayer` option `plants`, off by
+  default) and now stand on the rolling ground instead of sinking into it.
+- Plants and houses darken with the ground in the storm; a light frost tint on the houses in winter.
+- Count from the code (per colour pass): valley assets 50,300 -> 81,100 triangles, 4 -> 3 meshes; in the shadow pass 50,300 ->
+  54,000 and 4 -> 2; no new texture, the kit colormap gone. The Mac run measures the totals.
+- Checks: tsc, framing 0 FAIL, 1957 frames 0 errors, shaders compile, `farLayer` / `tree` / `barrel` defaults and the starter scene
+  byte-identical to 783edd4. Placement checked on flat colour sketches through the real cameras, not on a render.

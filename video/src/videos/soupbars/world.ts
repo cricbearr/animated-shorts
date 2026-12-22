@@ -208,7 +208,10 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     // seasons outside the window: summer at the start, autumn while the salt goes in, winter at the splash, spring after
     const season = f < 560 ? [1, 1, 1] : f < 690 ? [1.45, 1.0, 0.55] : f < 760 ? [2.1, 1.75, 2.9] : [1, 1.05, 0.95];
     const st9 = id >= 12 && id <= 14 ? [0.34, 0.38, 0.44] : [1, 1, 1]; // the storm: the open ground sat 2-3 times brighter than the keep and read as snow
-    d.mats.hills.color.setRGB(season[0] * st9[0], season[1] * st9[1], season[2] * st9[2]); d.mats.clump.color.setRGB(season[0] * 0.95, season[1] * 0.95, season[2] * 0.95);
+    d.mats.hills.color.setRGB(season[0] * st9[0], season[1] * st9[1], season[2] * st9[2]); 
+    // package 3: the plants and the village dim with the ground in the storm (a little less: their silhouettes should read); a light frost on the roofs in winter
+    const stP = id >= 12 && id <= 14 ? [0.5, 0.56, 0.62] : [1, 1, 1], fr = winter ? [1.18, 1.22, 1.32] : [1, 1, 1];
+    d.mats.clump.color.setRGB(season[0] * 0.95 * stP[0], season[1] * 0.95 * stP[1], season[2] * 0.95 * stP[2]); d.mats.village.color.setRGB(stP[0] * fr[0], stP[1] * fr[1], stP[2] * fr[2]);
     d.mats.ground.color.setRGB(winter ? 3.2 : st9[0], winter ? 3.5 : st9[1], winter ? 4.4 : st9[2]); d.mats.grassy.color.setRGB(season[0], season[1], season[2]);
     // the corridor lantern
     d.lamp.intensity = f < 995 || f >= 1705 ? 1.4 : f >= 1331 ? 0.5 : 0;

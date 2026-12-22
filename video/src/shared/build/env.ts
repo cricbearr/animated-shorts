@@ -14,6 +14,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Buckets, bbox, place, lathe, rod, prep, worldUV, rock, instanced, V3 } from "./geo";
 import { rng } from "../render/noise";
+import { plantLines } from "./plants";
 import { OVERLAY } from "../render/layers";
 
 export type Mat = (key: string) => THREE.Material;
@@ -344,7 +345,9 @@ export const barrel = (Bk: Buckets, pos: V3, sc = 1, yaw = 0, k: { stave?: strin
 
 // ---------------------------------------------------------------- far layer
 /** the hazy distance: a ring of hills, a small hamlet, soft tree clumps (fog carries them into the sky) */
-export const farLayer = (Bk: Buckets, root: THREE.Object3D, M: Mat, o: { center?: [number, number]; seed?: number; houses?: [number, number, number][]; k?: { hills?: string; house?: string; roof?: string; clump?: string } } = {}) => {
+export const farLayer = (Bk: Buckets, root: THREE.Object3D, M: Mat, o: { center?: [number, number]; seed?: number; houses?: [number, number, number][]; k?: { hills?: string; house?: string; roof?: string; clump?: string };
+  /** opt-in (2026-12-22): grow the tree lines from the four shared plants (plants.ts) into bucket `key`, standing on y(x, z) */
+  plants?: { key?: string; seed?: number; y?: (x: number, z: number) => number } } = {}) => {
   const r = rng(o.seed ?? 71), J = (a: number, b: number) => a + (b - a) * r(), [cx, cz] = o.center ?? [0, 0], k = o.k ?? {};
   const hills: [number, number, number, number, number][] = [[-150, -120, 120, 26, 70], [-40, -190, 150, 34, 80], [110, -170, 130, 28, 70], [190, -20, 110, 22, 90], [140, 140, 140, 30, 80], [-60, 170, 160, 26, 70], [-190, 40, 120, 24, 90]];
   for (const [x, z, sx, sy, sz] of hills) {
@@ -358,6 +361,7 @@ export const farLayer = (Bk: Buckets, root: THREE.Object3D, M: Mat, o: { center?
     const roof = new THREE.CylinderGeometry(0.01, 4.3, 2.6, 4, 1); roof.rotateY(Math.PI / 4); roof.scale(1.15, 1, 0.85);
     Bk.add(k.roof ?? "tiles", place(roof, [cx + x, 5.7, cz + z], { yaw, metric: true }));
   }
+  if (o.plants) { Bk.add(o.plants.key ?? "plants", ...plantLines({ center: [cx, cz], seed: o.plants.seed ?? o.seed ?? 71, y: o.plants.y })); return; }
   // tree lines in two haze depths, grown in clusters (not a uniform ring): round crowns, tall poplars, dark conifers
   const shapes = [foliageGeo(5, 3, 0.45), foliageGeo(9, 3, 0.45), coneGeo()];
   const kinds: { p: V3; s: V3; c: V3 }[][] = [[], [], []];

@@ -44,6 +44,9 @@ export const specs = (T: Tex): Record<string, Spec> => ({
   tiles: { key: "tiles", set: T.tiles, normal: 1.3, varyK: 1.3 },
   clump: { key: "clump", set: T.leaves, normal: 1.0, vary: "blend" },
   leaves: { key: "leaves", set: T.leaves, normal: 1.0, vary: "blend" },
+  // package 3: every tree and bush, near and far, trunks included (vertex colours on the leaf set), and the village
+  plants: { key: "plants", set: T.leaves, vcol: true, normal: 0.8, vary: "blend" },
+  village: { key: "village", vcol: true, rough: 0.9, metal: 0, vary: "tone", varyK: 1.4 },
   bark: { key: "bark", set: T.bark, vary: "blend" },
   hills: { key: "hills", color: "#ffffff", vcol: true, rough: 1, metal: 0 },
   plasterOut: { key: "plasterOut", color: "#e2d2b4", rough: 0.9, metal: 0 },

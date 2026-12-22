@@ -8,7 +8,7 @@ import { roomShell, farLayer, RoomSpec, stoneTint } from "../../shared/build/env
 import { rng } from "../../shared/render/noise";
 import { OVERLAY } from "../../shared/render/layers";
 import { Tex, specs, matFor, rustMat, stainMat, runsMat, jarGlass, valleyMat, signMat, Rust } from "./mats";
-import { Kit, valley, town } from "./town";
+import { Kit, valley, valleyY, town } from "./town";
 import { paintNotice, paintTally, paintLabel, paintBolt } from "./props2d";
 import { CELL as C, WIN, DOOR, COR, BAR_X, BAR_Y0, BAR_Y1, BAR_Z, GRILLE_X, DROP, bch, ROPE_TOP, ROPE_BOT, V3 } from "./story";
 
@@ -24,7 +24,7 @@ export type Dyn = {
   stains: THREE.MeshStandardMaterial[]; pool: THREE.Mesh;
   grille: THREE.Group; drops: THREE.InstancedMesh; flakes: THREE.InstancedMesh; rope: THREE.Group; rain: THREE.InstancedMesh; bolt: THREE.Mesh;
   snow: THREE.Group; bowlFloor: THREE.Group; saltJar: THREE.Group; nailWater: Rust; nailSalt: Rust; waterSalt: THREE.MeshBasicMaterial;
-  tally: { draw: (n: number) => void }; mats: { clump: THREE.MeshStandardMaterial; hills: THREE.MeshStandardMaterial; ground: THREE.MeshStandardMaterial; grassy: THREE.MeshStandardMaterial };
+  tally: { draw: (n: number) => void }; mats: { village: THREE.MeshStandardMaterial; clump: THREE.MeshStandardMaterial; hills: THREE.MeshStandardMaterial; ground: THREE.MeshStandardMaterial; grassy: THREE.MeshStandardMaterial };
   lamp: THREE.PointLight; outside: THREE.Group; lantern: THREE.PointLight; candle: THREE.PointLight; glows: THREE.Group; shelfJars: THREE.Group;
 };
 
@@ -211,12 +211,13 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   // ================= outside, 14 m below the cell =================
   const outside = new THREE.Group(); outside.position.y = -DROP; root.add(outside);
   { const Bo = new Buckets();
-    farLayer(Bo, outside, M, { center: [0, 0], seed: 41, houses: [] });
+    farLayer(Bo, outside, M, { center: [0, 0], seed: 41, houses: [], plants: { seed: 58, y: valleyY } });
     // rocks round the foot of the keep
     for (let i = 0; i < 24; i++) { const a = r() * Math.PI * 2, d = J(5, 8); Bo.add("quoin", place(new THREE.DodecahedronGeometry(J(0.4, 1.1), 0), [1 + Math.cos(a) * d, 0.1, -1.4 + Math.sin(a) * d], { scale: [1, J(0.5, 0.8), 1], yaw: r() * 6, tint: stoneTint(r) })); }
-    Bo.meshes(M, outside, { cast: (k) => k !== "ground" && k !== "hills" }); }
+    // the far tree lines stand well outside every shadow frustum: no shadow pass for them
+    Bo.meshes(M, outside, { cast: (k) => k !== "ground" && k !== "hills" && k !== "plants" }); }
   const fields = valley(valleyMat(tex)); outside.add(fields);
-  const tw = town(kit); if (tw) outside.add(tw);
+  const tw = town(kit); if (tw) for (const [g, k] of [[tw.houses, "village"], [tw.plants, "plants"]] as const) { const m = new THREE.Mesh(g, M(k)); m.castShadow = m.receiveShadow = true; outside.add(m); }
   // snow on the outer sill and the window view (winter)
   const snow = new THREE.Group(); snow.visible = false; root.add(snow);
   { const b = new Buckets(); b.add("snow", bbox([C.x0 - C.t - 0.04, WIN.y0 + 0.02, (WIN.z0 + WIN.z1) / 2], [0.2, 0.06, WIN.z1 - WIN.z0 + 0.16], 0.025)); b.meshes(M, snow); }
@@ -319,7 +320,7 @@ export const buildScene = (tex: Tex, kit: Kit = new Map()) => {
   const dyn: Dyn = {
     bars, rustA, rustB, newBars, stains, pool, grille, drops, flakes, rope, rain, bolt, snow, bowlFloor, saltJar, nailWater, nailSalt, waterSalt,
     tally: { draw: (n) => { if (n === tallyN) return; tallyN = n; paintTally(tcv.getContext("2d")!, 512, 512, n); ttex.needsUpdate = true; } },
-    mats: { clump: M("clump") as THREE.MeshStandardMaterial, hills: M("hills") as THREE.MeshStandardMaterial, ground: fields.material as THREE.MeshStandardMaterial, grassy: M("leaves") as THREE.MeshStandardMaterial },
+    mats: { village: M("village") as THREE.MeshStandardMaterial, clump: M("plants") as THREE.MeshStandardMaterial, hills: M("hills") as THREE.MeshStandardMaterial, ground: fields.material as THREE.MeshStandardMaterial, grassy: M("leaves") as THREE.MeshStandardMaterial },
     lamp, outside, lantern, candle, glows, shelfJars,
   };
   return { root, dyn };
