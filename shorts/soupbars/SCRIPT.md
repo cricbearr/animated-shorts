@@ -1,4 +1,4 @@
-# "Why He Threw His Soup at the Prison Bars": draft 9b (2026-12-22), waiting for the owner's render
+# "Why He Threw His Soup at the Prison Bars": draft 9c (2026-12-22), waiting for the owner's render
 
 - **Type (RETENTION.md §1c):** story lane, FICTION around a real mechanism: innocent baker vs jailer (stakes by ~8 s: half
   rations), the hero's act working over 3-4 beats, escape as the turn, salt + rust as the reveal, extra beat after the
@@ -232,4 +232,12 @@ Story, timing, cuts, cameras, sound, acting and lighting presets unchanged.
 - Mac (M2), draft 8 -> 9: cell 0.099 -> 0.103 s/frame, storm 0.110 -> 0.120, pier 0.102 -> 0.105; peak memory 1240 -> 1065, 1250 ->
   1102, 1186 -> 1046 MB; material textures 246 -> 264 MB; draw calls 110 -> 110, 174 -> 174, 82 -> 86. Draft 2.1 min.
 - Gates on draft 9: brightness just under 130 (FAIL, and the white ball lifted it), dark 24 % PASS, 3 near-still runs FAIL (as draft 8).
+
+## 9b render review -> 9c
+- Confirmed on the render: dust, bars, puddle, ledge, seams, lit slits, headlands, jar labels.
+- Still there: the dotted grid on the fields. Real cause: the mud set's damp patches are shinier (roughness map), and the low sun
+  glinted off every repeat; 9b had faded only colour and relief. The valley is now fully matt.
+- The salt jar's water read mauve (orange over blue sea): deeper orange, more opaque.
+- Mac: cell 0.101 s/frame, storm 0.122, pier 0.148 (one run; 0.105 in draft 9 with more triangles, so probably the machine);
+  peak 1039 / 1120 / 871 MB, textures 264 MB, draw calls 111 / 177 / 83. Brightness 128 (FAIL), dark 24 %, 3 near-still runs (FAIL).
 

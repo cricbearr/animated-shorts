@@ -215,7 +215,7 @@ export const soupWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<S
     // the jars on the pier: the nail in salt water rusts first
     const tl = id === 16 ? clamp((f - 1452) / 70) : id === 17 ? 1 : 0;
     d.nailSalt.u.uRust.value = tl; d.nailWater.u.uRust.value = 0.1 * tl;
-    d.waterSalt.color.set("#6fb4cc").lerp(new THREE.Color("#e08a34"), 0.85 * tl); d.waterSalt.opacity = 0.2 + 0.16 * tl; // clouds orange, so the two jars differ at a glance
+    d.waterSalt.color.set("#6fb4cc").lerp(new THREE.Color("#d66f14"), 0.95 * tl); d.waterSalt.opacity = 0.2 + 0.32 * tl; // clouds orange, so the two jars differ at a glance
     // lightning: the bolt behind the keep in the wide
     d.bolt.visible = id === 12 && fl > 0.2 && f < 1060; (d.bolt.material as THREE.MeshBasicMaterial).opacity = fl; d.bolt.lookAt(cam.position);
     // rain in front of the lens on the storm shots

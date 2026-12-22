@@ -6,6 +6,7 @@
 //      texture memory (shared/render/stats.ts)
 //   3. the half-res draft 9 with its sound
 //   --after skips draft 8 (its frames and timings are already in): only draft 9 is rendered, ~6 min
+//   --stills=192,888 renders only those frames of draft 9 (~1 min) for a quick check
 // Everything lands in out/soupbars9/ and out/soupbars9.zip: attach the zip in the chat. --dry only bundles and checks.
 import fs from "node:fs";
 if (process.env.REMOTION_TMP) { fs.mkdirSync(process.env.REMOTION_TMP, { recursive: true }); process.env.TEMP = process.env.TMP = process.env.TMPDIR = process.env.REMOTION_TMP; }
@@ -15,7 +16,7 @@ import { execFileSync } from "node:child_process";
 import { bundle } from "@remotion/bundler";
 import { renderMedia, renderStill, selectComposition } from "@remotion/renderer";
 
-const DRY = process.argv.includes("--dry"), KS = process.argv.includes("--after") ? ["after"] : ["before", "after"], BEFORE = "5cbc4bc", ID = "SoupbarsShort";
+const DRY = process.argv.includes("--dry"), STILLS = process.argv.find((a) => a.startsWith("--stills="))?.slice(9).split(",").map(Number), KS = STILLS || process.argv.includes("--after") ? ["after"] : ["before", "after"], BEFORE = "5cbc4bc", ID = "SoupbarsShort";
 const browserExecutable = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", chromiumOptions = { gl: process.env.GL || "angle" };
 const OUT = path.resolve("out/soupbars9"), old = path.join(os.tmpdir(), `soupbars-before-${process.pid}`);
 const FRAMES = [78, 192, 408, 888, 948, 1026, 1062, 1170, 1320, 1428, 1527, 1572, 1599, 1728, 1812], RANGES = [[400, 419], [1040, 1059], [1540, 1559]];
@@ -44,11 +45,12 @@ try {
   else {
     for (const k of KS) {
       const c = await comp(k, {});
-      for (const f of FRAMES) try {
+      for (const f of STILLS ?? FRAMES) try {
         await renderStill({ composition: c, serveUrl: serve[k], frame: f, output: path.join(OUT, k, `${f}.jpg`), imageFormat: "jpeg", jpegQuality: 92, scale: 1, browserExecutable, chromiumOptions, timeoutInMilliseconds: 240000,
           onBrowserLog: (l) => { if (l.type === "error") report.errors.push({ k, f, text: l.text.slice(0, 400) }); } }); log(k, "frame", f);
       } catch (e) { report.errors.push({ k, f, text: String(e).slice(0, 400) }); log("FAILED", k, f); }
     }
+    if (!STILLS) {
     const inputProps = { stats: true };
     for (const k of KS) { const c = await comp(k, inputProps); for (const [a, b] of RANGES) {
       const stats = []; peakKB = treeKB(); const t0 = Date.now(); let t1 = 0;
@@ -64,6 +66,7 @@ try {
     report.draftMinutes = +((Date.now() - t0) / 60000).toFixed(1); console.log();
     execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", silent, "-i", path.resolve("../shorts/soupbars/audio/mix.wav"), "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", path.join(OUT, "draft9_sound.mp4")]);
     fs.rmSync(silent);
+    }
   }
 } catch (e) { ok = false; report.errors.push({ text: String(e.stack ?? e).slice(0, 1500) }); console.error(e); }
 finally { save(); if (KS.length > 1) try { git("worktree", "remove", "--force", old); } catch { log("could not remove", old); } }

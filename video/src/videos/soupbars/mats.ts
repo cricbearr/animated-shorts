@@ -197,8 +197,11 @@ export const valleyMat = (T: Tex) => {
   const m = pbr({ key: "sbValley", set: T.mud, vcol: true, normal: 1.1, vary: "blend", varyK: 0.8 }) as THREE.MeshStandardMaterial, prev = m.onBeforeCompile, pk = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, r) => { prev.call(m, sh, r);
     const a = sh.fragmentShader; sh.fragmentShader = a.replace("diffuseColor *= atT;", `float vNear = 1.0 - smoothstep(8.0, 15.0, length(vAtW.xz - vec2(1.2, -1.4)));\ndiffuseColor.rgb *= mix(vec3(1.0), atT.rgb / ${mean}, vNear * 0.7);`)
-      .replace("mapN.xy *= normalScale;", "mapN.xy *= normalScale * vNear;"); };
-  m.customProgramCacheKey = () => pk() + "|valley";
+      .replace("mapN.xy *= normalScale;", "mapN.xy *= normalScale * vNear;")
+      // fully matt: the set's damp patches are shinier, and the low sun glinted off every repeat of them (the dotted grid)
+      .replace("#include <metalnessmap_fragment>", "roughnessFactor = 1.0;\n#include <metalnessmap_fragment>")
+      .replace("#include <aomap_fragment>", ""); };
+  m.customProgramCacheKey = () => pk() + "|valley2";
   return m;
 };
 
