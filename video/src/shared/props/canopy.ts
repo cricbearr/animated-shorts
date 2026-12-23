@@ -1,7 +1,7 @@
 // A sewn parachute: gores of real cloth with raised seams, a hem and a vent band, cords from every seam to a ring, and a sling round the
 // load. One pattern serves both the limp cloth in somebody's hands and the canopy in the air, so it is the same object in both shots.
 import * as THREE from "three";
-import type { V3 } from "../../../shared/render/direct";
+import type { V3 } from "../render/direct";
 import { Sim } from "./sim";
 import { clothMat, panelTexture } from "./mats";
 import { CordSet } from "./cord";

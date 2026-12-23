@@ -12,7 +12,7 @@ import { splatGroup } from "../src/videos/eggdrop/props3d";
 import { eggWorld } from "../src/videos/eggdrop/world";
 import { HERO_AT, LITTLE, RAIL_Z, TOP } from "../src/videos/eggdrop/story";
 import { CUT, cloth, isCut } from "../src/videos/heroprop/cut";
-import { Front } from "../src/videos/heroprop/kit/touch";
+import { Front } from "../src/shared/props/touch";
 import { STUDIO, propStudio } from "../src/videos/heroprop/studio";
 import { SUN } from "../src/videos/eggdrop/story";
 const W = Number(process.env.W ?? 360), H = Math.round((W * 16) / 9), sun = new THREE.Vector3(...SUN).normalize();

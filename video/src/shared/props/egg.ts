@@ -1,7 +1,7 @@
 // A real-looking egg: a shell with thickness and a pale inside, freckles, and a fracture that starts at one point and runs round it.
 import * as THREE from "three";
-import type { V3 } from "../../../shared/render/direct";
-import { hash } from "../../eggdrop/props3d";
+import type { V3 } from "../render/direct";
+import { hash } from "./hash";
 import { crumbly, inkMat, shellMat } from "./mats";
 import { CordSet } from "./cord";
 

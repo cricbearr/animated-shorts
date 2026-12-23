@@ -13,6 +13,7 @@ rendered with three.js inside Remotion. Picture, music and SFX are all code; onl
 | build or change the picture | `skill/RENDERING.md`, `video/src/videos/starter/README.md` |
 | direct the camera (trial: the pilot short only) | `skill/DIRECTING.md` |
 | animate characters | `skill/CHARACTER_ACTING.md`, RETENTION.md §4d |
+| build a prop the story turns on | `skill/RENDERING.md` §3.9 (hero prop standard, `video/src/shared/props/`) |
 | draw KC | `skill/MASCOT.md` |
 | make a thumbnail | `skill/thumbnail-learnings.md` |
 

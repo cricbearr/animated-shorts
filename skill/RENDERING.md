@@ -171,6 +171,28 @@ Seen in soupbars draft 11; working example: `videos/soupbars/town.ts`. Nothing u
 - **Cost:** cottage 800-1,900 triangles, house 1,300-2,600, near tree 150-850, far tree 70-330. No new texture.
 - **Locked look:** `scripts/assets_check.ts` fails if an approved shape changes. A new look goes behind an option.
 
+### 3.9 Hero props (approved 2026-12-23, the default for new shorts)
+A prop's level comes from its job in the story, decided in the shot plan before anything is built. Most shorts have one to three hero props.
+Older shorts and props that only fill the place are not upgraded.
+
+| | Hero | Supporting | Background |
+|---|---|---|---|
+| Which | The story turns on it, or it gets a close-up | Touched or clearly seen | Fills the place |
+| Silhouette | Named correctly as a black shape at phone size | Named correctly in its scene | Reads as a type of thing |
+| Construction | Real parts, real thickness, visible joins | Main parts; edges have thickness | One simple shape or a shared model |
+| Material | Behaves like its material when light or lens moves | Right colour, shine and one cue | Flat colour or shared texture |
+| Interaction | Reacts to whatever touches it; cloth and cord have slack and weight | Held or resting correctly | None |
+| Budget | ~5-20 meshes, 30k triangles | ~1-5 meshes, 5k triangles | Instanced |
+
+**Five checks for a hero prop:** (1) a stranger names its black shape; (2) you can point to where it joins, bends or opens; (3) it still reads as metal, cloth or
+shell without its colour; (4) something changes where a hand, blade or the ground meets it; (5) it is one build in every shot, never swapped for a drawing.
+More polygons or texture never make up for failing one. No photo textures, rust or grime; few marks, all visible on a phone; no ink outline.
+
+**Builders** (`shared/props/`, worked example `videos/heroprop/`): `sim.ts` cloth and string physics baked before frame 0 · `canopy.ts` sewn cloth ·
+`cord.ts` twine and rope · `scissors.ts` a working pivot tool · `egg.ts` a shell with thickness that cracks · `mats.ts` cloth, steel, enamel, brass, shell ·
+`hold.ts` a hand in front of a prop, on an arm of fixed length · `touch.ts` the front of a cloth as a surface, so blades and loose pieces lie on it.
+**Check contact in numbers** (copy `validate` in `scripts/heroprop_check.ts`): nothing passes through anything, the whole prop is in frame, no arm longer than itself.
+
 ## 4. Render cost
 Renders run on the owner's Mac (commands: SKILL.md step 9). On its GPU a frame takes about 0.1 s at 1080p, so a half-res draft
 is under a minute and a 50 s final about 3 minutes, with a peak of about 1.5 GB. Pictures match between GPUs, so the draft and

@@ -188,6 +188,7 @@ One section since 2026-12-22; older notes cite its parts as 4c, 4e, 4f, 4g or 4h
   wall colour.
 - A hero prop (anything a character touches or a line names) has a chunky, simple silhouette, a colour that contrasts with the wall
   in hue and brightness, a real material, and ≥ 30 % of the frame height on its line. It gets one macro insert.
+  Decide hero / supporting / background per prop in the shot plan and build it to that level: RENDERING.md §3.9.
 
 **Detail where the lens is**
 - No flat-fill surface near a lens. Big surfaces carry detail at three sizes: large shapes, per-piece tone and chips, fine grain.

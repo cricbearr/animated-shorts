@@ -1,10 +1,10 @@
 // Holding 3D props with 2D hands. The body stays the approved drawing; the working arms are drawn on a second card a little closer to the
 // lens, from the body's own shoulders to where the prop's grip really is, so a hand can sit between the parts of a prop.
 import * as THREE from "three";
-import { LitCard, SU } from "../../../shared/actor/card";
-import { onCard, type P2 } from "../../../shared/actor/rig/acting2";
-import type { OverInfo, Pen } from "../../../shared/actor/rig/toon";
-import type { V3 } from "../../../shared/render/direct";
+import { LitCard, SU } from "../actor/card";
+import { onCard, type P2 } from "../actor/rig/acting2";
+import type { OverInfo, Pen } from "../actor/rig/toon";
+import type { V3 } from "../render/direct";
 
 export class HandCard {
   card: LitCard; private base: V3 = [0, 0, 0]; private body: V3 = [0, 0, 0]; private cam!: THREE.Camera; private pen: Pen | null = null;

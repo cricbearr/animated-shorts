@@ -1,6 +1,6 @@
 // Thin round cords along moving points: twisted twine for suspension lines, plain rolls for seams and hems. One mesh per set.
 import * as THREE from "three";
-import type { V3 } from "../../../shared/render/direct";
+import type { V3 } from "../render/direct";
 type Spec = { n: number; r: number; closed?: boolean; col: string };
 export class CordSet {
   mesh: THREE.Mesh; private g = new THREE.BufferGeometry(); private off: number[] = []; private m: number[] = []; private D = 6;

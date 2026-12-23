@@ -10,9 +10,9 @@ import { bbox } from "../../shared/build/geo";
 import { matFor, paintAll, specs } from "../eggdrop/mats";
 import { Canopy, Cords, Egg } from "../eggdrop/props3d";
 import { SUN } from "../eggdrop/story";
-import { Scissors, snip } from "./kit/scissors";
-import { RealEgg } from "./kit/egg";
-import { contactPatch } from "./kit/mats";
+import { Scissors, snip } from "../../shared/props/scissors";
+import { RealEgg } from "../../shared/props/egg";
+import { contactPatch } from "../../shared/props/mats";
 import { ChuteView, placeEgg } from "./scene";
 import { EGG_R, bakeHover } from "./drop";
 

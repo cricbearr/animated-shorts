@@ -3,10 +3,10 @@
 import * as THREE from "three";
 import type { V3 } from "../../shared/render/direct";
 import { HERO_AT, at } from "../eggdrop/story";
-import { Sim, bake } from "./kit/sim";
-import { Pattern, pattern, sew } from "./kit/canopy";
-import { LEN, Scissors, snip } from "./kit/scissors";
-import { Front } from "./kit/touch";
+import { Sim, bake } from "../../shared/props/sim";
+import { Pattern, pattern, sew } from "../../shared/props/canopy";
+import { LEN, Scissors, snip } from "../../shared/props/scissors";
+import { Front } from "../../shared/props/touch";
 
 export const VENT = 0.15, R = 0.44, RINGS = [0.018, 0.07, 0.115, VENT, VENT, 0.21, 0.29, 0.37, 0.46, 0.55, 0.64, 0.73, 0.82, 0.91, 1], CUT = 3;
 export const cloth: Pattern = pattern(R, 12, 5, RINGS, CUT);

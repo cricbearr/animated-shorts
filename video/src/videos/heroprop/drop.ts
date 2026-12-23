@@ -1,8 +1,8 @@
 // Interaction 2 and 3: the same parachute leaves his hand, fills, carries the egg down on taut cords, and settles beside it with the cords slack.
 import type { V3 } from "../../shared/render/direct";
 import { HERO_AT, LITTLE, RAIL_Z, TOP, at, littleAt } from "../eggdrop/story";
-import { Sim, bake, type Step } from "./kit/sim";
-import { pattern, sew } from "./kit/canopy";
+import { Sim, bake, type Step } from "../../shared/props/sim";
+import { pattern, sew } from "../../shared/props/canopy";
 import { R, VENT } from "./cut";
 
 export const flown = pattern(R, 12, 5, [VENT, 0.21, 0.29, 0.38, 0.47, 0.56, 0.65, 0.74, 0.83, 0.92, 1]);

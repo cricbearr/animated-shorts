@@ -1,7 +1,7 @@
 // Tailor's shears that work: two forged halves that cross at a brass screw. Each half is a ground blade on one side of the screw and a
 // painted loop on the other, so opening the loops opens the blades. Pivot at the origin, blades along +x, flat of the blade facing +z.
 import * as THREE from "three";
-import type { V3 } from "../../../shared/render/direct";
+import type { V3 } from "../render/direct";
 import { brass, enamel, inkMat, steel } from "./mats";
 
 /** skins rings of points into one mesh; every strip between two rails keeps its own flat normal across, smooth along: crisp ground edges */

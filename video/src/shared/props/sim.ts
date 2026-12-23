@@ -1,6 +1,6 @@
 // Cloth and string physics for hero props: points joined by links, solved in many small steps (position based dynamics) and BAKED for
 // a range of frames before the first frame is drawn. A render can then ask for any frame in any order and always gets the same picture.
-import type { V3 } from "../../../shared/render/direct";
+import type { V3 } from "../render/direct";
 
 export type Link = { k?: number; pull?: boolean; soft?: number; until?: number };   // k 0..1 stiffness; pull: a string, resists only stretching; soft: cloth, folds easily: how much of k is left when it is squeezed; until: cut at this frame
 export type Step = { gravity?: number; /** outward air pressure per face, m/s2 on its points */ press?: (tri: number, f: number) => number; /** still or moving air: how fast points take its speed, 1/s */ air?: { v: V3; k: number }; collide?: (p: Float64Array, i: number, old: Float64Array) => void };

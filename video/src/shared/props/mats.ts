@@ -1,6 +1,6 @@
 // Materials for hero props: each one says what the thing is made of. Stylized: clean colours, few marks, no photo textures.
 import * as THREE from "three";
-import { hash } from "../../eggdrop/props3d";
+import { hash } from "./hash";
 const canvas = (w: number, h: number) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")!] as const; };
 const tex = (c: HTMLCanvasElement, srgb = true) => { const t = new THREE.CanvasTexture(c); t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = 8; return t; };
 const memo = new Map<string, unknown>(), once = <T,>(k: string, f: () => T): T => { if (!memo.has(k)) memo.set(k, f()); return memo.get(k) as T; };
