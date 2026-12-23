@@ -1,4 +1,4 @@
-# "Why Nobody Entered This House": script v1 approved 2026-12-23, voice in, revised shot plan waiting for the owner's approval (do not build yet)
+# "Why Nobody Entered This House": script v1 approved 2026-12-23, voice in, revised shot plan approved 2026-12-23, in production
 
 - **Type:** story lane test: horror start, silly ending. Pure FICTION and comedy, no explaining scene.
 - **Scorecard (§1d):** about 3.5/5 (Claude's score): no physical trick behind it. Made as a test at the owner's request.
@@ -41,12 +41,21 @@
 - 18: no dog, only cut fur leading behind the chair and a hunched black shape on it. 19: the lens looks round the chair, first sight of the dog (same red collar). 20: his back to us, only the head turns.
 - 21-23, one new fact each: the pedal turned the chair; the blade shadow was his beak; the mayor's hat and half beard hang on the hook (hidden until then behind the last curtain strip).
 - 24: the girl shoves the nailed door, the vine across it drags off the sign, then unwinds from the pole, which spins. BARBER clean and still 50.8-51.9 s.
+- **24, the physical chain (settle it this way in the build):** the door opens outwards, hinges on the right. The three boards are nailed across it into the frame on the left. She shoves from inside with her shoulder: the old nails pull out of the left frame, the boards stay on the door leaf and swing out with it. The vine's thick stem grew across the boards, up over the sign and down round the pole. As the leaf swings, the stem goes tight, peels off the sign from the door side to the far end, then unwinds from the pole, and that is what spins the pole. It drops in one heap beside the door. Girl and dog stand in the open doorway.
+- **31, the loop:** same `on/size/az/el` as shot 1 and the same drawings, seeds and idle phase as frame 0. The morning light holds for about 9 frames and then falls to night over the last 10, so the last frame meets frame 0 in place and in light.
+- 23: hat and half beard are cut out of the mayor's own drawing (`people.ts` `drawTrophy`), not a second design.
+- 18: the shape keeps the parrot's own body, head and beak, veiled almost black, hunched, crest down, only the eyes lit.
 - 31: plain cut on the last "next" to the exact frame of shot 1 in morning light. No extra transition move.
 - Code: `video/src/videos/whisper/story.ts` (cameras, timing), `block.ts` (blocked-out set for the storyboard only). `video/scripts/whisper_plan.ts` prints the plan, `whisper_board.ts` draws the storyboard.
 - Transition moves, 3 of 3: through the candle flame (22.6 s), whip to the curtain (38.4 s), reveal by the walking man (57.0 s). `scripts/check_transitions.mjs whisper` passes.
 - Plan document for the owner: https://claude.ai/artifact/2bccGtFtEgoKBwnzv98f1n
 - Hero props: barber chair, scissors, candle, barber pole and sign. KC cameo in shot 6 (under 1.5 s).
 - Freshness: a web search (2026-12-23) found no story like this one; it does not cover most Shorts, so the owner was asked to check on YouTube.
+
+## Production log
+- **Milestone 1 (2026-12-23), shots 10-20 for the owner's render:** `animals.ts` (parrot, dog), `people.ts` (hair, beards), `room.ts` (room, chair, candle, curtain physics, hair on the floor), `world.ts` (acting, light). Checked before the render: every frame 678-1493 builds, the lens never enters the chair or a wall, the cloth never goes through floor or wall, limits pass, both animals read as black shapes at phone size (`scripts/whisper_cast.ts`). Shots 21-23 are drafted in the same room. Outside shots are not built yet: frames before 678 and after 1493 are empty.
+- Differences from the plan: the parrot keeps his back to us through the whole of shot 20 (head and one wing move); the pedal dips visibly before the chair turns in shot 12.
+- Cut-frequency and motion checks only point at possible problems on this short; they don't change timings (owner, 2026-12-23).
 
 ## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75)
 Opening as used, up to "after dark" (it replaced the hushed opening in the block below):
