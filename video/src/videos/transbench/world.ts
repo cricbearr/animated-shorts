@@ -15,7 +15,7 @@ import type { V3 } from "../../shared/render/direct";
 import { paintAll } from "../eggdrop/mats";
 import { buildScene, loadKit, loaf } from "../eggdrop/scene";
 import { SUN } from "../eggdrop/story";
-import { AZ_A, AZ_B, AZ_C, BAKER_AT, CUT, HIDE_AT, LEN, MAYOR_AT, NAMES, STAND, THIEF_AT, WHEEL, bakerAt3, camAt, cartX, loafA, loafB, mayorAt, minuteAt, momentsAt, spin } from "./takes";
+import { AZ_A, AZ_B, AZ_C, BAKER_AT, CUT, HIDE_AT, LEN, MAYOR_AT, NAMES, STAND, THIEF_AT, WHEEL, bakerAt3, camAt, cartX, loafA, loafB, mayorAt, minuteAt, shutterAt, spin } from "./takes";
 
 const THIEF: Outfit = { build: "lean", skin: "#f0c8a2", hat: "cap", cap: "#4a5a3a", hair: "#3a2a22", jacket: "#4a5a3a", vest: "#c9a45a", armInk: true, pants: "#5b4a3c", boots: "#3b2a22" };
 const MAYOR: Outfit = { build: "stout", skin: "#d9a077", hat: "tophat", hatBand: "#c33b3b", jacket: "#2f4668", buttons: "#e8c45a", sash: "#c33b3b", armInk: true, pants: "#2a3040", boots: "#1f1a1c", moustache: "#d8d4cc", bushy: true };
@@ -52,5 +52,5 @@ export const transWorld = async (load?: Parameters<typeof loadKit>[0]): Promise<
     else { cart.visible = true; cart.position.set(cartX(u), 0, WHEEL.z); wheels.forEach((w) => (w.rotation.z = -spin(u))); walk(thief, THIEF, 5, "teThief", (g) => [cartX(g) + 1.72, 0, WHEEL.z - 0.5], 0, 200, { front: { expr: "grin" }, side: { expr: "grin" } }); }
     return { dof: { cInf: c.blur, focus: c.focus } };
   };
-  return { root, prepare: (gl) => day.prepare(gl), frame, moments: momentsAt, cast: { thief, mayor, baker } };
+  return { root, prepare: (gl) => day.prepare(gl), frame, shutter: shutterAt, cast: { thief, mayor, baker } };
 };

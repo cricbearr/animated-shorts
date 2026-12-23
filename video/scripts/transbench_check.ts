@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { kitLoader, sheet, shoot } from "./storyboard";
-import { Cam, V3, camera, moments, plan, project, uncover } from "../src/shared/render/direct";
+import { Cam, V3, camera, moments, plan, project, shutter, uncover } from "../src/shared/render/direct";
 import { CLOCK_Y, SUN } from "../src/videos/eggdrop/story";
 import { CUT, LEN, MAYOR_SIZE, NAMES, SCENES, STAND, THIEF_HEAD, WHEEL, WORDS, bakerAt3, camAt, cartX, mayorAt, minuteAt } from "../src/videos/transbench/takes";
 import { transWorld } from "../src/videos/transbench/world";
@@ -15,8 +15,8 @@ const dist = (a: V3, b: V3) => Math.hypot(...a.map((x, i) => x - b[i])), speed =
 const main = async () => {
   const w = await transWorld(kitLoader(resolve(__dirname, "../public/eggdrop/kenney"))), scene = new THREE.Scene(); scene.add(w.root);
   if (process.argv[2]) { const sun = new THREE.Vector3(...SUN).normalize(), cells = process.argv[2].split(",").map(Number).map((f) => { w.frame(f, cam, scene); const s = f / 30, word = WORDS.filter((x) => x[1] <= s && x[2] + 0.35 > s).pop(); return { px: shoot(w.root, cam, sun), label: `${f} ${word?.[0] ?? ""}` }; }); writeFileSync("out/transbench.png", sheet(cells)); console.log("drew", cells.length); return; }
-  let err = 0; for (let f = 0; f < N; f++) try { for (const m of w.moments!(f)) w.frame(m, cam, scene); } catch (e) { if (err++ < 2) console.log(f, e); } ok(err === 0, `every frame of every moment runs (${N} frames)`);
-  NAMES.forEach((n, k) => { const S = SCENES[n], p = plan(S); console.log(`     ${n}: ${Array.from({ length: LEN }, (_, f) => moments(S, f).length).reduce((a, b) => a + b, 0) - LEN} extra pictures; notes: ${p.notes.join("; ") || "none"}`); });
+  let err = 0; for (let f = 0; f < N; f++) try { for (const m of w.shutter!(f)) w.frame(m.t, cam, scene); } catch (e) { if (err++ < 2) console.log(f, e); } ok(err === 0, `every frame of every moment runs (${N} frames)`);
+  NAMES.forEach((n, k) => { const S = SCENES[n], p = plan(S); console.log(`     ${n}: ${Array.from({ length: LEN }, (_, f) => shutter(S, f).length).reduce((a, b) => a + b, 0) - LEN} extra pictures; notes: ${p.notes.join("; ") || "none"}`); });
   for (const k of [0, 1, 3]) { const v = SCENES[NAMES[k]].shots[1].join as { cut: number; via: { out: number; in: number } }, a = CUT - v.via.out, b = CUT + v.via.in, up = [speed(k, a + 1), speed(k, CUT - 3), speed(k, CUT - 1.3)], down = [speed(k, CUT + 0.1), speed(k, CUT + 3), speed(k, b - 1.3)];
     ok(up[0] < up[1] && up[1] < up[2] && down[0] > down[1] && down[1] > down[2], `${NAMES[k]}: speeds up to the join (${up.map((x) => x.toFixed(2)).join(" ")}) and settles after it (${down.map((x) => x.toFixed(2)).join(" ")})`); }
   ok([0, 1].every((k) => speed(k, LEN - 2) < 0.002), "through and whip end on a still, readable picture");

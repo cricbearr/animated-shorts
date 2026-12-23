@@ -1,7 +1,7 @@
 // TRANSITION EXAMPLES: one small regression example per approved transition move (skill/DIRECTING.md), 4 s each, on the shared direction layer
 // (shared/render/direct.ts). The town, light and materials come from the eggdrop set, imported untouched. Nothing here is a short.
 import { LENS } from "../../shared/framing";
-import { Scene, V3, camera, moments } from "../../shared/render/direct";
+import { Scene, V3, Exposure, camera, shutter } from "../../shared/render/direct";
 import { CLOCK_Y, HERO_AT, TOP } from "../eggdrop/story";
 import type { CaptionWord } from "../../shared/Captions";
 
@@ -51,7 +51,7 @@ export const SCENES: Record<"through" | "whip" | "reveal" | "match", Scene> = {
 };
 export const NAMES = Object.keys(SCENES) as (keyof typeof SCENES)[];
 export const camAt = (k: number, f: number) => camera(SCENES[NAMES[k]], f);
-export const momentsAt = (f: number) => { const k = Math.min(NAMES.length - 1, Math.floor(f / LEN)); return moments(SCENES[NAMES[k]], f - k * LEN).map((m) => m + k * LEN); };
+export const shutterAt = (f: number): Exposure[] => { const k = Math.min(NAMES.length - 1, Math.floor(f / LEN)); return shutter(SCENES[NAMES[k]], f - k * LEN).map((e) => ({ ...e, t: e.t + k * LEN })); };
 
 const say = (k: number, w: [string, number, number][]): CaptionWord[] => w.map(([t, a, b]) => [t, (k * LEN + a) / 30, (k * LEN + b) / 30]);
 /** captions as in our shorts (there is no voice here): they show whether a move and the words get in each other's way */

@@ -18,22 +18,20 @@ lens gets there, and why. `shared/render/direct.ts` solves the camera from that.
 - **Cut** (`join: { cut: f }`) for a reveal, a punchline, a new place or time, or when a new angle says it better than a move.
   Zero cuts is not a goal. The gate stays at most 1 hard cut per 3 s.
 - **Hold** by leaving `creep` out. A still lens is valid when the acting carries the moment.
-- **One foreground pass per short at most** (`pass: "what"`). It must serve the story and never hide a face that matters, a prop or the subtitle.
+- **A foreground pass** (`pass: "what"`) is limited per short, see the limits below. It must serve the story and never hide a face that matters, a prop or the subtitle.
 - No shot without a reason: if `why` is hard to write, drop the shot.
 
 ## Transition moves (approved 2026-12-23)
 A hard cut or a still lens is still the normal choice. A transition move is for the moment where the link between two pictures *is* the story.
 Examples, one of each: `video/src/videos/transbench/takes.ts`.
 
-| Move | Use it when | How | Counts as |
-|---|---|---|---|
-| **Through an object** | The same thing is in both places and we follow it | `join: { cut: f, via: { kind: "through", out: 11, in: 14, from, to } }`. `from` and `to` are the same prop, a bit smaller than the frame, seen from the same side: it must fill the picture at the join | 1 of 3 |
-| **Whip pan** | Somebody points, looks or shouts at the next picture | `via: { kind: "whip", out: 7, in: 10, yaw, pitch }`, turning the way they point | 1 of 3 |
-| **Foreground reveal** | Somebody passing uncovers what the others miss | No join: people walk between the lens and the hidden thing, and the next shot has `pass: "who"` | 1 of 3, and the only one in the short |
-| **Shape match** | Rare. Two round things make one idea the script planned | `via: { kind: "match", out: 13, in: 26, from, to }` with centre and radius of both: they are lined up for you | 1 of 3 |
+| Move | Use it when | How |
+|---|---|---|
+| **Through an object** | The same thing is in both places and we follow it | `join: { cut: f, via: { kind: "through", out: 11, in: 14, from, to } }`. `from` and `to` are the same prop, a bit smaller than the frame, seen from the same side: it must fill the picture at the join |
+| **Whip pan** | Somebody points, looks or shouts at the next picture | `via: { kind: "whip", out: 7, in: 10, yaw, pitch }`, turning the way they point |
+| **Foreground reveal** | Somebody passing uncovers what the others miss | No join: people walk between the lens and the hidden thing, and the next shot has `pass: "who"` |
+| **Shape match** | Rare. Two round things make one idea the script planned | `via: { kind: "match", out: 13, in: 26, from, to }` with centre and radius of both: they are lined up for you |
 
-- **Limits per short:** three moves in total, one foreground reveal. Going through an object doesn't use up the reveal. Fast turns inside one place count
-  as moves too. `plan(SCENE)` notes a break of either limit and lists every shape match, so it has to be defended. For a short with several scenes, add them up.
 - **Rhythm:** hold still at least 8 frames before a move and 12 after it. The lens speeds up into the join and settles after it; the layer does both.
   Put no caption that matters on the fast frames.
 - **`soft: true` on the scene** for every new short: shorter whip blur, so faces and outlines don't split into copies. Scenes without it keep the old blur.
@@ -41,6 +39,24 @@ Examples, one of each: `video/src/videos/transbench/takes.ts`.
   follow at their speed and never overtake them, stop it at the hiding place, and move in only after they have gone. The hidden person gets up only while fully covered.
 - **Match check:** the surroundings should share colours on both sides (we put a cream cart in front of the same blue wall), and spokes or hands should line up
   at the join. The mix lasts two frames, no longer.
+
+### Limits per short
+These limits hold for the whole short, all scenes together. This block is the only place they are written: the check reads it.
+
+```limits
+most moves: 3
+most reveals: 1
+through: move
+whip: move
+reveal: move, reveal
+match: move, review
+```
+
+- So going through an object uses up a move but not the reveal. A fast turn inside one place (`ease: "whip"`) is a whip. Plain cuts, glides, pushes and holds are free.
+- **The check runs by itself before every render** (`video/remotion.config.ts`), and by hand with `node scripts/check_transitions.mjs <short>` from `video/`.
+  Over a limit is an **error**: it names the scene and shot, and the render doesn't start. A shape match is a **warning**: the render goes on, and the owner is asked about it.
+- **Export every scene** (`export const SCENE: Scene`, or a record of them) from the short's folder. A shot list the check can't see is an error too.
+- Benches have their own entry file, so they are listed but not limited. Shorts that write `camAt` by hand can't be counted; the check says so.
 
 ## Rules learned on the bench
 - **Close-ups:** end a push at about 1.3 m of frame height (head ~45 % of the frame). Tighter than that and the drawing looks blown up.
@@ -53,12 +69,12 @@ Examples, one of each: `video/src/videos/transbench/takes.ts`.
   drawing follows from the lens. Walks: `drawWalk`. Held props can't be seen from behind yet.
 
 ## Motion blur
-Return `moments: (f) => moments(SCENE, f)` from the world. It is selective (owner, 2026-12-22): only the fast middle of a `whip` is blurred, along
-its direction. Pushes, follows, lunges, orbits and holds stay sharp; going through an object stays sharp too, and a shape match mixes two frames. `Stage` averages the moments in any normal render, draft or final; worlds
-without `moments` are drawn exactly as before (checked frame by frame against the published soup short). For a quick draft: `--props '{"post":{"dpr":0.5},"stage":{"blur":false}}'`.
+New shorts return `shutter: (f) => shutter(SCENE, f)` from the world. (`moments` is the older, slower version; the bench and the pilot keep it.) It is selective (owner, 2026-12-22): only the fast middle of a `whip` is blurred, along
+its direction. Pushes, follows, lunges, orbits and holds stay sharp; going through an object stays sharp too, and a shape match mixes two frames. `Stage` averages the pictures in any normal render, draft or final; worlds
+without either are drawn exactly as before (checked frame by frame against the published soup short). For a quick draft: `--props '{"post":{"dpr":0.5},"stage":{"blur":false}}'`.
 
 ## Steps for the pilot
-1. **Plan:** write the shots, then print `plan(SCENE)` and put the table in `SCRIPT.md`. Clear its notes or say why one stands.
+1. **Plan:** write the shots, then print `plan(SCENE)` and put the table in `SCRIPT.md`. Clear its notes or say why one stands, and run `check_transitions.mjs`.
 2. **Storyboard:** copy `scripts/cinebench_check.ts` for the short. Its default run draws the storyboard; `faces` measures what covers a face or a subtitle.
 3. **Staging:** check in the storyboard that nobody walks through the lens path, faces are toward the lens on their lines, and hands meet props.
 4. **The owner approves the plan and storyboard before the draft render.**

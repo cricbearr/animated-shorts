@@ -36,7 +36,7 @@ export type Shot = {
   blur?: number;                 // lens blur away from the focal target
   creep?: number;                // slow push during the hold, % of size per frame (0.3 = felt, not seen). Left out = a true static hold
   join?: Join;                   // every shot but the first
-  pass?: string;                 // the one thing that passes close to the lens on the way here (at most one per short). A foreground reveal is a pass: check it with uncover()
+  pass?: string;                 // the one thing that passes close to the lens on the way here (limited per short, skill/DIRECTING.md). A foreground reveal is a pass: check it with uncover()
 };
 /** a kick on an impact, gone in 7 frames: [frame, strength in degrees] */
 export type Hit = [number, number];
@@ -134,8 +134,12 @@ const shift = (s: Scene, f: number): number => {
 };
 /** the soft whip blur: a third of a frame at full speed (it was half), fading out below ~400 px a frame, where a face or a hat is still in the picture,
  *  and drawn in finer steps so that an outline smears instead of splitting into lines */
-const softly = (s: Scene, f: number): number[] => {
-  const v = 2 * shift(s, f), t = c01((v - 90) / 330), len = 0.33 * t * t * (3 - 2 * t), n = Math.min(40, Math.ceil((v * len) / 5)); return v * len < 8 ? [f] : Array.from({ length: n }, (_, i) => f + (len * i) / n);
+const softSpan = (s: Scene, f: number): { px: number; len: number } => { const v = 2 * shift(s, f), t = c01((v - 90) / 330), len = 0.33 * t * t * (3 - 2 * t); return { px: v * len, len }; };
+const softly = (s: Scene, f: number): number[] => { const { px, len } = softSpan(s, f), n = Math.min(40, Math.ceil(px / 5)); return px < 8 ? [f] : Array.from({ length: n }, (_, i) => f + (len * i) / n); };
+/** is frame f inside a whip whose blur is the soft one? */
+const softWhip = (s: Scene, f: number): boolean => {
+  for (const x of s.shots) { const j = x.join; if (isCut(j) && j.via && f >= j.cut - j.via.out && f < j.cut + j.via.in) return j.via.kind === "whip"; }
+  const j = shotAt(s, f).join; return !!s.soft && !!j && !isCut(j) && j.ease === "whip" && f < j.f + j.n;
 };
 /** the moments a frame is drawn at for motion blur (half-open shutter); give it to StageWorld.moments. Selective on purpose (owner,
  *  2026-12-22): only the fast middle of a whip turn is blurred, along its own direction. Pushes, follows, lunges and holds are always
@@ -150,6 +154,16 @@ export const moments = (s: Scene, f: number): number[] => {
   const n = px < 24 ? 1 : Math.min(40, Math.ceil(px / 6)); return Array.from({ length: n }, (_, i) => f + (0.5 * i) / n);
 };
 
+/** one picture of a blurred frame: drawn at t, and smeared from where the lens points at the start of its share of the blur to where it points at the end */
+export type Exposure = { t: number; turn?: { at: Cam; from: Cam; to: Cam }; taps?: number };
+const REACH = 40, DRIFT = 3; // px one picture is smeared over, and px that something 1 m from the lens may slide sideways in that time (a smear can't show that: more pictures do)
+/** what StageWorld.shutter wants, for new shorts: the pictures behind frame f. The soft whip blur in about an eighth of the pictures `moments` needs, and without steps */
+export const shutter = (s: Scene, f: number): Exposure[] => {
+  const { px, len } = softWhip(s, f) ? softSpan(s, f) : { px: 0, len: 0 }; if (px < 8) return moments(s, f).map((t) => ({ t }));
+  const a = camera(s, f), b = camera(s, f + len), slide = (Math.hypot(...v3((i) => b.pos[i] - a.pos[i])) * 960) / Math.tan((a.fov * D) / 2), n = Math.min(40, Math.max(1, Math.ceil(px / REACH), Math.ceil(slide / DRIFT))), step = len / n;
+  return Array.from({ length: n }, (_, i) => { const t = f + step * (i + 0.5); return { t, turn: { at: camera(s, t), from: camera(s, t - step / 2), to: camera(s, t + step / 2) }, taps: Math.max(4, Math.ceil(px / n / 2.5)) }; });
+};
+
 /** a foreground reveal in numbers: somebody `by` (feet), `half` metres wide each way and `h` tall, passes between the lens and `spot`. Returns the frames he touches
  *  the spot (aim for 0.5-0.7 s), the frames he hides it completely (change what stands there then), and the highest point of his hat while he is in the picture (keep it under 1) */
 export const uncover = (s: Scene, o: { by: (f: number) => V3; half: number; h: number; spot: V3; spotHalf: number; a: number; b: number }) => {
@@ -158,7 +172,12 @@ export const uncover = (s: Scene, o: { by: (f: number) => V3; half: number; h: n
   return { from, to, seconds: (to - from + 1) / 30, hiddenFrom: h0, hiddenTo: h1, top };
 };
 
-/** the shot plan as rows, and what to look at again before rendering. It informs; it is not a gate */
+/** the deliberate transition moves of a scene: joins with a `via`, fast turns inside one place, and foreground passes. How many a short may have is counted over all its scenes: limits.ts */
+export const moves = (s: Scene): { shot: string; frame: number; kind: Via["kind"] | "reveal"; why: string }[] => s.shots.flatMap((x) => {
+  const at = { shot: x.id, frame: startOf(x, s.a), why: x.why }, j = x.join, kind = isCut(j) ? j.via?.kind : j?.ease === "whip" ? ("whip" as const) : undefined; return [...(kind ? [{ ...at, kind }] : []), ...(x.pass ? [{ ...at, kind: "reveal" as const }] : [])];
+});
+
+/** the shot plan as rows, and what to look at again before rendering. It informs; it is not a gate. The limits per short are checked by scripts/check_transitions.mjs */
 export const plan = (s: Scene, fps = 30) => {
   const notes: string[] = [], name = (m: number) => (m < 1 ? "extreme close-up" : m < 1.35 ? "close-up" : m < 1.7 ? "medium close-up" : m < 2.3 ? "medium" : m < 3.4 ? "full" : "wide");
   const rows = s.shots.map((x, i) => {
@@ -170,11 +189,7 @@ export const plan = (s: Scene, fps = 30) => {
     return { at: +(st / fps).toFixed(1), seconds: +((end - st) / fps).toFixed(1), who: x.who, size: `${name(x.size)}, ${x.size.toFixed(2)} to ${last.toFixed(2)} m`, lens: `side ${x.az}, height ${x.el}`,
       gets_there: !x.join ? "opens on it" : isCut(x.join) ? (x.join.via ? `${x.join.via.kind}, ${x.join.via.out} frames out, ${x.join.via.in} in` : "cut") : `${x.join.ease ?? "glide"} over ${x.join.n} frames`, hold: x.creep ? `push ${x.creep} %/frame` : "static", why: x.why };
   });
-  const passes = s.shots.filter((x) => x.pass); if (passes.length > 1) notes.push(`${passes.length} foreground passes: the limit is one per short`);
-  // transition moves: at most three in a short (through, whip, reveal, match; a whip inside one place counts too), a shape match only as an exception
-  const via = s.shots.flatMap((x) => (isCut(x.join) && x.join.via ? [x.join.via.kind] : [])), turns = s.shots.filter((x) => x.join && !isCut(x.join) && x.join.ease === "whip").length, moves = via.length + turns + passes.length; if (moves > 3) notes.push(`${moves} transition moves: the limit is three per short`);
-  if (via.includes("match")) notes.push(`${via.filter((k) => k === "match").length} shape match: rare on purpose. Keep it only if the two shapes make one idea the script planned`);
-  if ((turns || via.includes("whip")) && !s.soft) notes.push("whip blur is the old, stronger one: set soft: true (new shorts)");
+  if (!s.soft && moves(s).some((m) => m.kind === "whip")) notes.push("whip blur is the old, stronger one: set soft: true (new shorts)");
   s.shots.forEach((x, i) => { if (i && isCut(x.join) && x.join.via) { const rest = x.join.cut - x.join.via.out - arriveOf(s.shots[i - 1], s.a), stay = (i + 1 < s.shots.length ? leaves(s.shots[i + 1], s.a) : s.b) - arriveOf(x, s.a); if (rest < 8) notes.push(`${x.id}: only ${rest} still frames before the ${x.join.via.kind}`); if (stay < 12) notes.push(`${x.id}: only ${stay} still frames after the ${x.join.via.kind}`); } });
   const fast = s.shots.filter((x) => x.join && !isCut(x.join) && x.join.ease === "whip"); fast.forEach((x, i) => { if (i && startOf(x) - arriveOf(fast[i - 1]) < 24) notes.push(`${x.id}: a second fast turn within 0.8 s of the last one`); });
   return { rows, notes };

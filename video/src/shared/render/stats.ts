@@ -2,12 +2,12 @@
 // Call statsFrame(gl, scene, label, f) at the top of a canvas component's render, before the frame is drawn: it
 // prints the PREVIOUS frame's totals (every pass: shadow maps, AO, reflector, post) as one console line
 //   STATS {"label":..,"f":..,"calls":..,"tris":..,"geoms":..,"texs":..,"progs":..,"texMB":..,"shadowMB":..,"heapMB":..}
-// every 10th frame, and the GPU / WebGL info once (GLINFO {...}). scripts/phase4_mac.mjs collects these lines.
+// every 10th frame, one TIME {"label":..,"f":..,"ms":..,"calls":..} line for every frame, and the GPU / WebGL info once (GLINFO {...}). scripts/phase4_mac.mjs collects these lines.
 import * as THREE from "three";
 import { getInputProps } from "remotion";
 
 const on = () => !!(getInputProps() as { stats?: boolean }).stats;
-const seen = new WeakSet<THREE.WebGLRenderer>(), lastF = new WeakMap<THREE.WebGLRenderer, number>();
+const seen = new WeakSet<THREE.WebGLRenderer>(), lastF = new WeakMap<THREE.WebGLRenderer, number>(), lastT = new WeakMap<THREE.WebGLRenderer, number>();
 const SLOTS = ["map", "normalMap", "roughnessMap", "metalnessMap", "aoMap", "emissiveMap", "alphaMap", "envMap", "bumpMap"] as const;
 
 const texBytes = (t: THREE.Texture) => {
@@ -43,6 +43,8 @@ export const statsFrame = (gl: THREE.WebGLRenderer, scene: THREE.Scene, label: s
   }
   if (lastF.get(gl) === f) return; // React may render a frame twice: count each frame once
   lastF.set(gl, f);
+  const now = performance.now(), was = lastT.get(gl); lastT.set(gl, now);
+  if (was !== undefined) console.log("TIME " + JSON.stringify({ label, f: f - 1, ms: +(now - was).toFixed(1), calls: gl.info.render.calls })); // the previous frame from start to start: drawing, screenshot and hand-over
   if (f % 10 === 0) {
     const i = gl.info, heap = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
     console.log("STATS " + JSON.stringify({ label, f, calls: i.render.calls, tris: i.render.triangles, geoms: i.memory.geometries, texs: i.memory.textures, progs: i.programs?.length ?? 0, ...memory(scene), heapMB: heap ? +(heap.usedJSHeapSize / 2 ** 20).toFixed(0) : null }));

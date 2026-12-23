@@ -16,13 +16,17 @@ import { LensBlur } from "./lensblur";
 import { GradeEffect, GradeParams } from "./grade";
 import { OVERLAY } from "./layers";
 import { statsFrame } from "./stats";
+import { Shutter } from "./shutter";
+import type { Exposure } from "./direct";
 import { DECAL_DEBUG } from "../actor/card";
 
 export type V3 = [number, number, number];
 export type StageFrame = { dof?: { cInf: number; focus: V3 }; grade?: GradeParams };
 export type StageWorld = { root: THREE.Object3D; prepare?: (gl: THREE.WebGLRenderer) => void; frame: (f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) => StageFrame;
   /** optional motion blur (shared/render/direct.ts `moments`): the moments frame f is drawn at and averaged over. Left out, or one moment = the normal single draw */
-  moments?: (f: number) => number[] };
+  moments?: (f: number) => number[];
+  /** the same for new shorts (direct.ts `shutter`): fewer pictures, each smeared over its own share of a turn. Goes before `moments` */
+  shutter?: (f: number) => Exposure[] };
 
 /** the stylized grade: a gentle S that keeps the shadows the light made, no tint, near-neutral saturation */
 export const GRADE_STYLIZED: GradeParams = { ky: [0, 0.105, 0.315, 0.635, 0.855, 0.93, 0.985], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
@@ -39,17 +43,7 @@ const makeBloom = (intensity: number) => {
 };
 
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
-type Average = React.RefObject<HTMLCanvasElement | null>;
-/** averages the pictures the GL canvas shows, in exact integers, onto the 2D canvas that lies over it */
-const averager = () => {
-  const read = document.createElement("canvas"), g = read.getContext("2d", { willReadFrequently: true })!; let sum = new Uint32Array(0), n = 0;
-  return {
-    start: (w: number, h: number) => { if (read.width !== w || read.height !== h) { read.width = w; read.height = h; } if (sum.length !== w * h * 4) sum = new Uint32Array(w * h * 4); else sum.fill(0); n = 0; },
-    add: (src: HTMLCanvasElement) => { g.globalCompositeOperation = "copy"; g.drawImage(src, 0, 0); const d = g.getImageData(0, 0, read.width, read.height).data; for (let i = 0; i < d.length; i++) sum[i] += d[i]; n++; },
-    show: (to: HTMLCanvasElement) => { to.width = read.width; to.height = read.height; const c = to.getContext("2d")!, im = c.createImageData(read.width, read.height), d = im.data; for (let i = 0; i < d.length; i++) d[i] = Math.round(sum[i] / n); c.putImageData(im, 0, 0); to.style.visibility = "visible"; },
-  };
-};
-const Inner: React.FC<{ world: StageWorld; at?: number; average: Average }> = ({ world, at, average }) => {
+const Inner: React.FC<{ world: StageWorld; at?: number }> = ({ world, at }) => {
   const cur = useCurrentFrame(), f = at ?? cur;
   const { camera, scene, gl } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
@@ -62,7 +56,8 @@ const Inner: React.FC<{ world: StageWorld; at?: number; average: Average }> = ({
   }), [scene, cam, o]);
   useEffect(() => () => AOPass.prototype.dispose.call(fx.ao), [fx]);
   fx.ao.strength = o.ao ?? 0.85; fx.ao.debug = o.debug === "ao" ? 1 : 0; DECAL_DEBUG.value = o.debug === "contact" ? 1 : 0;
-  const composer = useRef<Composer>(null), avg = useRef<ReturnType<typeof averager> | null>(null);
+  const composer = useRef<Composer>(null), open = useRef<Shutter | null>(null);
+  useEffect(() => () => { open.current?.dispose(); open.current = null; }, [gl]);
   const post = useMemo(() => (
     <EffectComposer ref={composer} multisampling={4}>
       <primitive object={fx.ao} dispose={null} />
@@ -82,31 +77,28 @@ const Inner: React.FC<{ world: StageWorld; at?: number; average: Average }> = ({
     if (r.grade) fx.grade.set(r.grade);
   };
   // motion blur: only in a render, only for worlds that ask for it, only on frames with more than one moment
-  const { isRendering } = useRemotionEnvironment(), times = isRendering && world.moments && o.blur !== false ? world.moments(f) : null, many = times && times.length > 1 ? times : null;
-  pose(many ? many[0] : f);
+  const { isRendering } = useRemotionEnvironment(), shots: Exposure[] | null = isRendering && o.blur !== false ? (world.shutter?.(f) ?? world.moments?.(f).map((t) => ({ t })) ?? null) : null, many = shots && (shots.length > 1 || shots[0].turn) ? shots : null;
+  pose(many ? many[0].t : f);
   useFrame((_, dt) => { // runs after the composer has drawn the first moment (it draws at priority 1), inside the same frame
-    const out = average.current; if (!out) return;
-    if (!many || !composer.current) { out.style.visibility = "hidden"; return; }
-    const a = (avg.current ??= averager()), el = gl.domElement; a.start(el.width, el.height); a.add(el);
+    if (!many || !composer.current) return;
+    const a = (open.current ??= new Shutter(gl)), el = gl.domElement; a.start(el.width, el.height, many.length); a.add(many[0].turn, many[0].taps);
     const clear = gl.autoClear; gl.autoClear = true; // as <EffectComposer> does around its own draw
-    for (const t of many.slice(1)) { pose(t); composer.current.render(dt); a.add(el); }
+    for (const e of many.slice(1)) { pose(e.t); composer.current.render(dt); a.add(e.turn, e.taps); }
     gl.autoClear = clear;
-    a.show(out);
-  }, world.moments ? 2 : 0);
+    a.show();
+  }, world.moments || world.shutter ? 2 : 0);
   return (<><primitive object={world.root} dispose={null} />{post}</>);
 };
 
 const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
 /** one full-frame canvas; `alpha` for crossfades (stack two Stages), `at` to pin a frame (covers) */
 export const Stage: React.FC<{ world: StageWorld; alpha?: number; at?: number; background?: string }> = ({ world, alpha = 1, at, background = "#dbe7f2" }) => {
-  const average = useRef<HTMLCanvasElement>(null);
   return (
   <AbsoluteFill style={{ opacity: alpha, background }}>
     <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows
       gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }} camera={{ fov: 52, near: 0.02, far: 1500 }}>
-      <Inner world={world} at={at} average={average} />
+      <Inner world={world} at={at} />
     </ThreeCanvas>
-    {world.moments ? <canvas ref={average} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", visibility: "hidden" }} /> : null}
   </AbsoluteFill>
   );
 };
