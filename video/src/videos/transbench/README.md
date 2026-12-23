@@ -1,15 +1,15 @@
-# Transition bench (benchmark only, not approved)
+# Transition examples (regression, 2026-12-23)
 
-Four ways to join two story moments, each beside our usual hard cut: same town, light, people and captions, 4 s per pair. Nothing in production imports
-this folder. The set comes from `eggdrop` and is not changed; the camera is the shared direction layer (`shared/render/direct.ts`), also not changed.
+One small example of each approved transition move, 4 s each, on the shared direction layer (`shared/render/direct.ts`). Rules: `skill/DIRECTING.md`.
+Nothing in production imports this folder. The set comes from `eggdrop` and is not changed.
 
-| Clip (frames) | Join | Why the lens moves |
+| Frames | Move | Why the lens moves |
 |---|---|---|
-| through (0-119) | Into the loaf and out of the same loaf | We follow the thing everybody wants, and find whose arms it is in |
-| whip (120-239) | A fast blurred turn | It goes where the mayor points |
-| reveal (240-359) | The mayor passes near the lens and uncovers the thief | We know, they don't. One shot, no join at all |
-| match (360-479) | The clock's dial becomes the cart's wheel | Time ran out for the town, not for him |
+| 0-119 | Through an object: into the loaf and out of the same loaf | We follow the thing everybody wants, and find whose arms it is in |
+| 120-239 | Whip pan | It goes where the mayor points |
+| 240-359 | Foreground reveal: the mayor passes and uncovers the thief | We know, they don't |
+| 360-479 | Shape match: the clock's dial becomes the cart's wheel | His time ran out, and he is on the road |
 
-- `takes.ts`: the shots, with a reason each. `join.ts`: the prototype of the joins. `world.ts`: the acting. `TransBench.tsx`: `TransCuts`, `TransJoins`.
+- `takes.ts`: the shots, with a reason each. `world.ts`: the acting. `TransBench.tsx`: the composition `Transitions`.
+- After any change to `direct.ts`: run `scripts/direct_check.ts` and `scripts/transbench_check.ts` (how: first lines of each file).
 - Render on the Mac: `REMOTION_TMP=/tmp/remotion-tmp node scripts/transbench_mac.mjs` from `video/`.
-- Check without rendering: `scripts/transbench_check.ts` (`run` measures speed and cost; `joins` / `cuts` draw flat storyboards).

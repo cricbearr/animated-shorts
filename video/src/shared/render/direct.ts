@@ -11,7 +11,17 @@ export const SIZE = { ECU: 0.42, CU: 1.2, MCU: 1.45, MS: 1.85, FULL: 2.6, WIDE: 
 /** glide: even in and out, a considered move. lunge: off fast, lands soft, follows a sudden action. whip: a fast turn of the head, the only one with motion blur */
 export type Ease = "glide" | "lunge" | "whip";
 /** travel: leave the last shot at frame f and arrive n frames later. cut: the new shot simply starts at frame f */
-export type Join = { f: number; n: number; ease?: Ease } | { cut: number };
+export type Join = { f: number; n: number; ease?: Ease } | { cut: number; /** a transition move: the place still changes on this frame, but the lens carries across it */ via?: Via };
+/** the thing that fills the frame at the join: its middle, and how many metres of world are in view at the closest point */
+export type Fill = { on: Spot; size: number; az?: number; el?: number };
+/** a round outline seen square on: its middle and radius */
+export type Ring = { on: Spot; r: number; az?: number; el?: number };
+/** Transition moves (approved 2026-12-23; skill/DIRECTING.md says when). `out` frames of speeding up before the join, `in` frames of settling after it: the
+ *  lens is fastest at the join and rests at both ends.
+ *  through: into a thing until it fills the frame, and back out of the same thing in the next place
+ *  whip:    the lens turns away on the spot and lands on somebody else; the change of place hides in the fast middle
+ *  match:   (rare) two round shapes at the same size and place in the frame, `fill` of its width; the solver lines them up. A two-frame mix, both sides exactly at the join */
+export type Via = { kind: "through"; out: number; in: number; from: Fill; to: Fill } | { kind: "whip"; out: number; in: number; yaw: number; pitch?: number } | { kind: "match"; out: number; in: number; from: Ring; to: Ring; fill?: number };
 export type Shot = {
   id: string;
   who: string;                   // the subject in words, for the shot plan
@@ -26,13 +36,14 @@ export type Shot = {
   blur?: number;                 // lens blur away from the focal target
   creep?: number;                // slow push during the hold, % of size per frame (0.3 = felt, not seen). Left out = a true static hold
   join?: Join;                   // every shot but the first
-  pass?: string;                 // the one thing that passes close to the lens on the way here (at most one per short)
+  pass?: string;                 // the one thing that passes close to the lens on the way here (at most one per short). A foreground reveal is a pass: check it with uncover()
 };
 /** a kick on an impact, gone in 7 frames: [frame, strength in degrees] */
 export type Hit = [number, number];
 /** a focus pull: from frame f over n frames to `on`, held until `until`, then back to the shot's own target over `back` frames */
 export type Pull = { f: number; n: number; on: (f: number, cam: Cam) => V3; until: number; back: number };
-export type Scene = { a: number; b: number; shots: Shot[]; hits?: Hit[]; pulls?: Pull[] };
+/** soft: the whip blur of 2026-12-23, shorter and lighter while somebody is still in the picture. New shorts set it; scenes without it keep the blur they were approved with */
+export type Scene = { a: number; b: number; shots: Shot[]; hits?: Hit[]; pulls?: Pull[]; soft?: boolean };
 export type Cam = { pos: V3; look: V3; fov: number; roll: number; blur: number; focus: V3 };
 
 const D = Math.PI / 180, IX = [0, 1, 2] as const;
@@ -43,10 +54,13 @@ const EASE: Record<Ease, (u: number) => number> = {
   lunge: (u) => (u < 0.35 ? 0.5 * (u / 0.35) ** 2.4 : 1 - 0.5 * ((1 - u) / 0.65) ** 2.6),
   whip: (u) => (u < 0.45 ? 0.5 * (u / 0.45) ** 3 : 1 - 0.5 * ((1 - u) / 0.55) ** 3),
 };
-const isCut = (j?: Join): j is { cut: number } => !!j && "cut" in j;
+const isCut = (j?: Join): j is { cut: number; via?: Via } => !!j && "cut" in j;
 /** the frame a shot starts (its travel begins, or it cuts in) and the frame the lens has arrived */
 export const startOf = (s: Shot, a = 0) => (!s.join ? a : isCut(s.join) ? s.join.cut : s.join.f);
-export const arriveOf = (s: Shot, a = 0) => (!s.join ? a : isCut(s.join) ? s.join.cut : s.join.f + s.join.n);
+export const arriveOf = (s: Shot, a = 0) => (!s.join ? a : isCut(s.join) ? s.join.cut + (s.join.via?.in ?? 0) : s.join.f + s.join.n);
+
+/** the frame the lens starts to leave for this shot */
+const leaves = (s: Shot, a = 0) => startOf(s, a) - (isCut(s.join) ? s.join.via?.out ?? 0 : 0);
 
 type Lens = { pos: V3; yaw: number; pitch: number; fov: number; roll: number; blur: number; dist: number };
 const solve = (p: Shot, f: number, f0: number): Lens => {
@@ -59,6 +73,21 @@ const solve = (p: Shot, f: number, f0: number): Lens => {
 };
 const mix = (a: Lens, b: Lens, k: number): Lens => ({ pos: v3((i) => lp(a.pos[i], b.pos[i], k)), yaw: lp(a.yaw, b.yaw, k), pitch: lp(a.pitch, b.pitch, k),
   fov: lp(a.fov, b.fov, k), roll: lp(a.roll, b.roll, k), blur: lp(a.blur, b.blur, k), dist: lp(a.dist, b.dist, k) });
+
+// ---- transition moves: how far along the lens is, 0 at rest .. 1 at the join ----
+const LEAVE = { through: 2.4, whip: 3, match: 2.4 } as const, LAND = { through: 2.8, whip: 3.2, match: 2.8 } as const;
+/** the closest point of a move, square on to the thing */
+const close = (v: Via, side: 0 | 1, L: Lens, f: number): Lens | null => {
+  if (v.kind === "whip") return null; const q = side ? v.to : v.from, size = v.kind === "through" ? (q as Fill).size : ((q as Ring).r * 32) / (9 * (v.fill ?? 0.92));
+  return solve({ id: "", who: "", why: "", on: q.on, size, az: q.az ?? 0, el: q.el ?? 0, at: [0, 0], lens: L.fov, blur: 0 }, f, f);
+};
+const toward = (L: Lens, v: Via, side: 0 | 1, k: number, f: number): Lens => {
+  if (k <= 0) return L; const T = close(v, side, L, f);
+  if (!T) { const w = v as Extract<Via, { kind: "whip" }>, sg = side ? -1 : 1; return { ...L, yaw: L.yaw + sg * w.yaw * k, pitch: L.pitch + sg * (w.pitch ?? 0) * k }; }
+  const mid = (l: Lens) => { const y = l.yaw * D, q = l.pitch * D, d: V3 = [Math.cos(q) * Math.sin(y), Math.sin(q), -Math.cos(q) * Math.cos(y)]; return v3((i) => l.pos[i] + d[i] * l.dist); }, A = mid(L), B = mid(T), kk = 1 - (1 - k) ** 1.6; // it finds the thing first, then goes in; the size changes by ratio, so the thing grows evenly to the eye
+  const dist = Math.exp(lp(Math.log(L.dist), Math.log(T.dist), k)), yaw = lp(L.yaw, T.yaw, k), pitch = lp(L.pitch, T.pitch, k), y = yaw * D, q = pitch * D, dir: V3 = [Math.cos(q) * Math.sin(y), Math.sin(q), -Math.cos(q) * Math.cos(y)];
+  return { ...L, pos: v3((i) => lp(A[i], B[i], kk) - dir[i] * dist), yaw, pitch, roll: L.roll * (1 - k), blur: L.blur * (1 - k), dist };
+};
 
 /** the lens's axes in the world: forward, right, up (roll left out) */
 export const axes = (c: { pos: V3; look: V3 }): { fw: V3; rt: V3; up: V3 } => {
@@ -85,6 +114,9 @@ export const camera = (s: Scene, f: number): Cam => {
   const run = s.shots.slice(first), f0 = arriveOf(run[0], s.a);
   let L = solve(run[0], f, f0);
   for (const x of run.slice(1)) { const j = x.join; if (!j || isCut(j)) break; const k = EASE[j.ease ?? "glide"](c01((f - j.f) / j.n)); if (k > 0) L = mix(L, solve(x, f, j.f + j.n), k); }
+  const came = run[0].join, next = run.slice(1).find((x) => isCut(x.join))?.join;
+  if (isCut(came) && came.via) L = toward(L, came.via, 1, (1 - c01((f - came.cut) / came.via.in)) ** LAND[came.via.kind], f);
+  if (isCut(next) && next.via) L = toward(L, next.via, 0, c01((f - next.cut + next.via.out) / next.via.out) ** LEAVE[next.via.kind], f);
   let kick = 0, twist = 0;
   for (const [h, k] of s.hits ?? []) { const n = f - h; if (n >= 0 && n < 7) { const e = k * (1 - n / 7) ** 2, sg = Math.floor(n) % 2 ? -1 : 1; kick += sg * e; twist -= 0.5 * sg * e; } }
   const y = L.yaw * D, q = (L.pitch + kick) * D, dir: V3 = [Math.cos(q) * Math.sin(y), Math.sin(q), -Math.cos(q) * Math.cos(y)], along = (d: number) => v3((i) => L.pos[i] + dir[i] * d);
@@ -100,12 +132,30 @@ const shift = (s: Scene, f: number): number => {
   for (const [x, y] of [[0, 0], [-0.7, 0.7], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7]]) { const p = project(b, inFrame(a, x, y, d)); m = Math.max(m, p.z <= 0 ? 960 : Math.hypot((p.x - x) * 540, (p.y - y) * 960)); }
   return m;
 };
+/** the soft whip blur: a third of a frame at full speed (it was half), fading out below ~400 px a frame, where a face or a hat is still in the picture,
+ *  and drawn in finer steps so that an outline smears instead of splitting into lines */
+const softly = (s: Scene, f: number): number[] => {
+  const v = 2 * shift(s, f), t = c01((v - 90) / 330), len = 0.33 * t * t * (3 - 2 * t), n = Math.min(40, Math.ceil((v * len) / 5)); return v * len < 8 ? [f] : Array.from({ length: n }, (_, i) => f + (len * i) / n);
+};
 /** the moments a frame is drawn at for motion blur (half-open shutter); give it to StageWorld.moments. Selective on purpose (owner,
  *  2026-12-22): only the fast middle of a whip turn is blurred, along its own direction. Pushes, follows, lunges and holds are always
- *  one clean picture, and so is the landing of a whip, where a small smear would only double the face */
+ *  one clean picture, and so is the landing of a whip, where a small smear would only double the face.
+ *  A shape match uses the same averaging for its two-frame mix: both sides stand exactly at the join, so the two outlines are one */
 export const moments = (s: Scene, f: number): number[] => {
-  const j = shotAt(s, f).join, px = j && !isCut(j) && j.ease === "whip" && f < j.f + j.n ? shift(s, f) : 0;
+  for (const x of s.shots) { const j = x.join; if (!isCut(j) || !j.via || f < j.cut - j.via.out || f >= j.cut + j.via.in) continue;
+    if (j.via.kind === "whip") return softly(s, f);
+    if (j.via.kind === "match" && (f === j.cut - 1 || f === j.cut)) { const a = j.cut - 1e-3, b = j.cut; return f < j.cut ? [a, a, b] : [b, b, a]; }
+    return [f]; }
+  const j = shotAt(s, f).join, px = j && !isCut(j) && j.ease === "whip" && f < j.f + j.n ? shift(s, f) : 0; if (s.soft && px) return softly(s, f);
   const n = px < 24 ? 1 : Math.min(40, Math.ceil(px / 6)); return Array.from({ length: n }, (_, i) => f + (0.5 * i) / n);
+};
+
+/** a foreground reveal in numbers: somebody `by` (feet), `half` metres wide each way and `h` tall, passes between the lens and `spot`. Returns the frames he touches
+ *  the spot (aim for 0.5-0.7 s), the frames he hides it completely (change what stands there then), and the highest point of his hat while he is in the picture (keep it under 1) */
+export const uncover = (s: Scene, o: { by: (f: number) => V3; half: number; h: number; spot: V3; spotHalf: number; a: number; b: number }) => {
+  let from = -1, to = -1, h0 = -1, h1 = -1, top = -9; for (let f = o.a; f <= o.b; f++) { const c = camera(s, f), { rt } = axes(c), side = (p: V3, k: number) => project(c, v3((i) => p[i] + rt[i] * k)), p = o.by(f), y = p[1] + 0.6 * o.h, m: V3 = [p[0], y, p[2]], l = side(m, -o.half).x, r = side(m, o.half).x, a = side(o.spot, -o.spotHalf).x, b = side(o.spot, o.spotHalf).x;
+    if (r > a && l < b) { if (from < 0) from = f; to = f; if (l <= a && r >= b) { if (h0 < 0) h0 = f; h1 = f; } } if (Math.abs(project(c, m).x) < 1) top = Math.max(top, project(c, [p[0], p[1] + o.h, p[2]]).y); }
+  return { from, to, seconds: (to - from + 1) / 30, hiddenFrom: h0, hiddenTo: h1, top };
 };
 
 /** the shot plan as rows, and what to look at again before rendering. It informs; it is not a gate */
@@ -118,9 +168,14 @@ export const plan = (s: Scene, fps = 30) => {
     if (hold < 8) notes.push(`${x.id}: the lens rests only ${hold} frames before it leaves`);
     if (last < 1.1) notes.push(`${x.id}: ends at ${last.toFixed(2)} m, tight enough to enlarge the drawing`);
     return { at: +(st / fps).toFixed(1), seconds: +((end - st) / fps).toFixed(1), who: x.who, size: `${name(x.size)}, ${x.size.toFixed(2)} to ${last.toFixed(2)} m`, lens: `side ${x.az}, height ${x.el}`,
-      gets_there: !x.join ? "opens on it" : isCut(x.join) ? "cut" : `${x.join.ease ?? "glide"} over ${x.join.n} frames`, hold: x.creep ? `push ${x.creep} %/frame` : "static", why: x.why };
+      gets_there: !x.join ? "opens on it" : isCut(x.join) ? (x.join.via ? `${x.join.via.kind}, ${x.join.via.out} frames out, ${x.join.via.in} in` : "cut") : `${x.join.ease ?? "glide"} over ${x.join.n} frames`, hold: x.creep ? `push ${x.creep} %/frame` : "static", why: x.why };
   });
   const passes = s.shots.filter((x) => x.pass); if (passes.length > 1) notes.push(`${passes.length} foreground passes: the limit is one per short`);
+  // transition moves: at most three in a short (through, whip, reveal, match; a whip inside one place counts too), a shape match only as an exception
+  const via = s.shots.flatMap((x) => (isCut(x.join) && x.join.via ? [x.join.via.kind] : [])), turns = s.shots.filter((x) => x.join && !isCut(x.join) && x.join.ease === "whip").length, moves = via.length + turns + passes.length; if (moves > 3) notes.push(`${moves} transition moves: the limit is three per short`);
+  if (via.includes("match")) notes.push(`${via.filter((k) => k === "match").length} shape match: rare on purpose. Keep it only if the two shapes make one idea the script planned`);
+  if ((turns || via.includes("whip")) && !s.soft) notes.push("whip blur is the old, stronger one: set soft: true (new shorts)");
+  s.shots.forEach((x, i) => { if (i && isCut(x.join) && x.join.via) { const rest = x.join.cut - x.join.via.out - arriveOf(s.shots[i - 1], s.a), stay = (i + 1 < s.shots.length ? leaves(s.shots[i + 1], s.a) : s.b) - arriveOf(x, s.a); if (rest < 8) notes.push(`${x.id}: only ${rest} still frames before the ${x.join.via.kind}`); if (stay < 12) notes.push(`${x.id}: only ${stay} still frames after the ${x.join.via.kind}`); } });
   const fast = s.shots.filter((x) => x.join && !isCut(x.join) && x.join.ease === "whip"); fast.forEach((x, i) => { if (i && startOf(x) - arriveOf(fast[i - 1]) < 24) notes.push(`${x.id}: a second fast turn within 0.8 s of the last one`); });
   return { rows, notes };
 };

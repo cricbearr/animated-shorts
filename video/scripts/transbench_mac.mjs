@@ -1,22 +1,19 @@
-// The transition bench on the owner's Mac (~4 min): the same four pairs of story moments, joined by our usual cut and by each technique, at full
-// size, then side by side. It also measures what the motion blur of the whip costs. Production files are only read.
+// The four transition examples on the owner's Mac (~3 min): one full-size video of the approved moves in a row, and what each move costs the GPU.
 //   cd ~/Desktop/animated-shorts/video && REMOTION_TMP=/tmp/remotion-tmp node scripts/transbench_mac.mjs
-// Needs ffmpeg. Everything lands in out/transbench/ and out/transbench.zip: attach the zip.
+// Everything lands in out/transbench/ and out/transbench.zip: attach the zip.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 const env = { ...process.env }; if (env.REMOTION_TMP) { fs.mkdirSync(env.REMOTION_TMP, { recursive: true }); env.TEMP = env.TMP = env.TMPDIR = env.REMOTION_TMP; }
-const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", OUT = path.resolve("out/transbench"), P = (x) => path.join(OUT, x), report = { seconds: {}, stats: {} };
+const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", OUT = path.resolve("out/transbench"), P = (x) => path.join(OUT, x), LEN = 120, NAMES = ["through", "whip", "reveal", "match"], report = { gpu: "", startup_s: 0, ms_per_frame: {}, load: {} };
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
-const ff = (...a) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...a], { stdio: ["ignore", "inherit", "inherit"] });
-const remotion = (id, file, ...flags) => ["remotion", "render", "src/videos/transbench/index.ts", id, P(file), "--scale", "1", "--concurrency=1", "--browser-executable", CHROME, "--codec", "h264", "--crf", "16", ...flags];
-const render = (id, file, ...flags) => { const t = Date.now(), r = spawnSync("npx", remotion(id, file, ...flags), { stdio: "inherit", env }); if (r.status) { console.error(`${file} failed`); process.exit(1); } report.seconds[file] = +((Date.now() - t) / 1000).toFixed(1); };
-render("TransCuts", "cuts.mp4"); render("TransJoins", "joins.mp4");
-const CLIPS = ["through", "whip", "reveal", "match"];
-CLIPS.forEach((n, i) => ff("-i", P("cuts.mp4"), "-i", P("joins.mp4"), "-filter_complex", `[0:v]trim=start_frame=${i * 120}:end_frame=${i * 120 + 120},setpts=PTS-STARTPTS,pad=iw+24:ih:0:0:white[l];[1:v]trim=start_frame=${i * 120}:end_frame=${i * 120 + 120},setpts=PTS-STARTPTS[r];[l][r]hstack[v]`, "-map", "[v]", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", P(`compare_${i + 1}_${n}.mp4`)));
-// what each technique costs: the same 40 frames with and without it
-for (const [n, a] of [["through", 40], ["whip", 160], ["reveal", 280], ["match", 400]]) for (const id of ["TransCuts", "TransJoins"]) { render(id, `cost_${n}_${id}.mp4`, `--frames=${a}-${a + 39}`); fs.rmSync(P(`cost_${n}_${id}.mp4`)); }
-{ const r = spawnSync("npx", remotion("TransJoins", "stats.mp4", "--frames=300-306", "--props", '{"stats":true}', "--log", "verbose"), { encoding: "utf8", env, maxBuffer: 1e9 }); report.stats = `${r.stdout}\n${r.stderr}`.split("\n").filter((l) => /STATS/.test(l)).slice(-1).map((l) => l.trim().slice(0, 400)); fs.rmSync(P("stats.mp4"), { force: true }); }
-fs.writeFileSync(P("report.json"), JSON.stringify(report, null, 1)); fs.rmSync(path.resolve("out/transbench.zip"), { force: true });
-execFileSync("zip", ["-q", "../transbench.zip", "cuts.mp4", "joins.mp4", ...CLIPS.map((n, i) => `compare_${i + 1}_${n}.mp4`), "report.json"], { cwd: OUT });
-console.log(report, "watch out/transbench/joins.mp4 (the four joins in a row), then the four compare_*.mp4 (left: our usual cut, right: the technique)");
+const run = (file, a, b, ...flags) => { const t = Date.now(), r = spawnSync("npx", ["remotion", "render", "src/videos/transbench/index.ts", "Transitions", P(file), `--frames=${a}-${b}`, "--scale", "1", "--concurrency=1", "--browser-executable", CHROME, "--codec", "h264", "--crf", "16", ...flags], { encoding: "utf8", env, maxBuffer: 1e9 }); if (r.status) { console.error(r.stdout, r.stderr, `${file} failed`); process.exit(1); } if (file.startsWith("_")) fs.rmSync(P(file)); return { s: (Date.now() - t) / 1000, log: `${r.stdout}\n${r.stderr}` }; };
+console.log("rendering the four moves ..."); run("transitions.mp4", 0, 4 * LEN - 1);
+// time: the start of a render (browser, textures, world) is measured on its own and taken off, so what is left is drawing
+console.log("measuring ..."); const zero = Math.min(run("_z1.mp4", 10, 10).s, run("_z2.mp4", 10, 10).s); report.startup_s = +zero.toFixed(1);
+const ms = (a, b, ...fl) => Math.round(((run("_t.mp4", a, b, ...fl).s - zero) * 1000) / (b - a));
+NAMES.forEach((n, k) => { report.ms_per_frame[n] = { still: ms(k * LEN + 88, k * LEN + 118), move: ms(k * LEN + 44, k * LEN + 74) }; }); report.ms_per_frame.whip.move_without_blur = ms(LEN + 44, LEN + 74, "--props", '{"stage":{"blur":false}}');
+// load: draw calls, triangles and memory of one frame at the middle of each move, every pass and every blur picture counted (printed on frames that divide by 10)
+NAMES.forEach((n, k) => { const { log } = run("_s.mp4", k * LEN + 49, k * LEN + 61, "--props", '{"stats":true}', "--log", "verbose"); report.gpu ||= (log.match(/GLINFO (\{.*?\})/) || [])[1] || ""; const all = [...log.matchAll(/STATS (\{.*?\})/g)].map((m) => { try { return JSON.parse(m[1].replace(/\\"/g, '"')); } catch { return m[1]; } }); report.load[n] = all.filter((x, i) => all.findIndex((y) => y.f === x.f) === i).slice(-2); });
+fs.writeFileSync(P("report.json"), JSON.stringify(report, null, 1)); fs.rmSync(path.resolve("out/transbench.zip"), { force: true }); execFileSync("zip", ["-q", "../transbench.zip", "transitions.mp4", "report.json"], { cwd: OUT });
+console.log(JSON.stringify(report, null, 1), "\nwatch out/transbench/transitions.mp4");
