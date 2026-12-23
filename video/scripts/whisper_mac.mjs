@@ -1,5 +1,5 @@
 // The whole of "Why Nobody Entered This House" on the owner's Mac: picture, sound and a small report with the time of every frame.
-//   cd ~/animated-shorts && git pull && cd video && REMOTION_TMP=/tmp/remotion-tmp node scripts/whisper_mac.mjs          -> out/whisper/draft_sound.mp4 + draft_report.json (half size)
+//   cd ~/Desktop/animated-shorts && git pull && cd video && REMOTION_TMP=/tmp/remotion-tmp node scripts/whisper_mac.mjs          -> out/whisper/draft_sound.mp4 + draft_report.json (half size)
 //   ... node scripts/whisper_mac.mjs --final                                                                              -> out/whisper/final_sound.mp4 + final_report.json (1080 x 1920), only after the draft is approved
 import fs from "node:fs";
 import path from "node:path";
