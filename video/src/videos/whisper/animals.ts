@@ -22,8 +22,8 @@ export type Bird = {
 export const drawBird = (g: Pen, o: Bird = {}) => {
   const h = o.head ?? 0, hs = o.hunch ?? 0, br = (o.breath ?? 0) * 3, lid = o.lid ?? 0, crest = o.crest ?? 0.35, cx = 300, by = 118 + br * 0.5, back = !!o.back, cb = o.comb ?? 0; g.ol = 9;
   // tail, feet
-  form(g, spl([[268, Y(66)], [262, Y(-20)], [282, Y(-78)], [300, Y(-60)], [318, Y(-78)], [338, Y(-20)], [332, Y(66)]]), G.tip, "#1f5c92");
-  g.stroke([[300, Y(20)], [300, Y(-52)]], 4);
+  form(g, spl([[268, Y(66)], [262, Y(14)], [282, Y(-17)], [300, Y(-6)], [318, Y(-17)], [338, Y(14)], [332, Y(66)]]), G.tip, "#1f5c92");
+  g.stroke([[300, Y(30)], [300, Y(-2)]], 4); // (the card ends 25 units under his feet: a longer tail was cut off flat)
   for (const s of [-1, 1]) { const pk = s < 0 ? o.press ?? 0 : 0, dn = pk > 0 ? -34 + pk * 20 : 0, fx = cx + s * 34 - (pk > 0 ? 34 : 0); g.line([[cx + s * 34, Y(44)], [fx + s * 3, Y(8 - dn)]], G.foot, 13); for (const t of [-15, 1, 16]) g.line([[fx + s * 3, Y(9 - dn)], [fx + s * 3 + t, Y(-3 - dn)]], G.foot, 9); }
   // body: a pear that has eaten well
   const sh = 204 - hs * 6 + br, body = spl([[300, Y(6)], [226, Y(22)], [194, Y(88)], [206, Y(160)], [236, Y(sh)], [300, Y(sh + 24)], [364, Y(sh)], [394, Y(160)], [406, Y(88)], [374, Y(22)]]); form(g, body, G.a, G.b, 10);
@@ -68,7 +68,7 @@ export const snipBeak = (f: number, hits: number[]) => { let k = 0.12; for (cons
 const D = { fur: "#f3e7cd", furS: "#cfb98f", tone: "#d9c49a", skin: "#f2bfa9", skinS: "#d4917c", nose: "#2b1f22", red: "#d8342c", tag: "#f2c43c" };
 const collar = (g: Pen, a: P2, b: P2, sag: number) => { const m: P2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag]; g.line([a, m, b], D.red, 17); g.ell(m[0], m[1] + 17, 13, 13, D.tag, 6); };
 /** a clump of curls: a lumpy ball */
-const pom = (g: Pen, x: number, y: number, r: number, n = 8, k = 0.16, rot = 0) => { const p: P2[] = []; for (let i = 0; i < n * 6; i++) { const a = (i / (n * 6)) * Math.PI * 2 + rot, q = r * (1 - k + k * Math.abs(Math.sin((n * (a - rot)) / 2)) * 1.6); p.push([x + q * Math.cos(a), y + q * Math.sin(a)]); } form(g, p, D.fur, D.furS, 8); g.arc(x - r * 0.15, y + r * 0.05, r * 0.38, r * 0.3, 30, 200, 4.5, D.tone); };
+export const pom = (g: Pen, x: number, y: number, r: number, n = 8, k = 0.16, rot = 0, c: [string, string, string] = [D.fur, D.furS, D.tone]) => { const p: P2[] = []; for (let i = 0; i < n * 6; i++) { const a = (i / (n * 6)) * Math.PI * 2 + rot, q = r * (1 - k + k * Math.abs(Math.sin((n * (a - rot)) / 2)) * 1.6); p.push([x + q * Math.cos(a), y + q * Math.sin(a)]); } form(g, p, c[0], c[1], 8); g.arc(x - r * 0.15, y + r * 0.05, r * 0.38, r * 0.3, 30, 200, 4.5, c[2]); };
 export type Dog = { look?: P2; lid?: number; shiver?: number; tail?: number; droop?: number; wag?: number; step?: number };
 /** after: shaved, except where the barber lost interest */
 export const drawDogCut = (g: Pen, o: Dog = {}) => {

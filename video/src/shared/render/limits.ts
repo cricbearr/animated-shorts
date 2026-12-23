@@ -3,7 +3,7 @@
 // Since 2026-12-23 more moves than the guideline is a warning (owner's decision): what stops a render is a move without a stated reason, or one the check can't see.
 import { Scene, moves as movesOf } from "./direct";
 
-export const KINDS = ["through", "whip", "reveal", "match"] as const;
+export const KINDS = ["through", "whip", "reveal", "match", "slide", "time"] as const;
 export type Kind = (typeof KINDS)[number];
 type Tag = "move" | "reveal" | "review";
 export type Rules = { most: { move: number; reveal: number }; counts: Record<Kind, Tag[]> };
@@ -16,7 +16,7 @@ export const readRules = (md: string): Rules => {
   const say = new Map<string, string>(); for (const l of block.split("\n").map((x) => x.trim()).filter(Boolean)) { const m = l.match(/^([a-z ]+): *(.+)$/); if (!m || say.has(m[1])) throw new Error(`skill/DIRECTING.md limits: can't read "${l}"`); say.set(m[1], m[2]); }
   const take = (k: string) => { const v = say.get(k); if (v === undefined) throw new Error(`skill/DIRECTING.md limits: "${k}" is missing`); say.delete(k); return v; }, num = (k: string) => { const v = take(k); if (!/^\d+$/.test(v)) throw new Error(`skill/DIRECTING.md limits: "${k}" must be a whole number`); return +v; };
   const tags = (k: string) => take(k).split(",").map((x) => x.trim()).map((x) => { if (!["move", "reveal", "review"].includes(x)) throw new Error(`skill/DIRECTING.md limits: "${k}: ${x}" is not move, reveal or review`); return x as Tag; });
-  const rules: Rules = { most: { move: num("most moves"), reveal: num("most reveals") }, counts: { through: tags("through"), whip: tags("whip"), reveal: tags("reveal"), match: tags("match") } };
+  const rules: Rules = { most: { move: num("most moves"), reveal: num("most reveals") }, counts: { through: tags("through"), whip: tags("whip"), reveal: tags("reveal"), match: tags("match"), slide: tags("slide"), time: tags("time") } };
   if (say.size) throw new Error(`skill/DIRECTING.md limits: "${[...say.keys()][0]}" is not a rule the check knows`); return rules;
 };
 

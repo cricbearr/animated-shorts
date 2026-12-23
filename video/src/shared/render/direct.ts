@@ -36,7 +36,8 @@ export type Shot = {
   blur?: number;                 // lens blur away from the focal target
   creep?: number;                // slow push during the hold, % of size per frame (0.3 = felt, not seen). Left out = a true static hold
   join?: Join;                   // every shot but the first
-  pass?: string;                 // the one thing that passes close to the lens on the way here (limited per short, skill/DIRECTING.md). A foreground reveal is a pass: check it with uncover()
+  pass?: string;                 // the one thing that passes close to the lens on the way here (counted per short, skill/DIRECTING.md). A foreground reveal is a pass: check it with uncover()
+  mark?: "slide" | "time";      // a deliberate transition without a cut: slide = the lens carries us from one subject to the next, time = the light runs forwards or back while we stay. Counted, so it needs its reason in `why`
 };
 /** a kick on an impact, gone in 7 frames: [frame, strength in degrees] */
 export type Hit = [number, number];
@@ -172,9 +173,9 @@ export const uncover = (s: Scene, o: { by: (f: number) => V3; half: number; h: n
   return { from, to, seconds: (to - from + 1) / 30, hiddenFrom: h0, hiddenTo: h1, top };
 };
 
-/** the deliberate transition moves of a scene: joins with a `via`, fast turns inside one place, and foreground passes. How many a short may have is counted over all its scenes: limits.ts */
-export const moves = (s: Scene): { shot: string; frame: number; kind: Via["kind"] | "reveal"; why: string }[] => s.shots.flatMap((x) => {
-  const at = { shot: x.id, frame: startOf(x, s.a), why: x.why }, j = x.join, kind = isCut(j) ? j.via?.kind : j?.ease === "whip" ? ("whip" as const) : undefined; return [...(kind ? [{ ...at, kind }] : []), ...(x.pass ? [{ ...at, kind: "reveal" as const }] : [])];
+/** the deliberate transition moves of a scene: joins with a `via`, fast turns inside one place, foreground passes, and marked slides and time changes. How many a short may have is counted over all its scenes: limits.ts */
+export const moves = (s: Scene): { shot: string; frame: number; kind: Via["kind"] | "reveal" | "slide" | "time"; why: string }[] => s.shots.flatMap((x) => {
+  const at = { shot: x.id, frame: startOf(x, s.a), why: x.why }, j = x.join, kind = isCut(j) ? j.via?.kind : j?.ease === "whip" ? ("whip" as const) : undefined; return [...(kind ? [{ ...at, kind }] : []), ...(x.pass ? [{ ...at, kind: "reveal" as const }] : []), ...(x.mark ? [{ ...at, kind: x.mark }] : [])];
 });
 
 /** the shot plan as rows, and what to look at again before rendering. It informs; it is not a gate. The limits per short are checked by scripts/check_transitions.mjs */

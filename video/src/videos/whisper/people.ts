@@ -2,7 +2,7 @@
 import type { FrontOpts, OverInfo, Outfit, Pen } from "../../shared/actor/rig/toon";
 import { bodyFront, shade } from "../../shared/actor/rig/toon";
 import type { P2 } from "../../shared/actor/rig/acting2";
-import { spl } from "./animals";
+import { pom, spl } from "./animals";
 
 const base = { hat: "hair", armInk: true, boots: "#2b211f" } as const;
 export const MAYOR: Outfit = { ...base, build: "stout", skin: "#e9b792", hat: "tophat", hatBand: "#c9a23f", hair: "#8d8a86", jacket: "#5b3550", buttons: "#e8c45a", sash: "#c9a23f", pants: "#3a2f3d" };
@@ -10,7 +10,7 @@ export const GIRL: Outfit = { ...base, build: "kid", skin: "#e8b088", hair: "#d0
 /** the girl's size next to a grown-up */
 export const GS = 0.72;
 const LIGHT = (-130 * Math.PI) / 180, BEARD = "#b3afa9";
-export type Hair = { col: string; beard?: "whole" | "half"; /** tips to the side, design units */ sway?: number; /** 0..1: thrown up and out */ fly?: number };
+export type Hair = { col: string; beard?: "whole" | "half"; /** tips to the side, design units */ sway?: number; /** 0..1: thrown up and out */ fly?: number; /** the curtain on the right is being cut: [height of the cut in head heights below the chin, how far the piece has fallen 0..1], the lower cut first */ snips?: [number, number][] };
 /** the beard from the chin to the knees. half -1 = what the mayor keeps, 1 = what he lost, 0 = all of it */
 export const beard = (g: Pen, i: OverInfo, half: -1 | 0 | 1, sw = 0, y0 = i.chin - i.HH * 0.2) => {
   const u = i.u, cx = 300, w = i.HH * 0.36, kn = i.hip + (950 - i.hip) * 0.52, off = y0 - (i.chin - i.HH * 0.2), X = (k: number, y: number, s = 0): P2 => [cx + k * w + s * sw, y + off];
@@ -24,9 +24,22 @@ export const beard = (g: Pen, i: OverInfo, half: -1 | 0 | 1, sw = 0, y0 = i.chin
 export const longHair = (h: Hair): Partial<FrontOpts> => ({ over: (g, i, layer) => {
   const u = i.u, cx = 300, kn = i.hip + (950 - i.hip) * 0.52, sw = (h.sway ?? 0) * u, fl = h.fly ?? 0; g.ol = 9;
   if (layer === "body") for (const s of [-1, 1]) { const w = i.HH * 0.5, x0 = cx + s * w * 0.78, out = s * fl * 70 * u, up = fl * 60 * u, q = (k: number, y: number, t = 0): P2 => [x0 + s * w * k + sw * t + out * t, y - up * t * t];
-    const p = spl([q(-0.36, i.hc), q(-0.32, i.chin + 30 * u, 0.3), q(-0.24, i.hip, 0.7), q(-0.16, kn - 20 * u, 1), q(-0.05, kn + 10 * u, 1.05), q(0.06, kn - 8 * u, 1), q(0.17, kn + 20 * u, 1.1), q(0.29, kn - 4 * u, 1), q(0.42, kn + 6 * u, 1.05), q(0.47, i.hip, 0.7), q(0.44, i.chin + 20 * u, 0.3), q(0.3, i.hc)], 4), d = shade(h.col, 0.7); g.gradFill(p, h.col, d, LIGHT, 0.45); g.poly(p, null, 9);
-    for (const k of [-0.1, 0.1, 0.28]) g.stroke(spl([q(k, i.chin + 14 * u, 0.2), q(k + 0.02, i.hip, 0.7), q(k, kn - 24 * u, 1), q(k + 0.02, i.hip, 0.7)], 5).slice(0, 11), 4.5, shade(h.col, 0.62)); }
+    const p = spl([q(-0.36, i.hc), q(-0.32, i.chin + 30 * u, 0.3), q(-0.24, i.hip, 0.7), q(-0.16, kn - 20 * u, 1), q(-0.05, kn + 10 * u, 1.05), q(0.06, kn - 8 * u, 1), q(0.17, kn + 20 * u, 1.1), q(0.29, kn - 4 * u, 1), q(0.42, kn + 6 * u, 1.05), q(0.47, i.hip, 0.7), q(0.44, i.chin + 20 * u, 0.3), q(0.3, i.hc)], 4), d = shade(h.col, 0.7), all = () => { g.gradFill(p, h.col, d, LIGHT, 0.45); g.poly(p, null, 9); for (const k of [-0.1, 0.1, 0.28]) g.stroke(spl([q(k, i.chin + 14 * u, 0.2), q(k + 0.02, i.hip, 0.7), q(k, kn - 24 * u, 1), q(k + 0.02, i.hip, 0.7)], 5).slice(0, 11), 4.5, shade(h.col, 0.62)); };
+    if (s < 0 || !h.snips?.some(([, k]) => k > 0)) { all(); continue; }
+    // the pieces between the cuts: what is cut drops and tips over, what is left keeps a ragged edge
+    const X0 = x0 - w * 0.8, X1 = x0 + w * 0.9, edge = (y: number): P2[] => Array.from({ length: 9 }, (_, n) => [X0 + ((X1 - X0) * n) / 8, y + (n % 2 ? 9 : -9) * u] as P2), cuts = h.snips.filter(([, k]) => k > 0).map(([y, k]) => [i.chin + y * i.HH, k] as const), piece = (top: P2[], bot: P2[], k: number) => { if (k >= 1) return; const c = g.g, m: P2 = [x0, (top[0][1] + bot[0][1]) / 2]; c.save(); c.translate(m[0] + 40 * u * k, m[1] + 560 * u * k ** 1.8); c.rotate(0.5 * k); c.translate(-m[0], -m[1]); const P = [...top, ...bot.slice().reverse()]; g.clip(P, all); g.clip(p, () => { if (top[0][1] > i.hc) g.stroke(top, 9); if (bot[0][1] < kn) g.stroke(bot, 9); }); c.restore(); };
+    let bot = edge(kn + 200 * u); for (const [y, k] of cuts) { const top = edge(y); piece(top, bot, k); bot = top; } piece(edge(i.hc - 40 * u).map(([x]) => [x, i.hc - 40 * u] as P2), bot, 0); }
   else if (h.beard) beard(g, i, h.beard === "half" ? -1 : 0, sw);
+} });
+/** what the parrot leaves of the mayor (outfit with `hat: null`): the dog's cut on a man. A topknot in two storeys, one curl left over one ear, the other side bald, a strip he forgot; the half beard stays as it was.
+ *  jig: the topknot wobbles, design units */
+export const mayorCut = (jig = 0, sway = 0): Partial<FrontOpts> => ({ over: (g, i, layer) => {
+  if (layer !== "head") return; const u = i.u, H = i.HH, hc = i.hc, col = MAYOR.hair!, c: [string, string, string] = ["#c9c5be", "#94908b", "#8d8984"]; g.ol = 9;
+  beard(g, i, -1, sway * u);
+  for (const [x, y] of [[0.34, -0.2], [0.44, -0.08], [0.22, -0.3], [-0.2, -0.27]] as const) g.stroke([[300 + x * H, hc + y * H], [300 + (x + 0.035) * H, hc + (y - 0.05) * H]], 4, shade(MAYOR.skin!, 0.72)); // stubble
+  { const p: P2[] = []; for (let k = 0; k <= 6; k++) p.push([300 + (0.2 + 0.06 * k) * H, hc + (-0.39 + 0.05 * k - (k % 2 ? 0.075 : 0)) * H]); for (let k = 6; k >= 0; k--) p.push([300 + (0.17 + 0.055 * k) * H, hc + (-0.3 + 0.05 * k + (k % 2 ? 0.03 : 0)) * H]); g.gradFill(p, c[0], c[1], LIGHT, 0.45); g.poly(p, null, 7); } // the strip he forgot
+  const j = jig * u, ex = 300 - 0.62 * H; { const lock = spl([[300 - 0.4 * H, hc - 0.3 * H], [300 - 0.56 * H, hc - 0.2 * H], [ex - 0.06 * H, hc + 0.02 * H], [ex - 0.1 * H + sway * 0.6 * u, hc + 0.3 * H], [ex + 0.05 * H + sway * 0.6 * u, hc + 0.3 * H], [ex + 0.1 * H, hc + 0.02 * H], [300 - 0.42 * H, hc - 0.14 * H]], 5); g.gradFill(lock, c[0], c[1], LIGHT, 0.45); g.poly(lock, null, 8); } void col; pom(g, ex - 0.03 * H + sway * u, hc + 0.36 * H, 0.2 * H, 7, 0.16, 0, c);
+  pom(g, 300 + j * 0.4, hc - 0.64 * H, 0.33 * H, 9, 0.16, 0, c); pom(g, 300 + 0.2 * H + j, hc - 1.04 * H, 0.19 * H, 7, 0.16, 0, c); // the topknot
 } });
 /** the town. 0 and 1 are the two neighbours of the first shot; 2 also hammers in shot 5 and strolls through shot 26 */
 const F = (build: Outfit["build"], skin: string, hair: string, jacket: string, pants: string): Outfit => ({ ...base, build, skin, hair, jacket, pants });

@@ -52,9 +52,13 @@ through: move
 whip: move
 reveal: move, reveal
 match: move, review
+slide: move
+time: move
 ```
 
 - So going through an object uses up a move but not the reveal. A fast turn inside one place (`ease: "whip"`) is a whip. Plain cuts, glides, pushes and holds are free.
+- A glide that is there to join two subjects, or a change of light that carries us to another time, is a deliberate transition too: put `mark: "slide"` or
+  `mark: "time"` on its shot, so that it is counted.
 - **The check runs by itself before every render** (`video/remotion.config.ts`), and by hand with `node scripts/check_transitions.mjs <short>` from `video/`.
   It counts and lists every move with its reason; the count and reasons also go into the report handed over before a render. Over the guideline is a **warning**,
   and so is every shape match: the render goes on, and the owner is told. A move without a reason is an **error**: the render doesn't start.
