@@ -11,6 +11,7 @@ export const specs = (T: Tex): Record<string, Spec> => ({
   wallIn: { key: "wh.wallIn", set: T.wallIn, vcol: true, normal: 0.8 }, panel: { key: "wh.panel", set: T.panel, vcol: true }, oak: { key: "wh.oak", set: T.oak, vcol: true },
   tile: { key: "wh.tile", vcol: true, rough: 0.42, clear: 0.25, vary: "tone" }, iron: { key: "wh.iron", set: T.iron, metal: 1 }, dark: { key: "wh.dark", color: "#171420", rough: 0.9 },
   leather: { key: "wh.leather", set: T.leather, vcol: true, normal: 0.35, clear: 0.3 }, cream: { key: "wh.cream", color: "#efe5cd", rough: 0.36, clear: 0.6 }, chrome: { key: "wh.chrome", color: "#d9dfe4", rough: 0.2, metal: 0.95, envK: 1.3 },
+  cap: { key: "wh.cap", color: "#d9dfe4", rough: 0.2, metal: 0.95, envK: 1.3 }, // the armrest caps (chrome before treatment C)
   brass: { key: "wh.brass", color: "#d0a040", rough: 0.32, metal: 0.92, envK: 1.2 }, rubber: { key: "wh.rubber", color: "#2c2830", rough: 0.85 }, red: { key: "wh.red", color: "#c9342e", rough: 0.4, clear: 0.5 },
   glassy: { key: "wh.glassy", vcol: true, rough: 0.14, clear: 0.9, envK: 1.3 }, velvet: { key: "wh.velvet", set: T.velvet, vcol: true, side: THREE.DoubleSide, sheen: ["#e08aa0", 0.5] },
   wax: { key: "wh.wax", set: T.wax, vcol: true, emissive: "#ff9a4a", emissiveI: 0.4 }, towel: { key: "wh.towel", set: T.wax, vcol: true, normal: 0.4 }, fur: { key: "wh.fur", vcol: true, rough: 1, sheen: ["#ffffff", 0.8] }, bristle: { key: "wh.bristle", vcol: true, rough: 0.95, emissive: "#aebcf0", emissiveI: 0.16 }, web: { key: "wh.web", color: "#cfd4dc", rough: 1 },

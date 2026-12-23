@@ -112,6 +112,9 @@ exposure, never from lifting the shadows.
   - the scene's light on the card (hemisphere ambient, sun share, a slight pull toward the environment colour, a
     grounding gradient at the feet, a face brightness floor so faces always read);
   - a real cast shadow of the full silhouette (a separate sun-facing caster);
+    (until 2026-12-23 the whole card threw the shadow, from the sun and from lamps: three.js takes `map` and `alphaTest`
+    from the caster's own material, whatever custom shadow material it has. Run `node scripts/shadow_check.mjs` after any
+    change to `card.ts` or a three.js update);
   - receiving shadows (walking from shade into sun);
   - contact shadows read from the drawing every frame: a core under each drawn shoe that fades as the foot lifts,
     and a soft pool under the body's mass;
@@ -151,7 +154,9 @@ exposure, never from lifting the shadows.
 - Budget per frame (bench, the heaviest scene so far): ≤ ~180 draw calls and ≤ ~1.5 M triangles counting every pass
   (shadow map, AO, reflector, post), texture memory ≤ ~400 MB (painted sets 255 MB + lighting maps). Merge by material
   (`Buckets`), instance repeated pieces (`instanced`), keep painted sets at 1024².
-- Use a `puddle` (half-res reflector) at most once per place. Shadow map: one 4096 map; do not add shadowed lights.
+- Use a `puddle` (half-res reflector) at most once per place. Shadow map: one 4096 map; do not add shadowed lights. A lamp that
+  replaces the sun as the only shadowed light is fine (whisper's candle); give it a reach (`distance`): its shadow bias
+  counts in shares of the reach, and without one a bias of 0.003 swallows 1.5 m of shadow.
 - Measure with `{"stats": true}` (or `scripts/phase4_mac.mjs`) when a scene grows.
 
 ### 3.8 Village and plants (approved 2026-12-22, opt-in)
