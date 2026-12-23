@@ -1,4 +1,4 @@
-# "Why Nobody Entered This House": script v1 approved 2026-12-23, voice in, shot plan waiting for the owner's approval
+# "Why Nobody Entered This House": script v1 approved 2026-12-23, voice in, revised shot plan waiting for the owner's approval (do not build yet)
 
 - **Type:** story lane test: horror start, silly ending. Pure FICTION and comedy, no explaining scene.
 - **Scorecard (§1d):** about 3.5/5 (Claude's score): no physical trick behind it. Made as a test at the owner's request.
@@ -35,7 +35,13 @@
 - `voice/open.mp3` (lines 1-5, the louder opening below) + `voice/body.mp3` (lines 6-21), joined into `voice/voice.wav`. The first take's opening was too quiet: never open a short on a hushed or whispering tag.
 - 63.9 s of speech, 3.44 words/s, first word at 0.10 s, `pace_check.py whisper --story` passes. Short length 64.4 s (1931 frames).
 
-## Shot plan (30 shots)
+## Shot plan (31 shots, revision 2, owner's six notes of 2026-12-23)
+- Approved: concept, structure, timing, the three transition moves. Voice unchanged. The full shot list, assets, build steps and risks are in the plan document.
+- 4: one locked frame; he poses, goes in, door shuts, bursts out, runs up to the lens without his hat; half-beard reaction 11.2-12.5 s.
+- 18: no dog, only cut fur leading behind the chair and a hunched black shape on it. 19: the lens looks round the chair, first sight of the dog (same red collar). 20: his back to us, only the head turns.
+- 21-23, one new fact each: the pedal turned the chair; the blade shadow was his beak; the mayor's hat and half beard hang on the hook (hidden until then behind the last curtain strip).
+- 24: the girl shoves the nailed door, the vine across it drags off the sign, then unwinds from the pole, which spins. BARBER clean and still 50.8-51.9 s.
+- 31: plain cut on the last "next" to the exact frame of shot 1 in morning light. No extra transition move.
 - Code: `video/src/videos/whisper/story.ts` (cameras, timing), `block.ts` (blocked-out set for the storyboard only). `video/scripts/whisper_plan.ts` prints the plan, `whisper_board.ts` draws the storyboard.
 - Transition moves, 3 of 3: through the candle flame (22.6 s), whip to the curtain (38.4 s), reveal by the walking man (57.0 s). `scripts/check_transitions.mjs whisper` passes.
 - Plan document for the owner: https://claude.ai/artifact/2bccGtFtEgoKBwnzv98f1n
