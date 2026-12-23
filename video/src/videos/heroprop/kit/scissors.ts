@@ -21,12 +21,12 @@ export const LEN = { blade: 0.185, loop: 0.118 };   // metres: a big prop scisso
 export const LOOP: V3 = [-0.112, -0.037, 0];        // centre of the loop of the half whose blade is on top
 
 export class Scissors {
-  g = new THREE.Group(); halves: THREE.Group[]; open = 0;
+  g = new THREE.Group(); halves: THREE.Group[]; open = 0; private under!: { at: THREE.BufferAttribute; full: Float32Array };
   constructor(root: THREE.Object3D, paint = "#20242c") {
     this.halves = [1, -1].map((s) => { // s = 1: blade above, loop below, in front of the other half
       const h = new THREE.Group(), T = 0.0052, z = (v: number) => s * v, add = (g: THREE.BufferGeometry, m: THREE.Material) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; h.add(x); return x; };
       const rings: V3[][] = []; for (let i = 0; i <= 26; i++) { const u = i / 26, x = -0.03 + u * (LEN.blade + 0.03), t = Math.max(0, x / LEN.blade), e = -0.0035 + 0.0035 * t ** 6, back = x < 0 ? 0.0135 : lerp(0.0165, 0.0004, t ** 2.5) + 0.0035 * Math.sin(Math.PI * Math.min(1, t * 1.1)), th = T * (1 - 0.72 * t), gr = e + (back - e) * lerp(0.12, 0.46, smooth(t * 9)), y = (v: number) => s * v; rings.push([[x, y(e), 0], [x, y(e), z(lerp(T, 0.0004, smooth(t * 9)))], [x, y(gr), z(th)], [x, y(back - 0.0016), z(th * 0.94)], [x, y(back), z(th * 0.6)], [x, y(back), 0]]); }
-      const body = loft(rings, (k) => (k === 1 ? 1.12 : k === 5 ? 0.7 : 0.84)); const sm = add(body, steel()); (sm.material as THREE.Material).side = THREE.DoubleSide;
+      const body = loft(rings, (k) => (k === 1 ? 1.12 : k === 5 ? 0.7 : 0.84)); const sm = add(body, steel()); if (s < 0) { const at = body.attributes.position as THREE.BufferAttribute; this.under = { at, full: Float32Array.from(at.array) }; } (sm.material as THREE.Material).side = THREE.DoubleSide;
       // the shank bends down to the loop: one curve, thick where it meets the blade, painted from the collar on
       const [lx, ly] = LOOP, L = (a: number, r = 1): THREE.Vector3 => new THREE.Vector3(lx + 0.04 * r * Math.cos(a), s * (ly + 0.0285 * r * Math.sin(a)), z(T * 0.5)), join = L(0.62), P = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.022, s * 0.004, z(T * 0.5)), new THREE.Vector3(-0.042, s * 0.0005, z(T * 0.5)), new THREE.Vector3(-0.062, s * -0.009, z(T * 0.5)), join]);
       add(sweep(P, 20, (u) => [lerp(0.0105, 0.0078, u), lerp(0.0036, 0.0066, smooth(u * 2.2))]), enamel(paint)); add(sweep({ getPoint: (u) => L(u * Math.PI * 2), getTangent: (u) => { const a = u * Math.PI * 2; return new THREE.Vector3(-0.04 * Math.sin(a), s * 0.0285 * Math.cos(a), 0).normalize(); } }, 48, (u) => [0.0078 + 0.0022 * Math.max(0, -Math.sin(u * Math.PI * 2)), 0.0068], true), enamel(paint)); // the outer side of the loop is a little fatter, where the fingers push
@@ -37,6 +37,10 @@ export class Scissors {
   }
   /** a = angle of each blade from the middle line, radians */
   set(a: number) { this.open = a; this.halves[0].rotation.z = a; this.halves[1].rotation.z = -a; }
+  /** the rear blade is under the cloth from `x` metres past the screw on: it ends there. Nothing given = the whole blade shows */
+  dive(x = 1) { const { at, full } = this.under, a = at.array as Float32Array; for (let i = 0; i < full.length; i += 3) a[i] = Math.min(full[i], x); at.needsUpdate = true; }
+  /** every point of the scissors in the parent's space (for lying them on something) */
+  points(out: THREE.Vector3[] = []): THREE.Vector3[] { this.g.updateMatrixWorld(true); let n = 0; this.g.traverse((o) => { const p = (o as THREE.Mesh).geometry?.attributes.position; if (p) for (let i = 0; i < p.count; i += 2) { const v = (out[n] ??= new THREE.Vector3()); n++; v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); } }); out.length = n; return out; }
   /** where the two edges cross right now (0 = at the screw, 1 = tips closed): the point that is cutting */
   cutAt(): number { return this.open <= 0 ? LEN.blade : Math.min(LEN.blade, 0.0035 / Math.tan(Math.max(0.001, this.open)) + 0.02); }
   /** centre of a loop in the scissors' own space: 0 = the lower one, 1 = the upper one */

@@ -81,7 +81,7 @@ export const featherGeo = () => { const s = new THREE.Shape(); s.moveTo(-0.5, 0)
 /** a broken egg on the ground: wavy white, domed yolk, two bits of shell */
 export const splatGroup = (M: Mat) => {
   const g = new THREE.Group(), add = (x: THREE.BufferGeometry, k: string) => { const m = new THREE.Mesh(x, M(k)); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-  const w = lathe([[0, 0.032], [0.2, 0.03], [0.42, 0.022], [0.5, 0.008], [0.505, 0]], 56), p = w.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.16 * Math.sin(a * 3 + 1) + 0.1 * Math.sin(a * 7) + 0.05 * Math.sin(a * 11 + 2); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } w.computeVertexNormals(); add(w, "white");
+  const w = lathe([[0.505, 0], [0.5, 0.008], [0.42, 0.022], [0.2, 0.03], [0, 0.032]], 56), p = w.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 + 0.16 * Math.sin(a * 3 + 1) + 0.1 * Math.sin(a * 7) + 0.05 * Math.sin(a * 11 + 2); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } w.computeVertexNormals(); add(w, "white");
   add(new THREE.SphereGeometry(0.17, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.5, 1).translate(0.04, 0.028, 0.02), "yolk"); return g;
 };
 /** paper wings folded from one sheet, a crease along each */

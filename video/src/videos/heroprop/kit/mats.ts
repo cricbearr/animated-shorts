@@ -29,12 +29,12 @@ export const enamel = (col: string) => once("enamel" + col, () => new THREE.Mesh
 export const brass = () => once("brass", () => new THREE.MeshStandardMaterial({ color: "#d9a93f", metalness: 0.95, roughness: 0.28, envMapIntensity: 1.2 }));
 export const inkMat = () => once("ink", () => new THREE.MeshStandardMaterial({ color: "#2a2420", roughness: 0.9 }));
 
-/** shell skin, u round, v from the top (1) to the bottom (0): warm tan, darker at the blunt end, freckles in three sizes, fine pores */
+/** shell skin, u round, v from the top (1) to the bottom (0): warm ivory, darker at the blunt end, a few soft freckles, fine pores */
 export const shellTexture = () => once("shell", () => {
-  const W = 1024, H = 512, [c, g] = canvas(W, H), [b, h] = canvas(W, H), gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#f0cda9"); gr.addColorStop(0.55, "#e6b98f"); gr.addColorStop(1, "#d9a376"); g.fillStyle = gr; g.fillRect(0, 0, W, H); h.fillStyle = "#909090"; h.fillRect(0, 0, W, H);
+  const W = 1024, H = 512, [c, g] = canvas(W, H), [b, h] = canvas(W, H), gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#f1d8b8"); gr.addColorStop(0.55, "#eac9a3"); gr.addColorStop(1, "#dfb68b"); g.fillStyle = gr; g.fillRect(0, 0, W, H); h.fillStyle = "#909090"; h.fillRect(0, 0, W, H);
   const dot = (q: CanvasRenderingContext2D, x: number, y: number, r: number, col: string) => { const k = 1 / Math.max(0.16, Math.sin((y / H) * Math.PI)); for (const o of [-W, 0, W]) { q.fillStyle = col; q.beginPath(); q.ellipse(x + o, y, r * k, r, 0, 0, 7); q.fill(); } };
   for (let i = 0; i < 90; i++) dot(g, hash(i, 31) * W, hash(i, 32) * H, 20 + 50 * hash(i, 33), hash(i, 34) > 0.5 ? "rgba(255,236,212,0.07)" : "rgba(176,112,70,0.06)");
-  for (let i = 0; i < 520; i++) { const y = H * hash(i, 36) ** 0.75, big = hash(i, 37); dot(g, hash(i, 35) * W, y, big > 0.93 ? 4.2 + 2.6 * hash(i, 38) : big > 0.6 ? 2.0 + hash(i, 38) : 1.0 + 0.6 * hash(i, 38), `rgba(${128 + 20 * hash(i, 39)},${74 + 14 * hash(i, 40)},44,${0.34 + 0.34 * hash(i, 41)})`); }
+  for (let i = 0; i < 190; i++) { const y = H * hash(i, 36) ** 0.75, big = hash(i, 37); dot(g, hash(i, 35) * W, y, big > 0.93 ? 4.2 + 2.6 * hash(i, 38) : big > 0.6 ? 2.0 + hash(i, 38) : 1.0 + 0.6 * hash(i, 38), `rgba(${150 + 20 * hash(i, 39)},${98 + 14 * hash(i, 40)},62,${0.26 + 0.22 * hash(i, 41)})`); }
   for (let i = 0; i < 5200; i++) dot(h, hash(i, 42) * W, hash(i, 43) * H, 0.9 + 0.8 * hash(i, 44), hash(i, 45) > 0.4 ? "rgba(40,40,40,0.5)" : "rgba(220,220,220,0.4)");
   return { map: tex(c), bump: tex(b, false) };
 });

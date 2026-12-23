@@ -8,7 +8,11 @@ import { resolve } from "node:path";
 import { createCanvas } from "@napi-rs/canvas";
 import { kitLoader } from "./storyboard";
 import { propScene } from "../src/videos/heroprop/scene";
+import { splatGroup } from "../src/videos/eggdrop/props3d";
 import { eggWorld } from "../src/videos/eggdrop/world";
+import { HERO_AT, LITTLE, RAIL_Z, TOP } from "../src/videos/eggdrop/story";
+import { CUT, cloth, isCut } from "../src/videos/heroprop/cut";
+import { Front } from "../src/videos/heroprop/kit/touch";
 import { STUDIO, propStudio } from "../src/videos/heroprop/studio";
 import { SUN } from "../src/videos/eggdrop/story";
 const W = Number(process.env.W ?? 360), H = Math.round((W * 16) / 9), sun = new THREE.Vector3(...SUN).normalize();
@@ -35,7 +39,21 @@ const draw = (root: THREE.Object3D, cam: THREE.PerspectiveCamera) => {
 };
 /** the frames where the bench plays new props in the short */
 const PART = [...Array(122).keys(), ...Array.from({ length: 320 }, (_, i) => 1240 + i), ...Array.from({ length: 112 }, (_, i) => 1639 + i)];
-const main = async () => {
+/** the acceptance checks of the refinement round, in numbers */
+const validate = async () => {
+  const w: any = await propScene(kitLoader(resolve(__dirname, "../public/eggdrop/kenney"))), sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(52, 9 / 16, 0.05, 1500), P = w.parts, v = new THREE.Vector3(); sc.add(w.root); let bad = 0; const say = (ok: boolean, t: string) => { if (!ok) bad++; console.log(ok ? "PASS" : "FAIL", t); };
+  { // the whole parachute in the frame, from the moment it is open until the egg is down
+    let x0 = 9, x1 = -9, y0 = 9, y1 = -9, wx = 0, wy = 0; for (let f = LITTLE.f0 + 17; f <= LITTLE.f1 + 1; f++) { w.frame(f, cam, sc); const x = P.drop.frames(f); for (let i = 0; i < x.length; i += 3) { v.set(x[i], x[i + 1], x[i + 2]).project(cam); if (v.x < x0) x0 = v.x; if (v.x > x1) { x1 = v.x; wx = f; } if (v.y < y0) y0 = v.y; if (v.y > y1) { y1 = v.y; wy = f; } } }
+    say(Math.max(-x0, x1) < 0.96 && y1 < 0.96, `canopy, cords and egg inside the frame: x ${x0.toFixed(2)}..${x1.toFixed(2)} (f${wx}), y ${y0.toFixed(2)}..${y1.toFixed(2)} (f${wy}); the frame is -1..1, captions sit at -0.4`); }
+  { // nothing passes through the cloth while he cuts
+    let deep = 0, df = 0, piece = 0, pf = 0, arm = 0, af = 0; const fr = new Front(HERO_AT[0] - 0.45, HERO_AT[1] + 0.2, 188, 188, 0.006); for (let f = 0; f < 122; f++) { w.frame(f, cam, sc); const x = P.cut.cloth(f); fr.clear().add(x, cloth, 0, cloth.rings.length - 1, P.hide); for (const q of P.sc.points()) { const d = fr.at(q.x, q.y) - q.z; if (d > deep) { deep = d; df = f; } }
+      fr.clear().add(x, cloth, CUT + 1, 11, P.hide); for (let c = 0; c < cloth.C; c++) for (let j = 0; j <= CUT; j++) { if (!isCut(c, f - 1)) continue; const i = cloth.id(c, j) * 3, d = fr.at(x[i], x[i + 1]) - x[i + 2]; if (d > piece) { piece = d; pf = f; } } if (P.stats.reach > arm) { arm = P.stats.reach; af = f; } }
+    say(deep < 0.002, `scissors stay on top of the cloth: deepest point ${(deep * 1000).toFixed(1)} mm under it (f${df})`); say(piece < 0.004, `the cut piece stays in front: ${(piece * 1000).toFixed(1)} mm (f${pf})`); say(arm <= 1.0, `cutting arm: at most ${arm.toFixed(2)} x its own length (f${af}); shoulder at ${P.stats.at.map((q: number) => q.toFixed(3))}`); }
+  { let n = 0, first = 0, wall = 9; for (let f = LITTLE.f0; f < LITTLE.f1; f++) { const x = P.drop.frames(f); for (let i = 0; i < x.length; i += 3) { if (Math.abs(x[i + 1] - (TOP + 0.735)) < 0.03 && Math.abs(x[i + 2] - RAIL_Z) < 0.058) { n++; first ||= f; } if (x[i + 1] < TOP - 0.6) wall = Math.min(wall, x[i + 2]); } } { const L: [number, number][] = [], F = P.chute.cloth.p; for (const l of [...P.drop.lines, ...P.drop.risers]) for (let i = 1; i < l.length; i++) L.push([l[i - 1], l[i]]); for (let c = 0; c < F.C; c++) for (let j = 0; j + 1 < F.rings.length; j++) L.push([F.id(c, j), F.id(c, j + 1)], [F.id(c, j), F.id(c + 1, j)]); let hit = 0, hf = ''; for (let f = LITTLE.f0; f < LITTLE.f0 + 60; f++) { const x = P.drop.frames(f); let m = 0; for (const [a, b] of L) for (const zz of [RAIL_Z - 0.05, RAIL_Z + 0.05]) { const A = a * 3, B = b * 3, za = x[A + 2] - zz, zb = x[B + 2] - zz; if (za * zb >= 0) continue; const y = x[A + 1] + ((x[B + 1] - x[A + 1]) * za) / (za - zb); if (y < TOP + 0.77 && y > TOP - 0.3) m++; } if (m) { hit += m; hf += ` f${f}:${m}`; } } say(hit === 0, `cords and cloth crossing the balcony: ${hit}${hf}`); } say(n === 0, `points inside the handrail: ${n} (f${first})`); say(wall > 2.95, `nearest the parachute comes to the tower: z ${wall.toFixed(2)} (wall 2.5, ledges to about 2.9)`); }
+  { const g = (splatGroup(() => new THREE.MeshStandardMaterial()).children[0] as THREE.Mesh).geometry, p = g.attributes.position, ix = g.index!, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(); let up = 0, all = 0; for (let t = 0; t < ix.count; t += 3) { a.fromBufferAttribute(p, ix.getX(t)); b.fromBufferAttribute(p, ix.getX(t + 1)).sub(a); c.fromBufferAttribute(p, ix.getX(t + 2)).sub(a); const n = b.cross(c); if (n.length() < 1e-12) continue; all++; if (n.y > -1e-9) up++; } say(up === all, `broken egg white: ${up} of ${all} faces point outward`); }
+  console.log(bad ? `${bad} FAILED` : "ALL PASS");
+};
+const main = async () => { if (process.argv[2] === "validate") return validate();
   mkdirSync("out", { recursive: true }); const mode = process.argv[2] ?? "run", cam = new THREE.PerspectiveCamera(52, 9 / 16, 0.05, 1500), t0 = Date.now(), make = async (k: string) => { const w: any = k === "studio" ? propStudio() : await (k === "draft" ? eggWorld : propScene)(kitLoader(resolve(__dirname, "../public/eggdrop/kenney"))); const s = new THREE.Scene(); s.add(w.root); w.root.traverse((o: any) => { if (o.material?.customProgramCacheKey?.() === "heroShell") { const sh: any = { uniforms: {}, fragmentShader: "" }; o.material.onBeforeCompile(sh); o.material.uniformsK = { u: sh.uniforms, tex: texOf(sh.uniforms.uCr.value) }; } }); return { w, s }; };
   if (mode === "run") for (const [k, frames] of [["studio", Array.from({ length: STUDIO }, (_, i) => i)], ["draft", PART], ["scene", PART]] as [string, number[]][]) {
     const t1 = Date.now(), { w, s } = await make(k); let err = 0, bad = 0, ms = Date.now(); for (const f of frames) try { w.frame(f, cam, s); w.root.traverseVisible((o: any) => { if (o.isMesh && Number.isNaN(o.position.x + o.quaternion.x)) bad++; }); } catch (e) { if (err++ < 2) console.log(k, f, e); } ms = Date.now() - ms;
