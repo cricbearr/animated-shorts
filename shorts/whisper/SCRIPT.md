@@ -1,4 +1,4 @@
-# "Why Nobody Entered This House": script v1, story approved by the owner 2026-12-23, waiting for the voice take
+# "Why Nobody Entered This House": script v1 approved 2026-12-23, voice in, shot plan waiting for the owner's approval
 
 - **Type:** story lane test: horror start, silly ending. Pure FICTION and comedy, no explaining scene.
 - **Scorecard (§1d):** about 3.5/5 (Claude's score): no physical trick behind it. Made as a test at the owner's request.
@@ -31,7 +31,23 @@
 20. The mayor goes first, with his half a beard.
 21. And everyone behind him hears it. "You're next."
 
-## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75; one block)
+## Voice (owner's two takes, both sped up 1.15x by him)
+- `voice/open.mp3` (lines 1-5, the louder opening below) + `voice/body.mp3` (lines 6-21), joined into `voice/voice.wav`. The first take's opening was too quiet: never open a short on a hushed or whispering tag.
+- 63.9 s of speech, 3.44 words/s, first word at 0.10 s, `pace_check.py whisper --story` passes. Short length 64.4 s (1931 frames).
+
+## Shot plan (30 shots)
+- Code: `video/src/videos/whisper/story.ts` (cameras, timing), `block.ts` (blocked-out set for the storyboard only). `video/scripts/whisper_plan.ts` prints the plan, `whisper_board.ts` draws the storyboard.
+- Transition moves, 3 of 3: through the candle flame (22.6 s), whip to the curtain (38.4 s), reveal by the walking man (57.0 s). `scripts/check_transitions.mjs whisper` passes.
+- Plan document for the owner: https://claude.ai/artifact/2bccGtFtEgoKBwnzv98f1n
+- Hero props: barber chair, scissors, candle, barber pole and sign. KC cameo in shot 6 (under 1.5 s).
+- Freshness: a web search (2026-12-23) found no story like this one; it does not cover most Shorts, so the owner was asked to check on YouTube.
+
+## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75)
+Opening as used, up to "after dark" (it replaced the hushed opening in the block below):
+```
+[gripping, intense storyteller, full voice] Every night, the empty house on the hill whispers the same two words. [deep, menacing voice, loud and clear] "You're NEXT." [gripping, intense storyteller, full voice] Nobody has stepped inside for twenty years. The last one who tried was the mayor. He ran out screaming, and half his beard was GONE. So the town nailed the door shut, and nobody goes near it after dark.
+```
+Full first take:
 ```
 [hushed, suspenseful storyteller] Every night, the empty house on the hill whispers the same two words. [low, creepy voice] "You're next." [hushed, suspenseful storyteller] Nobody has stepped inside for twenty years. The last one who tried was the mayor. He ran out screaming, and half his beard was GONE. So the town nailed the door shut, and nobody goes near it after dark. [tense] Then one night, a little girl's dog squeezes in through a broken board, and doesn't come back. She takes a candle and climbs in after him. Somewhere in the dark, something goes snip. Snip. Snip. In the middle of the room, an empty chair slowly turns around. [low, creepy voice] "Sit down," [nervous] says a voice. Her candle goes out. [low, creepy voice] "Hold still. This won't hurt a bit." [panicked, fast] Something brushes the back of her neck. She screams, grabs the curtain, and rips it down! [relieved, surprised] Moonlight fills the room. And there's her dog, with a TERRIBLE haircut. Next to him sits a fat green parrot. [squawky, cheerful parrot voice] "Just a little off the top?" [amused storyteller] The chair. The mirrors. The scissors. The haunted house is the old barbershop, and nobody told the parrot it closed. And that's why everyone in this town has hair down to their knees. By morning, the whole town is lined up on the hill. The mayor goes first, with his half a beard. And everyone behind him hears it. [squawky, cheerful parrot voice] "You're next!"
 ```
