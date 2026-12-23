@@ -95,7 +95,9 @@ export class LitCard {
     this.card = new THREE.Mesh(BODY, cardLit(new THREE.MeshLambertMaterial({ map: this.tex, alphaTest: 0.5, side: THREE.DoubleSide }), this.sunW));
     this.card.castShadow = false; this.card.receiveShadow = true; this.card.renderOrder = 1; this.card.layers.set(OVERLAY);
     this.card.onBeforeRender = (r) => { const rt = r.getRenderTarget(); CARD_LIT.uPx.value = (rt ? rt.height : r.domElement.height) / 1920; };
-    this.caster = new THREE.Mesh(BODY, new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0, side: THREE.DoubleSide }));
+    // the caster itself carries the drawing and its cut-out: three.js copies map, alphaTest and side from the caster's OWN material onto whichever shadow material it uses, custom or not
+    // (WebGLShadowMap getDepthMaterial), so without them the whole 1.3 x 2.2 m card threw the shadow, from the sun and from lamps (found 2026-12-23; scripts/shadow_check.mjs guards it)
+    this.caster = new THREE.Mesh(BODY, new THREE.MeshBasicMaterial({ map: this.tex, alphaTest: 0.5, colorWrite: false, depthWrite: false, transparent: true, opacity: 0, side: THREE.DoubleSide }));
     this.caster.customDepthMaterial = depth; this.caster.castShadow = true; this.caster.layers.set(OVERLAY);
     const flat = (m: THREE.Material) => { const x = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); x.rotation.x = -Math.PI / 2; x.layers.set(OVERLAY); x.renderOrder = 0.5; return x; };
     this.pool = flat(multiply(0.24, 1));
