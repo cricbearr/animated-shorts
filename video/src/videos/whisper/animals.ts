@@ -12,13 +12,18 @@ const oval = (cx: number, cy: number, rx: number, ry: number, rot = 0, n = 26): 
 /** a dark veil over what is drawn so far (someone standing out of the light) */
 export const veil = (g: Pen, k: number, col = "10,14,32") => { if (k <= 0) return; const c = g.g; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = `rgba(${col},${k})`; c.fillRect(0, 0, c.canvas.width, c.canvas.height); c.restore(); };
 
+/** only an outline in the dark: everything drawn so far turns nearly black, with a thin cold light along its upper edge (dx, dy = where the light comes from, units) */
+let copy: HTMLCanvasElement | null = null;
+export const nightEdge = (g: Pen, k = 1, dx = 3, dy = -6, rim = "#6f8fd6", body = "#070b18") => { const c = g.g, cv = c.canvas, q = cv.width / 600; copy ??= document.createElement("canvas"); if (copy.width !== cv.width || copy.height !== cv.height) { copy.width = cv.width; copy.height = cv.height; } const t = copy.getContext("2d")!; t.globalCompositeOperation = "copy"; t.drawImage(cv, 0, 0); t.globalCompositeOperation = "source-in"; t.fillStyle = body; t.fillRect(0, 0, cv.width, cv.height);
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-atop"; c.fillStyle = body; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = k; c.fillStyle = rim; c.fillRect(0, 0, cv.width, cv.height); c.globalAlpha = 1; c.drawImage(copy, -dx * q, -dy * q); c.restore(); };
+
 // ================================================ the parrot ================================================
 const G = { a: "#46b04f", b: "#2c8140", belly: "#a4d95f", bellyS: "#7dbb4a", wing: "#2f8f42", wingS: "#1f6a35", tip: "#2f7fc0", crest: "#e84a3c", crestS: "#b5302c", beak: "#f7bd3c", beakS: "#d58f22", low: "#c97c1f", foot: "#d98b2b", white: "#fff8e6", ink: "#241726" };
 export type Bird = {
   /** where the beak points: 0 = at us, 90 = screen right, 180 = away from us */ head?: number; /** we see his back */ back?: boolean;
   /** eyelids 0 open .. 1 shut; brows: + up, - down, [left, right] */ lid?: number; brow?: [number, number]; look?: P2;
   beak?: number; crest?: number; tilt?: number; /** wing with the comb: 0 down .. 1 up */ comb?: number; breath?: number; hunch?: number; towel?: boolean;
-  /** 0..1: how deep he stands in the dark, and his eyes shining out of it */ dark?: number; glow?: boolean; /** the left claw, stretched out: units from the middle of the body and above the soles */ claw?: P2 };
+  /** 0..1: how deep he stands in the dark, and his eyes shining out of it */ dark?: number; glow?: boolean; /** 0..1: only his outline, a thin cold edge */ rim?: number; /** the left claw, stretched out: units from the middle of the body and above the soles */ claw?: P2 };
 export const drawBird = (g: Pen, o: Bird = {}) => {
   const h = o.head ?? 0, hs = o.hunch ?? 0, br = (o.breath ?? 0) * 3, lid = o.lid ?? 0, crest = o.crest ?? 0.35, cx = 300, by = 118 + br * 0.5, back = !!o.back, cb = o.comb ?? 0; g.ol = 9;
   // tail, feet
@@ -36,7 +41,7 @@ export const drawBird = (g: Pen, o: Bird = {}) => {
   if (o.claw) leg(-1, cx + o.claw[0], o.claw[1]);
   // head
   const c = g.g, tl = o.tilt ?? 0, hx = cx, hy = Y(258 - hs * 26 + br), R = 80; g.rot = [rad(tl), hx, hy + 50]; const p3 = (deg: number) => { const a = rad(deg + h); return { x: hx + R * Math.sin(a), c: Math.cos(a) }; }, side = Math.abs(((h + 540) % 360) - 180), away = side > 118, prof = side > 52 && !away, sg = Math.sin(rad(h)) >= 0 ? 1 : -1;
-  { // crest: four soft feathers that stand up when he is awake
+  if (!o.rim) { // crest: four soft feathers that stand up when he is awake
     const up = lp(0.15, 1, crest) * (1 - 0.5 * hs), F = (x: number, len: number, a: number) => { const L = len * (0.55 + 0.55 * up), an = rad(a * (1.25 - 0.45 * up)), ux = Math.sin(an), uy = -Math.cos(an), b: P2 = [hx + x, hy - 60], t: P2 = [b[0] + ux * L, b[1] + uy * L]; form(g, spl([[b[0] - 13, b[1] + 14], [b[0] + ux * L * 0.5 - 13, b[1] + uy * L * 0.5], t, [b[0] + ux * L * 0.5 + 13, b[1] + uy * L * 0.5], [b[0] + 13, b[1] + 14]]), G.crest, G.crestS, 8); }, sh2 = prof ? -sg * 14 : away ? 0 : -Math.sin(rad(h)) * 14; F(-30 + sh2, 62, -34); F(32 + sh2, 62, 36); F(-10 + sh2, 86, -10); F(12 + sh2, 78, 14); }
   form(g, spl([[hx, hy - 78], [hx - 58, hy - 58], [hx - 84, hy - 4], [hx - 78, hy + 44], [hx - 40, hy + 68], [hx, hy + 72], [hx + 40, hy + 68], [hx + 78, hy + 44], [hx + 84, hy - 4], [hx + 58, hy - 58]]), G.a, G.b, 10);
   const eyeAt = (x: number, y: number, w: number, i: 0 | 1) => { const rx = 27 * w, ry = 29, lk = o.look ?? [0, 0], glow = o.glow, E = oval(x, y, rx, ry); if (glow) return; g.poly(E, G.white, 7); g.clip(E, () => { g.ell(x + lk[0] * 10 * w, y - lk[1] * 9 + lid * 6, 11 * Math.max(0.6, w), 14, G.ink, 0); g.dot(x + lk[0] * 10 * w - 4, y - lk[1] * 9 + lid * 6 - 5, 4, "#ffffff"); if (lid > 0.02) { const ly = y - ry + 2 * ry * lid; g.poly([[x - 40, y - ry - 6], [x + 40, y - ry - 6], [x + 40, ly], [x - 40, ly]], "#7cc56c", 0); g.stroke([[x - 34, ly], [x + 34, ly]], 8); } }); g.poly(E, null, 7); const b = (o.brow ?? [0, 0])[i], dir = i ? 1 : -1; g.stroke([[x - dir * 22 * w, y - 41 - b * 12 + 4], [x + dir * 26 * w, y - 41 - b * 17]], 11); };
@@ -58,11 +63,11 @@ export const drawBird = (g: Pen, o: Bird = {}) => {
     form(g, [H(-26, -7), H(108, -7), H(108, 9), H(-26, 9)], "#4a3a48", "#2d2230", 7); for (let i = 0; i < 9; i++) g.line([H(14 + i * 11, -9), H(14 + i * 11, -30)], "#4a3a48", 4.5, false);
     form(g, spl([at(-0.1, -26), at(0.4, -34), at(0.86, -26), at(1.12, -12), at(1.05, 4), at(1.14, 18), at(0.84, 26), at(0.4, 38), at(-0.08, 30)]), G.wing, G.wingS); g.stroke([at(0.42, 12), at(0.7, 16), at(0.98, 4)], 5);
   }
-  void c; veil(g, (o.dark ?? 0) * 0.86);
-  if (o.glow) { const w = Math.max(0.6, Math.cos(rad(h))); for (const d of [-27, 27]) { const q = p3(d), x = q.x, y = hy - 8; g.rot = [rad(tl), hx, hy + 50]; g.ell(x, y, 21 * Math.max(0.6, q.c), 22, "#ffd84a", 0); g.ell(x + 3, y, 6 * w, 13, "#1a1420", 0); if (lid > 0.02) { const ly = y - 24 + 48 * lid; g.poly([[x - 28, y - 28], [x + 28, y - 28], [x + 28, ly], [x - 28, ly]], "#141a30", 0); } g.rot = null; } }
+  void c; if (o.rim) nightEdge(g, o.rim); else veil(g, (o.dark ?? 0) * 0.86);
+  if (o.glow) { const w = Math.max(0.6, Math.cos(rad(h))); for (const d of [-27, 27]) { const q = p3(d), x = q.x, y = hy - 8; g.rot = [rad(tl), hx, hy + 50]; g.ell(x, y, 21 * Math.max(0.6, q.c), 22, "#ffd84a", 0); g.ell(x + 3, y, 6 * w, 13, "#1a1420", 0); if (lid > 0.02) { const ly = y - 24 + 48 * lid; g.poly([[x - 28, y - 28], [x + 28, y - 28], [x + 28, ly], [x - 28, ly]], o.rim ? "#070b18" : "#141a30", 0); } g.rot = null; } }
 };
 /** only his eyes, for the dark */
-export const drawEyes = (g: Pen, o: { col: string; ink?: string; lid?: number; look?: P2; r?: number; gap?: number; y: number; slit?: boolean }) => { const r = o.r ?? 26, d = o.gap ?? 36, lid = o.lid ?? 0; for (const s of [-1, 1]) { const x = 300 + s * d, E = oval(x, o.y, r, r * 1.06), lk = o.look ?? [0, 0]; if (lid > 0.97) { g.stroke([[x - r * 0.8, o.y], [x + r * 0.8, o.y]], 5, o.col); continue; } g.clip(E, () => { const top = o.y - r * 1.06 + 2.12 * r * lid; g.poly([[x - 40, top], [x + 40, top], [x + 40, o.y + 60], [x - 40, o.y + 60]], o.col, 0); g.ell(x + lk[0] * r * 0.4, o.y - lk[1] * r * 0.4, o.slit ? r * 0.26 : r * 0.42, o.slit ? r * 0.62 : r * 0.46, o.ink ?? "#141018", 0); }); } };
+export const drawEyes = (g: Pen, o: { col: string; ink?: string; lid?: number; look?: P2; r?: number; gap?: number; y: number; slit?: boolean }) => { const r = o.r ?? 26, d = o.gap ?? 36, lid = o.lid ?? 0; for (const s of [-1, 1]) { const x = 300 + s * d, E = oval(x, o.y, r, r * 1.06), lk = o.look ?? [0, 0]; if (lid > 0.97) { g.stroke([[x - r * 0.8, o.y], [x + r * 0.8, o.y]], 5, o.col); continue; } g.clip(E, () => { const top = o.y - r * 1.06 + 2.12 * r * lid, B: P2[] = [[x - 80, top], [x + 80, top], [x + 80, o.y + 90], [x - 80, o.y + 90]]; g.clip(B, () => { g.poly(B, o.col, 0); g.ell(x + lk[0] * r * 0.4, o.y - lk[1] * r * 0.4, o.slit ? r * 0.26 : r * 0.42, o.slit ? r * 0.62 : r * 0.46, o.ink ?? "#141018", 0); }); }); } };
 /** shot 11's shadow and shot 22's mirror use the same head: seen from the side, beak opening like shears */
 export const snipBeak = (f: number, hits: number[]) => { let k = 0.12; for (const h of hits) { const u = f - h; if (u >= -9 && u < 0) k = Math.max(k, 0.12 + 0.88 * Math.sin((c01((u + 9) / 8) * Math.PI) / 2)); if (u >= 0 && u < 3) k = Math.max(k * (u < 1 ? 1 : 0), 1 - u / 2); } return k; };
 
@@ -95,7 +100,7 @@ export const drawDogCut = (g: Pen, o: Dog = {}) => {
   g.poly(spl([[hx - 24, hy + 12], [hx - 8, hy + 7], [hx + 8, hy + 12], [hx - 4, hy + 27], [hx - 12, hy + 27]]), D.nose, 4); g.arc(hx - 8, hy + 50, 17, 11, 205, 335, 6.5);
 };
 /** tufts of his fur on their way down: [x, y, how much it is turned] in card units; the pieces the shears take off */
-export const drawTufts = (g: Pen, t: [number, number, number][]) => { g.ol = 7; for (const [x, y, a] of t) { pom(g, x, Y(y), 38, 8, 0.14, a); pom(g, x + 36 * Math.cos(a), Y(y) + 36 * Math.sin(a), 22, 7, 0.14, a); } };
+export const drawTufts = (g: Pen, t: [number, number, number][], k = 1) => { g.ol = 7; for (const [x, y, a] of t) { pom(g, x, Y(y), 38 * k, 8, 0.14, a); pom(g, x + 36 * k * Math.cos(a), Y(y) + 36 * k * Math.sin(a), 22 * k, 7, 0.14, a); } };
 /** before: a mop on legs (the same nose, tongue and collar) */
 export const drawDogMop = (g: Pen, o: Dog & { rear?: boolean } = {}) => {
   g.ol = 9; const st = o.step ?? 0, wg = o.wag ?? 0, mop = (x0: number, x1: number, top: number, bot: number, n: number, sw = 0) => { const p: P2[] = [], w = x1 - x0; for (let i = 0; i <= 8; i++) { const u = i / 8; p.push([x0 + w * u, Y(lp(bot + 40, top, Math.sin(Math.PI * (0.16 + 0.68 * u)) ** 0.7))]); } for (let i = 0; i <= n; i++) { const u = 1 - i / n; p.push([x0 + w * u + sw * Math.sin(i * 1.7), Y(bot + (i % 2 ? 24 : 0) + 4 * Math.sin(i * 2.3))]); } form(g, p, D.fur, D.furS, 10); for (let i = 1; i < n; i += 2) { const x = x0 + (w * i) / n; g.stroke([[x, Y(lp(bot, top, 0.72))], [x + sw * 0.5 + 3, Y(lp(bot, top, 0.4))], [x + sw, Y(bot + 34)]], 5, D.tone); } };
