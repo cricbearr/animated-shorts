@@ -1,0 +1,37 @@
+# "Why Nobody Entered This House": script v1, story approved by the owner 2026-12-23, waiting for the voice take
+
+- **Type:** story lane test: horror start, silly ending. Pure FICTION and comedy, no explaining scene.
+- **Scorecard (§1d):** about 3.5/5 (Claude's score): no physical trick behind it. Made as a test at the owner's request.
+- **Twist:** the haunted house is the old barbershop, and the voice is the barber's parrot. Everyone in town has knee-length hair from the first shot; nobody mentions it until line 18.
+- **Loop:** the last "You're next." runs into line 1.
+
+## Safety (RETENTION.md §7)
+- [x] Invented people and town. Spooky, never gory: no blood, no injury, the only victim is half a beard. Family-safe.
+
+## Lines (v1)
+1. Every night, the empty house on the hill whispers the same two words.
+2. "You're next."
+3. Nobody has stepped inside for twenty years.
+4. The last one who tried was the mayor. He ran out screaming, and half his beard was gone.
+5. So the town nailed the door shut, and nobody goes near it after dark.
+6. Then one night, a little girl's dog squeezes in through a broken board, and doesn't come back.
+7. She takes a candle and climbs in after him.
+8. Somewhere in the dark, something goes snip. Snip. Snip.
+9. In the middle of the room, an empty chair slowly turns around.
+10. "Sit down," says a voice.
+11. Her candle goes out.
+12. "Hold still. This won't hurt a bit."
+13. Something brushes the back of her neck. She screams, grabs the curtain, and rips it down.
+14. Moonlight fills the room. And there's her dog, with a terrible haircut.
+15. Next to him sits a fat green parrot. "Just a little off the top?"
+16. The chair. The mirrors. The scissors.
+17. The haunted house is the old barbershop, and nobody told the parrot it closed.
+18. And that's why everyone in this town has hair down to their knees.
+19. By morning, the whole town is lined up on the hill.
+20. The mayor goes first, with his half a beard.
+21. And everyone behind him hears it. "You're next."
+
+## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75; one block)
+```
+[hushed, suspenseful storyteller] Every night, the empty house on the hill whispers the same two words. [low, creepy voice] "You're next." [hushed, suspenseful storyteller] Nobody has stepped inside for twenty years. The last one who tried was the mayor. He ran out screaming, and half his beard was GONE. So the town nailed the door shut, and nobody goes near it after dark. [tense] Then one night, a little girl's dog squeezes in through a broken board, and doesn't come back. She takes a candle and climbs in after him. Somewhere in the dark, something goes snip. Snip. Snip. In the middle of the room, an empty chair slowly turns around. [low, creepy voice] "Sit down," [nervous] says a voice. Her candle goes out. [low, creepy voice] "Hold still. This won't hurt a bit." [panicked, fast] Something brushes the back of her neck. She screams, grabs the curtain, and rips it down! [relieved, surprised] Moonlight fills the room. And there's her dog, with a TERRIBLE haircut. Next to him sits a fat green parrot. [squawky, cheerful parrot voice] "Just a little off the top?" [amused storyteller] The chair. The mirrors. The scissors. The haunted house is the old barbershop, and nobody told the parrot it closed. And that's why everyone in this town has hair down to their knees. By morning, the whole town is lined up on the hill. The mayor goes first, with his half a beard. And everyone behind him hears it. [squawky, cheerful parrot voice] "You're next!"
+```
