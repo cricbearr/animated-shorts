@@ -1,4 +1,4 @@
-# "Why He Only Stole at Noon": script and shot plan, waiting for the owner's approval (2026-12-23)
+# "Why He Only Stole at Noon": script and shot plan, ON HOLD (owner, 2026-12-23), complete at plan stage, no voice yet
 
 - **Type:** story lane, FICTION around a real mechanism. **Pure story:** nobody explains to the viewer. First short that uses all the improved systems together.
 - **Scorecard (§1d):** 4.5/5 (Claude's score; the shadow is a familiar thing rather than a familiar object).
