@@ -47,7 +47,7 @@
 - 18: the shape keeps the parrot's own body, head and beak, veiled almost black, hunched, crest down, only the eyes lit.
 - 31: plain cut on the last "next" to the exact frame of shot 1 in morning light. No extra transition move.
 - Code: `video/src/videos/whisper/story.ts` (cameras, timing), `block.ts` (blocked-out set for the storyboard only). `video/scripts/whisper_plan.ts` prints the plan, `whisper_board.ts` draws the storyboard.
-- Transition moves, 3 of 3: through the candle flame (22.6 s), whip to the curtain (38.4 s), reveal by the walking man (57.0 s). `scripts/check_transitions.mjs whisper` passes.
+- Transition moves in the first plan, 3 of 3 (now 8, see milestone 3): through the candle flame (22.6 s), whip to the curtain (38.4 s), reveal by the walking man (57.0 s). `scripts/check_transitions.mjs whisper` passes.
 - Plan document for the owner: https://claude.ai/artifact/2bccGtFtEgoKBwnzv98f1n
 - Hero props: barber chair, scissors, candle, barber pole and sign. KC cameo in shot 6 (under 1.5 s).
 - Freshness: a web search (2026-12-23) found no story like this one; it does not cover most Shorts, so the owner was asked to check on YouTube.
@@ -63,6 +63,16 @@
 - Differences from the plan: the boards are already on the door in shots 1-3 (the vine grew over them); the mayor poses 28 cm further forward, out of the swing of the door; the two neighbours flinch apart on "whispers", because the lens goes between them; three more people in the queue; the mayor wears a barber's sheet; KC steps in from the right. Story, voice, cameras, timing and the three transition moves are unchanged.
 - Checks before the render: every frame builds, lens never closer than 0.5 m to anything outside, vine 0.000 m through ground or wall, all shaders compile (29 frames of all shots), transitions 3 of 3 and 1 of 1, sudden-jump test clean apart from the door, the turn and the comb, loop step 0.2 levels, sound -14.1 LUFS / -1.2 dBTP.
 - Cut-frequency and motion checks only point at possible problems on this short; they don't change timings (owner, 2026-12-23).
+- **Milestone 3 (2026-12-23), corrections after the owner's audit request of the first full draft** (approved with the haircut gag; narration, story, look and characters unchanged). This list goes before older lines above where they differ:
+  - Ending: shot 28 the parrot cuts the mayor's hair with his beak in three snips; shot 29 the mayor walks out with the dog's cut (`people.ts` `mayorCut`, half beard kept) and strikes his pose of shot 4 next to the dog; he stands in view about 0.8 s before the two behind him stop smiling; the lens turns to the window with them; the beak opens once per word. Shot 29 starts 6 frames earlier for this.
+  - Time runs (`story.ts` `RUNS`, `outact.ts`): on "twenty years" backwards to the mayor's evening, after the hammering forwards to tonight, and in the last shot into frame 0. A frame is the average of eight pictures in the old or the new light; sun and moon swing on, the vine grows or shrinks (`Vine.show(f, grown)`).
+  - Opening is one camera path from frame 0 to 374; from the nails the lens pulls back and then sinks to the girl and dog, who walk in.
+  - Shot 11: upright shears on the bare wall, closing fully, a tuft of fur per snip, the girl in front. Shot 22 has the same shadow and the parrot with his beak up. Shot 21: he looks at us, lifts a claw, stomps.
+  - Dark shots: thin cold outlines, a dark shape leaning over her, brush at the nape, no light between the curtains before the tear; her face stays above the captions in shots 13-17.
+  - Shot 20 now ends on a pull back (`offer`): the girl covers her hair on "off the top?". So 32 shots.
+  - Shot 24: the three boards break off and fall, the pole is clear; denser ivy hides sign and stripes before. In every picture of "tonight" three planks of the door are already broken.
+  - Transitions: 8 (guideline 3, owner allows more with a reason): slide, three time changes, flame, two fast turns, the reveal. `node scripts/check_transitions.mjs whisper` lists them; they are also in the render report.
+  - Checks: every frame builds, lens at least 0.53 m from anything outside, shaders compile, last frame meets frame 0, sound mixed again for the new cues.
 
 ## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75)
 Opening as used, up to "after dark" (it replaced the hushed opening in the block below):

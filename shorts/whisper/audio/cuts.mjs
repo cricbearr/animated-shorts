@@ -12,5 +12,5 @@ const m = await import(pathToFileURL(out).href);
 const st = (s) => (!s.join ? 0 : "cut" in s.join ? s.join.cut : s.join.f);
 const shots = m.SCENE.shots.map((s, i, l) => [s.id, st(s), i + 1 < l.length ? st(l[i + 1]) : m.TOTAL]);
 const cuts = m.SCENE.shots.filter((s) => s.join && "cut" in s.join).map(st);
-writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, mayor: m.MAYOR_T, bird: m.BIRD_T, vine: m.VINE_T, tear: { grab: m.at(13, 9), rip: m.at(13, 12), let: m.at(13, 14) + 6 }, walk: m.WALK0 }));
+writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, mayor: m.MAYOR_T, bird: m.BIRD_T, vine: m.VINE_T, tear: { grab: m.at(13, 9), rip: m.at(13, 12), let: m.at(13, 14) + 6 }, walk: m.WALK0, runs: m.RUNS }));
 console.log(shots.length, "shots,", cuts.length, "cuts");

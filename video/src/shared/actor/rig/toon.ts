@@ -730,7 +730,7 @@ const hasBrim = (o: Outfit) => !!o.hat && !NO_BRIM.includes(o.hat);
 
 /** 2026-12-16 (coinedge short): body geometry handed to FrontOpts.over, in final canvas units (the body tilt is already
  *  applied to the shoulders): shoulders [left, right], unit u, head height HH, chin / head centre / hip line */
-export type OverInfo = { sh: [P2, P2]; u: number; HH: number; chin: number; hc: number; hip: number; armCol: string; skin: string };
+export type OverInfo = { sh: [P2, P2]; u: number; HH: number; chin: number; hc: number; hip: number; armCol: string; skin: string; /** where the middle of the head really is after sway and tilt (300 when upright) */ hx?: number };
 export type FrontOpts = {
   /** 2026-12-16: leave the rig's own arms out (the short draws reaching arms itself, through `over`) */
   noArms?: boolean;
@@ -1327,7 +1327,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   if (opts.noArms) arms.length = 0;
   const overInfo = (): OverInfo => {
     const R2 = (q: P2) => { const r = rotAbout(q, rad(A), [300, hipY]); return [r[0] + hs, r[1]] as P2; };
-    return { sh: [R2(sh(-1)), R2(sh(1))], u, HH, chin, hc, hip: hipY, armCol, skin };
+    const n = rotAbout([300, chin], rad(A), [300, hipY]), h = rotAbout([300, hc], rad(A + headTilt), [300, chin]);
+    return { sh: [R2(sh(-1)), R2(sh(1))], u, HH, chin, hc, hip: hipY, armCol, skin, hx: h[0] + n[0] - 300 + hs };
   };
   /** the walking frame (prop "walker", 2026-12-11): in front of the legs, posts from the hand grips down to the floor,
    *  a front cross bar at knee height, rubber feet; the hands are drawn over the grips */

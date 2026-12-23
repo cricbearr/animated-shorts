@@ -7,13 +7,17 @@ Length 64.367 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -   1.77 s (f53): whoosh: over the grass to the window
 -   3.87 s (f116): a breath behind the glass
 -   4.17 s (f125): two eyes open
+-   5.40 s (f162): whoosh: along the wall to the door
+-   6.70 s (f201): twenty years run backwards
 -   7.97 s (f239): a puffed-up little march
 -   8.50 s (f255): the door opens by itself
 -   9.67 s (f290): SLAM: the door shuts behind the mayor
 -  10.03 s (f301): BANG: and out he comes
 -  10.20 s (f306): he skids to a stop
 -  12.57 s (f377): hammers on the words
--  14.93 s (f448): sluuurp: KC and his chai
+-  13.90 s (f417): and on again, into tonight
+-  15.20 s (f456): sluuurp: KC and his chai
+-  15.70 s (f471): small steps: somebody does go near it
 -  17.10 s (f513): a dog tag jingles
 -  18.23 s (f547): crack: he squeezes through the broken board
 -  19.57 s (f587): something looks back
@@ -36,20 +40,25 @@ Length 64.367 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  44.90 s (f1347): feathers: he turns only his head
 -  45.23 s (f1357): the same tune, plucked, bored
 -  46.03 s (f1381): the comb
--  47.47 s (f1424): clunk: the pedal again
+-  46.47 s (f1394): both hands on her hair
+-  47.60 s (f1428): clunk: the pedal again
 -  48.23 s (f1447): clack, clack: his beak
 -  48.70 s (f1461): the last of the curtain slides off
 -  49.87 s (f1496): the nails give
 -  49.93 s (f1498): CRACK: she shoves the door open
 -  50.00 s (f1500): the vine tears off the sign
 -  50.50 s (f1515): the pole spins free
+-  50.57 s (f1517): the boards land
 -  50.87 s (f1526): BARBER: the tune in major, a barbershop shuffle
 -  51.63 s (f1549): the window goes up
 -  53.63 s (f1609): morning: birds
 -  53.63 s (f1609): the whole town, the whole tune
 -  53.77 s (f1613): he strolls past
 -  57.07 s (f1712): whoosh: up the hill, along the queue
--  59.63 s (f1789): snip, snip: the mayor goes first
+-  59.83 s (f1795): snip, snip, snip: his hair comes down
+-  61.30 s (f1839): the mayor comes out
 -  62.50 s (f1875): the tune stops one note early again
+-  62.83 s (f1885): all heads turn to the window
+-  63.63 s (f1909): the time runs once more
 -  63.70 s (f1911): the word lands on them
 -  63.80 s (f1914): the night comes back, into frame 0

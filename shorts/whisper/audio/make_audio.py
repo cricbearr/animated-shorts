@@ -18,7 +18,7 @@ TOTAL, WORDS = B["TOTAL"], B["WORDS"]; DUR = TOTAL / 30; N = ns(DUR); fr = lambd
 norm = lambda w: "".join(c for c in w.lower() if c.isalpha() or c == "'")
 def at(line, n=0): return [w["f"] for w in WORDS if w["line"] == line][n]
 def end(line): return [w["e"] for w in WORDS if w["line"] == line][-1]
-SHOT = {i: (a, b) for i, a, b in CJ["shots"]}; CUTS = CJ["cuts"]; MY, BD, VN, TR = CJ["mayor"], CJ["bird"], CJ["vine"], CJ["tear"]
+SHOT = {i: (a, b) for i, a, b in CJ["shots"]}; CUTS = CJ["cuts"]; MY, BD, VN, TR = CJ["mayor"], CJ["bird"], CJ["vine"], CJ["tear"]; RUN = CJ["runs"]
 L = {i: at(i) for i in range(1, 22)}
 cues = []
 def cue(t, name): cues.append((t, name))
@@ -64,10 +64,17 @@ D = lambda a, b: fr(b - a) + 0.5
 IN, SIGN, DAY, NIGHT = SHOT["inside"][0], SHOT["sign"][0], SHOT["street"][0], SHOT["again"][0] + 8
 # air: night on the hill, then shut-in quiet, then the hill again, then morning; the last second is the night of frame 0
 night = lambda a, b, s: 0.75 * breeze(D(a, b), rng(s), 0.9, 0.3, 800) + 0.3 * st(crickets(D(a, b), rng(s + 1), 3))
-bed(night(0, MY and SHOT["mayor"][0], 3), 0, SHOT["mayor"][0], -22, 0.0, 0.2, "night on the hill: wind, crickets"); bed(0.5 * breeze(D(SHOT["mayor"][0], SHOT["dark"][0]), rng(5), 0.6, 0.2, 900) + 0.3 * st(bird_chirps(D(SHOT["mayor"][0], SHOT["dark"][0]), rng(6), 0.3)), SHOT["mayor"][0], SHOT["dark"][0], -27, 0.1, 0.1)
-bed(night(SHOT["dark"][0], IN, 7), SHOT["dark"][0], IN, -23, 0.1, 0.1); bed(lp(breeze(D(IN, SIGN), rng(9), 0.8, 0.25, 500), 420), IN, SIGN, -25, 0.1, 0.1); bed(night(SIGN, DAY, 11), SIGN, DAY, -25, 0.1, 0.2)
+EVE, TON = RUN[0]["f"] + 14, RUN[1]["f"] + 16
+bed(night(0, EVE, 3), 0, EVE, -22, 0.0, 0.2, "night on the hill: wind, crickets"); bed(0.5 * breeze(D(EVE, TON), rng(5), 0.6, 0.2, 900) + 0.3 * st(bird_chirps(D(EVE, TON), rng(6), 0.3)), EVE, TON, -27, 0.1, 0.1)
+bed(night(TON, IN, 7), TON, IN, -23, 0.1, 0.1); bed(lp(breeze(D(IN, SIGN), rng(9), 0.8, 0.25, 500), 420), IN, SIGN, -25, 0.1, 0.1); bed(night(SIGN, DAY, 11), SIGN, DAY, -25, 0.1, 0.2)
 bed(0.35 * breeze(D(DAY, NIGHT), rng(13), 0.6, 0.2, 900) + 0.65 * st(bird_chirps(D(DAY, NIGHT), rng(14), 0.45)), DAY, NIGHT, -26, 0.2, 0.25, "morning: birds"); bed(night(NIGHT - 6, TOTAL, 15), NIGHT - 6, TOTAL, -22, 0.3, 0.0, "the night comes back, into frame 0")
 for c in CUTS: put(whoosh(0.28, rng(c), 0.2, 400, 1800), fr(c) - 0.14, -31, 0.25 * ((c % 3) - 1))
+# the time runs: a long breath of air, a hurry of small ticks, leaves that creep (forwards) or let go (backwards)
+def run_time(i, g, name):
+    a, n = RUN[i]["f"], RUN[i]["n"]; d = fr(n); put(whoosh(d + 0.3, rng(230 + i), 0.55, 260, 2600 if i else 3200, tail=0.3), fr(a) - 0.1, -13 + g, 0.0, name); put(rustle(d, rng(233 + i), 1.1), fr(a), -14 + g, 0.15)
+    for k in range(9): u = (k + 0.5) / 9; put(clink(rng(236 + 10 * i + k), 2100 + 500 * (k % 2), 0.025, 0.7), fr(a + n * (0.5 + 0.5 * np.sign(u - 0.5) * abs(2 * u - 1) ** 1.6)), -20 + g, 0.3 * (-1) ** k)
+run_time(0, 0, "twenty years run backwards"); run_time(1, 0, "and on again, into tonight"); run_time(2, -2, "the time runs once more")
+put(whoosh(1.0, rng(262), 0.55, 180, 900, tail=0.3), fr(SHOT["door"][0]), -20, 0.2, "whoosh: along the wall to the door")
 # 1-2 the hill, the window, two eyes
 put(whoosh(1.5, rng(20), 0.62, 180, 900, tail=0.3), fr(SHOT["window"][0]), -17, -0.2, "whoosh: over the grass to the window"); put(creak(0.7, rng(21), 60, 95), fr(70), -26, 0.3); put(whoosh(0.7, rng(22), 0.5, 2200, 6500, tail=0.3), fr(L[2] - 9), -16, 0.0, "a breath behind the glass"); put(thump(rng(23), 40, 0.6, 1.0), fr(L[2]), -10, 0.0, "two eyes open")
 put(rustle(1.1, rng(24)), fr(SHOT["door"][0] + 8), -27, 0.1); put(creak(0.8, rng(25), 45, 70), fr(SHOT["door"][0] + 30), -25, 0.1)
@@ -79,8 +86,10 @@ for i, f in enumerate(range(MY["burst"] + 3, MY["stop"], 3)): put(stroll_step(rn
 put(whoosh(0.5, rng(46), 0.5, 300, 2400), fr(MY["burst"] + 2), -13); put(squeak(0.18, rng(47), 900, 500), fr(MY["stop"] - 2), -19, 0.0, "he skids to a stop"); put(snip(rng(48)), fr(at(4, 13) - 1), -15, 0.1); put(pop(0.7), fr(MY["sad"]), -20)
 # 5 hammers on the words
 for i, f in enumerate([at(5, k) for k in (1, 2, 3, 4, 5, 6)]): put(hammer_hit(rng(50 + i), 0.9), fr(f), -9, -0.35 if i % 2 == 0 else 0.35, "hammers on the words" if i == 0 else None); put(thump(rng(56 + i), 120, 0.18, 0.6), fr(f), -13)
-put(bubbles(0.35, rng(62), 26, 500, 1500, (0.008, 0.02)), fr(at(5, 7) + 26), -23, 0.35, "sluuurp: KC and his chai")
+put(bubbles(0.35, rng(62), 26, 500, 1500, (0.008, 0.02)), fr(at(5, 7) + 34), -23, 0.35, "sluuurp: KC and his chai")
 # 6 the dog
+for i in range(5): put(stroll_step(rng(264 + i), 0.35), fr(L[6] - 10 + 6 * i), -18, -0.4 + 0.12 * i, "small steps: somebody does go near it" if i == 0 else None)
+for i in range(4): put(clink(rng(270 + i), 3400 + 250 * (i % 3), 0.06, 0.9), fr(L[6] - 4 + 6 * i), -27, -0.4 + 0.1 * i)
 for i in range(6): put(clink(rng(64 + i), 3400 + 250 * (i % 3), 0.06, 0.9), fr(at(6, 5) - 4 + 5 * i), -25, -0.2 + 0.08 * i, "a dog tag jingles" if i == 0 else None)
 put(whoosh(0.8, rng(70), 0.5, 200, 1100), fr(SHOT["hole"][0]), -20); put(wood_crack(rng(71)) * 0.7, fr(at(6, 8)), -13, 0.1, "crack: he squeezes through the broken board"); put(creak(0.5, rng(72), 150, 240), fr(at(6, 9)), -18, 0.1)
 for i in range(4): put(rustle(0.09, rng(73 + i), 1.2, 700, 3000), fr(at(6, 8) + 4 + 5 * i), -17, 0.1)
@@ -100,13 +109,15 @@ put(rip(fr(TR["let"] - TR["rip"]) + 0.15, rng(133)), fr(TR["rip"]), -1, 0.25, "R
 for i in range(8): put(clink(rng(135 + i), 2300 + 170 * (i % 4), 0.09, 1.0), fr(TR["rip"] + 1 + 1.5 * i), -10, 0.1 + 0.07 * i, "the rings pop off" if i == 0 else None)
 put(thump(rng(145), 60, 0.5, 0.9), fr(TR["let"] + 6), -13, 0.3); put(rustle(0.6, rng(146), 0.8, 400, 2200), fr(TR["let"] + 2), -17, 0.3)
 # 14-16 the dog, the parrot, the evidence
+put(rustle(0.3, rng(275), 0.8, 900, 4200), fr(at(14, 8) + 5), -20, 0.1); put(whoosh(0.7, rng(276), 0.5, 220, 1300), fr(SHOT["offer"][0]), -22); [put(stroll_step(rng(277 + i), 0.35), fr(SHOT["offer"][0] + 2 + 4 * i), -19, -0.4) for i in range(2)]; put(rustle(0.35, rng(279), 0.9, 700, 3200), fr(at(15, 11) + 3), -13, -0.3, "both hands on her hair")
 put(whoosh(0.9, rng(150), 0.5, 200, 1200), fr(SHOT["haircut"][0]), -21)
 for i in range(3): put(clink(rng(151 + i), 3500 + 200 * i, 0.05, 0.9), fr(at(14, 8) + 9 + 4 * i), -24, -0.1)
 put(rustle(0.4, rng(155), 1.0, 900, 4200), fr(BD["turn"]), -11, 0.0, "feathers: he turns only his head"); put(pop(0.8), fr(BD["front"] + 2), -13); put(rustle(0.25, rng(156), 1.0, 900, 4200), fr(BD["comb"]), -17); put(clink(rng(157), 2600, 0.05, 0.6), fr(BD["comb"] + 7), -13, 0.2, "the comb")
-put(thump(rng(160), 95, 0.2, 0.9), fr(L[16] + 4), -9, 0.1, "clunk: the pedal again"); put(creak(0.6, rng(161), 70, 150), fr(L[16] + 8), -7)
+put(thump(rng(160), 95, 0.2, 0.9), fr(L[16] + 8), -9, 0.1, "clunk: the pedal again"); put(creak(0.6, rng(161), 70, 150), fr(L[16] + 10), -7)
 for i, q in enumerate((3, 10, 17)): put(snip(rng(162 + i), 0.9, i == 0), fr(at(16, 2) + q), -4, -0.1, "clack, clack: his beak" if i == 0 else None)
 put(rustle(0.5, rng(166), 0.9, 500, 2600), fr(at(16, 4) - 5), -10, 0.2, "the last of the curtain slides off"); put(glock(m2f(91), 0.3, R, 0.7), fr(at(16, 4) + 8), -17, 0.1)
 # 17 the sign
+for i, f in enumerate((21, 22.6, 24.4)): put(thump(rng(281 + i), 170 - 20 * i, 0.22, 0.9), fr(VN["shove"] + f), -10 - i, -0.3 + 0.1 * i, "the boards land" if i == 0 else None); put(wood_crack(rng(284 + i)) * 0.35, fr(VN["shove"] + f), -14, -0.3 + 0.1 * i)
 put(bolt_snap(rng(170)) * 0.6, fr(VN["shove"]), -12, 0.1, "the nails give"); put(slam(rng(171), 1.1), fr(VN["shove"] + 2), -5, 0.1, "CRACK: she shoves the door open"); put(timber_tear(rng(172), 0.5) * 0.6, fr(VN["shove"] + 1), -14, 0.0)
 put(rustle(0.75, rng(173), 1.3), fr(VN["sign"] - 3), -8, 0.0, "the vine tears off the sign"); put(rustle(0.6, rng(174), 1.1), fr(VN["pole"]), -11, 0.35); put(rustle(0.35, rng(175), 1.4, 500, 4000), fr(VN["clear"] + 6), -12, 0.35); put(thump(rng(176), 90, 0.25, 0.6), fr(VN["clear"] + 7), -15, 0.35)
 for i in range(5): put(squeak(0.12, rng(178 + i), 1300 + 60 * i, 1700 + 60 * i), fr(VN["pole"] + 5 + 7 * i), -26 - i, 0.4, "the pole spins free" if i == 0 else None)
@@ -114,7 +125,9 @@ put(squeak(0.22, rng(185), 420, 700), fr(at(17, 7) - 2), -14, -0.4, "the window 
 # 18-21 the town
 for i, f in enumerate(range(DAY + 4, DAY + 100, 9)): put(stroll_step(rng(190 + i), 0.5), fr(f), -17, -0.3 + 0.05 * i, "he strolls past" if i == 0 else None)
 put(whoosh(1.2, rng(205), 0.5, 220, 1300), fr(SHOT["queue"][0] + 2), -19, 0.0, "whoosh: up the hill, along the queue")
-for i, f in enumerate(range(L[20] + 6, L[20] + 58, 11)): put(snip(rng(210 + i), 0.9 if i % 2 else 1.0), fr(f), -8, 0.2, "snip, snip: the mayor goes first" if i == 0 else None)
+for i, f in enumerate((at(20, 2) + 5, at(20, 5) + 2, at(20, 8) + 2)): put(snip(rng(210 + i), 1.0, True), fr(f - 1), -5, 0.2, "snip, snip, snip: his hair comes down" if i == 0 else None); put(rustle(0.4, rng(213 + i), 0.9, 500, 2600), fr(f + 2), -14, 0.1) if i < 2 else None
+for i in range(4): put(stroll_step(rng(290 + i), 0.6), fr(SHOT["line"][0] + 1 + 5 * i), -14, -0.05, "the mayor comes out" if i == 0 else None)
+put(whoosh(0.4, rng(295), 0.5, 400, 3000), fr(SHOT["next"][0] - 1), -15, -0.3, "all heads turn to the window")
 put(pop(0.7), fr(at(21, 5) + 5), -17); put(rustle(0.2, rng(220), 1.0, 900, 4200), fr(at(21, 5) + 4), -18); put(thump(rng(221), 44, 0.7, 1.0), fr(at(21, 7) + 11), -10, 0.0, "the word lands on them")
 sfx += room + 0.55 * convolve_st(room, hall)[:, :N]
 
