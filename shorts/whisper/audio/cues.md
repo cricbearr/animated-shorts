@@ -1,0 +1,55 @@
+# Why Nobody Entered This House - sound cues
+
+Length 64.367 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+
+-   0.00 s (f0): music: a low drone, a tired music box
+-   0.00 s (f0): night on the hill: wind, crickets
+-   1.77 s (f53): whoosh: over the grass to the window
+-   3.87 s (f116): a breath behind the glass
+-   4.17 s (f125): two eyes open
+-   7.97 s (f239): a puffed-up little march
+-   8.50 s (f255): the door opens by itself
+-   9.67 s (f290): SLAM: the door shuts behind the mayor
+-  10.03 s (f301): BANG: and out he comes
+-  10.20 s (f306): he skids to a stop
+-  12.57 s (f377): hammers on the words
+-  14.93 s (f448): sluuurp: KC and his chai
+-  17.10 s (f513): a dog tag jingles
+-  18.23 s (f547): crack: he squeezes through the broken board
+-  19.57 s (f587): something looks back
+-  20.67 s (f620): a match
+-  21.98 s (f659): whoosh: through the flame
+-  22.60 s (f678): inside: the drone goes sour
+-  24.63 s (f739): SNIP. Snip. Snip.
+-  28.27 s (f848): clunk: the pedal
+-  28.47 s (f854): the chair turns
+-  30.93 s (f928): a voice
+-  33.00 s (f990): pfff: the candle goes out
+-  33.27 s (f998): nothing
+-  33.47 s (f1004): her heart
+-  36.40 s (f1092): something soft on her neck
+-  37.57 s (f1127): she jumps
+-  37.63 s (f1129): the scare
+-  38.87 s (f1166): RIIIP: the curtain
+-  38.90 s (f1167): the rings pop off
+-  40.07 s (f1202): moonlight
+-  44.90 s (f1347): feathers: he turns only his head
+-  45.23 s (f1357): the same tune, plucked, bored
+-  46.03 s (f1381): the comb
+-  47.47 s (f1424): clunk: the pedal again
+-  48.23 s (f1447): clack, clack: his beak
+-  48.70 s (f1461): the last of the curtain slides off
+-  49.87 s (f1496): the nails give
+-  49.93 s (f1498): CRACK: she shoves the door open
+-  50.00 s (f1500): the vine tears off the sign
+-  50.50 s (f1515): the pole spins free
+-  50.87 s (f1526): BARBER: the tune in major, a barbershop shuffle
+-  51.63 s (f1549): the window goes up
+-  53.63 s (f1609): morning: birds
+-  53.63 s (f1609): the whole town, the whole tune
+-  53.77 s (f1613): he strolls past
+-  57.07 s (f1712): whoosh: up the hill, along the queue
+-  59.63 s (f1789): snip, snip: the mayor goes first
+-  62.50 s (f1875): the tune stops one note early again
+-  63.70 s (f1911): the word lands on them
+-  63.80 s (f1914): the night comes back, into frame 0
