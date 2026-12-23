@@ -6,15 +6,15 @@ import { clamp01, fbm, hex, lerp3, smooth, vnoise } from "../../shared/render/no
 import { matFor, paintAll, specs } from "./mats";
 
 type C3 = [number, number, number]; type Px = { h: number; c: C3; r: number };
-const mul = (c: C3, k: number): C3 => [c[0] * k, c[1] * k, c[2] * k];
-const paint = (size: number, meters: number, strength: number, fn: (u: number, v: number) => Px): TexSet => {
+export const mul = (c: C3, k: number): C3 => [c[0] * k, c[1] * k, c[2] * k];
+export const paint = (size: number, meters: number, strength: number, fn: (u: number, v: number) => Px): TexSet => {
   const n = size, H = new Float32Array(n * n), col = new Uint8Array(n * n * 4), orm = new Uint8Array(n * n * 4), nrm = new Uint8Array(n * n * 4), at = (x: number, y: number) => H[((y + n) % n) * n + ((x + n) % n)];
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const p = fn(x / n, y / n), i = y * n + x; H[i] = p.h; for (let k = 0; k < 3; k++) col[i * 4 + k] = Math.round(clamp01(p.c[k]) * 255); col[i * 4 + 3] = orm[i * 4 + 3] = nrm[i * 4 + 3] = 255; orm[i * 4] = 255; orm[i * 4 + 1] = Math.round(clamp01(p.r) * 255); }
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = (y * n + x) * 4, dx = (at(x + 1, y) - at(x - 1, y)) * 4, dy = (at(x, y + 1) - at(x, y - 1)) * 4, N = [-dx * strength, -dy * strength, 1], l = Math.hypot(...N); for (let k = 0; k < 3; k++) nrm[i + k] = Math.round((N[k] / l) * 127.5 + 127.5); }
   return { map: dataTex(col, n, n, true), normal: dataTex(nrm, n, n, false), orm: dataTex(orm, n, n, false), meters, nScale: 1 };
 };
 /** painted wood: every board its own tone, one broad figure per board, a few soft growth lines, a crisp dark seam with a light lip */
-const board = (pal: string[], boards: number, meters: number, seed: number, lines: number) => paint(1024, meters, 1.6, (u, v) => {
+export const board = (pal: string[], boards: number, meters: number, seed: number, lines: number) => paint(1024, meters, 1.6, (u, v) => {
   const b = Math.floor(v * boards), bv = v * boards - b, seam = boards > 1 ? smooth(0.012, 0.04, bv) * smooth(0.988, 0.96, bv) : 1, lip = boards > 1 ? smooth(0.04, 0.06, bv) * smooth(0.13, 0.06, bv) : 0, own = vnoise(0.31 * (b + 1), 0.5, 7, 3, seed), uo = (u + own * 3.7) % 1;
   const warp = fbm(uo, v, 2, 3, seed + 1, 3), ph = v * (boards > 1 ? boards : 1) * lines + warp * 2.6 + own * 9, fr = ph - Math.floor(ph), line = smooth(0.35, 0.86, fr) * smooth(1, 0.9, fr) * (0.45 + 0.55 * smooth(0.3, 0.65, vnoise(uo, v, 4, boards * 2 + 2, seed + 4))), fig = fbm(uo, v, 2, 3, seed + 2, 2), wear = smooth(0.5, 0.75, fbm(u, v, 2, 2, seed + 5, 2));
   const k = clamp01(0.52 + 1.35 * (fig - 0.5) + 1.25 * (own - 0.5) - 0.46 * line) * (pal.length - 1), i = Math.min(pal.length - 2, Math.floor(k)), c = mul(lerp3(hex(pal[i]), hex(pal[i + 1]), k - i), (0.2 + 0.8 * seam) * (1 + 0.16 * lip));
@@ -45,7 +45,7 @@ const WINDOW = "float lbWin() { if ( uWin.y <= uWin.x ) return 1.0; float k = ( 
 const SOFT = "float lbSoft( sampler2D m, vec4 q ) { vec3 c = q.xyz / q.w; vec3 dx = dFdx( c ), dy = dFdy( c ); float det = dx.x * dy.y - dx.y * dy.x; vec2 g = abs( det ) > 1e-14 ? vec2( dy.y * dx.z - dx.y * dy.z, dx.x * dy.z - dy.x * dx.z ) / det : vec2( 0.0 ); g = clamp( g, -3.0, 3.0 ); float s = 0.0, turn = 6.2831853 * fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( 0.06711056, 0.00583715 ) ) ) ); for ( int i = 0; i < 32; i ++ ) { float r = sqrt( ( float( i ) + 0.5 ) / 32.0 ) * 0.0125, a = float( i ) * 2.39996 + turn; vec2 o = r * vec2( cos( a ), sin( a ) ); vec2 u = c.xy + o; s += u.x < 0.0 || u.y < 0.0 || u.x > 1.0 || u.y > 1.0 ? 1.0 : texture2DCompare( m, u, c.z + dot( g, o ) - 0.0009 ); } return s / 32.0; }\n";
 const glf = (n: number) => n.toFixed(3);
 const SUN_SHADOW = "getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] )", moonOn = (k: number) => THREE.ShaderChunk.lights_fragment_begin.replace("getDirectionalLightInfo( directionalLight, directLight );", `getDirectionalLightInfo( directionalLight, directLight ); directLight.color *= lbWin() * ${glf(k)};`); if (!THREE.ShaderChunk.lights_fragment_begin.includes(SUN_SHADOW)) throw new Error("whisper/look.ts: three's light chunk changed");
-const hook = (m: THREE.Material, s: Shade) => {
+export const hook = (m: THREE.Material, s: Shade) => {
   const was = m.onBeforeCompile.bind(m), key = m.customProgramCacheKey.bind(m), tag = JSON.stringify(s);
   m.onBeforeCompile = (sh, r) => {
     was(sh, r); Object.assign(sh.uniforms, SET);
