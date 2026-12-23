@@ -33,7 +33,7 @@ This file is the order of work, the commands and the traps.
    - Original score ducked under the voice, a synthesized SFX on every impact, reveal and sign flip. No synthesized
      voices, laughs or crowd chatter.
    - The owner's standard mix: music +3 dB, SFX −6 dB, voice unchanged; master −14 LUFS, true peak ≤ −1 dBTP.
-7. **Checks in the workspace:** `npx tsc --noEmit`, `node scripts/check_transitions.mjs <name>` (transition limits; also runs by itself before every render), `framing_check.mjs` with 0 FAIL, and the headless world check with 0
+7. **Checks in the workspace:** `npx tsc --noEmit`, `node scripts/check_transitions.mjs <name>` (counts the transition moves, each needs a reason, more than three is a warning; also runs by itself before every render), `framing_check.mjs` with 0 FAIL, and the headless world check with 0
    errors (commands in the starter README). `scripts/soupbars_check.ts` can also draw the characters and props as a line
    sheet for chosen frames: copy that to catch hidden faces and missed grips without rendering.
 8. **Hand over the draft.** Update SCRIPT.md, commit, push, and give the owner the draft command with the check results.

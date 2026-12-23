@@ -18,7 +18,7 @@ lens gets there, and why. `shared/render/direct.ts` solves the camera from that.
 - **Cut** (`join: { cut: f }`) for a reveal, a punchline, a new place or time, or when a new angle says it better than a move.
   Zero cuts is not a goal. The gate stays at most 1 hard cut per 3 s.
 - **Hold** by leaving `creep` out. A still lens is valid when the acting carries the moment.
-- **A foreground pass** (`pass: "what"`) is limited per short, see the limits below. It must serve the story and never hide a face that matters, a prop or the subtitle.
+- **A foreground pass** (`pass: "what"`) counts as a move, see the guideline below. It must serve the story and never hide a face that matters, a prop or the subtitle.
 - No shot without a reason: if `why` is hard to write, drop the shot.
 
 ## Transition moves (approved 2026-12-23)
@@ -40,8 +40,10 @@ Examples, one of each: `video/src/videos/transbench/takes.ts`.
 - **Match check:** the surroundings should share colours on both sides (we put a cream cart in front of the same blue wall), and spokes or hands should line up
   at the join. The mix lasts two frames, no longer.
 
-### Limits per short
-These limits hold for the whole short, all scenes together. This block is the only place they are written: the check reads it.
+### Transition guideline per short
+Three moves is the guideline for the whole short, all scenes together. More are fine when the story needs them (owner, 2026-12-23), but **every one
+needs a stated storytelling reason** (`why` on its shot). Not every shot needs a move: a plain cut stays the default. This block is the only place the numbers
+are written: the check reads it.
 
 ```limits
 most moves: 3
@@ -54,9 +56,10 @@ match: move, review
 
 - So going through an object uses up a move but not the reveal. A fast turn inside one place (`ease: "whip"`) is a whip. Plain cuts, glides, pushes and holds are free.
 - **The check runs by itself before every render** (`video/remotion.config.ts`), and by hand with `node scripts/check_transitions.mjs <short>` from `video/`.
-  Over a limit is an **error**: it names the scene and shot, and the render doesn't start. A shape match is a **warning**: the render goes on, and the owner is asked about it.
+  It counts and lists every move with its reason; the count and reasons also go into the report handed over before a render. Over the guideline is a **warning**,
+  and so is every shape match: the render goes on, and the owner is told. A move without a reason is an **error**: the render doesn't start.
 - **Export every scene** (`export const SCENE: Scene`, or a record of them) from the short's folder. A shot list the check can't see is an error too.
-- Benches have their own entry file, so they are listed but not limited. Shorts that write `camAt` by hand can't be counted; the check says so.
+- Benches have their own entry file, so they are only listed. Shorts that write `camAt` by hand can't be counted; the check says so.
 
 ## Rules learned on the bench
 - **Close-ups:** end a push at about 1.3 m of frame height (head ~45 % of the frame). Tighter than that and the drawing looks blown up.
