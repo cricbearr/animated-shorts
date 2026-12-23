@@ -18,13 +18,14 @@ export type Bird = {
   /** where the beak points: 0 = at us, 90 = screen right, 180 = away from us */ head?: number; /** we see his back */ back?: boolean;
   /** eyelids 0 open .. 1 shut; brows: + up, - down, [left, right] */ lid?: number; brow?: [number, number]; look?: P2;
   beak?: number; crest?: number; tilt?: number; /** wing with the comb: 0 down .. 1 up */ comb?: number; breath?: number; hunch?: number; towel?: boolean;
-  /** 0..1: how deep he stands in the dark, and his eyes shining out of it */ dark?: number; glow?: boolean; /** a foot pressing down */ press?: number };
+  /** 0..1: how deep he stands in the dark, and his eyes shining out of it */ dark?: number; glow?: boolean; /** the left claw, stretched out: units from the middle of the body and above the soles */ claw?: P2 };
 export const drawBird = (g: Pen, o: Bird = {}) => {
   const h = o.head ?? 0, hs = o.hunch ?? 0, br = (o.breath ?? 0) * 3, lid = o.lid ?? 0, crest = o.crest ?? 0.35, cx = 300, by = 118 + br * 0.5, back = !!o.back, cb = o.comb ?? 0; g.ol = 9;
   // tail, feet
   form(g, spl([[268, Y(66)], [262, Y(14)], [282, Y(-17)], [300, Y(-6)], [318, Y(-17)], [338, Y(14)], [332, Y(66)]]), G.tip, "#1f5c92");
   g.stroke([[300, Y(30)], [300, Y(-2)]], 4); // (the card ends 25 units under his feet: a longer tail was cut off flat)
-  for (const s of [-1, 1]) { const pk = s < 0 ? o.press ?? 0 : 0, dn = pk > 0 ? -34 + pk * 20 : 0, fx = cx + s * 34 - (pk > 0 ? 34 : 0); g.line([[cx + s * 34, Y(44)], [fx + s * 3, Y(8 - dn)]], G.foot, 13); for (const t of [-15, 1, 16]) g.line([[fx + s * 3, Y(9 - dn)], [fx + s * 3 + t, Y(-3 - dn)]], G.foot, 9); }
+  const leg = (s: number, fx: number, fy: number) => { g.line(s < 0 && o.claw ? [[cx - 40, Y(60)], [(cx - 40 + fx) / 2 - 6, Y((60 + fy) / 2 + 26)], [fx, Y(fy + 8)]] : [[cx + s * 34, Y(44)], [fx, Y(fy + 8)]], G.foot, 13); for (const t of [-15, 1, 16]) g.line([[fx, Y(fy + 9)], [fx + t, Y(fy - 3)]], G.foot, 9); };
+  leg(1, cx + 37, 0); if (!o.claw) leg(-1, cx - 37, 0);
   // body: a pear that has eaten well
   const sh = 204 - hs * 6 + br, body = spl([[300, Y(6)], [226, Y(22)], [194, Y(88)], [206, Y(160)], [236, Y(sh)], [300, Y(sh + 24)], [364, Y(sh)], [394, Y(160)], [406, Y(88)], [374, Y(22)]]); form(g, body, G.a, G.b, 10);
   if (!back) { const L = spl([[300, Y(14)], [250, Y(30)], [236, Y(92)], [256, Y(160)], [300, Y(182)], [344, Y(160)], [364, Y(92)], [350, Y(30)]]); g.gradFill(L, G.belly, G.bellyS, LIGHT, 0.5); for (const [x, y] of [[276, 128], [312, 132], [292, 96], [328, 98], [272, 62], [308, 60]]) g.arc(x, Y(y), 13, 9, 20, 160, 4.5, "#6da542"); }
@@ -32,6 +33,7 @@ export const drawBird = (g: Pen, o: Bird = {}) => {
   const wing = (s: number) => { const q = (x: number, y: number): P2 => [cx + s * x, Y(y)], drop = hs * 10; form(g, spl(back ? [q(62, 196), q(104, 150 - drop), q(112, 78 - drop), q(70, 10), q(18, 30), q(10, 110), q(24, 176)] : [q(82, 188), q(112, 146 - drop), q(122, 74 - drop), q(100, 18), q(78, 60), q(70, 128)]), G.wing, G.wingS); const f = back ? [[96, 60, 62, 26], [100, 96, 58, 66], [96, 130, 50, 106]] : [[116, 62, 86, 44], [118, 98, 80, 84]]; for (const [x0, y0, x1, y1] of f) g.stroke([q(x0, y0), q((x0 + x1) / 2, Math.min(y0, y1) - 7), q(x1, y1)], 5); };
   wing(-1); if (cb < 0.05) wing(1); if (back) g.stroke([[300, Y(188)], [300, Y(44)]], 4, G.wingS);
   if (o.towel) { const s = -1, T: P2[] = [[cx + s * 88, Y(196)], [cx + s * 36, Y(214)], [cx + s * 30, Y(96)], [cx + s * 86, Y(86)]]; g.gradFill(T, "#fdfaf2", "#cfd3dc", LIGHT, 0.5); g.poly(T, null, 7); for (const y of [112, 128]) g.stroke([[cx + s * 84, Y(y - 8)], [cx + s * 33, Y(y)]], 6, "#d8342c"); }
+  if (o.claw) leg(-1, cx + o.claw[0], o.claw[1]);
   // head
   const c = g.g, tl = o.tilt ?? 0, hx = cx, hy = Y(258 - hs * 26 + br), R = 80; g.rot = [rad(tl), hx, hy + 50]; const p3 = (deg: number) => { const a = rad(deg + h); return { x: hx + R * Math.sin(a), c: Math.cos(a) }; }, side = Math.abs(((h + 540) % 360) - 180), away = side > 118, prof = side > 52 && !away, sg = Math.sin(rad(h)) >= 0 ? 1 : -1;
   { // crest: four soft feathers that stand up when he is awake
@@ -64,6 +66,9 @@ export const drawEyes = (g: Pen, o: { col: string; ink?: string; lid?: number; l
 /** shot 11's shadow and shot 22's mirror use the same head: seen from the side, beak opening like shears */
 export const snipBeak = (f: number, hits: number[]) => { let k = 0.12; for (const h of hits) { const u = f - h; if (u >= -9 && u < 0) k = Math.max(k, 0.12 + 0.88 * Math.sin((c01((u + 9) / 8) * Math.PI) / 2)); if (u >= 0 && u < 3) k = Math.max(k * (u < 1 ? 1 : 0), 1 - u / 2); } return k; };
 
+/** the same beak as the shadow that looks like shears: it opens wide and slowly, snaps shut on the snip, all the way, and stays shut for a moment */
+export const shearBeak = (f: number, hits: number[]) => { const last = hits.filter((h) => f >= h).pop(), next = hits.find((h) => f < h); if (last !== undefined && f < last + 6) return 0; if (next !== undefined && f >= next - 2) return (next - f) / 3; const from = last === undefined ? -99 : last + 6, u = c01((f - from) / 9); return next === undefined ? 0 : u * u * (3 - 2 * u); };
+
 // ================================================ the dog ================================================
 const D = { fur: "#f3e7cd", furS: "#cfb98f", tone: "#d9c49a", skin: "#f2bfa9", skinS: "#d4917c", nose: "#2b1f22", red: "#d8342c", tag: "#f2c43c" };
 const collar = (g: Pen, a: P2, b: P2, sag: number) => { const m: P2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + sag]; g.line([a, m, b], D.red, 17); g.ell(m[0], m[1] + 17, 13, 13, D.tag, 6); };
@@ -89,6 +94,8 @@ export const drawDogCut = (g: Pen, o: Dog = {}) => {
   for (const s of [-1, 1]) { const x = hx - 4 + s * 25, y = hy - 6, E = oval(x, y, 18, 21); g.poly(E, "#ffffff", 7); g.clip(E, () => { g.ell(x + lk[0] * 7, y - lk[1] * 7 + 3, 9, 11, D.nose, 0); g.dot(x + lk[0] * 7 - 3, y - lk[1] * 7 - 2, 3.4, "#ffffff"); if (lid > 0) { const ly = y - 21 + 42 * lid; g.poly([[x - 26, y - 26], [x + 26, y - 26], [x + 26, ly], [x - 26, ly]], D.skinS, 0); g.stroke([[x - 24, ly], [x + 24, ly]], 6); } }); g.poly(E, null, 7); g.stroke([[x + s * 15, y - 25], [x - s * 11, y - 36]], 7); }
   g.poly(spl([[hx - 24, hy + 12], [hx - 8, hy + 7], [hx + 8, hy + 12], [hx - 4, hy + 27], [hx - 12, hy + 27]]), D.nose, 4); g.arc(hx - 8, hy + 50, 17, 11, 205, 335, 6.5);
 };
+/** tufts of his fur on their way down: [x, y, how much it is turned] in card units; the pieces the shears take off */
+export const drawTufts = (g: Pen, t: [number, number, number][]) => { g.ol = 7; for (const [x, y, a] of t) { pom(g, x, Y(y), 38, 8, 0.14, a); pom(g, x + 36 * Math.cos(a), Y(y) + 36 * Math.sin(a), 22, 7, 0.14, a); } };
 /** before: a mop on legs (the same nose, tongue and collar) */
 export const drawDogMop = (g: Pen, o: Dog & { rear?: boolean } = {}) => {
   g.ol = 9; const st = o.step ?? 0, wg = o.wag ?? 0, mop = (x0: number, x1: number, top: number, bot: number, n: number, sw = 0) => { const p: P2[] = [], w = x1 - x0; for (let i = 0; i <= 8; i++) { const u = i / 8; p.push([x0 + w * u, Y(lp(bot + 40, top, Math.sin(Math.PI * (0.16 + 0.68 * u)) ** 0.7))]); } for (let i = 0; i <= n; i++) { const u = 1 - i / n; p.push([x0 + w * u + sw * Math.sin(i * 1.7), Y(bot + (i % 2 ? 24 : 0) + 4 * Math.sin(i * 2.3))]); } form(g, p, D.fur, D.furS, 10); for (let i = 1; i < n; i += 2) { const x = x0 + (w * i) / n; g.stroke([[x, Y(lp(bot, top, 0.72))], [x + sw * 0.5 + 3, Y(lp(bot, top, 0.4))], [x + sw, Y(bot + 34)]], 5, D.tone); } };
