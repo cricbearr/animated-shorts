@@ -1,6 +1,6 @@
 # Why Nobody Entered This House - sound cues
 
-Length 64.367 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+Length 64.967 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
 
 -   0.00 s (f0): music: a low drone, a tired music box
 -   0.00 s (f0): night on the hill: wind, crickets
@@ -41,7 +41,7 @@ Length 64.367 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  45.23 s (f1357): the same tune, plucked, bored
 -  46.03 s (f1381): the comb
 -  46.47 s (f1394): both hands on her hair
--  47.60 s (f1428): clunk: the pedal again
+-  47.63 s (f1429): clunk: the pedal again
 -  48.23 s (f1447): clack, clack: his beak
 -  48.70 s (f1461): the last of the curtain slides off
 -  49.87 s (f1496): the nails give
@@ -63,10 +63,10 @@ Length 64.367 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  62.43 s (f1873): hands on their own hair
 -  62.50 s (f1875): the tune stops one note early again
 -  62.83 s (f1885): all heads turn to the window
--  63.30 s (f1899): the time runs once more
--  63.67 s (f1910): the night comes back, into frame 0
--  63.70 s (f1911): the ivy flies back up
 -  63.70 s (f1911): the word lands on them
--  63.73 s (f1912): the window goes down
--  63.97 s (f1919): the boards jump back
--  64.13 s (f1924): the door falls shut
+-  63.87 s (f1916): the time runs once more
+-  64.23 s (f1927): the night comes back, into frame 0
+-  64.27 s (f1928): the ivy flies back up
+-  64.30 s (f1929): the window goes down
+-  64.53 s (f1936): the boards jump back
+-  64.70 s (f1941): the door falls shut

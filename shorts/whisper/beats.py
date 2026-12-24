@@ -1,5 +1,5 @@
 # Word beats -> video/src/videos/whisper/beats.ts (every word with its line, frames at 30 fps) and audio/beats.json for make_audio.py.
-# f = the frame just before the word starts, e = the frame it ends. Loop: the video ends 0.35 s after the last word.
+# f = the frame just before the word starts, e = the frame it ends. Loop: the video ends 0.95 s after the last word: the parrot says it and looks at us, and only then does the time run back.
 # Usage: python3 beats.py
 import json, math, os
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -8,7 +8,7 @@ words = json.load(open(os.path.join(HERE, "voice", "words.json")))
 assert sum(LEN) == len(words), (sum(LEN), len(words))
 line = [i + 1 for i, n in enumerate(LEN) for _ in range(n)]
 W = [{"w": w["w"], "f": max(0, int(w["s"] * 30) - 1), "e": int(w["e"] * 30), "line": l} for w, l in zip(words, line)]
-TOTAL = int(math.ceil((words[-1]["e"] + 0.35) * 30))
+TOTAL = int(math.ceil((words[-1]["e"] + 0.95) * 30))
 starts = [next(w["s"] for w, l in zip(words, line) if l == k + 1) for k in range(len(LEN))]
 json.dump(starts, open(os.path.join(HERE, "voice", "seg_starts.json"), "w"))
 with open(os.path.join(ROOT, "video", "src", "videos", "whisper", "beats.ts"), "w") as f:

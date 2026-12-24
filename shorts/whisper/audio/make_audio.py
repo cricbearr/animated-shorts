@@ -117,7 +117,7 @@ put(rustle(0.3, rng(275), 0.8, 900, 4200), fr(at(14, 8) + 5), -20, 0.1); put(who
 put(whoosh(0.9, rng(150), 0.5, 200, 1200), fr(SHOT["haircut"][0]), -21)
 for i in range(3): put(clink(rng(151 + i), 3500 + 200 * i, 0.05, 0.9), fr(at(14, 8) + 9 + 4 * i), -24, -0.1)
 put(rustle(0.4, rng(155), 1.0, 900, 4200), fr(BD["turn"]), -11, 0.0, "feathers: he turns only his head"); put(pop(0.8), fr(BD["front"] + 2), -13); put(rustle(0.25, rng(156), 1.0, 900, 4200), fr(BD["comb"]), -17); put(clink(rng(157), 2600, 0.05, 0.6), fr(BD["comb"] + 7), -13, 0.2, "the comb")
-put(thump(rng(160), 95, 0.2, 0.9), fr(L[16] + 8), -9, 0.1, "clunk: the pedal again"); put(creak(0.6, rng(161), 70, 150), fr(L[16] + 10), -7)
+put(thump(rng(160), 95, 0.2, 0.9), fr(L[16] + 9), -8, 0.1, "clunk: the pedal again"); put(creak(0.6, rng(161), 70, 150), fr(L[16] + 11), -7)
 for i, q in enumerate((3, 10, 17)): put(snip(rng(162 + i), 0.9, i == 0), fr(at(16, 2) + q), -4, -0.1, "clack, clack: his beak" if i == 0 else None)
 put(rustle(0.5, rng(166), 0.9, 500, 2600), fr(at(16, 4) - 5), -10, 0.2, "the last of the curtain slides off"); put(glock(m2f(91), 0.3, R, 0.7), fr(at(16, 4) + 8), -17, 0.1)
 # 17 the sign

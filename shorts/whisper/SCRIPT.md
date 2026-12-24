@@ -33,7 +33,7 @@
 
 ## Voice (owner's two takes, both sped up 1.15x by him)
 - `voice/open.mp3` (lines 1-5, the louder opening below) + `voice/body.mp3` (lines 6-21), joined into `voice/voice.wav`. The first take's opening was too quiet: never open a short on a hushed or whispering tag.
-- 63.9 s of speech, 3.44 words/s, first word at 0.10 s, `pace_check.py whisper --story` passes. Short length 64.4 s (1931 frames).
+- 63.9 s of speech, 3.44 words/s, first word at 0.10 s, `pace_check.py whisper --story` passes. Short length 65.0 s (1949 frames; 64.4 s until milestone 5).
 
 ## Shot plan (31 shots, revision 2, owner's six notes of 2026-12-23)
 - Approved: concept, structure, timing, the three transition moves. Voice unchanged. The full shot list, assets, build steps and risks are in the plan document.
@@ -80,6 +80,10 @@
   - Shot 5 is filmed from low down: the old cut went from the door to the same view of the door. No new camera move in the opening.
   - Shot 21: parrot whole in the picture and above the captions; claw up, look, stomp, pedal down, then the chair turns.
   - Checks: every frame builds, shaders compile, last frame meets frame 0 (0.18 levels), transitions still 8, sound mixed again.
+- **Milestone 5 (2026-12-24), three checks of draft 3 by the owner; everything else unchanged:**
+  - Shot 2, the window: it stood completely still from 3.3 to 4.1 s. It now has a slow push of 0.14 % a frame until the slide to the door.
+  - Shot 21, the pedal: cut 4 frames earlier (47.2 s; shot 20 is that much shorter), closer, claw first on the floor, then up over the pedal, then down with the pedal, which travels about three times as far; the chair starts 2 frames after the hit.
+  - Shot 30, the last line: the parrot now stays for about 0.8 s from the first word, the last 0.25 s with his beak shut and a slow blink, before the time runs back. The short is 18 frames longer for it: 1949 frames, 64.97 s (`beats.py`). The voice did not move.
 
 ## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75)
 Opening as used, up to "after dark" (it replaced the hushed opening in the block below):
