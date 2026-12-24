@@ -55,10 +55,18 @@ Length 64.367 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  53.63 s (f1609): the whole town, the whole tune
 -  53.77 s (f1613): he strolls past
 -  57.07 s (f1712): whoosh: up the hill, along the queue
--  59.83 s (f1795): snip, snip, snip: his hair comes down
--  61.30 s (f1839): the mayor comes out
+-  59.40 s (f1782): the comb goes through his hair
+-  59.73 s (f1792): snip: one side
+-  60.33 s (f1810): snip: all of it
+-  60.40 s (f1812): the topknot jumps up
+-  61.30 s (f1839): the mayor and the dog come out
+-  62.43 s (f1873): hands on their own hair
 -  62.50 s (f1875): the tune stops one note early again
 -  62.83 s (f1885): all heads turn to the window
--  63.63 s (f1909): the time runs once more
+-  63.30 s (f1899): the time runs once more
+-  63.67 s (f1910): the night comes back, into frame 0
+-  63.70 s (f1911): the ivy flies back up
 -  63.70 s (f1911): the word lands on them
--  63.80 s (f1914): the night comes back, into frame 0
+-  63.73 s (f1912): the window goes down
+-  63.97 s (f1919): the boards jump back
+-  64.13 s (f1924): the door falls shut

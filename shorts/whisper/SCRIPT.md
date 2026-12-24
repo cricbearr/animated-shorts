@@ -73,6 +73,13 @@
   - Shot 24: the three boards break off and fall, the pole is clear; denser ivy hides sign and stripes before. In every picture of "tonight" three planks of the door are already broken.
   - Transitions: 8 (guideline 3, owner allows more with a reason): slide, three time changes, flame, two fast turns, the reveal. `node scripts/check_transitions.mjs whisper` lists them; they are also in the render report.
   - Checks: every frame builds, lens at least 0.53 m from anything outside, shaders compile, last frame meets frame 0, sound mixed again for the new cues.
+- **Milestone 4 (2026-12-24), four targeted changes after the owner's review of draft 2** (everything else unchanged; 31 sampled frames of the other shots are pixel for pixel the same):
+  - Shot 28: comb through the hair, snip, one side falls; comb pulls a lock up, snip, everything falls and the dog's haircut is there; about 0.8 s to look at it in the chair. The hat on the hook is not shown in this shot any more (it read as the parrot's tail).
+  - Shot 29: mayor and dog walk out side by side, he poses, they look at each other; at 62.4 s the two behind them grab their own hair.
+  - Shot 31: no cut. The lens leaves the parrot's window at 63.4 s and goes back the way it came in the opening, while day turns to night and the reveal runs backwards (`back` in `outact.ts`: ivy, boards, door, window). Shot 30 is about 0.3 s shorter for it.
+  - Shot 5 is filmed from low down: the old cut went from the door to the same view of the door. No new camera move in the opening.
+  - Shot 21: parrot whole in the picture and above the captions; claw up, look, stomp, pedal down, then the chair turns.
+  - Checks: every frame builds, shaders compile, last frame meets frame 0 (0.18 levels), transitions still 8, sound mixed again.
 
 ## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75)
 Opening as used, up to "after dark" (it replaced the hushed opening in the block below):

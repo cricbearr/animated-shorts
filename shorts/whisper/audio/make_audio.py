@@ -61,7 +61,7 @@ def bed(x, a, b, g_db, fin=0.15, fout=0.15, name=None):
     place(sfx, x * e, fr(a), dbg(g_db))
     if name: cue(fr(a), name)
 D = lambda a, b: fr(b - a) + 0.5
-IN, SIGN, DAY, NIGHT = SHOT["inside"][0], SHOT["sign"][0], SHOT["street"][0], SHOT["again"][0] + 8
+IN, SIGN, DAY, NIGHT = SHOT["inside"][0], SHOT["sign"][0], SHOT["street"][0], RUN[2]["f"] + 14
 # air: night on the hill, then shut-in quiet, then the hill again, then morning; the last second is the night of frame 0
 night = lambda a, b, s: 0.75 * breeze(D(a, b), rng(s), 0.9, 0.3, 800) + 0.3 * st(crickets(D(a, b), rng(s + 1), 3))
 EVE, TON = RUN[0]["f"] + 14, RUN[1]["f"] + 16
@@ -74,6 +74,10 @@ def run_time(i, g, name):
     a, n = RUN[i]["f"], RUN[i]["n"]; d = fr(n); put(whoosh(d + 0.3, rng(230 + i), 0.55, 260, 2600 if i else 3200, tail=0.3), fr(a) - 0.1, -13 + g, 0.0, name); put(rustle(d, rng(233 + i), 1.1), fr(a), -14 + g, 0.15)
     for k in range(9): u = (k + 0.5) / 9; put(clink(rng(236 + 10 * i + k), 2100 + 500 * (k % 2), 0.025, 0.7), fr(a + n * (0.5 + 0.5 * np.sign(u - 0.5) * abs(2 * u - 1) ** 1.6)), -20 + g, 0.3 * (-1) ** k)
 run_time(0, 0, "twenty years run backwards"); run_time(1, 0, "and on again, into tonight"); run_time(2, -2, "the time runs once more")
+# the end runs backwards: window down, ivy up, three boards back on the door, the door shut
+R2 = RUN[2]["f"]; put(creak(0.22, rng(310), 150, 260), fr(R2 + 10), -15, -0.3, "the window goes down"); put(rustle(0.55, rng(311), 1.2), fr(R2 + 9), -13, 0.2, "the ivy flies back up")
+for i in range(3): put(thump(rng(312 + i), 170 - 15 * i, 0.12, 0.8), fr(R2 + 17 + 1.6 * i), -14, 0.1 * (i - 1), "the boards jump back" if i == 0 else None)
+put(slam(rng(316), 0.6), fr(R2 + 22), -13, 0.05, "the door falls shut")
 put(whoosh(1.0, rng(262), 0.55, 180, 900, tail=0.3), fr(SHOT["door"][0]), -20, 0.2, "whoosh: along the wall to the door")
 # 1-2 the hill, the window, two eyes
 put(whoosh(1.5, rng(20), 0.62, 180, 900, tail=0.3), fr(SHOT["window"][0]), -17, -0.2, "whoosh: over the grass to the window"); put(creak(0.7, rng(21), 60, 95), fr(70), -26, 0.3); put(whoosh(0.7, rng(22), 0.5, 2200, 6500, tail=0.3), fr(L[2] - 9), -16, 0.0, "a breath behind the glass"); put(thump(rng(23), 40, 0.6, 1.0), fr(L[2]), -10, 0.0, "two eyes open")
@@ -125,8 +129,13 @@ put(squeak(0.22, rng(185), 420, 700), fr(at(17, 7) - 2), -14, -0.4, "the window 
 # 18-21 the town
 for i, f in enumerate(range(DAY + 4, DAY + 100, 9)): put(stroll_step(rng(190 + i), 0.5), fr(f), -17, -0.3 + 0.05 * i, "he strolls past" if i == 0 else None)
 put(whoosh(1.2, rng(205), 0.5, 220, 1300), fr(SHOT["queue"][0] + 2), -19, 0.0, "whoosh: up the hill, along the queue")
-for i, f in enumerate((at(20, 2) + 5, at(20, 5) + 2, at(20, 8) + 2)): put(snip(rng(210 + i), 1.0, True), fr(f - 1), -5, 0.2, "snip, snip, snip: his hair comes down" if i == 0 else None); put(rustle(0.4, rng(213 + i), 0.9, 500, 2600), fr(f + 2), -14, 0.1) if i < 2 else None
-for i in range(4): put(stroll_step(rng(290 + i), 0.6), fr(SHOT["line"][0] + 1 + 5 * i), -14, -0.05, "the mayor comes out" if i == 0 else None)
+C1, C2 = at(20, 1) + 8, at(20, 4) + 5  # the two cuts, as in world.ts
+put(rustle(0.32, rng(208), 0.8, 1200, 5200), fr(L[20] - 1), -15, 0.1, "the comb goes through his hair"); put(rustle(0.2, rng(209), 0.9, 1500, 6000), fr(C1 + 8), -16, 0.1)
+for i, f in enumerate((C1, C2)): put(snip(rng(210 + i), 1.0, True), fr(f - 1), -5, 0.2, "snip: one side" if i == 0 else "snip: all of it"); put(rustle(0.45, rng(213 + i), 1.0, 500, 2600), fr(f + 2), -12, 0.1)
+put(pop(0.8), fr(C2 + 1), -13, 0.0, "the topknot jumps up")
+for i in range(5): put(stroll_step(rng(290 + i), 0.6), fr(SHOT["line"][0] + 1 + 5 * i), -14, 0.05, "the mayor and the dog come out" if i == 0 else None)
+for i in range(4): put(clink(rng(296 + i), 3400 + 250 * (i % 3), 0.06, 0.9), fr(SHOT["line"][0] + 3 + 6 * i), -26, -0.35)
+for i in range(2): put(rustle(0.25, rng(303 + i), 0.9, 700, 3200), fr(at(21, 3) + 4 + 2 * i), -14, 0.35 - 0.7 * i, "hands on their own hair" if i == 0 else None)
 put(whoosh(0.4, rng(295), 0.5, 400, 3000), fr(SHOT["next"][0] - 1), -15, -0.3, "all heads turn to the window")
 put(pop(0.7), fr(at(21, 5) + 5), -17); put(rustle(0.2, rng(220), 1.0, 900, 4200), fr(at(21, 5) + 4), -18); put(thump(rng(221), 44, 0.7, 1.0), fr(at(21, 7) + 11), -10, 0.0, "the word lands on them")
 sfx += room + 0.55 * convolve_st(room, hall)[:, :N]

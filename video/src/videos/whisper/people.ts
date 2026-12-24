@@ -3,6 +3,7 @@ import type { FrontOpts, OverInfo, Outfit, Pen } from "../../shared/actor/rig/to
 import { bodyFront, shade } from "../../shared/actor/rig/toon";
 import type { P2 } from "../../shared/actor/rig/acting2";
 import { pom, spl } from "./animals";
+import { lp } from "./light";
 
 const base = { hat: "hair", armInk: true, boots: "#2b211f" } as const;
 export const MAYOR: Outfit = { ...base, build: "stout", skin: "#e9b792", hat: "tophat", hatBand: "#c9a23f", hair: "#8d8a86", jacket: "#5b3550", buttons: "#e8c45a", sash: "#c9a23f", pants: "#3a2f3d" };
@@ -10,7 +11,7 @@ export const GIRL: Outfit = { ...base, build: "kid", skin: "#e8b088", hair: "#d0
 /** the girl's size next to a grown-up */
 export const GS = 0.72;
 const LIGHT = (-130 * Math.PI) / 180, BEARD = "#b3afa9";
-export type Hair = { col: string; beard?: "whole" | "half"; /** tips to the side, design units */ sway?: number; /** 0..1: thrown up and out */ fly?: number; /** the curtain on the right is being cut: [height of the cut in head heights below the chin, how far the piece has fallen 0..1], the lower cut first */ snips?: [number, number][] };
+export type Hair = { col: string; beard?: "whole" | "half"; /** tips to the side, design units */ sway?: number; /** 0..1: thrown up and out */ fly?: number; /** the curtain on the right is being cut: [height of the cut in head heights below the chin, how far the piece has fallen 0..1], the lower cut first */ snips?: [number, number][]; /** 0..1: everything that hangs has been cut loose and slides down */ drop?: number };
 /** the beard from the chin to the knees. half -1 = what the mayor keeps, 1 = what he lost, 0 = all of it */
 export const beard = (g: Pen, i: OverInfo, half: -1 | 0 | 1, sw = 0, y0 = i.chin - i.HH * 0.2) => {
   const u = i.u, cx = 300, w = i.HH * 0.36, kn = i.hip + (950 - i.hip) * 0.52, off = y0 - (i.chin - i.HH * 0.2), X = (k: number, y: number, s = 0): P2 => [cx + k * w + s * sw, y + off];
@@ -23,8 +24,9 @@ export const beard = (g: Pen, i: OverInfo, half: -1 | 0 | 1, sw = 0, y0 = i.chin
 /** two curtains of hair in front of the shoulders (over the body, under the head) */
 export const longHair = (h: Hair): Partial<FrontOpts> => ({ over: (g, i, layer) => {
   const u = i.u, cx = 300, kn = i.hip + (950 - i.hip) * 0.52, sw = (h.sway ?? 0) * u, fl = h.fly ?? 0; g.ol = 9;
-  if (layer === "body") for (const s of [-1, 1]) { const w = i.HH * 0.5, x0 = cx + s * w * 0.78, out = s * fl * 70 * u, up = fl * 60 * u, q = (k: number, y: number, t = 0): P2 => [x0 + s * w * k + sw * t + out * t, y - up * t * t];
+  if (layer === "body" && (h.drop ?? 0) < 1) for (const s of [-1, 1]) { const w = i.HH * 0.5, x0 = cx + s * w * 0.78, out = s * fl * 70 * u, up = fl * 60 * u, q = (k: number, y: number, t = 0): P2 => [x0 + s * w * k + sw * t + out * t, y - up * t * t];
     const p = spl([q(-0.36, i.hc), q(-0.32, i.chin + 30 * u, 0.3), q(-0.24, i.hip, 0.7), q(-0.16, kn - 20 * u, 1), q(-0.05, kn + 10 * u, 1.05), q(0.06, kn - 8 * u, 1), q(0.17, kn + 20 * u, 1.1), q(0.29, kn - 4 * u, 1), q(0.42, kn + 6 * u, 1.05), q(0.47, i.hip, 0.7), q(0.44, i.chin + 20 * u, 0.3), q(0.3, i.hc)], 4), d = shade(h.col, 0.7), all = () => { g.gradFill(p, h.col, d, LIGHT, 0.45); g.poly(p, null, 9); for (const k of [-0.1, 0.1, 0.28]) g.stroke(spl([q(k, i.chin + 14 * u, 0.2), q(k + 0.02, i.hip, 0.7), q(k, kn - 24 * u, 1), q(k + 0.02, i.hip, 0.7)], 5).slice(0, 11), 4.5, shade(h.col, 0.62)); };
+    if (h.drop) { if (s > 0 && h.snips?.length) continue; const c = g.g; c.save(); c.translate(x0 + s * 50 * u * h.drop, i.hip + 760 * u * h.drop ** 1.7); c.rotate(s * 0.35 * h.drop); c.translate(-x0, -i.hip); all(); c.restore(); continue; }
     if (s < 0 || !h.snips?.some(([, k]) => k > 0)) { all(); continue; }
     // the pieces between the cuts: what is cut drops and tips over, what is left keeps a ragged edge
     const X0 = x0 - w * 0.8, X1 = x0 + w * 0.9, edge = (y: number): P2[] => Array.from({ length: 9 }, (_, n) => [X0 + ((X1 - X0) * n) / 8, y + (n % 2 ? 9 : -9) * u] as P2), cuts = h.snips.filter(([, k]) => k > 0).map(([y, k]) => [i.chin + y * i.HH, k] as const), piece = (top: P2[], bot: P2[], k: number) => { if (k >= 1) return; const c = g.g, m: P2 = [x0, (top[0][1] + bot[0][1]) / 2]; c.save(); c.translate(m[0] + 40 * u * k, m[1] + 560 * u * k ** 1.8); c.rotate(0.5 * k); c.translate(-m[0], -m[1]); const P = [...top, ...bot.slice().reverse()]; g.clip(P, all); g.clip(p, () => { if (top[0][1] > i.hc) g.stroke(top, 9); if (bot[0][1] < kn) g.stroke(bot, 9); }); c.restore(); };
@@ -41,6 +43,10 @@ export const mayorCut = (jig = 0, sway = 0): Partial<FrontOpts> => ({ over: (g, 
   const j = jig * u, ex = 300 - 0.62 * H; { const lock = spl([[300 - 0.4 * H, hc - 0.3 * H], [300 - 0.56 * H, hc - 0.2 * H], [ex - 0.06 * H, hc + 0.02 * H], [ex - 0.1 * H + sway * 0.6 * u, hc + 0.3 * H], [ex + 0.05 * H + sway * 0.6 * u, hc + 0.3 * H], [ex + 0.1 * H, hc + 0.02 * H], [300 - 0.42 * H, hc - 0.14 * H]], 5); g.gradFill(lock, c[0], c[1], LIGHT, 0.45); g.poly(lock, null, 8); } void col; pom(g, ex - 0.03 * H + sway * u, hc + 0.36 * H, 0.2 * H, 7, 0.16, 0, c);
   pom(g, 300 + j * 0.4, hc - 0.64 * H, 0.33 * H, 9, 0.16, 0, c); pom(g, 300 + 0.2 * H + j, hc - 1.04 * H, 0.19 * H, 7, 0.16, 0, c); // the topknot
 } });
+/** the last cut: what comes off his head, t seconds after it. The curls start round the edge of the head and drift down past the face */
+export const mayorCurls = (g: Pen, i: OverInfo, t: number) => { const H = i.HH; g.ol = 8; for (const [x, y, vx, r, up] of [[-0.62, -0.1, -46, 0.16, 60], [0.66, -0.2, 52, 0.19, 95], [-0.42, -0.42, -66, 0.13, 130], [0.5, 0.12, 26, 0.13, 20], [0.3, -0.5, 74, 0.15, 150]] as const) { const X = 300 + x * H + vx * t + 14 * Math.sin(t * 6 + x * 9), Z = i.hc + y * H - up * t + 640 * t * t; pom(g, X, Z, r * H, 8, 0.16, t * 3 * Math.sign(vx), ["#c9c5be", "#94908b", "#8d8984"]); } };
+/** and just before it: the comb has pulled a lock straight up. tip = where the comb holds it */
+export const mayorLock = (g: Pen, i: OverInfo, tip: P2, k: number) => { if (k <= 0) return; const H = i.HH, b = i.hc - 0.4 * H, X = lp(300 + 0.16 * H, tip[0], k), Z = lp(b - 0.05 * H, tip[1], k), p = spl([[300 - 0.16 * H, b + 0.03 * H], [lp(300 - 0.02 * H, X, 0.45) - 0.07 * H, lp(b, Z, 0.55)], [X - 0.07 * H, Z], [X + 0.02 * H, Z - 0.05 * H], [X + 0.1 * H, Z + 0.02 * H], [lp(300 + 0.3 * H, X, 0.5) + 0.07 * H, lp(b, Z, 0.5)], [300 + 0.42 * H, b + 0.1 * H], [300 + 0.12 * H, b + 0.09 * H]], 5); g.ol = 9; g.gradFill(p, MAYOR.hair!, shade(MAYOR.hair!, 0.7), LIGHT, 0.45); g.poly(p, null, 9); for (const s of [0, 0.12]) g.stroke([[300 + (0.05 + s) * H, b], [X + (s - 0.03) * H, Z + 0.06 * H]], 4.5, shade(MAYOR.hair!, 0.62)); };
 /** the town. 0 and 1 are the two neighbours of the first shot; 2 also hammers in shot 5 and strolls through shot 26 */
 const F = (build: Outfit["build"], skin: string, hair: string, jacket: string, pants: string): Outfit => ({ ...base, build, skin, hair, jacket, pants });
 export const FOLK: Outfit[] = [F("lean", "#f0c8a2", "#6b4427", "#bf5a30", "#4a4038"), F("stout", "#c98d62", "#3a2a2c", "#5a8a50", "#3c3a30"), F("tall", "#e4b48c", "#d8a745", "#476b9a", "#39404d"), F("lean", "#a86f48", "#7d7876", "#94506c", "#3f3338"), F("stout", "#eec09a", "#a5452c", "#c79a3c", "#4b4137"), F("tall", "#8f5c3c", "#2f2528", "#3f8c8a", "#33383f"), F("lean", "#f3cfae", "#c9c2b8", "#6b5a9c", "#3b3548"), F("tall", "#d9a27a", "#8a5a34", "#a83f45", "#40363a")];

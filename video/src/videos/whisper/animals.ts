@@ -22,14 +22,14 @@ const G = { a: "#46b04f", b: "#2c8140", belly: "#a4d95f", bellyS: "#7dbb4a", win
 export type Bird = {
   /** where the beak points: 0 = at us, 90 = screen right, 180 = away from us */ head?: number; /** we see his back */ back?: boolean;
   /** eyelids 0 open .. 1 shut; brows: + up, - down, [left, right] */ lid?: number; brow?: [number, number]; look?: P2;
-  beak?: number; crest?: number; tilt?: number; /** wing with the comb: 0 down .. 1 up */ comb?: number; breath?: number; hunch?: number; towel?: boolean;
+  beak?: number; crest?: number; tilt?: number; /** wing with the comb: 0 down .. 1 up */ comb?: number; /** the comb at work: angle of the wing and of the comb, radians up from level, pointing screen right (mirror the card for the other side) */ arm?: [number, number]; breath?: number; hunch?: number; towel?: boolean;
   /** 0..1: how deep he stands in the dark, and his eyes shining out of it */ dark?: number; glow?: boolean; /** 0..1: only his outline, a thin cold edge */ rim?: number; /** the left claw, stretched out: units from the middle of the body and above the soles */ claw?: P2 };
 export const drawBird = (g: Pen, o: Bird = {}) => {
-  const h = o.head ?? 0, hs = o.hunch ?? 0, br = (o.breath ?? 0) * 3, lid = o.lid ?? 0, crest = o.crest ?? 0.35, cx = 300, by = 118 + br * 0.5, back = !!o.back, cb = o.comb ?? 0; g.ol = 9;
+  const h = o.head ?? 0, hs = o.hunch ?? 0, br = (o.breath ?? 0) * 3, lid = o.lid ?? 0, crest = o.crest ?? 0.35, cx = 300, by = 118 + br * 0.5, back = !!o.back, cb = o.arm ? 1 : o.comb ?? 0; g.ol = 9;
   // tail, feet
   form(g, spl([[268, Y(66)], [262, Y(14)], [282, Y(-17)], [300, Y(-6)], [318, Y(-17)], [338, Y(14)], [332, Y(66)]]), G.tip, "#1f5c92");
   g.stroke([[300, Y(30)], [300, Y(-2)]], 4); // (the card ends 25 units under his feet: a longer tail was cut off flat)
-  const leg = (s: number, fx: number, fy: number) => { g.line(s < 0 && o.claw ? [[cx - 40, Y(60)], [(cx - 40 + fx) / 2 - 6, Y((60 + fy) / 2 + 26)], [fx, Y(fy + 8)]] : [[cx + s * 34, Y(44)], [fx, Y(fy + 8)]], G.foot, 13); for (const t of [-15, 1, 16]) g.line([[fx, Y(fy + 9)], [fx + t, Y(fy - 3)]], G.foot, 9); };
+  const leg = (s: number, fx: number, fy: number) => { if (s < 0 && o.claw) { const kx = Math.min(cx - 128, (cx - 60 + fx) / 2), ky = Math.max(fy + 44, 92); g.line([[cx - 60, Y(44)], [kx, Y(ky)], [fx, Y(fy + 12)]], G.foot, 17); for (const t of [-27, 0, 27]) g.line([[fx, Y(fy + 13)], [fx + t, Y(fy - 5)]], G.foot, 12); return; } g.line([[cx + s * 34, Y(44)], [fx, Y(fy + 8)]], G.foot, 13); for (const t of [-15, 1, 16]) g.line([[fx, Y(fy + 9)], [fx + t, Y(fy - 3)]], G.foot, 9); };
   leg(1, cx + 37, 0); if (!o.claw) leg(-1, cx - 37, 0);
   // body: a pear that has eaten well
   const sh = 204 - hs * 6 + br, body = spl([[300, Y(6)], [226, Y(22)], [194, Y(88)], [206, Y(160)], [236, Y(sh)], [300, Y(sh + 24)], [364, Y(sh)], [394, Y(160)], [406, Y(88)], [374, Y(22)]]); form(g, body, G.a, G.b, 10);
@@ -58,8 +58,8 @@ export const drawBird = (g: Pen, o: Bird = {}) => {
   } else for (const [x, y] of [[0, -34], [-22, -6], [22, -6], [-42, 24], [0, 24], [42, 24]]) g.stroke([[hx + x - 8, hy + y - 7], [hx + x, hy + y + 6], [hx + x + 8, hy + y - 7]], 5, G.wingS); // feathers, not a face
   g.rot = null;
   if (cb >= 0.05) { // the lifted wing: shoulder, tip, comb between two feathers
-    const a = lp(-1.35, 0.72, cb), sx = cx + 78, sy = Y(168), L = 108, e: P2 = [sx + Math.cos(a) * L, sy - Math.sin(a) * L], n: P2 = [Math.sin(a), Math.cos(a)], at = (u: number, v: number): P2 => [sx + (e[0] - sx) * u + n[0] * v, sy + (e[1] - sy) * u + n[1] * v];
-    const k = lp(-0.4, 1.25, cb), H = (u: number, v: number): P2 => [e[0] + Math.cos(k) * u - Math.sin(k) * v, e[1] - Math.sin(k) * u - Math.cos(k) * v]; // comb: spine and teeth
+    const a = o.arm ? o.arm[0] : lp(-1.35, 0.72, cb), sx = cx + 78, sy = Y(168), L = 108, e: P2 = [sx + Math.cos(a) * L, sy - Math.sin(a) * L], n: P2 = [Math.sin(a), Math.cos(a)], at = (u: number, v: number): P2 => [sx + (e[0] - sx) * u + n[0] * v, sy + (e[1] - sy) * u + n[1] * v];
+    const k = o.arm ? o.arm[1] : lp(-0.4, 1.25, cb), H = (u: number, v: number): P2 => [e[0] + Math.cos(k) * u - Math.sin(k) * v, e[1] - Math.sin(k) * u - Math.cos(k) * v]; // comb: spine and teeth
     form(g, [H(-26, -7), H(108, -7), H(108, 9), H(-26, 9)], "#4a3a48", "#2d2230", 7); for (let i = 0; i < 9; i++) g.line([H(14 + i * 11, -9), H(14 + i * 11, -30)], "#4a3a48", 4.5, false);
     form(g, spl([at(-0.1, -26), at(0.4, -34), at(0.86, -26), at(1.12, -12), at(1.05, 4), at(1.14, 18), at(0.84, 26), at(0.4, 38), at(-0.08, 30)]), G.wing, G.wingS); g.stroke([at(0.42, 12), at(0.7, 16), at(0.98, 4)], 5);
   }
