@@ -1,63 +1,71 @@
 # Why She Watered a Rock Every Night - sound cues
 
-Length 62.833 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
+Length 60.667 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
 
--   0.00 s (f0): evening: a light wind, crickets
 -   0.00 s (f0): music: her tune, plucked; it stops one note early
+-   0.00 s (f0): night: a light wind, crickets
 -   0.00 s (f0): water on stone
--   1.70 s (f51): whoosh: and the rock gets bigger
--   3.00 s (f90): how big it is
--   5.07 s (f152): boots on the new road
--   5.07 s (f152): the mayor's march
--   7.97 s (f239): he points
--  10.47 s (f314): MINE
--  11.27 s (f338): a climb to each blow, a fall after it
--  12.77 s (f383): CLANG: it only rings
--  13.57 s (f407): CRACK: the handle snaps
--  13.73 s (f412): the head turns in the air
--  14.47 s (f434): THUD, behind him
--  15.03 s (f451): six oxen on the new road
--  15.57 s (f467): the rope tightens
--  17.90 s (f537): TWANG: the rope breaks
--  17.90 s (f537): and KC goes with it
--  18.87 s (f566): a small bird lands on it
--  19.43 s (f583): tweet
--  19.90 s (f597): her tune, as if nothing had happened
--  20.43 s (f613): the can fills, and the note climbs
--  21.87 s (f656): evening: her tune on a music box
--  22.47 s (f674): up the ladder
--  23.90 s (f717): the shower on the crack
--  24.73 s (f742): it runs down inside
--  29.37 s (f881): a wink of a sound
--  30.57 s (f917): the whole town marches along
--  32.27 s (f968): small steps with a big bag
--  33.47 s (f1004): the bag of plant food
--  34.00 s (f1020): pat, pat
--  34.70 s (f1041): the wind that takes the leaves
--  34.73 s (f1042): the leaves fall
--  34.80 s (f1044): the year runs out
--  35.67 s (f1070): three suns go over
--  38.30 s (f1149): a still, empty night
--  38.40 s (f1152): boots in the dark
--  38.40 s (f1152): the last night: a low drone, the march in the dark
--  43.07 s (f1292): the papers
--  45.47 s (f1364): nothing
--  46.10 s (f1383): something very small, inside the rock
--  46.40 s (f1392): CRACK
--  46.50 s (f1395): stone on stone, tipping
--  48.47 s (f1454): BOOM, boom: two halves
--  48.57 s (f1457): morning birds
--  48.57 s (f1457): morning: her tune, whole for the first time
--  49.00 s (f1470): whoosh: through the gap, down the road
--  51.03 s (f1531): water runs into the crack
--  51.90 s (f1557): it freezes, and shoves
--  54.30 s (f1629): the ice glints
--  56.20 s (f1686): RIIIP: the papers
--  57.03 s (f1711): paper confetti
--  57.03 s (f1711): the march again, twice as proud, with a fanfare
--  58.80 s (f1764): whoosh: the sheet comes off
--  59.00 s (f1770): a very big stone mayor
--  60.87 s (f1826): evening again, into frame 0
--  60.95 s (f1828): her tune again; frame 0 goes on with it
--  61.00 s (f1830): small steps, a full can
--  62.17 s (f1865): water on stone again
+-   1.63 s (f49): whoosh: and the rock gets bigger
+-   2.90 s (f87): how big it is
+-   4.47 s (f134): the light turns: size to road
+-   4.90 s (f147): boots on the new road
+-   4.90 s (f147): the mayor's march
+-   7.73 s (f232): he points
+-  10.13 s (f304): MINE
+-  10.87 s (f326): a climb to each blow, a fall after it
+-  12.33 s (f370): CLANG: it only rings
+-  13.10 s (f393): CRACK: the handle snaps
+-  13.27 s (f398): the head turns in the air
+-  13.73 s (f412): BONK: it comes down on his own head
+-  13.90 s (f417): stars
+-  14.17 s (f425): THUD, behind him
+-  14.53 s (f436): six oxen on the new road
+-  15.07 s (f452): the rope tightens
+-  17.33 s (f520): TWANG: the rope breaks
+-  17.33 s (f520): and KC goes with it
+-  18.23 s (f547): a small bird lands on it
+-  18.80 s (f564): tweet
+-  19.27 s (f578): her tune, as if nothing had happened
+-  19.73 s (f592): the can fills, and the note climbs
+-  20.73 s (f622): the light turns: refill to climb
+-  21.10 s (f633): night: her tune on a music box
+-  21.70 s (f651): up the ladder
+-  23.10 s (f693): the shower on the crack
+-  23.87 s (f716): it runs down inside
+-  24.97 s (f749): the light turns: crack to yell
+-  28.30 s (f849): a wink of a sound
+-  29.47 s (f884): the whole town marches along
+-  30.73 s (f922): small steps with a big bag
+-  32.23 s (f967): the bag of plant food
+-  32.73 s (f982): pat, pat
+-  33.40 s (f1002): the wind that takes the leaves
+-  33.43 s (f1003): the leaves fall
+-  33.50 s (f1005): the year runs out
+-  34.30 s (f1029): three suns go over
+-  36.47 s (f1094): the light turns: still2 to march
+-  36.80 s (f1104): a still, empty night
+-  36.90 s (f1107): boots in the dark
+-  36.90 s (f1107): the last night: a low drone, the march in the dark
+-  41.40 s (f1242): the papers
+-  43.73 s (f1312): nothing
+-  44.20 s (f1326): something very small, inside the rock
+-  44.50 s (f1335): CRACK
+-  44.60 s (f1338): stone on stone, tipping
+-  46.67 s (f1400): BOOM, boom: two halves
+-  46.77 s (f1403): morning birds
+-  46.77 s (f1403): morning: her tune, whole for the first time
+-  47.10 s (f1413): whoosh: through the gap, down the road
+-  49.13 s (f1474): water runs into the crack
+-  49.97 s (f1499): it freezes, and shoves
+-  52.30 s (f1569): the ice glints
+-  54.17 s (f1625): RIIIP: the papers
+-  54.97 s (f1649): paper confetti
+-  54.97 s (f1649): the march again, twice as proud, with a fanfare
+-  56.17 s (f1685): he runs to his statue
+-  56.93 s (f1708): whoosh: the sheet comes off
+-  57.40 s (f1722): a very big stone mayor
+-  58.40 s (f1752): the light turns: statue to loop
+-  58.70 s (f1761): night again, into frame 0
+-  58.78 s (f1764): her tune again; frame 0 goes on with it
+-  58.83 s (f1765): small steps, a full can
+-  60.00 s (f1800): water on stone again

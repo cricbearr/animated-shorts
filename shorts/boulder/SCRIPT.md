@@ -1,9 +1,9 @@
-# "Why She Watered a Rock Every Night": script v1 approved, voice in, draft 1 ready for the owner's Mac (2026-12-24)
+# "Why She Watered a Rock Every Night": script v1 approved, draft 2 ready for the owner's Mac (2026-12-24)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism.
 - **Scorecard (§1d):** 4.5/5.
-- **Frame 1:** a tiny old lady lovingly tips a watering can over a boulder as big as her house, already pouring, at dusk with a warm lantern.
-- **KC cameo:** hops in behind the oxen to help pull and flies off when the rope breaks (17.1-18.5 s, 1.4 s).
+- **Frame 1:** a tiny old lady lovingly tips a watering can over a boulder as big as her house, already pouring, at night with a warm lantern.
+- **KC cameo:** hops in behind the oxen to help pull and flies off when the rope breaks (16.3-17.8 s, 1.5 s).
 - **Loop:** the last line is an open half-sentence that line 1 finishes: "And ever since that statue went up," / "every night, she waters a rock." The last picture is her at the statue with the can.
 
 ## Facts and sources
@@ -47,19 +47,29 @@
 Every night, she waters a rock. Not a plant. A ROCK, the size of her house. It sits on her land, right in the way of the mayor's new road. [smug] "Move it by spring," he says, "or your house is MINE." So the town strongman takes a swing, and his hammer snaps in half. Then six oxen pull and pull, until the rope breaks. The rock hasn't moved an inch. She just refills her can. And every night, she climbs her little ladder and pours it all into one thin crack. [laughs] "Is it growing yet, granny?" yells the mayor. [sweetly] "A little," she says. Now the whole town is laughing. Somebody even leaves the rock a bag of plant food. The leaves fall, the days run out, and the rock is still there. So on the very last night, the mayor marches up with the papers and a pen. [smug] "Time's up, granny. Sign here." She puts a finger to her lips. "Listen." [excited] CRACK! The rock falls open in two halves, and the road runs straight between them. You see, water GROWS when it freezes, and it had been pushing that crack open all winter. She keeps her house. And the mayor takes all the credit, and puts up a giant stone statue of himself. [mischievous] And ever since that statue went up,
 ```
 
-## Voice (owner's take, Eleven v4, sped up by him to 1.2x)
-- `voice/take.mp3` -> `voice/voice.wav`: only pauses were shortened (0.28 s at most), speed untouched. The gap between "Listen." and "CRACK!" is left at 0.68 s on purpose. First word at 0.10 s.
-- 62.4 s of speech, 3.52 words/s, `pace_check.py boulder --story` passes. Short length 62.83 s (1885 frames).
+## Voice (owner's second take, 2026-12-24; replaces the first one)
+- `voice/take.mp3` -> `voice/voice.wav`: only pauses were shortened (0.28 s at most), speed untouched. The gap between "Listen." and "CRACK!" is left at 0.54 s on purpose. First word at 0.10 s.
+- 60.2 s of speech, 3.65 words/s, `pace_check.py boulder --story` passes. Short length 60.67 s (1820 frames).
 
 ## Picture
-- One place through one year: autumn (lines 1-12), the bare tree (12-17), spring with blossom (18-19). Evening light for the watering (1-2, 8, 19), night only for lines 13-16 and the cutaway.
-- 30 shots in `video/src/videos/boulder/story.ts`, each with its reason. 17 cuts, the rest is camera travel; one marked transition (night turns into morning as the lens drives through the gap).
+- One place through one year: autumn (lines 1-12), the bare tree (12-17), spring with blossom (18-19). Real night for lines 1-2, 8, 13-16, the cutaway and 19.
+- 35 camera setups in `video/src/videos/boulder/story.ts`, each with its reason, joined into 8 unbroken stretches: 7 cuts (draft 1 had 17). Six times the light changes while the lens keeps moving (TIMES and DAWN): over the guideline of 3 on purpose, the owner asked for more continuous shots.
 - Hero props: the rock (two real halves that share the crack), the watering can, the statue. The sheet over the statue is baked cloth physics.
 - Loop: the last camera is the first one, same pose and light, with the plinth where the rock was.
 - Accent caption: CRACK!
 
-## Checks before draft 1 (2026-12-24)
-- `tsc` clean, `framing_check.mjs boulder` 0 FAIL, transitions 1 (guideline 3), every one of the 1885 frames builds, `scripts/boulder_compile.mjs` 0 shader errors.
+## Draft 2 (2026-12-24): what the owner asked for
+- **Night feels like night.** Draft 1 measured as bright as day. Now: navy sky with stars and a moon, about a third of the light, dim blue people (`uFaceFloor` 0.42-0.5), warm light only from lanterns and windows.
+- **More continuous shots:** see Picture.
+- **The hammer head lands on the strongman's own head** (frame `HAMMER.bonk`): squash, stars, a hollow knock, then it rolls off. Comic, no injury.
+- **New voice take.**
+
+## Draft 2: found in Claude's review of draft 1
+- 8 stretches of 1 s or more with a still picture (motion_check): the lens now keeps moving; the longest near-still camera is 0.8 s.
+- The hammer handle crossed the strongman's face; the pen covered HOUSE PAPERS; the sheet filled the frame and hid the mayor's legs; the road shot ended on an empty road; the ice was white on white; the morning was flat beige; puzzle lines ran over the stone; NEW ROAD touched its border.
+
+## Checks before draft 2
+- `tsc` clean, `framing_check.mjs boulder` 0 FAIL, every one of the 1820 frames builds, `scripts/boulder_compile.mjs` 0 shader errors.
 - Sound: `audio/make_audio.py`, -14.1 LUFS, -1.3 dBTP. Nothing plays between "Listen." and the crack.
 - Tools: `scripts/boulder_board.ts` (flat storyboard, no rendering), `scripts/boulder_cast.ts` (cast sheet).
-- Not checked yet, needs the owner's render: brightness of the night shots, motion_check, look_check.
+- Needs the owner's render: how dark the nights come out, motion_check. look_check will flag the dark share (about 39 % of the short is night): the owner asked for it.

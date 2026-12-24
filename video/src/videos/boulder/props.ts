@@ -9,7 +9,7 @@ import { hash } from "../../shared/props/hash";
 import type { M } from "./mats";
 import { board } from "./place";
 import { rockZ } from "./rock";
-import { CUT_X, CUT_Y, HAMMER, LADDER, ROCK, ROPE, STATUE, UNVEIL, V3, at, c01, lp, sm } from "./story";
+import { CUT_X, CUT_Y, HAMMER, LADDER, ROCK, ROPE, STATUE, STRONG0, UNVEIL, V3, at, c01, lp, sm } from "./story";
 
 const Y1 = new THREE.Vector3(0, 1, 0);
 const group = (root: THREE.Object3D, mt: M, fill: (b: Buckets) => void) => { const g = new THREE.Group(), b = new Buckets(); fill(b); b.meshes(mt, g); root.add(g); return g; };
@@ -50,6 +50,8 @@ export class Water {
 export const ladder = (root: THREE.Object3D, mt: M) => group(root, mt, (b) => { const [A, T] = LADDER, w = 0.19; for (const s of [-1, 1]) { const a: V3 = [A[0] + s * (w + 0.03), 0, A[2]], c: V3 = [T[0] + s * w, T[1] + 0.12, T[2] - 0.06]; b.add("oak", rod(a, c, 0.028, 10, 0.95)); } for (let i = 1; i < 12; i++) { const u = i / 12; b.add("oak", rod([lp(A[0], T[0], u) - w - 0.03, lp(0, T[1], u), lp(A[2], T[2], u)], [lp(A[0], T[0], u) + w + 0.03, lp(0, T[1], u), lp(A[2], T[2], u)], 0.019, 9, 1.12)); } });
 
 // ---------------- the hammer: an ash handle and an iron head. It snaps in the middle of the handle ----------------
+/** the middle of the hammer head when it sits on his crown */
+export const CROWN = 1.86;
 export class Hammer { low: THREE.Group; top: THREE.Group;
   constructor(root: THREE.Object3D, mt: M) { // own space: the lower hand is the origin, the handle runs up +y, the head strikes along +x
     this.low = group(root, mt, (b) => { b.add("oak", rod([0, -0.1, 0], [0, 0.5, 0], 0.024, 12, 1.15)); for (let i = 0; i < 5; i++) b.add("oak", place(new THREE.ConeGeometry(0.009, 0.05 + 0.03 * (i % 3), 5), [0.012 * Math.cos(i * 1.3), 0.52, 0.012 * Math.sin(i * 1.3)], { tint: 1.35 })); });
@@ -58,8 +60,10 @@ export class Hammer { low: THREE.Group; top: THREE.Group;
   hide() { this.low.visible = this.top.visible = false; }
   /** hand = the lower grip, ang = the handle's angle from upright, + = toward the rock (-z) */
   set(f: number, hand: V3, ang: number) { this.low.visible = this.top.visible = true; const base = new THREE.Matrix4().makeRotationY(Math.PI / 2), m = (p: V3, a: number) => new THREE.Matrix4().makeTranslation(...p).multiply(new THREE.Matrix4().makeRotationX(-a)).multiply(base); this.low.matrix.copy(m(hand, ang));
-    if (f < HAMMER.hit2) this.top.matrix.copy(m(hand, ang)); else { // the head flies up and back over him, turns, and lands behind his heels
-      const L = HAMMER.land, u = c01((f - HAMMER.hit2) / (L - HAMMER.hit2)), a0: V3 = [hand[0], 1.35, 2.0], b0: V3 = [-0.05, 0.13, 4.05], y = lp(a0[1], b0[1], u) + 5.2 * u * (1 - u), d = Math.max(0, f - L), hop = d < 9 ? 0.16 * Math.sin((Math.PI * d) / 9) : 0; this.top.matrix.makeTranslation(lp(a0[0], b0[0], u), y + hop, lp(a0[2], b0[2], u) + 0.03 * Math.min(9, d)).multiply(new THREE.Matrix4().makeRotationX(1.2 + u * 9.6 + Math.min(d, 9) * 0.04)).multiply(base).multiply(new THREE.Matrix4().makeTranslation(0, -0.95, 0)); }
+    if (f < HAMMER.hit2) this.top.matrix.copy(m(hand, ang)); else { // the head flies straight up, turns over, comes down on his own head, and rolls off behind him
+      const B = HAMMER.bonk, L = HAMMER.land, x = STRONG0[0] + 0.02, u = c01((f - HAMMER.hit2) / (B - HAMMER.hit2)), v = c01((f - B) / (L - B)), d = Math.max(0, f - L), top: V3 = [x, CROWN, STRONG0[2] - 0.02], from: V3 = [hand[0], 1.72, 2.0]; let p: V3, r: number;
+      if (f < B) { p = [lp(from[0], top[0], u), lp(from[1], top[1], u) + 5.4 * u * (1 - u), lp(from[2], top[2], sm(u))]; r = lp(-0.7, -3 * Math.PI, u); } else { const k = c01((f - B) / 3); p = [x + 0.1 * v, lp(CROWN - 0.13 - 0.09 * k, 0.13, v * v) + 0.55 * v * (1 - v), top[2] + 0.98 * v + 0.02 * Math.min(8, d)]; r = -3 * Math.PI - 1.72 * sm(v); if (d > 0 && d < 7) p[1] += 0.1 * Math.sin((Math.PI * d) / 7); }
+      this.top.matrix.makeTranslation(...p).multiply(new THREE.Matrix4().makeRotationX(r)).multiply(base).multiply(new THREE.Matrix4().makeTranslation(0, -0.95, 0)); }
     for (const g of [this.low, this.top]) g.matrixWorldNeedsUpdate = true; }
 }
 
@@ -113,13 +117,13 @@ export class Sheet { mesh: THREE.Mesh; private at: (f: number) => Float32Array; 
     // what it lies on: ellipsoids for the figure, a box for the plinth
     const y0 = 1.15, E: [V3, V3][] = [[[0, y0 + 1.35, 0], [0.8, 0.8, 0.7]], [[0, y0 + 2.42, 0], [0.56, 0.58, 0.6]], [[0, y0 + 2.74, 0], [0.72, 0.24, 0.72]], [[0, y0 + 3.1, 0], [0.58, 0.6, 0.58]], [[-0.92, y0 + 2.82, 0.12], [0.46, 0.34, 0.27]], [[-0.8, y0 + 2.2, 0.06], [0.22, 0.3, 0.2]], [[0.8, y0 + 1.5, 0.05], [0.24, 0.24, 0.24]], [[0, y0 + 0.4, 0], [0.42, 0.6, 0.35]]], hw = 0.87;
     let loose = false; const hit = (x: Float64Array, i: number, old: Float64Array) => { const k = i * 3; let px = x[k] - X, py = x[k + 1], pz = x[k + 2] - Z, on = false; for (const [c, r] of E) { const a = (px - c[0]) / r[0], b = (py - c[1]) / r[1], e = (pz - c[2]) / r[2], l = Math.sqrt(a * a + b * b + e * e); if (l < 1 && l > 1e-6) { px = c[0] + (a / l) * r[0]; py = c[1] + (b / l) * r[1]; pz = c[2] + (e / l) * r[2]; on = true; } } if (py < 1.19 && Math.abs(px) < hw && Math.abs(pz) < hw) { const dx = hw - Math.abs(px), dz = hw - Math.abs(pz), dy = 1.19 - py; if (dy < dx && dy < dz) py = 1.19; else if (dx < dz) px = Math.sign(px) * hw; else pz = Math.sign(pz) * hw; on = true; } if (py < 0.05) { py = 0.05; on = true; } x[k] = px + X; x[k + 1] = py; x[k + 2] = pz + Z; if (on) { const m = x[k + 1] <= 0.051 ? 0.5 : loose ? 0.02 : 0.3; x[k] = old[k] + (x[k] - old[k]) * (1 - m); x[k + 2] = old[k + 2] + (x[k + 2] - old[k + 2]) * (1 - m); } };
-    const pulls = [0, 1, 2, 3, 4, 5, 6].map((q) => id(n - 9 + q, n)); let from: V3[] | null = null; const F = this.f0; this.at = bake(s, F, this.f1, (f, q) => { if (f === UNVEIL) loose = true; if (f === UNVEIL) from = pulls.map((p) => q.at(p)); if (from) { const u = c01((f - UNVEIL) / 12), k = u * u * (3 - 2 * u); if (f < UNVEIL + 16) pulls.forEach((p, i) => q.pin(p, [lp(from![i][0], this.hand[0] + 0.7 + 0.04 * i, k), lp(from![i][1], 0.5, k) + 0.7 * Math.sin(Math.PI * u), lp(from![i][2], this.hand[2] + 1.5, k)])); else pulls.forEach((p) => q.pin(p, null)); } return { gravity: from ? 22 : 9.8, air: { v: [0, 0, 0], k: from ? 0.5 : 2.4 }, collide: hit }; }, { sub: 12, warm: 70 });
+    const pulls = [0, 1, 2, 3, 4, 5, 6].map((q) => id(n, 3 + q)); let from: V3[] | null = null; const F = this.f0; this.at = bake(s, F, this.f1, (f, q) => { if (f === UNVEIL) loose = true; if (f === UNVEIL) from = pulls.map((p) => q.at(p)); if (from) { const u = c01((f - UNVEIL) / 12), k = u * u * (3 - 2 * u); if (f < UNVEIL + 16) pulls.forEach((p, i) => q.pin(p, [lp(from![i][0], X + 3.5, k), lp(from![i][1], 0.5, k) + 0.7 * Math.sin(Math.PI * u), lp(from![i][2], Z - 2.6 + 0.12 * i, k)])); else pulls.forEach((p) => q.pin(p, null)); } return { gravity: from ? 22 : 9.8, air: { v: [0, 0, 0], k: from ? 0.5 : 2.4 }, collide: hit }; }, { sub: 12, warm: 70 });
     const g = new THREE.PlaneGeometry(1, 1, n, n); for (let k = 0; k < g.attributes.uv.count; k++) g.attributes.uv.setXY(k, (k % (n + 1)) * d, Math.floor(k / (n + 1)) * d); this.mesh = new THREE.Mesh(g, mt("cloth")); this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.visible = false; root.add(this.mesh); }
-  show(on: boolean, f = 0) { this.mesh.visible = on; if (!on) return; (this.mesh.geometry.attributes.position.array as Float32Array).set(this.at(f)); this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.computeVertexNormals(); }
+  show(on: boolean, f = 0) { this.mesh.visible = on; if (!on) return; const X = this.at(f), A = this.mesh.geometry.attributes.position.array as Float32Array, w = 35; A.set(X); /* the finest wrinkles are the grid, not the cloth: two rounds of smoothing */ for (let q = 0; q < 2; q++) { const S = A.slice(); for (let j = 0; j < w; j++) for (let i = 0; i < w; i++) { const e = i === 0 || i === w - 1, h = j === 0 || j === w - 1; if (e && h) continue; const c = (j * w + i) * 3; for (let k = 0; k < 3; k++) { const a = e ? 0 : S[c - 3 + k] + S[c + 3 + k], b = h ? 0 : S[c - 3 * w + k] + S[c + 3 * w + k], n = (e ? 0 : 2) + (h ? 0 : 2); A[c + k] = 0.45 * S[c + k] + (0.55 * (a + b)) / n; } } } this.mesh.geometry.attributes.position.needsUpdate = true; this.mesh.geometry.computeVertexNormals(); }
 }
 
 // ---------------- the cut through the crack (line 17): two walls of stone, water that turns to ice between them ----------------
-export const CUT_T = { fill: at(17, 1), full: at(17, 2) + 5, freeze: at(17, 3) - 2, nights: [at(17, 3) - 2, at(17, 6) - 2, at(17, 10) - 1, at(17, 11) + 3] };
+export const CUT_T = { fill: at(17, 1), full: at(17, 2) + 5, freeze: at(17, 3) - 2, nights: [at(17, 3) - 2, at(17, 6) - 2, at(17, 11) - 2, at(17, 13) - 2] };
 /** the width at the top of the crack, metres of the enlarged picture: every freeze shoves it open a step */
 export const cutGap = (f: number) => { let w = 0.17; CUT_T.nights.forEach((n, i) => { const u = c01((f - n) / 9), o = 1 - (1 - u) ** 3; w += [0.13, 0.11, 0.13, 0.13][i] * (o + 0.12 * Math.sin(Math.PI * u) * (1 - u)); }); return w; };
 /** 0 = water, 1 = ice. Between the nights it thaws half-way and runs deeper */

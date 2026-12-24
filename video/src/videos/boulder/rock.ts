@@ -1,7 +1,7 @@
 // The three big stones: the rock in two halves that fit each other (the crack is their common face), the ice that sits on that face, and the mayor's statue.
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { Buckets, bbox, lathe, place, prep, rod, worldUV } from "../../shared/build/geo";
+import { Buckets, bbox, lathe, place, prep, rod } from "../../shared/build/geo";
 import { fbm, rng, vnoise } from "../../shared/render/noise";
 import type { M } from "./mats";
 import { CRACK, ROCK, STATUE, V3, c01, crackX, lp, openAt, sm } from "./story";
@@ -28,7 +28,8 @@ const half = (s: 1 | -1): { skin: THREE.BufferGeometry; face: THREE.BufferGeomet
     const q = prep(g), c = q.attributes.color as THREE.BufferAttribute; for (let i = 0; i < c.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), d = Math.abs(x - crackX(y, z)); if (own) { const e = (0.92 + 0.14 * Math.sin(y * 5 + z * 3) * Math.sin(z * 4 - y)) * lp(0.16, 1, sm((deep[i] - 0.05) / 0.5)); c.setXYZ(i, e, e, e * 1.02); continue; }
       // the skin: dark where it meets the ground, moss on the shaded shoulders, dark damp line along the crack
       const low = 0.62 + 0.38 * sm(y / 0.7), moss = 0.55 * sm((Math.sin(x * 2.1 + 1) * Math.sin(z * 1.7 - 0.5) + 0.35 * Math.sin(y * 3 + x * 4) - 0.38) / 0.4) * sm((nn[i * 3 + 1] - 0.05) / 0.5), wet = 1 - 0.42 * Math.exp(-((d / 0.11) ** 2)) * (z > 0 || y > 2.6 ? 1 : 0.4), k = low * wet; c.setXYZ(i, k * lp(1, 0.72, moss), k * lp(1, 0.86, moss), k * lp(1, 0.42, moss)); }
-    return worldUV(q); };
+    const P2 = q.attributes.position, U = q.attributes.uv; for (let i = 0; i < P2.count; i += 3) { let ax = 0, ay = 0, az = 0; for (let k = 0; k < 3; k++) { ax += nn[(i + k) * 3]; ay += nn[(i + k) * 3 + 1]; az += nn[(i + k) * 3 + 2]; } ax = Math.abs(ax); ay = Math.abs(ay) * 0.8; az = Math.abs(az); for (let k = 0; k < 3; k++) { const x = P2.getX(i + k), y = P2.getY(i + k), z = P2.getZ(i + k); if (ay > ax && ay > az) U.setXY(i + k, x, z); else if (ax > az) U.setXY(i + k, z, y); else U.setXY(i + k, x, y); } }
+    return q; };
   return { skin: mk(skin, false), face: mk(face, true) };
 };
 /** the sheet of ice on a half's inner face: thick in the middle, thin and scalloped at the rim */
