@@ -40,6 +40,11 @@ Examples, one of each: `video/src/videos/transbench/takes.ts`.
 - **Match check:** the surroundings should share colours on both sides (we put a cream cart in front of the same blue wall), and spokes or hands should line up
   at the join. The mix lasts two frames, no longer.
 
+### More continuous shots (owner, 2026-12-24)
+For the next shorts, plan more continuous shots where the storyline allows it: while the story stays in one place or follows one person, let the lens
+carry on instead of cutting, and decide it in the shot plan, not afterwards. Cut when the story jumps, or when a cut lands harder (a scare, a punchline).
+Good examples in `whisper`: frames 0-373 (hill, window, door, twenty years back) and 1886-1948 (mayor, parrot, back to the first frame).
+
 ### Transition guideline per short
 Three moves is the guideline for the whole short, all scenes together. More are fine when the story needs them (owner, 2026-12-23), but **every one
 needs a stated storytelling reason** (`why` on its shot). Not every shot needs a move: a plain cut stays the default. This block is the only place the numbers

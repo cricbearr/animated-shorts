@@ -84,6 +84,7 @@
   - Shot 2, the window: it stood completely still from 3.3 to 4.1 s. It now has a slow push of 0.14 % a frame until the slide to the door.
   - Shot 21, the pedal: cut 4 frames earlier (47.2 s; shot 20 is that much shorter), closer, claw first on the floor, then up over the pedal, then down with the pedal, which travels about three times as far; the chair starts 2 frames after the hit.
   - Shot 30, the last line: the parrot now stays for about 0.8 s from the first word, the last 0.25 s with his beak shut and a slow blink, before the time runs back. The short is 18 frames longer for it: 1949 frames, 64.97 s (`beats.py`). The voice did not move.
+- **Draft 4 approved by the owner (2026-12-24).** Final review of that draft: 1949 frames, no black, frozen or flashing frames, every hard jump is a planned cut, -14.1 LUFS / -1.1 dBTP, median 66 ms a frame, no errors. Final render: `node scripts/whisper_mac.mjs --final`.
 
 ## ElevenLabs v4 paste (model Eleven v4, voice Alex, stability 50 / similarity 75)
 Opening as used, up to "after dark" (it replaced the hushed opening in the block below):
