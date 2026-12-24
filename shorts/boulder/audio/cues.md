@@ -1,0 +1,63 @@
+# Why She Watered a Rock Every Night - sound cues
+
+Length 62.833 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): evening: a light wind, crickets
+-   0.00 s (f0): music: her tune, plucked; it stops one note early
+-   0.00 s (f0): water on stone
+-   1.70 s (f51): whoosh: and the rock gets bigger
+-   3.00 s (f90): how big it is
+-   5.07 s (f152): boots on the new road
+-   5.07 s (f152): the mayor's march
+-   7.97 s (f239): he points
+-  10.47 s (f314): MINE
+-  11.27 s (f338): a climb to each blow, a fall after it
+-  12.77 s (f383): CLANG: it only rings
+-  13.57 s (f407): CRACK: the handle snaps
+-  13.73 s (f412): the head turns in the air
+-  14.47 s (f434): THUD, behind him
+-  15.03 s (f451): six oxen on the new road
+-  15.57 s (f467): the rope tightens
+-  17.90 s (f537): TWANG: the rope breaks
+-  17.90 s (f537): and KC goes with it
+-  18.87 s (f566): a small bird lands on it
+-  19.43 s (f583): tweet
+-  19.90 s (f597): her tune, as if nothing had happened
+-  20.43 s (f613): the can fills, and the note climbs
+-  21.87 s (f656): evening: her tune on a music box
+-  22.47 s (f674): up the ladder
+-  23.90 s (f717): the shower on the crack
+-  24.73 s (f742): it runs down inside
+-  29.37 s (f881): a wink of a sound
+-  30.57 s (f917): the whole town marches along
+-  32.27 s (f968): small steps with a big bag
+-  33.47 s (f1004): the bag of plant food
+-  34.00 s (f1020): pat, pat
+-  34.70 s (f1041): the wind that takes the leaves
+-  34.73 s (f1042): the leaves fall
+-  34.80 s (f1044): the year runs out
+-  35.67 s (f1070): three suns go over
+-  38.30 s (f1149): a still, empty night
+-  38.40 s (f1152): boots in the dark
+-  38.40 s (f1152): the last night: a low drone, the march in the dark
+-  43.07 s (f1292): the papers
+-  45.47 s (f1364): nothing
+-  46.10 s (f1383): something very small, inside the rock
+-  46.40 s (f1392): CRACK
+-  46.50 s (f1395): stone on stone, tipping
+-  48.47 s (f1454): BOOM, boom: two halves
+-  48.57 s (f1457): morning birds
+-  48.57 s (f1457): morning: her tune, whole for the first time
+-  49.00 s (f1470): whoosh: through the gap, down the road
+-  51.03 s (f1531): water runs into the crack
+-  51.90 s (f1557): it freezes, and shoves
+-  54.30 s (f1629): the ice glints
+-  56.20 s (f1686): RIIIP: the papers
+-  57.03 s (f1711): paper confetti
+-  57.03 s (f1711): the march again, twice as proud, with a fanfare
+-  58.80 s (f1764): whoosh: the sheet comes off
+-  59.00 s (f1770): a very big stone mayor
+-  60.87 s (f1826): evening again, into frame 0
+-  60.95 s (f1828): her tune again; frame 0 goes on with it
+-  61.00 s (f1830): small steps, a full can
+-  62.17 s (f1865): water on stone again
