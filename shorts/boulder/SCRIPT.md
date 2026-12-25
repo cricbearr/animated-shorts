@@ -1,7 +1,9 @@
-# "Why She Watered a Rock Every Night": script v1 approved, draft 2 ready for the owner's Mac (2026-12-24)
+# "Why She Watered a Rock Every Night": script v1 approved, draft 2 approved by the owner (2026-12-25), final render next (2026-12-24)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism.
 - **Scorecard (§1d):** 4.5/5.
+- **Title:** Why She Watered a Rock Every Night
+- **Description:** The mayor wants her house, and all she does is water a rock. The whole town laughs, until the last night. #shorts #story #animation
 - **Frame 1:** a tiny old lady lovingly tips a watering can over a boulder as big as her house, already pouring, at night with a warm lantern.
 - **KC cameo:** hops in behind the oxen to help pull and flies off when the rope breaks (16.3-17.8 s, 1.5 s).
 - **Loop:** the last line is an open half-sentence that line 1 finishes: "And ever since that statue went up," / "every night, she waters a rock." The last picture is her at the statue with the can.
@@ -73,3 +75,8 @@ Every night, she waters a rock. Not a plant. A ROCK, the size of her house. It s
 - Sound: `audio/make_audio.py`, -14.1 LUFS, -1.3 dBTP. Nothing plays between "Listen." and the crack.
 - Tools: `scripts/boulder_board.ts` (flat storyboard, no rendering), `scripts/boulder_cast.ts` (cast sheet).
 - Needs the owner's render: how dark the nights come out, motion_check. look_check will flag the dark share (about 39 % of the short is night): the owner asked for it.
+
+## Review of the draft 2 render (2026-12-25)
+- No black, white or frozen frames; sound -14.2 LUFS, -1.0 dBFS peak, in sync with mix.wav. motion_check: near-static 22 %, median change 16, cuts pass.
+- Known and accepted: motion_check still flags three calm stretches (3.25-4.5, 26-27, 40.5-42 s); look_check flags the night windows, which the owner asked for.
+- Fixed for the final: at 33.2 s the boy grew 16 % for the few frames in which he turns and runs off.
