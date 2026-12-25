@@ -1,9 +1,10 @@
-# "Why This Village Has 300 Graves": script v1, waiting for the owner's OK (2026-12-25)
+# "Why This Village Has 300 Graves": script v2, waiting for the owner's OK (2026-12-25)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Scorecard 4.5/5 (scored with the owner's pitch).
 - **Title:** Why This Village Has 300 Graves
-- **Frame 1:** a whole village in black lowers a coffin; in front, one mourner bites her lip and shakes, trying not to laugh. Already moving.
-- **KC cameo:** about 21 s, line 7: the collector counts gravestones, KC peeks out from behind one and gets counted. 1.2 s.
+- **Frame 1:** Old Tom sobbing over a coffin with his own portrait on it, same face, same hat; beside him a mourner bites her lip, trying not to laugh. Already moving.
+- **v2 (owner: v1's opening didn't hook):** v1 opened on numbers (40 people, 300 graves); v2 opens on the absurd act, and the numbers land when the collector counts.
+- **KC cameo:** about 19 s, line 7: the collector counts gravestones, KC peeks out from behind one and gets counted. 1.2 s.
 - **Loop:** the collector's "Another funeral." cuts straight into the funeral of frame 1.
 - **Composition (planned):** GravesShort (`video/src/videos/graves/`)
 
@@ -27,15 +28,15 @@
 - No cutaway to the past before the reveal: `whisper` lost its viewers there at 5-8 s.
 
 ## Lines
-1. Forty people live here. There are three hundred graves. And nobody has ever died.
-2. So when the king's tax collector rides in with ten empty carts, he rides straight into a funeral.
+1. Old Tom is crying at his own funeral. It's his eighth one.
+2. Then the king's tax collector rides in with ten empty carts.
 3. [shouting] "I'm here for the king's share!"
 4. The whole village sniffs. "Terrible year, sir. Another funeral."
 5. "You said that last year," he says. "And the year before."
 6. One mourner is shaking. He thinks she's crying. She's trying not to laugh.
 7. So he counts the villagers. Forty. Then he counts the graves. Three hundred.
-8. And then somebody waves at him. It's Old Tom. They buried Old Tom last autumn.
-9. [sarcastic] "Lovely funeral," says Tom.
+8. Then he looks at the man crying loudest. He knows that face. He was at that man's funeral last autumn.
+9. Old Tom waves. [sarcastic] "Lovely funeral."
 10. That evening, the collector sneaks back with a lantern and a shovel, picks the freshest grave, and digs.
 11. Then his shovel hits wood. His hands are shaking. The lid creaks open.
 12. And there's nobody inside. Just grain, golden grain, pouring out all over his boots.
@@ -48,13 +49,13 @@
 
 ## ElevenLabs v3 paste (model Eleven v3, voice Alex, stability 50 / similarity 75, speed 1.15; one block)
 ```
-Forty people live here. There are three hundred graves. And nobody has ever died. So when the king's tax collector rides in with ten empty carts, he rides straight into a funeral. [shouting] "I'm here for the king's share!" The whole village sniffs. "Terrible year, sir. Another funeral." "You said that last year," he says. "And the year before." One mourner is shaking. He thinks she's crying. She's trying not to laugh. So he counts the villagers. Forty. Then he counts the graves. Three hundred. And then somebody waves at him. It's Old Tom. They buried Old Tom last autumn. [sarcastic] "Lovely funeral," says Tom. That evening, the collector sneaks back with a lantern and a shovel, picks the freshest grave, and digs. Then his shovel hits wood. His hands are shaking. The lid creaks open. And there's nobody inside. Just grain, golden grain, pouring out all over his boots. Sealed underground, grain stays good for months, and nobody ever searches a grave. [excited] "I knew it!" he yells. Then he turns around. All forty villagers are standing there with lanterns, and one empty coffin. "You can lie in it," says Old Tom, "or you can lie for us." Next autumn, a much fatter tax collector bows to the king. "Terrible year. Another funeral."
+Old Tom is crying at his own funeral. It's his eighth one. Then the king's tax collector rides in with ten empty carts. [shouting] "I'm here for the king's share!" The whole village sniffs. "Terrible year, sir. Another funeral." "You said that last year," he says. "And the year before." One mourner is shaking. He thinks she's crying. She's trying not to laugh. So he counts the villagers. Forty. Then he counts the graves. Three hundred. Then he looks at the man crying loudest. He knows that face. He was at that man's funeral last autumn. Old Tom waves. [sarcastic] "Lovely funeral." That evening, the collector sneaks back with a lantern and a shovel, picks the freshest grave, and digs. Then his shovel hits wood. His hands are shaking. The lid creaks open. And there's nobody inside. Just grain, golden grain, pouring out all over his boots. Sealed underground, grain stays good for months, and nobody ever searches a grave. [excited] "I knew it!" he yells. Then he turns around. All forty villagers are standing there with lanterns, and one empty coffin. "You can lie in it," says Old Tom, "or you can lie for us." Next autumn, a much fatter tax collector bows to the king. "Terrible year. Another funeral."
 ```
 
 ## Shot sketch (full plan in story.ts after the voice)
-- L1-6, day, one continuous move: laughing mourner, coffin going down, back over the rows of graves, the collector and his carts coming through the gate, face to face with the elder, back to the shaking mourner.
-- L7-9, day: he points and counts along the villagers, then along the stones (KC), and stops on Old Tom's wave.
-- L10-11, one shot, time passing over the dig: orange sunset sinking to dusk. Full night only starts at the lid, about 13 of 58 s (limit 25 %, §4c).
+- L1-6, day, one continuous move: Tom and his portrait, the coffin going down, the collector and his carts coming through the gate (the mourner flips the portrait face down just in time), face to face with the elder, back to the shaking mourner.
+- L7-9, day: he points and counts along the villagers, then along the stones (KC), and stops on Old Tom, who waves.
+- L10-11, one shot, time passing over the dig: orange sunset sinking to dusk. Full night only starts at the lid, about 13 of 56 s (limit 25 %, §4c).
 - L12, night: clay crust cracks, lid opens, grain over the boots (hero prop: the coffin; macro on the grain).
 - L13, bright day, ≤ 3.5 s: the same funeral seen from the other side: grain poured into a coffin, lid sealed with clay, everyone puts on a sad face.
 - L14-16, night lit warm by forty lanterns: turn, ring of villagers, empty coffin, Old Tom's grin.
