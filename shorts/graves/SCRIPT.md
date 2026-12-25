@@ -1,6 +1,7 @@
-# "Why This Village Has 300 Graves": script v3, waiting for the owner's OK (2026-12-25)
+# "Why This Village Has 300 Graves": script v3, approved; voice take in, video ON HOLD until the owner says go (2026-12-25)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Scorecard 4.5/5 (scored with the owner's pitch).
+- **Voice:** `voice/take.mp3`, 67.6 s, already sped up to 1.22x by the owner: do not change its speed. Not processed yet.
 - **Title:** Why This Village Has 300 Graves
 - **Frame 1:** a crowd in black sobbing over a coffin; the sobbing man in front peeks sideways and shrugs at his neighbour, who shrugs back; beside them a mourner bites her lip, trying not to laugh. Already moving.
 - **Openings tried:** v1 numbers (40 people, 300 graves): didn't hook. v2 Old Tom at his own funeral: owner asked for something else, and it was close to `mritak` (66.2 % stayed). v3 nobody knows who died; Old Tom turns up alive in the back row.
