@@ -84,9 +84,8 @@ put(rustle(0.22, rng(40), 1.0, 900, 4500), fr(at(1, 8) + 3), -14, -0.2, "a shrug
 # 2 horse and ten carts
 RA, RB = CJ["ride"]["a"] + 24, CJ["ride"]["b"]
 bed(st(wheels(D(RA, RB + 6), rng(50))), RA, RB + 6, -9, 0.7, 0.35, "ten carts on a dirt road"); put(whoosh(0.9, rng(51), 0.5, 180, 1200), fr(SHOT["ride"][0]), -16, 0.3)
-for i in range(40):
-    f = RA + 4.6 * i * (1 + 0.008 * i)
-    if f < RB - 4: put(hoof(rng(60 + i), 0.9 if i % 2 else 0.7), fr(f), -13 + 4 * min(1, i / 9), 0.3, "hooves" if i == 0 else None)
+for i, f in enumerate([x for x in CJ["hoofs"] if x >= RA]): put(hoof(rng(60 + i), 0.9 if i % 2 else 0.7), fr(f), -13 + 4 * min(1, i / 9), 0.3 - 0.02 * min(15, i), "hooves, on the drawn steps" if i == 0 else None)
+for k, f in enumerate((at(2, 5), at(2, 9) + 4)): put(rustle(0.34, rng(105 + k), 1.0, 260, 1700), fr(f), -14 + 2 * k, 0.2, "the horse snorts: air only" if k else None)
 put(creak(0.5, rng(110), 90, 200) * 0.6, fr(RB - 6), -11, 0.3, "they stop"); put(clink(rng(111), 1500, 0.2, 0.7), fr(RB), -15, 0.3)
 # 3-5 the king's share
 put(whoosh(0.28, rng(120), 0.45, 500, 2700), fr(L[3] - 4), -16, 0.2, "he points"); put(boom(rng(121), 48, 0.9), fr(at(3, 5)), -9, 0.0, "SHARE")
@@ -101,9 +100,9 @@ put(whoosh(0.5, rng(176), 0.5, 300, 2000), fr(SHOT["giggle"][0]), -17); put(rust
 # 7 counting
 CA, CB = CJ["count"]["a"], CJ["count"]["b"]
 for i, f in enumerate(range(CA + 5, CB, 7)): put(boot(rng(180 + i), 0.7), fr(f), -13, 0.3 - 0.12 * i, "he walks along the row" if i == 0 else None); put(clink(rng(190 + i), 1900 + 90 * i, 0.03, 0.8), fr(f + 2), -15, 0.3 - 0.12 * i)
-put(clink(rng(200), 2700, 0.25, 1.0), fr(at(7, 5)), -13, 0.0, "forty"); put(whoosh(1.4, rng(201), 0.5, 170, 1500, tail=0.35), fr(SHOT["stones"][0]), -11, 0.0, "whoosh: up over the hill")
+put(clink(rng(200), 2700, 0.25, 1.0), fr(at(7, 5)), -13, 0.0, "forty"); put(whoosh(1.4, rng(201), 0.5, 170, 1500, tail=0.35), fr(SHOT["stones"][0]), -11, 0.0, "whoosh: the flight over the graveyard")
 for i in range(14): put(clink(rng(205 + i), 1500 + 110 * i, 0.022, 0.8), fr(at(7, 8) + 1.9 * i), -18, 0.5 * np.sin(i * 1.7), "tick tick tick: the stones" if i == 0 else None)
-put(pop(0.9), fr(at(7, 9) - 5), -13, 0.4, "KC pops up"); put(boom(rng(220), 42, 1.4), fr(at(7, 12)), -11, 0.0, "three hundred")
+put(pop(0.9), fr(CJ["drone"]["f"] + 14), -13, 0.4, "KC pops up"); put(boom(rng(220), 42, 1.4), fr(at(7, 12)), -11, 0.0, "three hundred")
 # 8-9 Old Tom
 put(clink(rng(230), 2300, 0.04, 0.8), fr(at(8, 2)), -16, 0.2, "pencil on paper"); put(rustle(0.16, rng(231), 0.9, 2500, 8000), fr(at(8, 9)), -17, 0.2)
 put(pop(1.0), fr(at(9, 0) - 2), -13, -0.1); put(thump(rng(232), 80, 0.4, 1.0), fr(at(9, 3)), -10, 0.1, "the penny drops"); [put(glock(m2f(n), 0.5, rng(233 + i), 1.0), fr(at(9, 6) + 8) + 0.07 * i, -15, 0.1, "a wink" if i == 0 else None) for i, n in enumerate((86, 93))]

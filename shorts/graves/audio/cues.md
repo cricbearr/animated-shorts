@@ -7,9 +7,10 @@ Length 61.600 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 -   0.00 s (f0): the funeral bell
 -   0.13 s (f4): ropes: the coffin goes down
 -   2.33 s (f70): a shrug
--   3.03 s (f91): hooves
+-   3.03 s (f91): hooves, on the drawn steps
 -   3.03 s (f91): ten carts on a dirt road
 -   3.83 s (f115): the collector's fanfare
+-   5.97 s (f179): the horse snorts: air only
 -   6.47 s (f194): they stop
 -   6.60 s (f198): he points
 -   7.67 s (f230): SHARE
@@ -24,11 +25,11 @@ Length 61.600 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 -  19.27 s (f578): the handkerchief slips
 -  19.27 s (f578): the tune starts to giggle
 -  20.53 s (f616): the sum climbs
--  20.57 s (f617): he walks along the row
+-  20.73 s (f622): he walks along the row
 -  21.70 s (f651): forty
--  21.97 s (f659): whoosh: up over the hill
+-  21.90 s (f657): whoosh: the flight over the graveyard
 -  22.27 s (f668): tick tick tick: the stones
--  22.30 s (f669): KC pops up
+-  22.43 s (f673): KC pops up
 -  23.60 s (f708): three hundred
 -  24.37 s (f731): pencil on paper
 -  27.03 s (f811): the penny drops
@@ -40,7 +41,6 @@ Length 61.600 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 -  31.90 s (f957): the lantern goes down
 -  32.93 s (f988): a low drone under the dig
 -  32.97 s (f989): the shovel bites
--  33.27 s (f998): the light goes: golden to dusk
 -  34.23 s (f1027): CLONK: wood
 -  34.97 s (f1049): the light goes: dusk to night
 -  35.00 s (f1050): a heart

@@ -22,16 +22,18 @@ export const board = (lines: string[], w: number, h: number, o: { bg?: string; i
 const GRASS = (x: number, z: number): V3 => { const t = 0.94 + 0.12 * Math.sin(x * 0.7 + 1) * Math.sin(z * 0.5) + 0.06 * Math.sin(x * 2.3 + z); return [0.62 * t, 0.86 * t, 0.36 * t]; }, EARTH: V3 = [0.86, 0.66, 0.47];
 /** a rounded box: 1 inside, 0 outside, soft over e */
 const soft = (x: number, z: number, x0: number, x1: number, z0: number, z1: number, e: number, ez = e) => sm((x - x0) / e + 0.5) * sm((x1 - x) / e + 0.5) * sm((z - z0) / ez + 0.5) * sm((z1 - z) / ez + 0.5);
+/** soft random lumps 0..1: soil has no pattern */
+const lumps = (x: number, z: number) => { const i = Math.floor(x), j = Math.floor(z), u = sm(x - i), v = sm(z - j), h = (a: number, b: number) => hash(a * 57 + b * 131 + 900, 17); return lp(lp(h(i, j), h(i + 1, j), u), lp(h(i, j + 1), h(i + 1, j + 1), u), v); };
 export type Ground = { kind: "open" } | { kind: "mound" } | { kind: "dug"; u: number; bare: number };
 const digY = (x: number, z: number, g: Ground): [number, number] => { // height, how bare the earth is
-  const n = 0.02 * Math.sin(x * 17 + z * 9) + 0.016 * Math.sin(z * 23 - x * 11) + 0.012 * Math.sin(x * 41 + z * 37);
+  const n = 0.052 * (lumps(x * 3.1, z * 3.1) - 0.5) + 0.034 * (lumps(x * 7.7 + 9, z * 7.7) - 0.5) + 0.018 * (lumps(x * 17 + 4, z * 17) - 0.5);
   if (g.kind === "open") { const k = soft(x, z, -0.52, 0.52, -1.22, 1.22, 0.07), rim = soft(x, z, -0.8, 0.8, -1.5, 1.5, 0.3); return [-1.35 * k + rim * (1 - k) * (0.03 + 0.6 * n), rim]; }
   const mk = soft(x, z, -0.52, 0.52, -1.12, 1.12, 0.42), u = g.kind === "dug" ? g.u : 0, mound = 0.25 * mk + 0.8 * n * mk, pit = soft(x, z, -1.24, 0.5, -1.16, 1.1, 0.13, 0.24); const y = lp(mound, 0, u * pit) - PIT.d * u * pit + n * pit * u * 0.8, lid = g.kind === "dug" ? soft(x, z, -0.4, 0.44, -1.08, 1.08, 0.12) * (1 - g.bare) : 0; return [lp(y, Math.max(y, 0.17 + n), lid), Math.max(mk, sm(u * 3) * soft(x, z, -1.5, 0.75, -1.4, 1.5, 0.35))]; };
 
 export const buildPlace = (mt: M, root: THREE.Object3D, kit: Kit) => {
   const B = new Buckets(), r = rng(47), J = (a: number, b: number) => a + (b - a) * r();
   // ---- the ground: one sheet with the hill in it; under the patch it dives away ----
-  { const n = 200, G = new THREE.PlaneGeometry(2, 2, n, n).rotateX(-Math.PI / 2), p = G.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getZ(i), x = 150 * u * (0.09 + 0.91 * u * u), z = 150 * v * (0.09 + 0.91 * v * v), far = c01((Math.hypot(x, z) - 7) / 8); p.setXYZ(i, x, inPatch(x, z, 0.16) ? -2.4 : groundY(x, z) + 0.05 * far * Math.sin(x * 1.1) * Math.sin(z * 0.9) * (onRoad(x, z) ? 0 : 1) - 0.004, z); } G.computeVertexNormals();
+  { const n = 200, G = new THREE.PlaneGeometry(2, 2, n, n).rotateX(-Math.PI / 2), p = G.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getZ(i), x = 150 * u * (0.09 + 0.91 * u * u), z = 150 * v * (0.09 + 0.91 * v * v), far = c01((Math.hypot(x, z) - 7) / 8); p.setXYZ(i, x, inPatch(x, z, 0.42) ? -2.4 : groundY(x, z) + 0.05 * far * Math.sin(x * 1.1) * Math.sin(z * 0.9) * (onRoad(x, z) ? 0 : 1) - 0.004, z); } G.computeVertexNormals();
     const q = prep(G), c = q.attributes.color as THREE.BufferAttribute, P = q.attributes.position; for (let i = 0; i < c.count; i++) { const x = P.getX(i), z = P.getZ(i), g = GRASS(x, z), road = x > 1.2 ? sm((1.35 - Math.abs(z - ROAD_Z + 0.12 * Math.sin(x * 0.6))) / 0.5) * sm((x - 1.2) / 1.4) : 0, b = Math.max(road, 0.42 * sm(trodden(x, z) * 1.6) * (0.75 + 0.25 * Math.sin(x * 5) * Math.sin(z * 4))); c.setXYZ(i, lp(g[0], 0.98, b), lp(g[1], 0.82, b), lp(g[2], 0.6, b)); }
     const m = new THREE.Mesh(worldUV(q), mt("turf")); m.receiveShadow = true; m.name = "turf"; root.add(m); }
   // ---- the patch round the grave: open for the funeral, a mound afterwards, a pit when he digs ----

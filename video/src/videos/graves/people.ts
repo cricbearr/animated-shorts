@@ -25,7 +25,7 @@ export const BOY: Outfit = { ...base, build: "kid", skin: "#f2c39c", hat: "cap",
 export const KING: Outfit = { ...base, build: "stout", skin: "#f0bf98", hair: "#a2502a", moustache: "#a2502a", bushy: true, jacket: "#b52f3c", vest: "#f3ead6", pants: "#6a2430", noButtons: true, boots: "#4a2a22" };
 
 /** everybody else, in black that is never quite black: charcoal, plum, bottle green, brown */
-const COAT = ["#3b3f50", "#4a3b4e", "#39474a", "#50423a", "#2f3546", "#453a40", "#40485a", "#54464f"], SKIN = ["#f1c6a2", "#c98f66", "#e8b48c", "#8f5c3c", "#f6d2b2", "#a96f4a"], HAIR = ["#2a2125", "#7a4a2a", "#c89a4a", "#8a8480", "#3f2c22", "#b3542c", "#d9d4cc"];
+const COAT = ["#4a5068", "#5e4a64", "#46595d", "#64534a", "#3f4862", "#594a53", "#525d75", "#6a5864"], SKIN = ["#f1c6a2", "#c98f66", "#e8b48c", "#8f5c3c", "#f6d2b2", "#a96f4a"], HAIR = ["#2a2125", "#7a4a2a", "#c89a4a", "#8a8480", "#3f2c22", "#b3542c", "#d9d4cc"];
 export const folk = (i: number): Outfit => {
   const b = (["adult", "stout", "tall", "lean", "adult", "lean", "stout", "adult"] as const)[i % 8], c = COAT[(i * 5 + 2) % 8], sk = SKIN[(i * 7 + 1) % 6], h = HAIR[(i * 3 + 2) % 7], woman = i % 3 === 1;
   if (woman) return { ...base, build: b === "tall" ? "adult" : b, skin: sk, jacket: c, pants: shade(c, 0.8), hair: h, ...(i % 2 ? { hat: "bonnet", dress: shade(c, 1.12) } : { bun: h, skirt: { col: c, len: 0.76 } }), noButtons: true };
@@ -48,22 +48,4 @@ export const tears = (k: number): Over => (p, i, layer) => { if (layer !== "head
 /** Catmull-Rom through closed points, so cloth and hair have no corners */
 export const soft = (q: P2[], n = 5): P2[] => { const o: P2[] = [], N = q.length; for (let i = 0; i < N; i++) { const [a, b, c, d] = [-1, 0, 1, 2].map((k) => q[(i + k + N) % N]); for (let j = 0; j < n; j++) { const t = j / n, f = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); o.push([f(0), f(1)]); } } return o; };
 
-export type Horse = { step: number; amp: number; nod?: number; sway?: number; blink?: boolean; ear?: number };
-/** a heavy cart horse from the front: 600 x 1000 like every card, feet at y = 975, about 1.9 m to the ears at scale 1 */
-export const drawHorse = (p: Pen, o: Horse) => {
-  const c = "#a9683c", d = "#6f3f22", mane = "#f2e3c2", two = Math.PI * 2, bob = o.amp * 9 * Math.cos(two * 2 * o.step), sw = o.sway ?? 0, cx = 300, top = 330 + bob; p.ol = 11; p.rot = null;
-  const oval = (x: number, y: number, a: number, b: number, n = 40, sq = 2.3): P2[] => Array.from({ length: n }, (_, i) => { const t = (i / n) * two, q = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / sq); return [x + a * q(Math.cos(t)), y + b * q(Math.sin(t))]; }), blob = (q: P2[], a: string, b: string, w = 11) => { p.gradFill(q, a, b, L, 0.42); p.poly(q, null, w); };
-  const leg = (x: number, ph: number, back: boolean) => { const up = Math.max(0, Math.sin(two * (o.step + ph))) * 62 * o.amp, y = 962 - up - (back ? 24 : 0), col = back ? shade(d, 0.9) : c, w = back ? 25 : 31; blob([[x - w, 640], [x + w, 640], [x + w * 0.66, y - 70], [x + w * 0.7, y], [x - w * 0.7, y], [x - w * 0.66, y - 70]], col, back ? shade(d, 0.7) : d, 10); const f = soft([[x - w * 0.8, y - 66], [x + w * 0.8, y - 66], [x + w * 1.35, y - 18], [x + w * 0.9, y - 4], [x - w * 0.9, y - 4], [x - w * 1.35, y - 18]]); blob(f, back ? shade(mane, 0.72) : mane, shade(mane, 0.7), 8); p.poly([[x - w * 0.9, y - 14], [x + w * 0.9, y - 14], [x + w * 1.05, y + 12], [x - w * 1.05, y + 12]], "#3b2d2a", 8); };
-  leg(cx - 52, 0.5, true); leg(cx + 52, 0, true); blob(oval(cx, top + 220, 138, 195, 44, 2.4), c, d); leg(cx - 74, 0, false); leg(cx + 74, 0.5, false);
-  // collar and harness
-  const hx = cx + sw, hy = top - 8 + (o.nod ?? 0); p.poly(oval(cx, top + 150, 122, 142, 40, 2.1), "#3a2a26", 9); p.poly(oval(cx, top + 142, 84, 112, 40, 2.1), c, 7); for (const s of [-1, 1]) p.ell(cx + s * 104, top + 170, 13, 13, "#f0c24a", 6);
-  // the neck, the mane, the long head
-  blob([[hx - 62, hy + 20], [hx + 62, hy + 20], [cx + 88, top + 200], [cx - 88, top + 200]], c, d, 10);
-  for (const s of [-1, 1]) { const e = (o.ear ?? 0) * 9 * s; blob([[hx + s * 30, hy - 122], [hx + s * (44 + e), hy - 204], [hx + s * 74, hy - 128], [hx + s * 58, hy - 96]], c, d, 9); p.poly([[hx + s * 42, hy - 128], [hx + s * (47 + e), hy - 172], [hx + s * 62, hy - 126]], "#e2a090", 0.01); }
-  const face: P2[] = soft([[hx - 74, hy - 92], [hx - 30, hy - 132], [hx + 30, hy - 132], [hx + 74, hy - 92], [hx + 72, hy - 20], [hx + 48, hy + 74], [hx + 60, hy + 140], [hx + 38, hy + 176], [hx - 38, hy + 176], [hx - 60, hy + 140], [hx - 48, hy + 74], [hx - 72, hy - 20]]); blob(face, mix(c, "#ffffff", 0.07), d); p.poly(soft([[hx - 15, hy - 70], [hx + 15, hy - 70], [hx + 22, hy + 40], [hx + 14, hy + 92], [hx - 14, hy + 92], [hx - 22, hy + 40]]), mane, 0.01);
-  const mz = oval(hx, hy + 132, 62, 46, 36, 2.5); p.gradFill(mz, "#d8b29c", "#a87c68", L, 0.4); p.poly(mz, null, 9); for (const s of [-1, 1]) p.ell(hx + s * 27, hy + 122, 10, 14, "#5e3733", 5); p.stroke([[hx - 26, hy + 154], [hx, hy + 160], [hx + 26, hy + 154]], 6);
-  p.line([[hx - 60, hy + 62], [hx + 60, hy + 62]], "#4a332c", 10); p.line([[hx - 72, hy - 76], [hx - 56, hy + 62]], "#4a332c", 8); p.line([[hx + 72, hy - 76], [hx + 56, hy + 62]], "#4a332c", 8);
-  p.poly(soft([[hx - 44, hy - 142], [hx, hy - 160], [hx + 44, hy - 142], [hx + 34, hy - 78], [hx + 14, hy - 96], [hx + 2, hy - 56], [hx - 14, hy - 92], [hx - 34, hy - 72]]), mane, 8);
-  for (const s of [-1, 1]) { const x = hx + s * 52, y = hy - 30; if (o.blink) p.stroke([[x - 16, y], [x, y + 6], [x + 16, y]], 8); else { p.ell(x, y, 15, 19, "#ffffff", 7); p.ell(x + 1, y + 2, 8.5, 12, "#1d1517", 0.01); p.line([[x - 17, y - 11], [x + 17, y - 11]], shade(c, 0.6), 7); } }
-};
 export type { OverInfo };

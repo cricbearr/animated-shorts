@@ -36,6 +36,7 @@ export const shoot = (root: THREE.Object3D, cam: THREE.PerspectiveCamera, sun: T
       const x0 = Math.max(0, Math.floor(Math.min(p[0], q[0], r[0]))), x1 = Math.min(W - 1, Math.ceil(Math.max(p[0], q[0], r[0]))), y0 = Math.max(0, Math.floor(Math.min(p[1], q[1], r[1]))), y1 = Math.min(H - 1, Math.ceil(Math.max(p[1], q[1], r[1]))); if (x0 > x1 || y0 > y1) return;
       const ar = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); if (Math.abs(ar) < 1e-6) return;
       const A0 = wp(a), B0 = wp(b), C0 = wp(c), u = [B0[0] - A0[0], B0[1] - A0[1], B0[2] - A0[2]], v = [C0[0] - A0[0], C0[1] - A0[1], C0[2] - A0[2]]; let nx = u[1] * v[2] - u[2] * v[1], ny = u[2] * v[0] - u[0] * v[2], nz = u[0] * v[1] - u[1] * v[0]; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      if (mat.side === THREE.BackSide) { const f = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); if (f < 0) return; } // an ink skin: only its far side shows
       if (nx * (cam.position.x - A0[0]) + ny * (cam.position.y - A0[1]) + nz * (cam.position.z - A0[2]) < 0) { nx = -nx; ny = -ny; nz = -nz; }
       const sh = 0.62 + 0.28 * Math.max(0, nx * sun.x + ny * sun.y + nz * sun.z) + 0.1 * ny, vc = C && mat.vertexColors ? [C.getX(a), C.getY(a), C.getZ(a)] : [1, 1, 1], col = [0, 1, 2].map((i) => 255 * Math.min(1, base[i] * vc[i] * sh * 1.5) ** (1 / 2.2));
       const ip = 1 / p[2], iq = 1 / q[2], ir = 1 / r[2];

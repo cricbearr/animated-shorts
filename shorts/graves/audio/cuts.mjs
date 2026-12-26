@@ -12,5 +12,5 @@ const m = await import(pathToFileURL(out).href);
 const st = (s) => (!s.join ? 0 : "cut" in s.join ? s.join.cut : s.join.f);
 const shots = m.SCENE.shots.map((s, i, l) => [s.id, st(s), i + 1 < l.length ? st(l[i + 1]) : m.TOTAL]);
 const cuts = m.SCENE.shots.filter((s) => s.join && "cut" in s.join).map(st);
-writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, ride: m.RIDE, count: m.COUNT, sneak: m.SNEAK, strokes: m.STROKES, clonk: m.CLONK, lid: { grip: m.LID.grip, up: m.LID.up, open: m.LID.open }, spill: m.SPILL, turn: m.TURN, pour: m.POUR, sad: m.SAD, button: m.BUTTON, lights: m.LIGHTS }));
+writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, ride: m.RIDE, hoofs: Array.from({ length: m.RIDE.b - m.RIDE.a }, (_, i) => m.RIDE.a + i).filter((f) => Math.floor(((60 - m.rideX(f)) / 1.62) * 4) !== Math.floor(((60 - m.rideX(f - 1)) / 1.62) * 4)), drone: m.DRONE, count: m.COUNT, sneak: m.SNEAK, strokes: m.STROKES, clonk: m.CLONK, lid: { grip: m.LID.grip, up: m.LID.up, open: m.LID.open }, spill: m.SPILL, turn: m.TURN, pour: m.POUR, sad: m.SAD, button: m.BUTTON, lights: m.LIGHTS }));
 console.log(shots.length, "shots,", cuts.length, "cuts");

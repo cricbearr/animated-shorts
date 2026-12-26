@@ -54,8 +54,8 @@ Forty people are crying at this funeral, and nobody knows who died. Then the kin
 ```
 
 ## Picture
-- One graveyard at the foot of a hill with exactly 300 stones; the village to the west, the gate and road to the east; the king's hall for line 17. 29 camera setups in `story.ts`, each with its reason, joined into 8 unbroken stretches (7 cuts).
-- Longest continuous stretch: line 10 to the end of line 12, from tiptoeing in at sunset to grain over his boots at night (one lens move, the light goes twice: LIGHTS).
+- One graveyard at the foot of a hill with exactly 300 stones; the village to the west, the gate and road to the east; the king's hall for line 17. 39 camera setups in `story.ts`, each with its reason (10 cuts).
+- Longest continuous stretch: line 10 to the end of line 12, from tiptoeing in at dusk to grain over his boots at night (one lens move, the light goes once: LIGHTS).
 - Hero props: the coffin (six boards, hinged lid, clay seal, handles), the grain (loose kernels that slide, fall and pile up). Supporting: ten linked carts, shovel, lanterns, sacks.
 - The grain stays hidden: while the lid opens the lens is on his face; the coffin comes into the picture on "Just grain".
 - Signs: KING'S SHARE on the cart, OLD TOM R.I.P. (AGAIN) on the stone, the notepad (PEOPLE 40, GRAVES 300, ???).
@@ -67,3 +67,16 @@ Forty people are crying at this funeral, and nobody knows who died. Then the kin
 - Sound: `audio/make_audio.py`, -14.2 LUFS, -1.3 dBTP. No synthesized voices, laughs or sobs: the village's sniff is a breath of air.
 - Tools: `scripts/graves_board.ts` (flat storyboard, no rendering), `scripts/graves_cast.ts` (cast sheet).
 - Needs the owner's render: how dark the night comes out, how strongly the lanterns glow, motion_check, look_check. Real night is about 15.6 s (25 %, right at the limit), with a few seconds of dusk before it.
+
+## Draft 1 review (owner, 2026-12-26) and draft 2
+His notes and the fix:
+- Horse looked like a cutout: now a modelled 2.5D horse (`horse.ts`) with four walking legs, planted hooves, nodding neck, mane, tail, ears, a head toss when it stops. The ride shot shows all of it.
+- Counting the graves: a drone flight from the far end of the graveyard, over all the stones, down to the collector's stunned face on "Three hundred".
+- Evening darker: starts in dusk (the golden sunset is gone), then night, both darker than in draft 1.
+- "I knew it!": scheming glare, then a gloating laugh, then smug.
+- Turn-around: nobody smiles; blank, stern faces, all blinking together once.
+
+From my own review of the render (motion_check: 38 % near-static, 8 frozen runs; look_check: brightness 109, dark 42 %):
+- Slow lens moves added to the shots that froze; a cut instead of two travels through the back of his head; face above the caption when the lid opens; shovel in his hands on the lift; soil heap off his legs; softer edge round the dug patch; green grass blades; lantern light on the crowd turned down; hat no longer cut off in the bow; king fully in the last shot; eyes open on the last frame.
+- Checks: `tsc` clean, framing 0 FAIL, transitions ok, 0 shader errors, every frame builds, at most 277 draw calls (ride: the horse). Sound -14.3 LUFS, -1.3 dBTP; hooves follow the drawn steps.
+- Needs the render: real darkness of dusk and night, look of the horse's outline, motion_check. look_check will flag the dark share; he asked for darker.

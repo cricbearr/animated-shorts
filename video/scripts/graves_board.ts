@@ -6,7 +6,7 @@ import { SB, kitLoader, sheet, shoot } from "./storyboard";
 import { SCENE, TOTAL, pictureAt } from "../src/videos/graves/story";
 import { arriveOf, startOf } from "../src/shared/render/direct";
 import { gravesWorld } from "../src/videos/graves/world";
-const NT = [0.55, 0.62, 0.9], TONE: Record<string, number[]> = { open: NT, grain: NT, knew: NT, around: NT, box: NT, offer: NT, sneak: [1, 0.85, 0.7], dig: [0.9, 0.75, 0.8] };
+const NT = [0.55, 0.62, 0.9], TONE: Record<string, number[]> = { hands: [0.62, 0.56, 0.8], open: NT, grain: NT, knew: NT, around: NT, box: NT, offer: NT, sneak: [0.66, 0.56, 0.74], dig: [0.62, 0.55, 0.76] };
 (async () => {
   const t0 = Date.now(), w = await gravesWorld(kitLoader("public/graves/kenney")), cam = new THREE.PerspectiveCamera(52, 9 / 16, 0.05, 1500), scene = new THREE.Scene(); scene.add(w.root); console.log("built in", ((Date.now() - t0) / 1000).toFixed(1), "s");
   const arg = process.argv[2], S = SCENE.shots, end = (i: number) => (i + 1 < S.length ? startOf(S[i + 1]) : SCENE.b);
