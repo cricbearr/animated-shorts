@@ -25,6 +25,7 @@ import { CharacterActingBench, ACTINGBENCH_FRAMES, CharacterActingFocus, ACTINGF
 import { EggdropShort, EGGDROP_FRAMES } from "./videos/eggdrop/Eggdrop";
 import { WhisperShort, WHISPER_FRAMES } from "./videos/whisper/Whisper";
 import { BoulderShort, BOULDER_FRAMES } from "./videos/boulder/Boulder";
+import { GRAVES_FRAMES, GravesShort } from "./videos/graves/Graves";
 import { SoupbarsShort, SOUPBARS_FRAMES } from "./videos/soupbars/Soupbars";
 import { VisualBenchNew, VisualBenchOld, VISUALBENCH_FRAMES } from "./videos/visualbench/VisualBench";
 import { WetphoneRelit, WETPHONERELIT_FRAMES } from "./videos/wetphonerelit/WetphoneRelit";
@@ -74,6 +75,7 @@ export const Root: React.FC = () => (
     <Composition id="EggdropShort" component={EggdropShort} durationInFrames={EGGDROP_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="WhisperShort" component={WhisperShort} durationInFrames={WHISPER_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BoulderShort" component={BoulderShort} durationInFrames={BOULDER_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="GravesShort" component={GravesShort} durationInFrames={GRAVES_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SoupbarsShort" component={SoupbarsShort} durationInFrames={SOUPBARS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="WetphoneCover" component={WetphoneCover} width={1080} height={1920} />
     <Composition id="ClapsShort" component={ClapsShort} durationInFrames={CLAPS_FRAMES} fps={30} width={1080} height={1920} />
