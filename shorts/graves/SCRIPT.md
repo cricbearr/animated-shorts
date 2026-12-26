@@ -1,13 +1,13 @@
-# "Why This Village Has 300 Graves": script v3, approved; voice take in, video ON HOLD until the owner says go (2026-12-25)
+# "Why This Village Has 300 Graves": script v3 approved, draft 1 ready for the owner's render (2026-12-26)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Scorecard 4.5/5 (scored with the owner's pitch).
-- **Voice:** `voice/take.mp3`, 67.6 s, already sped up to 1.22x by the owner: do not change its speed. Not processed yet.
+- **Voice:** `voice/take.mp3` (the owner's take, 1.22x by him). Only its pauses were shortened, to 0.18 s: 60.9 s of speech, 3.42 words/s, `pace_check.py graves --story` passes. Short length 61.6 s (1848 frames).
 - **Title:** Why This Village Has 300 Graves
 - **Frame 1:** a crowd in black sobbing over a coffin; the sobbing man in front peeks sideways and shrugs at his neighbour, who shrugs back; beside them a mourner bites her lip, trying not to laugh. Already moving.
 - **Openings tried:** v1 numbers (40 people, 300 graves): didn't hook. v2 Old Tom at his own funeral: owner asked for something else, and it was close to `mritak` (66.2 % stayed). v3 nobody knows who died; Old Tom turns up alive in the back row.
-- **KC cameo:** about 19 s, line 7: the collector counts gravestones, KC peeks out from behind one and gets counted. 1.2 s.
+- **KC cameo:** pops up behind a gravestone while the stones are counted, waves and winks (22.4-23.4 s).
 - **Loop:** the collector's "Another funeral." cuts straight into the funeral of frame 1.
-- **Composition (planned):** GravesShort (`video/src/videos/graves/`)
+- **Composition:** GravesShort (`video/src/videos/graves/`)
 
 ## Facts and sources
 - FICTION: the village, the king, the collector, Old Tom, the fake funerals. No source was found, or is claimed, for grain hidden in graves.
@@ -53,11 +53,17 @@
 Forty people are crying at this funeral, and nobody knows who died. Then the king's tax collector rides in with ten empty carts. [shouting] "I'm here for the king's share!" The whole village sniffs. "Terrible year, sir. Another funeral." "You said that last year," he says. "Who died?" Everybody looks at everybody. "Old Tom," says somebody. One mourner is shaking. He thinks she's crying. She's trying not to laugh. So he counts the villagers. Forty. Then he counts the graves. Three hundred. Then he asks the man in the back row for his name. "Old Tom," says Old Tom. [sarcastic] "Lovely funeral." That evening, the collector sneaks back with a lantern and a shovel, picks the freshest grave, and digs. Then his shovel hits wood. His hands are shaking. The lid creaks open. And there's nobody inside. Just grain, golden grain, pouring out all over his boots. Sealed underground, grain stays good for months, and nobody ever searches a grave. [excited] "I knew it!" he yells. Then he turns around. All forty villagers are standing there with lanterns, and one empty coffin. "You can lie in it," says Old Tom, "or you can lie for us." Next autumn, a much fatter tax collector bows to the king. "Terrible year. Another funeral."
 ```
 
-## Shot sketch (full plan in story.ts after the voice)
-- L1-6, day, one continuous move: the shrugging mourners, the coffin going down, the collector and his carts coming through the gate, face to face with the elder, heads turning down the row on "Everybody looks at everybody", the shaking mourner.
-- L7-9, day: he points and counts along the villagers, then along the stones (KC), and stops on Old Tom in the back row, who waves.
-- L10-11, one shot, time passing over the dig: orange sunset sinking to dusk. Full night only starts at the lid, about 13 of 56 s (limit 25 %, §4c).
-- L12, night: clay crust cracks, lid opens, grain over the boots (hero prop: the coffin; macro on the grain).
-- L13, bright day, ≤ 3.5 s: the same funeral seen from the other side: grain poured into a coffin, lid sealed with clay, everyone puts on a sad face.
-- L14-16, night lit warm by forty lanterns: turn, ring of villagers, empty coffin, Old Tom's grin.
-- L17-18, throne room, day: the collector's belt button pops off as he bows; cut to frame 1.
+## Picture
+- One graveyard at the foot of a hill with exactly 300 stones; the village to the west, the gate and road to the east; the king's hall for line 17. 29 camera setups in `story.ts`, each with its reason, joined into 8 unbroken stretches (7 cuts).
+- Longest continuous stretch: line 10 to the end of line 12, from tiptoeing in at sunset to grain over his boots at night (one lens move, the light goes twice: LIGHTS).
+- Hero props: the coffin (six boards, hinged lid, clay seal, handles), the grain (loose kernels that slide, fall and pile up). Supporting: ten linked carts, shovel, lanterns, sacks.
+- The grain stays hidden: while the lid opens the lens is on his face; the coffin comes into the picture on "Just grain".
+- Signs: KING'S SHARE on the cart, OLD TOM R.I.P. (AGAIN) on the stone, the notepad (PEOPLE 40, GRAVES 300, ???).
+- Old Tom wears green and red among the black coats, so he is recognised at night.
+- Changed from the sketch: no cross on the coffin (plain battens), and the collector sneaks in from the village side.
+
+## Checks before draft 1 (2026-12-26)
+- `tsc` clean, `framing_check.mjs graves` 0 FAIL, `check_transitions.mjs graves` 1 move of 3, every one of the 1848 frames builds, `scripts/graves_compile.mjs` 0 shader errors, at most 207 draw calls.
+- Sound: `audio/make_audio.py`, -14.2 LUFS, -1.3 dBTP. No synthesized voices, laughs or sobs: the village's sniff is a breath of air.
+- Tools: `scripts/graves_board.ts` (flat storyboard, no rendering), `scripts/graves_cast.ts` (cast sheet).
+- Needs the owner's render: how dark the night comes out, how strongly the lanterns glow, motion_check, look_check. Real night is about 14 s (23 %).

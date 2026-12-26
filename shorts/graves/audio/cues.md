@@ -1,0 +1,74 @@
+# Why This Village Has 300 Graves - sound cues
+
+Length 61.600 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): day: a light wind, a few birds
+-   0.00 s (f0): music: the funeral march, almost a polka
+-   0.00 s (f0): the funeral bell
+-   0.13 s (f4): ropes: the coffin goes down
+-   2.33 s (f70): a shrug
+-   3.03 s (f91): hooves
+-   3.03 s (f91): ten carts on a dirt road
+-   3.83 s (f115): the collector's fanfare
+-   6.47 s (f194): they stop
+-   6.60 s (f198): he points
+-   7.67 s (f230): SHARE
+-   8.23 s (f247): the march again, on tiptoe
+-   8.67 s (f260): the whole village sniffs: air only
+-   8.97 s (f269): forty handkerchiefs
+-  13.93 s (f418): heads turn, everybody at everybody
+-  14.33 s (f430): one note for every head that turns
+-  15.47 s (f464): a small hand goes up
+-  17.20 s (f516): shaking shoulders
+-  18.53 s (f556): pat, pat
+-  19.27 s (f578): the handkerchief slips
+-  19.27 s (f578): the tune starts to giggle
+-  20.53 s (f616): the sum climbs
+-  20.57 s (f617): he walks along the row
+-  21.70 s (f651): forty
+-  21.97 s (f659): whoosh: up over the hill
+-  22.27 s (f668): tick tick tick: the stones
+-  22.30 s (f669): KC pops up
+-  23.60 s (f708): three hundred
+-  24.37 s (f731): pencil on paper
+-  27.03 s (f811): the penny drops
+-  27.23 s (f817): Old Tom, in major
+-  28.50 s (f855): a wink
+-  28.70 s (f861): tiptoe
+-  28.77 s (f863): evening: crickets
+-  28.90 s (f867): on tiptoe in the grass
+-  31.90 s (f957): the lantern goes down
+-  32.93 s (f988): a low drone under the dig
+-  32.97 s (f989): the shovel bites
+-  33.27 s (f998): the light goes: golden to dusk
+-  34.23 s (f1027): CLONK: wood
+-  34.97 s (f1049): the light goes: dusk to night
+-  35.00 s (f1050): a heart
+-  35.10 s (f1053): his hands rattle on the lid
+-  36.15 s (f1084): CREEEAK: the lid
+-  36.23 s (f1087): the clay seal cracks
+-  37.20 s (f1116): it falls open
+-  38.83 s (f1165): golden grain, pouring
+-  38.90 s (f1167): gold: the first warm chord of the night
+-  39.70 s (f1191): a glint
+-  42.63 s (f1279): sacks into the coffin
+-  42.63 s (f1279): the march in major, until the sad faces go on
+-  45.17 s (f1355): forty sad faces go on
+-  45.40 s (f1362): THUMP: the lid
+-  45.60 s (f1368): clay, pressed on
+-  47.07 s (f1412): a fistful in the air
+-  47.07 s (f1412): his fanfare, cut off
+-  48.50 s (f1455): he turns, slowly
+-  49.47 s (f1484): DOOM: all of them
+-  49.47 s (f1484): the funeral march on a music box, for him this time
+-  50.77 s (f1523): lanterns
+-  52.43 s (f1573): one empty coffin
+-  53.62 s (f1609): knock knock on the box
+-  53.87 s (f1616): he swallows
+-  56.27 s (f1688): a royal fanfare
+-  58.37 s (f1751): the belt is under strain
+-  58.67 s (f1760): POP: a button
+-  59.13 s (f1774): out comes the handkerchief
+-  59.29 s (f1779): ting, ting on the marble
+-  59.31 s (f1779): the funeral march; frame 0 goes on with it
+-  61.15 s (f1834): the bell again, into frame 0
