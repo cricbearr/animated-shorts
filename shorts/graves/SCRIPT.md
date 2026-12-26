@@ -66,4 +66,4 @@ Forty people are crying at this funeral, and nobody knows who died. Then the kin
 - `tsc` clean, `framing_check.mjs graves` 0 FAIL, `check_transitions.mjs graves` 1 move of 3, every one of the 1848 frames builds, `scripts/graves_compile.mjs` 0 shader errors, at most 207 draw calls.
 - Sound: `audio/make_audio.py`, -14.2 LUFS, -1.3 dBTP. No synthesized voices, laughs or sobs: the village's sniff is a breath of air.
 - Tools: `scripts/graves_board.ts` (flat storyboard, no rendering), `scripts/graves_cast.ts` (cast sheet).
-- Needs the owner's render: how dark the night comes out, how strongly the lanterns glow, motion_check, look_check. Real night is about 14 s (23 %).
+- Needs the owner's render: how dark the night comes out, how strongly the lanterns glow, motion_check, look_check. Real night is about 15.6 s (25 %, right at the limit), with a few seconds of dusk before it.
