@@ -37,7 +37,7 @@ This file is the order of work, the commands and the traps.
    errors (commands in the starter README). `scripts/soupbars_check.ts` can also draw the characters and props as a line
    sheet for chosen frames: copy that to catch hidden faces and missed grips without rendering.
 8. **Hand over the draft.** Update SCRIPT.md, commit, push, and give the owner the draft command with the check results.
-   When he attaches the render, run `motion_check.py` and `look_check.py` on it, do the visual review (RENDERING.md §5),
+   When he attaches the render, run `motion_check.py` and `look_check.py` (with `--night` for the scenes that are meant to be dark) on it, do the visual review (RENDERING.md §5),
    and tick RETENTION.md §8.
 9. **Render commands (the owner's Mac).** The browser and concurrency flags are always needed; without them renders fail
    with "Target closed".

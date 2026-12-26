@@ -176,7 +176,7 @@ three.js `fov` is the vertical angle: fov 40 is only 23° across on 9:16, which 
 One section since 2026-12-22; older notes cite its parts as 4c, 4e, 4f, 4g or 4h. How to build it: RENDERING.md.
 
 **Bright and clean**
-- `day` is the default light. Night only where the script says so, ≤ 25 % of the runtime, with faces readable; a night room is
+- `day` is the default light. Night, evening and dark scenes wherever the script needs them, as dark as the scene asks, with faces readable; a night room is
   lamp-lit to a warm, readable level. No blue or violet wash over day scenes.
 - At least 2 lighting states per short, each tied to a line ("that night", "by morning").
 - One strong colour pair per place, saturated, from the paint and not from a coloured light or grade.
@@ -265,7 +265,8 @@ Quote the results in the hand-off. The gates may not be weakened.
 - [ ] `pace_check.py` PASS: 42–55 s (≤ 65 s with `--story`), 3.4–4.2 words/s, ≤ 3 gaps > 0.4 s.
 - [ ] `framing_check.mjs` 0 FAIL, `tsc` clean, headless world check 0 errors.
 - [ ] On the owner's render: `motion_check.py` PASS (near-static ≤ 25 %, median change ≥ 14, hard cuts ≤ 1 per 3 s, no frozen run) and
-      `look_check.py` PASS (brightness ≥ 130, dark ≤ 30 %, every dark window a night scene in the script).
+      `look_check.py` PASS (brightness ≥ 130, dark ≤ 30 %, both measured outside the planned night, evening and dark scenes: pass those as `--night`. Planned
+      darkness is never flagged to the owner; owner, 2026-12-26).
 - [ ] On the owner's render: the visual review in RENDERING.md §5.
 
 **Story**

@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Look gate for a rendered draft (or any mp4): is the picture bright, and is darkness kept to the night scenes?
 
-  python3 video/scripts/look_check.py <draft.mp4> [--json out.json]
+  python3 video/scripts/look_check.py <draft.mp4> [--night 28.8-42.6,47-56.2] [--json out.json]
+
+--night lists the scenes the script sets in the evening, at night or in the dark (seconds). They are meant to be dark (owner,
+2026-12-26), so they are left out of both gates and never flagged. Only darkness that nobody planned is a fault.
 
 Method (the one used for the 2026-12-13 check, skill/RETENTION.md): one frame every 0.5 s, area-averaged down to
 36x64 RGB. brightness = mean of R, G, B over the frame (0-255); a "dark sample" has brightness < 110;
@@ -10,7 +13,7 @@ Measured:
   reference burglar short (58 s): brightness 144, dark 20 % (only the scenes the story sets at night), cool 26 %
   our sticks / claps / socks uploads: brightness 108 / 92 / 94
   bread draft 1 (52 s): brightness 124, dark 31 %; its first 17 s (the `night` preset) 102 and 88 % dark
-Gates: mean brightness >= 130, dark samples <= 30 %.
+Gates, on everything outside --night: mean brightness >= 130, dark samples <= 30 %.
 The 6 s windows are printed so a dark stretch can be matched to its shots: a dark window is fine only where the
 script says night (RETENTION.md 4f). A draft at --scale 0.5 measures the same as the final.
 Exit code 1 if a gate fails -> switch day scenes to the `day` preset, lift the night key, and remove grade tint
@@ -34,6 +37,9 @@ def samples(path):
 
 
 def main():
+    night = []
+    if "--night" in sys.argv:
+        night = [tuple(float(x) for x in r.split("-")) for r in sys.argv[sys.argv.index("--night") + 1].split(",")]
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if not args:
         sys.exit(__doc__)
@@ -44,7 +50,10 @@ def main():
     cool = (rgb[:, 2] - rgb[:, 0]) > COOL
     dark = bright < DARK
 
-    mean_b, dark_share, cool_share = float(bright.mean()), float(dark.mean()), float(cool.mean())
+    planned = np.array([any(a <= i * STEP < b for a, b in night) for i in range(len(bright))])
+    if planned.all():
+        sys.exit("look_check: the whole video is planned night, nothing to judge")
+    mean_b, dark_share, cool_share = float(bright[~planned].mean()), float(dark[~planned].mean()), float(cool.mean())
     checks = [
         (f"mean brightness >= {MIN_BRIGHT}", mean_b >= MIN_BRIGHT, f"{mean_b:.0f}"),
         (f"dark samples <= {MAX_DARK * 100:.0f} %", dark_share <= MAX_DARK, f"{dark_share * 100:.0f} %"),
@@ -57,11 +66,12 @@ def main():
 
     per = int(WIN / STEP)
     windows = []
-    print("\n6 s windows (brightness, dark %, cool %); a dark window must be a night scene in the script:")
+    print("\n6 s windows (brightness, dark %, cool %); planned night is never flagged:")
     for i in range(0, len(bright), per):
         b, d, c = bright[i:i + per], dark[i:i + per], cool[i:i + per]
         a, e = i * STEP, min(len(bright), i + per) * STEP
-        flag = "  <- dark" if d.mean() > 0.5 else ""
+        pl = planned[i:i + per]
+        flag = "  <- dark, not planned" if (d & ~pl).mean() > 0.5 else "  night, as planned" if pl.mean() > 0.5 else ""
         print(f"  {a:5.1f}-{e:5.1f} s   {b.mean():4.0f}   {d.mean() * 100:3.0f} %   {c.mean() * 100:3.0f} %{flag}")
         windows.append({"from": a, "to": e, "brightness": round(float(b.mean()), 1), "dark": round(float(d.mean()), 3), "cool": round(float(c.mean()), 3)})
 

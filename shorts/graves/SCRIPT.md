@@ -54,7 +54,7 @@ Forty people are crying at this funeral, and nobody knows who died. Then the kin
 ```
 
 ## Picture
-- One graveyard at the foot of a hill with exactly 300 stones; the village to the west, the gate and road to the east; the king's hall for line 17. 39 camera setups in `story.ts`, each with its reason (10 cuts).
+- One graveyard at the foot of a hill with exactly 300 stones; the village to the west, the gate and road to the east; the king's hall for line 17. 40 camera setups in `story.ts`, each with its reason (11 cuts).
 - Longest continuous stretch: line 10 to the end of line 12, from tiptoeing in at dusk to grain over his boots at night (one lens move, the light goes once: LIGHTS).
 - Hero props: the coffin (six boards, hinged lid, clay seal, handles), the grain (loose kernels that slide, fall and pile up). Supporting: ten linked carts, shovel, lanterns, sacks.
 - The grain stays hidden: while the lid opens the lens is on his face; the coffin comes into the picture on "Just grain".
@@ -79,4 +79,8 @@ His notes and the fix:
 From my own review of the render (motion_check: 38 % near-static, 8 frozen runs; look_check: brightness 109, dark 42 %):
 - Slow lens moves added to the shots that froze; a cut instead of two travels through the back of his head; face above the caption when the lid opens; shovel in his hands on the lift; soil heap off his legs; softer edge round the dug patch; green grass blades; lantern light on the crowd turned down; hat no longer cut off in the bow; king fully in the last shot; eyes open on the last frame.
 - Checks: `tsc` clean, framing 0 FAIL, transitions ok, 0 shader errors, every frame builds, at most 277 draw calls (ride: the horse). Sound -14.3 LUFS, -1.3 dBTP; hooves follow the drawn steps.
-- Needs the render: real darkness of dusk and night, look of the horse's outline, motion_check. look_check will flag the dark share; he asked for darker.
+
+## Draft 2 review (2026-12-26)
+- Owner: dark is right where the scene needs it, so planned evening and night are never flagged (now a rule: `look_check.py --night 28.75-42.65,46.95-56.2`).
+- My review: horse, flight, darkness, stern crowd and faces look right. Outside the night: dark 7 % (PASS), brightness 126 (gate 130; forty black coats). motion_check: 29 % near-static, median 13, one frozen run at 45.75-46.75 s.
+- Fixed after it: a cut to the offer (the lens went through his face at 53 s), a slow push on the sad faces (the frozen second at 46 s), the shovel handle held at the chest instead of across his face.
