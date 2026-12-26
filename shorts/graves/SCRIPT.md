@@ -1,8 +1,9 @@
-# "Why This Village Has 300 Graves": script v3 approved, draft 1 ready for the owner's render (2026-12-26)
+# "Why This Village Has 300 Graves": draft approved, final render (2026-12-26)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Scorecard 4.5/5 (scored with the owner's pitch).
 - **Voice:** `voice/take.mp3` (the owner's take, 1.22x by him). Only its pauses were shortened, to 0.18 s: 60.9 s of speech, 3.42 words/s, `pace_check.py graves --story` passes. Short length 61.6 s (1848 frames).
 - **Title:** Why This Village Has 300 Graves
+- **Description:** Forty villagers, three hundred graves, and a tax collector who can count. #shorts #story #animation
 - **Frame 1:** a crowd in black sobbing over a coffin; the sobbing man in front peeks sideways and shrugs at his neighbour, who shrugs back; beside them a mourner bites her lip, trying not to laugh. Already moving.
 - **Openings tried:** v1 numbers (40 people, 300 graves): didn't hook. v2 Old Tom at his own funeral: owner asked for something else, and it was close to `mritak` (66.2 % stayed). v3 nobody knows who died; Old Tom turns up alive in the back row.
 - **KC cameo:** pops up behind a gravestone while the stones are counted, waves and winks (22.4-23.4 s).
