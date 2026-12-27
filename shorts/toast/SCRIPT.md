@@ -1,4 +1,4 @@
-# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1 approved, drafts 1 and 2 reviewed, draft 3 ready for the owner to render (2026-12-27)
+# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1 approved, draft 3 approved by the owner (2026-12-27), final render next
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Scorecard (RETENTION.md §1d):** 4.5/5.
