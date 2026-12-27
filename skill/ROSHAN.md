@@ -44,3 +44,5 @@ drawWalk({ outfit: ROSHAN, seed: ROSHAN_SEED, stride: ROSHAN_STRIDE, ... })
 - His legs are short: always walk him with `ROSHAN_STRIDE` (0.72). The rig's default 0.8 m step over-stretches them.
 - Poses, walks and limits: `skill/CHARACTER_ACTING.md`. Every expression reads on a phone because of `bigEyes`.
 - Other people in a short never wear a mustard top, and nobody else has messy hair.
+- **In a short on the stylized renderer use `ROSHAN_LIT`,** not `ROSHAN`: its light turns the mustard shirt lemon (measured 2026-12-27).
+- When the short draws his arms itself, use `teeArm` (`video/src/videos/toast/people.ts`): the shared `drawArm` gives him long sleeves.

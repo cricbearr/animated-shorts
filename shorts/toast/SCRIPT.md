@@ -1,4 +1,4 @@
-# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1 approved, draft 1 reviewed, draft 2 ready for the owner to render (2026-12-27)
+# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1 approved, drafts 1 and 2 reviewed, draft 3 ready for the owner to render (2026-12-27)
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Scorecard (RETENTION.md §1d):** 4.5/5.
@@ -81,3 +81,9 @@ He is having breakfast ten feet off the ground. The ladder wobbles. He carries o
 - The mug jumped from his hand to the table in one frame: he puts it down. The steam puffs looked like loose white balls: gone.
 - Her hand no longer crosses her body at the table; the pen is held in front. Her slice shows less of its fall before the cut.
 - The lens keeps moving over the lawn, and the fastest lens moves take longer.
+
+## Draft 3 (2026-12-27): after Claude's review of draft 2
+- Draft 2 measured: brightness 154, 17 % near-static, median change 17, 14 cuts counted (0.25 /s), -14.1 LUFS, all PASS; one FAIL: a still stretch at 41.25-42.5 s.
+- That stretch (the hand and the last slice) now turns slowly all the way to the fall.
+- His shirt measured (220, 181, 12), lemon, against the approved mustard (242, 182, 50), and his skin was paler. `ROSHAN_LIT` in `shared/roshan.ts` corrects for the renderer's light and tone map; the inputs come from a model of the tone map and still have to be seen in a render.
+- The lens reaches the lawn table a little sooner.

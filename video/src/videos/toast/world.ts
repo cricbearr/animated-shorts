@@ -10,7 +10,7 @@ import { drawWalk, poseOf, yawOf } from "../../shared/actor/rig/orient";
 import type { P2 } from "../../shared/actor/rig/acting2";
 import { Word, changeBlink, idle, moveAt, talkShape } from "../../shared/actor/acting";
 import { HandCard, drawArm } from "../../shared/props/hold";
-import { ROSHAN, ROSHAN_SEED } from "../../shared/roshan";
+import { ROSHAN_LIT as ROSHAN, ROSHAN_SEED } from "../../shared/roshan";
 import { WORDS } from "./beats";
 import { materials, paintAll } from "./mats";
 import { NEXT, NEXT_SEED, curlers, teeArm } from "./people";
