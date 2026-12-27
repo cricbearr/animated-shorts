@@ -14,3 +14,7 @@ from the lead's own drawing (`skill/ROSHAN.md`). Second design of the lead, 2026
   C (nervous, navy) plus `logo_sheet.png` are kept for the choice; `LOGO_PICK` in the script sets which one is `logo.png`.
 - **Banner:** `roshan-tales/banner/banner.png`, 2560x1440; the name, the tagline and his face sit inside the 1546x423
   safe area (`banner_safe_preview.png`).
+- **Wordmark (the owner's own logo, 2026-12-27):** `roshan-tales/wordmark/logo.png`, black "Roshan" over a red "Tales"
+  pill on cream. `wordmark_banner.png` (2560x1440) is its banner version, made by `video/scripts/roshan_wordmark_banner.py`;
+  the wordmark sits inside the 1546x423 safe area (`wordmark_banner_safe_preview.png`). The owner has not yet said
+  whether this replaces the character logo and banner above.
