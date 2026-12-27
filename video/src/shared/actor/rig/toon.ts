@@ -11,6 +11,7 @@
 // seeded side bulge + tilt), bean torsos, single-stroke limbs with ink-dot hands, a thick-thin plum outline weighted
 // away from the light, soft painted crescents, deadpan lidded eyes, no blush, no catchlights.
 // Design space 600 x 1000 units (soles at y = 975); the canvas transform scales it.
+import { withRim } from "./rim";
 export const INK = "#241726";
 export const SKIN = "#ffe2c2";
 const WHITE = "#ffffff";
@@ -62,7 +63,15 @@ export type Outfit = {
    *  slit -> lidded big eye), so even his neutral face reads at phone size. Hat "messy" = a mop of uneven spikes with two
    *  stray hairs; build "compact" = a slightly bigger head on a shorter body */
   bigEyes?: boolean;
+  /** 2026-12-27 (owner): arms and hands are plain black ink like the legs: no sleeve over the arm and no skin-coloured hand, whatever `sleeve` and
+   *  `armInk` say. New shorts take it from LOOK */
+  inkArms?: boolean;
+  /** 2026-12-27 (owner): strength 0..1 of the thin highlight inside the outline on the light side (rim.ts); rimTint = its colour (default warm white; the
+   *  scene's own light still colours the card). New shorts take it from LOOK */
+  rim?: number; rimTint?: string;
 };
+/** the look of every new character (owner, 2026-12-27): black arms and hands, a rim highlight. Spread it into each Outfit: { ...LOOK, jacket: ... } */
+export const LOOK = { inkArms: true, rim: 1 } satisfies Partial<Outfit>;
 type P2 = [number, number];
 
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -758,7 +767,7 @@ const hasBrim = (o: Outfit) => !!o.hat && !NO_BRIM.includes(o.hat);
 
 /** 2026-12-16 (coinedge short): body geometry handed to FrontOpts.over, in final canvas units (the body tilt is already
  *  applied to the shoulders): shoulders [left, right], unit u, head height HH, chin / head centre / hip line */
-export type OverInfo = { sh: [P2, P2]; u: number; HH: number; chin: number; hc: number; hip: number; armCol: string; skin: string; /** where the middle of the head really is after sway and tilt (300 when upright) */ hx?: number };
+export type OverInfo = { sh: [P2, P2]; u: number; HH: number; chin: number; hc: number; hip: number; armCol: string; skin: string; /** black arms and hands (Outfit.inkArms): draw reaching arms the same way */ ink?: boolean; /** where the middle of the head really is after sway and tilt (300 when upright) */ hx?: number };
 export type FrontOpts = {
   /** 2026-12-16: leave the rig's own arms out (the short draws reaching arms itself, through `over`) */
   noArms?: boolean;
@@ -1012,6 +1021,7 @@ const skinHand = (p: Pen, hx: number, hy: number, u: number, skin: string, hand:
   if (hand === "finger") p.stroke([[hx, hy], [hx + (d[0] / l) * 10 * u, hy + (d[1] / l) * 10 * u]], 4 * u, skin);
 };
 const armPaint = (p: Pen, c: P2[], w: number, sleeveCol: string, o: Outfit, skin: string) => {
+  if (o.inkArms) { p.stroke(c, w * 1.12, INK); return; } // as thick as the legs
   if (!o.sleeve) { if (o.armInk) p.stroke(c, w * 1.95, INK); p.stroke(c, o.armInk ? w * 1.2 : w, sleeveCol); return; }
   if (o.sleeve === "tee") { // outlined bare arm with an outlined half sleeve over the upper part
     const up = c.slice(0, Math.max(3, Math.ceil(c.length * 0.42)));
@@ -1147,6 +1157,10 @@ const drawSticks = (p: Pen, kind: "stick" | "fan" | "cut", k: number, hl: P2 | u
 };
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
+  if (!o.rim) return bodyFrontIn(p, o, opts);
+  withRim(p, { k: o.rim, tint: o.rimTint, skin: o.skin ?? SKIN, u: (2 * headBlob(opts.seed ?? 1, BUILD[o.build ?? "adult"].a, 1).a) / 100, light: opts.light ?? DEF_LIGHT }, () => bodyFrontIn(p, o, opts));
+};
+const bodyFrontIn = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave, hand,
     light = DEF_LIGHT, facing = 0, seed = 1, talk = null, gesture, breath = 0, amp = 1, pose = 0, seat = 0.52 } = opts;
   const am = clamp(amp, 0, 1);
@@ -1163,7 +1177,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const torsoBot = (mode === "sit" ? sole - 0.2 * HH : mode === "rise" ? standBot + (1 - hipK) * (1 - seat) * Bd.legs * HH : standBot + bob) + (opts.hipDrop ?? 0);
   const chin = torsoBot - Bd.torso * HH * (1 - 0.15 * leanK) - breath * 1.6 * u, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
-  const legCol = mix(o.pants, INK, 0.55), armCol = o.armInk ? o.jacket : mix(o.jacket, INK, 0.5), footCol = o.boots;
+  const legCol = mix(o.pants, INK, 0.55), armCol = o.inkArms ? INK : o.armInk ? o.jacket : mix(o.jacket, INK, 0.5), footCol = o.boots;
   const legW = 5.8 * u, footW = 7.5 * u;
   const sockK = (side: number) => (opts.socks ? opts.socks[side < 0 ? 0 : 1] : o.sock ? 1 : -1);
   const cuffs: (P2 | null)[] = [null, null];
@@ -1362,7 +1376,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const overInfo = (): OverInfo => {
     const R2 = (q: P2) => { const r = rotAbout(q, rad(A), [300, hipY]); return [r[0] + hs, r[1]] as P2; };
     const n = rotAbout([300, chin], rad(A), [300, hipY]), h = rotAbout([300, hc], rad(A + headTilt), [300, chin]);
-    return { sh: [R2(sh(-1)), R2(sh(1))], u, HH, chin, hc, hip: hipY, armCol, skin, hx: h[0] + n[0] - 300 + hs };
+    return { sh: [R2(sh(-1)), R2(sh(1))], u, HH, chin, hc, hip: hipY, armCol, skin, ink: !!o.inkArms, hx: h[0] + n[0] - 300 + hs };
   };
   /** the walking frame (prop "walker", 2026-12-11): in front of the legs, posts from the hand grips down to the floor,
    *  a front cross bar at knee height, rubber feet; the hands are drawn over the grips */
@@ -1383,7 +1397,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const drawArm = (a: Arm) => {
     armPaint(p, curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol, o, skin);
     const [hx, hy] = a.pts[2];
-    if (o.armInk && !a.over) { skinHand(p, hx, hy, u, skin, String(a.hand), a.dir ?? [hx - a.pts[1][0], hy - a.pts[1][1]]); return; }
+    if (o.armInk && !o.inkArms && !a.over) { skinHand(p, hx, hy, u, skin, String(a.hand), a.dir ?? [hx - a.pts[1][0], hy - a.pts[1][1]]); return; }
     if (a.hand === "finger") { // a pointing / raised index finger
       const d = a.dir ?? [hx - a.pts[1][0], hy - a.pts[1][1]], l = Math.hypot(d[0], d[1]) || 1;
       p.stroke([[hx, hy], [hx + (d[0] / l) * 11 * u, hy + (d[1] / l) * 11 * u]], 3.6 * u);
@@ -1652,6 +1666,10 @@ const SWING_HIP = 733;
 /** side view facing screen-right; march footfalls land at phase 0 (near foot) and 0.5 (far foot), like the front view.
  *  The stance foot is planted: it slides back at exactly the walking speed while the hip rises and falls over it. */
 export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
+  if (!o.rim) return bodySideIn(p, o, opts);
+  withRim(p, { k: o.rim, tint: o.rimTint, skin: o.skin ?? SKIN, u: (2 * headBlob(opts.seed ?? 1, BUILD[o.build ?? "adult"].a, 1).a) / 100, light: opts.light ?? DEF_LIGHT }, () => bodySideIn(p, o, opts));
+};
+const bodySideIn = (p: Pen, o: Outfit, opts: SideOpts) => {
   const { phase = 0, expr = "neutral", blink = false, stomp = 1, pose = 0, stride = 1, light = DEF_LIGHT, seed = 1, amp = 1, talk = null, gesture, breath = 0 } = opts;
   const mode = opts.mode === "walk" ? "march" : opts.mode ?? "march", run = mode === "run", am = clamp(amp, 0, 1);
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
@@ -1733,7 +1751,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const T: Blob = { a: (o.build === "stout" ? 0.36 : 0.31) * W, b: 0.5 * (torsoBot - (chin - 0.25 * HH)), nTop: 2.2, nBot: 2.5, egg: 0.1, asym: 0.06,
     rot: 0, noise: 0.006, seed: seed + 7 };
   const tcx = 300 + 2 * u, tcy = torsoBot - T.b, tp = blobPts(tcx, tcy, T);
-  const armCol = o.armInk ? o.jacket : mix(o.jacket, INK, 0.5), farArm = o.armInk ? mix(o.jacket, INK, 0.2) : mix(o.jacket, INK, 0.68);
+  const armCol = o.inkArms ? INK : o.armInk ? o.jacket : mix(o.jacket, INK, 0.5), farArm = o.inkArms ? INK : o.armInk ? mix(o.jacket, INK, 0.2) : mix(o.jacket, INK, 0.68);
   const S: P2 = [tcx + 0.05 * T.a, chin + 0.14 * HH - (opts.shoulder ?? 0) * 0.06 * HH], aLen = 0.95 * HH;
   const swingArm = (ang: number): [P2, P2, P2] => {
     const e: P2 = [S[0] + Math.sin(ang) * aLen * 0.5, S[1] + Math.cos(ang) * aLen * 0.5], a2 = ang + rad(16) * Math.sign(ang || 1);
@@ -1806,7 +1824,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     const sw = run ? 1.6 : 1, flare = (4 + 14 * o.skirt.len) * u * sw;
     skirtCloth(p, o, tcx - 0.95 * T.a, tcx + 0.95 * T.a, torsoBot - 0.3 * HH, torsoBot + o.skirt.len * Bd.legs * HH * (run ? 0.92 : 1), flare, -6 * u * nearFwd, light, thick, u);
   }
-  if (far) { armPaint(p, curve(far[0], far[1], far[2]), 5.2 * u, farArm, o, skin); if (o.armInk) skinHand(p, far[2][0], far[2][1], u, mul(skin, [0.9, 0.86, 0.86]), "dot", [0, 1]); else p.dot(far[2][0], far[2][1], 5.5 * u); }
+  if (far) { armPaint(p, curve(far[0], far[1], far[2]), 5.2 * u, farArm, o, skin); if (o.armInk && !o.inkArms) skinHand(p, far[2][0], far[2][1], u, mul(skin, [0.9, 0.86, 0.86]), "dot", [0, 1]); else p.dot(far[2][0], far[2][1], 5.5 * u); }
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
   p.clip(tp, () => {
     if (o.belt) p.band([[tcx - 0.65 * T.a, chin - 0.05 * HH], [tcx + 0.75 * T.a, torsoBot - 0.1 * HH]], o.belt!, 5.5 * u, 1.8 * u);
@@ -1824,7 +1842,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
       armPaint(p, curve(near[0], near[1], near[2]), 5.2 * u, armCol, o, skin);
     {
       const [hx0, hy0] = near[2];
-      if (o.armInk) skinHand(p, hx0, hy0, u, skin, String(nearHand), nearDir ?? [hx0 - near[1][0], hy0 - near[1][1]]);
+      if (o.armInk && !o.inkArms) skinHand(p, hx0, hy0, u, skin, String(nearHand), nearDir ?? [hx0 - near[1][0], hy0 - near[1][1]]);
       else if (nearHand === "finger") {
         const d = nearDir ?? [hx0 - near[1][0], hy0 - near[1][1]], l = Math.hypot(d[0], d[1]) || 1;
         p.stroke([[hx0, hy0], [hx0 + (d[0] / l) * 11 * u, hy0 + (d[1] / l) * 11 * u]], 3.6 * u);

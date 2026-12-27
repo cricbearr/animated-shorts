@@ -25,5 +25,6 @@ export const drawArm = (g: Pen, i: OverInfo, sh: P2, h: P2, o: { len?: number; s
   const k = o.k ?? 0.82, full = o.len ?? ARM, dx = h[0] - sh[0], dy = h[1] - sh[1], d = Math.hypot(dx, dy) || 1, L = Math.min(full, Math.max(0.72 * full, d * 1.1)), out = 0.5 * Math.sqrt(Math.max(0, L * L - d * d)), s = o.side ?? 1, e: P2 = [(sh[0] + h[0]) / 2 + (s * out * dy) / d, (sh[1] + h[1]) / 2 - (s * out * dx) / d], m = (a: P2, b: P2, t: number): P2 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   // two straight bones with a rounded elbow
   const q = 0.62, A = m(sh, e, q), B = m(e, h, 1 - q), pts: P2[] = [sh, ...Array.from({ length: 11 }, (_, n) => m(m(A, e, n / 10), m(e, B, n / 10), n / 10)), h];
+  if (i.ink) { g.stroke(pts, 5.8 * i.u); if (o.palm !== false) g.ell(h[0], h[1], 7 * i.u, 6.6 * i.u, i.armCol, 0); return d / full; } // black arms and hands (Outfit.inkArms)
   g.stroke(pts, 25 * k); g.stroke(pts, 16.5 * k, i.armCol); if (o.palm !== false) g.ell(h[0], h[1], 15 * k, 14 * k, i.skin, 5); return d / full;
 };

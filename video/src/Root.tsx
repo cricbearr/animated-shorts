@@ -30,12 +30,14 @@ import { TOAST_FRAMES, ToastShort } from "./videos/toast/Toast";
 import { SoupbarsShort, SOUPBARS_FRAMES } from "./videos/soupbars/Soupbars";
 import { VisualBenchNew, VisualBenchOld, VISUALBENCH_FRAMES } from "./videos/visualbench/VisualBench";
 import { WetphoneRelit, WETPHONERELIT_FRAMES } from "./videos/wetphonerelit/WetphoneRelit";
+import { LookTest, LOOKTEST_FRAMES } from "./videos/looktest/LookTest";
 import { ClapsShort, CLAPS_FRAMES, ClapsCover } from "./videos/claps/Claps";
 import { SticksShort, STICKS_FRAMES, SticksCover } from "./videos/sticks/Sticks";
 
 // One <Composition> per short. Copy src/videos/bridge to src/videos/<name> and register it here.
 export const Root: React.FC = () => (
   <>
+    <Composition id="LookTest" component={LookTest} durationInFrames={LOOKTEST_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BridgeShort" component={BridgeShort} durationInFrames={BRIDGE_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CowSpiesShort" component={CowsShort} durationInFrames={COWS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="WombatCubesShort" component={WombatShort} durationInFrames={WOMBAT_FRAMES} fps={30} width={1080} height={1920} />

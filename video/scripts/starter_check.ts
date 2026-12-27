@@ -7,7 +7,7 @@ import { paintAll } from "../src/videos/starter/mats";
 import { buildScene } from "../src/videos/starter/scene";
 import { TOTAL, shotAt, camAt, charPos, SUN } from "../src/videos/starter/story";
 import { LitCard } from "../src/shared/actor/card";
-import { bodyFront } from "../src/shared/actor/toon";
+import { bodyFront } from "../src/shared/actor/rig/toon";
 const t0 = Date.now(), root = buildScene(paintAll()); console.log("built in", ((Date.now() - t0) / 1000).toFixed(1), "s");
 let calls = 0, tris = 0, inst = 0; root.traverse((o: any) => { if (o.isMesh) { calls++; const g = o.geometry, n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; tris += n * (o.isInstancedMesh ? o.count : 1); if (o.isInstancedMesh) inst += o.count; } });
 console.log("draw calls", calls, "triangles", (tris / 1e6).toFixed(2), "M", "instances", inst);

@@ -196,8 +196,8 @@ One section since 2026-12-22; older notes cite its parts as 4c, 4e, 4f, 4g or 4h
 - Hero vehicles and machines are modelled from a side profile with the parts people know them by, not boxed
   (`videos/acwinter/car.ts` shows the level). Anything people sit inside is hollow, with a dressed interior.
 - Glass reads as glass: a light tint, a glare streak, drops on the outside when it rains.
-- Reaching hands are whole forearms with the sleeve running off the frame, sized to the prop. **Palms stay round everywhere:** no
-  knuckles, fingers or nails (the owner's call).
+- **Arms and hands are plain black like the legs** (owner, 2026-12-27: `LOOK` in CHARACTER_ACTING.md): no sleeves on the arms, no skin-coloured hands.
+  **Palms stay round everywhere:** no knuckles, fingers or nails.
 
 **Rooms**
 - 5–8 bold props, each readable on a 180 px-wide thumbnail; more objects is not the goal.

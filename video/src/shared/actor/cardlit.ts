@@ -12,7 +12,8 @@
 import * as THREE from "three";
 import { LFB } from "../render/lfb";
 
-export type CardLight = { amb: [number, number, number]; sun: [number, number, number]; ground: [number, number, number] };
+/** edge: strength of the old back-light rim ON the outline (0 = off). Always 0 for characters with LOOK: their highlight is drawn inside the outline (rig/rim.ts) */
+export type CardLight = { amb: [number, number, number]; sun: [number, number, number]; ground: [number, number, number]; edge?: number };
 export const CARD_LIT = {
   uAmb: { value: new THREE.Color(0.62, 0.6, 0.58) },
   uSun: { value: new THREE.Color(0.55, 0.52, 0.46) },
@@ -22,7 +23,7 @@ export const CARD_LIT = {
   uEnvPull: { value: 0.12 },
   uPx: { value: 0.5 },
 };
-export const setCardLight = (l: CardLight) => { CARD_LIT.uAmb.value.setRGB(...l.amb); CARD_LIT.uSun.value.setRGB(...l.sun); CARD_LIT.uGround.value.setRGB(...l.ground); };
+export const setCardLight = (l: CardLight) => { CARD_LIT.uAmb.value.setRGB(...l.amb); CARD_LIT.uSun.value.setRGB(...l.sun); CARD_LIT.uGround.value.setRGB(...l.ground); if (l.edge !== undefined) CARD_LIT.uRimCol.value.setRGB(l.edge, 0.78 * l.edge, 0.5 * l.edge); };
 
 const DECL = "#include <common>\nuniform vec3 uAmb; uniform vec3 uSun; uniform vec3 uGround; uniform float uFaceFloor; uniform vec3 uRimCol; uniform float uEnvPull; uniform float uPx;";
 

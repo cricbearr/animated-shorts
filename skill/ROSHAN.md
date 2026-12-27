@@ -25,6 +25,8 @@ Every short still stands alone.
 | Jeans and sneakers | Blue (`#3f5f9a`), red (`#e8483a`) |
 | Channel colours | Teal `#17838a` behind him, coral `#ef5b4c` as the accent (`RT`) |
 
+The black arms and rim highlight of the other channel (`LOOK`, 2026-12-27) are not on him: his look changes only with the owner.
+
 He wears this in every short. A story may add something on top (an apron, a towel, a helmet) through the rig's `over`
 option; it never replaces the T-shirt or the hair.
 

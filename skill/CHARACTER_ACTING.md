@@ -12,6 +12,15 @@ published soup short was made with: don't edit it. To place somebody and let the
 4. Continuous rotation is used only when a shot genuinely needs it. The default is a held pose, a turn, a held pose.
 5. The mild leg crossover on long strides toward the lens is true perspective and stays. Never distort the anatomy to hide it.
 
+## The look of every new character (owner, 2026-12-27)
+Spread `LOOK` (from `rig/toon.ts`) into every `Outfit`: `{ ...LOOK, jacket: ... }`. Check drawing: `video/scripts/look_sheet.ts`. Older shorts and Roshan (`skill/ROSHAN.md`) don't have it and draw as before.
+- **Black arms and hands** (`inkArms`): plain ink, as thick as the legs. No sleeve over the arm, no skin-coloured hand. It wins over `sleeve` and `armInk`. The shared
+  `drawArm` (`props/hold.ts`) follows it; a short that draws its own arms checks `OverInfo.ink`. Avoid near-black clothes and backdrops behind a gesture: the arm disappears.
+  - **Exception:** when the story turns on what the hands look like (soot, paint, a glove), use `{ ...LOOK, inkArms: false, armInk: true }` for that short: skin hands.
+- **Rim highlight** (`rim`): a thin light line just inside the outline on the light side, strong on hats and hair, medium on clothes, faint on skin. It follows the
+  `light` angle. Shapes a short fills by hand (`longHair`, drawn props) need `rimLine` (`rig/rim.ts`) after the fill, before the outline.
+  Pass `edge: 0` to `setCardLight`: it turns off the old rim that sat on the black outline.
+
 ## Supported poses (pose library)
 
 | Pose | Drawing | Options |

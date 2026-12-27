@@ -1,6 +1,6 @@
 // STARTER short: the shared stylized renderer end to end (copy this folder for a new short; README.md has the steps).
 //   world   scene.ts (shared/build builders + shared/render/material PBR)       light  StageLight + a preset per shot
-//   actor   shared rig drawing (shared/actor/toon + acting) on a LitCard       post   Stage (AO, lens blur, bloom, grade)
+//   actor   shared rig drawing (shared/actor/rig/toon + acting) on a LitCard       post   Stage (AO, lens blur, bloom, grade)
 //   words   <Captions> over the picture (captions.ts from make_captions.py)    sound  muxed with ffmpeg after the render
 import React from "react";
 import * as THREE from "three";
@@ -9,7 +9,7 @@ import { Stage, StageWorld, useOnce } from "../../shared/render/Stage";
 import { StageLight, PRESETS, ShotLight, roomLight } from "../../shared/render/lighting";
 import { LitCard } from "../../shared/actor/card";
 import { setCardLight } from "../../shared/actor/cardlit";
-import { bodyFront, Outfit } from "../../shared/actor/toon";
+import { bodyFront, LOOK, Outfit } from "../../shared/actor/rig/toon";
 import { gait, idle, gestureK } from "../../shared/actor/acting";
 import { Captions } from "../../shared/Captions";
 import { WORDS } from "./captions";
@@ -19,10 +19,12 @@ import { TOTAL, FPS, SHOTS, shotAt, camAt, dofAt, charPos, WALK, GESTURE, GESTUR
 
 export const STARTER_FRAMES = TOTAL;
 
-/** one outfit per character: colours that read against this set's walls (new characters every short) */
+/** one outfit per character: colours that read against this set's walls (new characters every short). LOOK = black arms and hands + the rim highlight,
+ *  on every character of this channel */
 const HERO: Outfit = {
+  ...LOOK,
   build: "adult", skin: "#c99067", hat: "cap", cap: "#d8a12c", hair: "#2a1d16",
-  jacket: "#6a3f8f", buttons: "#e9e2d0", armInk: true, pants: "#3b4152", boots: "#5a3b2a",
+  jacket: "#6a3f8f", buttons: "#e9e2d0", pants: "#3b4152", boots: "#5a3b2a",
 };
 
 /** the room as light sees it (the "sunlit" indoor preset: a window and an open door, a sun patch on the floor) */
@@ -63,7 +65,7 @@ const starterWorld = (): StageWorld => {
         gesture: g2 > 0 ? { name: "palm", k: g2, t } : g1 > 0 ? { name: "point", k: g1 } : undefined,
       }));
       card.place(charPos(f) as V3, cam, light.sunDir, { floorY: 0.008 });
-      setCardLight(cl);
+      setCardLight({ ...cl, edge: 0 });
       return { dof: dofAt(f) };
     },
   };
