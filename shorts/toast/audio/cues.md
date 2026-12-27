@@ -1,0 +1,54 @@
+# He Eats Breakfast on a 10-Foot Table - sound cues
+
+Length 55.700 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): a garden in the morning: a light wind, a few birds
+-   0.00 s (f0): music: his breakfast tune, in no hurry
+-   0.07 s (f2): the knife over crisp toast
+-   2.77 s (f83): the ladder: creak, creak
+-   2.83 s (f85): the robin leaves
+-   3.10 s (f93): the mug rattles
+-   5.87 s (f176): a window catch
+-   5.93 s (f178): the window swings open
+-   6.80 s (f204): the tune stops for the neighbour
+-   7.53 s (f226): the knife stops
+-   9.77 s (f293): a small question, a smaller answer
+-  10.80 s (f324): strolling down to the lawn
+-  11.17 s (f335): whoosh: down to the lawn
+-  14.10 s (f423): nine small notes, one for every slice
+-  16.07 s (f482): every single one: the tuba walks down
+-  18.47 s (f554): her version: faster, higher, very pleased with itself
+-  20.93 s (f628): down the wall to the kitchen
+-  21.13 s (f634): slippers on tiles
+-  23.67 s (f710): her toast slides
+-  25.93 s (f778): SPLAT
+-  25.93 s (f778): the band stops dead
+-  26.13 s (f784): drops of butter
+-  28.17 s (f845): her experiment: tiptoe, and a music box for the smile
+-  29.60 s (f888): dot, dot
+-  29.87 s (f896): one line for the smile
+-  31.23 s (f937): clack: flat on its face
+-  32.57 s (f977): she runs up the stairs
+-  32.83 s (f985): up the stairs
+-  32.97 s (f989): and pops up
+-  35.33 s (f1060): his tune again: he knew
+-  36.87 s (f1106): the mug goes down
+-  38.27 s (f1148): tick, tick: one slice left
+-  38.37 s (f1151): off the plate
+-  39.23 s (f1177): it is set down on the edge
+-  40.87 s (f1226): one tiny nudge, and it slides
+-  42.97 s (f1289): air: it falls, slowly
+-  42.97 s (f1289): it turns
+-  42.97 s (f1289): the fall: a held chord, a slow scale down
+-  45.90 s (f1377): an eighth of a turn each
+-  47.30 s (f1419): splat: half a turn
+-  48.00 s (f1440): all the way down
+-  50.23 s (f1507): it lands, butter up
+-  50.23 s (f1507): the first full chord: butter up
+-  50.43 s (f1513): the robin is back
+-  50.53 s (f1516): a glint
+-  51.57 s (f1547): the next morning: a blackbird
+-  51.62 s (f1548): the tune, whole, for two; frame 0 starts it again
+-  51.70 s (f1551): two knives over toast
+-  53.23 s (f1597): two ladders creak
+-  54.30 s (f1629): the butter dish

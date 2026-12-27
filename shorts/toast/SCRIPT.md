@@ -1,11 +1,12 @@
-# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1, waiting for the owner's approval (2026-12-27)
+# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1 approved, draft 1 ready for the owner to render (2026-12-27)
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Scorecard (RETENTION.md §1d):** 4.5/5.
 - **Title:** He Eats Breakfast on a 10-Foot Table
 - **Cover:** shows only the tall table. No falling toast, nothing about the reason.
 - **Frame 1:** he is at the top of a wobbling ladder in his garden, calmly eating at a table on ten-foot legs.
-- **Loop:** the last picture (both tall tables, him with the butter) runs into frame 1, where he is buttering his toast.
+- **Loop:** the last picture is both of them with the butter; frame 1 is him buttering his toast. The tune starts again there.
+- **Composition:** `ToastShort` (`video/src/videos/toast/`), 1671 frames, 55.7 s.
 - **Lead:** Roshan (`skill/ROSHAN.md`), never named.
 
 ## Facts and sources
@@ -50,3 +51,23 @@
 ```
 He is having breakfast ten feet off the ground. The ladder wobbles. He carries on buttering his toast. His neighbour opens her window and looks him straight in the eye. [curious] "Do I want to know?" [serious] "Probably not." So she looks down instead. There's a perfectly good table on the lawn, and nine slices of toast around it, every single one butter-side DOWN. [smug] "It's the butter," she says. "It's heavier." She goes in to her own breakfast, very pleased with that, and her toast slides right off the kitchen table. Splat. Butter-side down. So she tries a dry slice, with a little face drawn on top. It lands flat on its face. She comes back to the window. "It isn't the butter." [serious] "No," he says. He has one slice left. He sets it on the edge, butter up, and gives it a tiny nudge. It slides, it tips, and they both watch it go. From a normal table, toast only has time for HALF a turn. From ten feet, it finishes the whole one. [excited] Butter-side UP. Next morning, there are two tables up there. "Pass the butter," she says.
 ```
+
+## Voice (the owner's take of 2026-12-27, already sped up to 1.12x by him)
+- `voice/take.mp3` -> `voice/voice.wav`: the speed is untouched, only pauses were shortened (0.22 s at most; at the usual 0.28 s it ran 56.7 s and 3.32 words/s, just outside the gate).
+- 55.0 s of speech, 3.42 words/s, `pace_check.py toast` passes. Whisper missed "gives" and "own breakfast" and heard "latter" for "ladder"; the words were put back by hand and are in the take.
+
+## Picture
+- One place, his garden, seen from inside it all the time: his ten-foot table, his old table on the lawn, the neighbour's window level with his face, her kitchen through open glass doors. Day, then an early golden morning for lines 17-18.
+- 37 camera setups in `story.ts`, each with its reason, joined into 14 unbroken stretches (13 cuts). No transition moves.
+- Hero props: the slice (`Slice`: crust, crumb, grill marks underneath, melted butter or a jam face), the tall table (a normal table strapped to four posts), the ladder.
+- **The fall** (`slide()` in `story.ts`): the slice always slides off the right edge and turns at one steady speed. From 0.75 m that gives half a turn, from 3.05 m it falls twice as long and gives the whole one. The film slows it down.
+- Line 15 leaves see-through copies of the slice in the air at every eighth of a turn. Before line 14 the two slices in the kitchen are cut away as they leave the table.
+- Her pictures of the kitchen and the slices on the lawn are the same objects in every shot; three front slices are taken away only in the line 15 picture, to keep its foreground free.
+- A robin has breakfast with him, leaves when the ladder shakes and comes back for the toast. No KC.
+
+## Sound
+- `audio/make_audio.py`: his breakfast tune (F major, plucked strings, vibes, small tuba); her version is faster; the band stops dead at each splat; a held chord and a slow scale for the fall; the first full chord on the landing. No synthesized voices.
+
+## Checks before draft 1
+- `tsc` clean; `framing_check` 0 FAIL, 13 WARN (two people or a moving hand near the edge); transitions 0 of 3; all 1671 frames build headless; 0 shader errors; mix -14.1 LUFS, -1.3 dBTP.
+- Flat storyboard: `scripts/toast_board.ts`. Shaders: `scripts/toast_compile.mjs`. Not rendered: light, blur and the see-through copies have only been checked by numbers and in the flat storyboard.
