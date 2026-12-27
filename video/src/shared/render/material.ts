@@ -84,9 +84,10 @@ export const calmStone = (key: string, pal = ["#8f8778", "#a49b8a", "#b8ae9b", "
 });
 
 /** lime plaster: broad trowel waves, soft blotches, a few hairline cracks; very matte */
-export const plaster = (key = "plaster", base = "#efe4cf", meters = 2.5) => build(key, 1024, meters, 1.4, 0.6, (x, y, u, v) => {
+/** cracks = 0: freshly painted, no cracks (opt-in, 2026-12-27) */
+export const plaster = (key = "plaster", base = "#efe4cf", meters = 2.5, cracks = 1) => build(key, 1024, meters, 1.4, 0.6, (x, y, u, v) => {
   const trowel = fbm(u, v, 5, 5, 21, 4), blot = fbm(u, v, 3, 3, 22, 3), fine = vnoise(u, v, 300, 300, 23);
-  const crackN = Math.abs(fbm(u, v, 6, 6, 24, 5) - 0.5), crack = smooth(0.012, 0.0, crackN) * smooth(0.55, 0.7, fbm(u, v, 2, 2, 25, 2));
+  const crackN = Math.abs(fbm(u, v, 6, 6, 24, 5) - 0.5), crack = cracks * smooth(0.012, 0.0, crackN) * smooth(0.55, 0.7, fbm(u, v, 2, 2, 25, 2));
   const h = 0.5 + 0.22 * trowel + 0.04 * fine - 0.25 * crack;
   const b = hex(base), c = mul(b, 0.93 + 0.1 * (blot - 0.5) * 2 + 0.03 * fine - 0.25 * crack);
   return { h, c: lerp3(c, [b[0] * 0.95, b[1] * 0.9, b[2] * 0.82], smooth(0.6, 0.8, blot) * 0.5), r: 0.9 + 0.08 * fine, m: 0 };
@@ -300,10 +301,10 @@ const WHITE_ORM = () => whiteOrm ?? (whiteOrm = dataTex(new Uint8Array([255, 255
 
 /** calm packed mud for yards and paths (2026-12-20 bench review: busy stone fields read as noise; the reference keeps
  *  its ground calm): broad tone drifts, fine grain, a few small dark pebbles, damp smoother patches, faint wheel-worn streaks */
-export const mud = (key = "mud", meters = 3.0, base = ["#6e5c46", "#7c6850", "#8b775c", "#9a8669"]) => build(key, 1024, meters, 1.8, 0.9, (x, y, u, v) => {
+export const mud = (key = "mud", meters = 3.0, base = ["#6e5c46", "#7c6850", "#8b775c", "#9a8669"], wet = 1) => /* wet = 0: no damp patches and pebbles, for a mown lawn (opt-in, 2026-12-27) */ build(key, 1024, meters, 1.8, 0.9, (x, y, u, v) => {
   const big = fbm(u, v, 3, 3, 141, 4), mid = fbm(u, v, 10, 10, 142, 3), fine = vnoise(u, v, 400, 400, 143);
-  const damp = smooth(0.56, 0.72, fbm(u, v, 2, 2, 144, 4)), streak = 0.5 + 0.5 * Math.sin(v * 2 * Math.PI * 6 + 3 * fbm(u, v, 2, 6, 145, 3));
-  const peb = smooth(0.86, 0.92, vnoise(u, v, 70, 70, 146));
+  const damp = wet * smooth(0.56, 0.72, fbm(u, v, 2, 2, 144, 4)), streak = 0.5 + 0.5 * Math.sin(v * 2 * Math.PI * 6 + 3 * fbm(u, v, 2, 6, 145, 3));
+  const peb = wet * smooth(0.86, 0.92, vnoise(u, v, 70, 70, 146));
   const h = 0.45 + 0.12 * big + 0.06 * mid + 0.03 * fine + 0.12 * peb - 0.04 * streak * damp;
   let c = mul(tone(base, big * 1.2 - 0.1 + 0.25 * (mid - 0.5)), 0.94 + 0.08 * fine);
   c = lerp3(c, mul(c, 0.62), peb * 0.8);

@@ -1,4 +1,4 @@
-# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1 approved, draft 1 ready for the owner to render (2026-12-27)
+# "He Eats Breakfast on a 10-Foot Table" (Roshan Tales, pilot 1): script v1 approved, draft 1 reviewed, draft 2 ready for the owner to render (2026-12-27)
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Scorecard (RETENTION.md §1d):** 4.5/5.
@@ -71,3 +71,13 @@ He is having breakfast ten feet off the ground. The ladder wobbles. He carries o
 ## Checks before draft 1
 - `tsc` clean; `framing_check` 0 FAIL, 13 WARN (two people or a moving hand near the edge); transitions 0 of 3; all 1671 frames build headless; 0 shader errors; mix -14.1 LUFS, -1.3 dBTP.
 - Flat storyboard: `scripts/toast_board.ts`. Shaders: `scripts/toast_compile.mjs`. Not rendered: light, blur and the see-through copies have only been checked by numbers and in the flat storyboard.
+
+## Draft 2 (2026-12-27): what Claude's review of draft 1 found, and what changed
+- Draft 1 measured: brightness 162, 20 % near-static, median change 16, -14.1 LUFS; FAIL on one still stretch (12.5-13.75 s) and on 21 counted hard cuts (13 are real, the rest were fast lens moves).
+- His arms were drawn as long yellow sleeves: now a T-shirt sleeve and a bare forearm (`teeArm` in `people.ts`; the shared `drawArm` has no short sleeve). The light on the people is lower, because it clipped the shirt from mustard to lemon.
+- The house and kitchen walls had big cracks, the painted wood had nail dots and worn spots, the lawn had dark specks and grey patches: clean paint and a clean lawn (opt-in `cracks = 0` and `wet = 0` in `shared/render/material.ts`; defaults are byte-identical).
+- The blank side wall has a window with shutters, a downpipe and a climbing rose, and a deeper colour.
+- The falling slice was hidden behind the table's edge while both watch: it falls further there, and the lens stands lower. In the full-height picture the lens stands on the other side of the post.
+- The mug jumped from his hand to the table in one frame: he puts it down. The steam puffs looked like loose white balls: gone.
+- Her hand no longer crosses her body at the table; the pen is held in front. Her slice shows less of its fall before the cut.
+- The lens keeps moving over the lawn, and the fastest lens moves take longer.

@@ -1,10 +1,10 @@
 // Materials of "He Eats Breakfast on a 10-Foot Table": painted sets from the shared renderer, one Spec per bucket key.
 import * as THREE from "three";
-import { Spec, bark, calmStone, fabric, leaves, mud, paintedMetal, pbr, planks, plaster, roofTiles, wood } from "../../shared/render/material";
+import { Spec, bark, calmStone, fabric, leaves, mud, pbr, plaster, roofTiles, wood } from "../../shared/render/material";
 
 export const paintAll = () => ({
-  wall: plaster("toWall", "#d9ebe6", 2.6), inner: plaster("toInner", "#f0dfae", 2.4), oak: wood("toOak", ["#a8753f", "#bd8a50", "#cf9f64", "#dbb078"], 1.0), pale: wood("toPale", ["#c9a878", "#d6b98c", "#e2caa0", "#ead6b2"], 1.0), white: planks("toWhite", ["#dcd8cc", "#e6e2d7", "#eeebe2", "#d3cfc2"], 1.2, 7), paint: paintedMetal("toPaint", "#e9e9e9", 0.5), tiles: roofTiles("toTiles", 1.7), pave: calmStone("toPave", ["#b9ae9a", "#c7bca7", "#d5cab5", "#bfb49f"], 1.1),
-  turf: mud("toTurf", 3.0, ["#948b78", "#a39a86", "#b1a893", "#beb5a1"]), bark: bark("toBark"), leaves: leaves("toLeaves"), crumb: plaster("toCrumb", "#f2f2f2", 0.34), cloth: fabric("toCloth", "#d9574b", 0.3),
+  wall: plaster("toWall", "#9ccfcb", 2.6, 0), inner: plaster("toInner", "#ecd595", 2.4, 0), oak: wood("toOak", ["#a8753f", "#bd8a50", "#cf9f64", "#dbb078"], 1.0), pale: wood("toPale", ["#c9a878", "#d6b98c", "#e2caa0", "#ead6b2"], 1.0), white: plaster("toWhite", "#e4e0d4", 1.4, 0), paint: plaster("toPaint", "#e2e2e2", 0.9, 0), tiles: roofTiles("toTiles", 1.7), pave: calmStone("toPave", ["#b9ae9a", "#c7bca7", "#d5cab5", "#bfb49f"], 1.1),
+  turf: mud("toTurf", 3.0, ["#948b78", "#a39a86", "#b1a893", "#beb5a1"], 0), bark: bark("toBark"), leaves: leaves("toLeaves"), crumb: plaster("toCrumb", "#f2f2f2", 0.34, 0), cloth: fabric("toCloth", "#d9574b", 0.3),
 });
 export type Tex = ReturnType<typeof paintAll>;
 export const specs = (T: Tex): Record<string, Spec> => ({
