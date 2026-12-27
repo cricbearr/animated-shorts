@@ -15,7 +15,11 @@ rendered with three.js inside Remotion. Picture, music and SFX are all code; onl
 | animate characters | `skill/CHARACTER_ACTING.md`, RETENTION.md §4d |
 | build a prop the story turns on | `skill/RENDERING.md` §3.9 (hero prop standard, `video/src/shared/props/`) |
 | draw KC | `skill/MASCOT.md` |
+| draw Roshan (the Roshan Tales channel) | `skill/ROSHAN.md` |
 | make a thumbnail | `skill/thumbnail-learnings.md` |
+
+**Roshan Tales** is a second channel built here. Its format (one recurring lead, no KC cameo) comes from its own Claude
+Project's instructions, which win over the channel rules below on what that channel makes.
 
 If they disagree: this file > RETENTION.md > RENDERING.md > SKILL.md. `skill/HISTORY.md` holds the studies behind the
 rules; it is evidence, not instructions.
