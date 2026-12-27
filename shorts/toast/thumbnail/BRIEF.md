@@ -1,4 +1,4 @@
-# Cover: "He Eats Breakfast on a 10-Foot Table" (2026-12-27). Status: v3 sent to the owner, not picked yet
+# Cover: "He Eats Breakfast on a 10-Foot Table" (2026-12-27). Status: v3 approved by the owner
 
 - **Hook:** frame 1 (line 1): he has breakfast ten feet up as if it were normal. **Question it raises:** why isn't he using the ordinary table?
 - **Never hinted at:** toast needs the extra height to finish its turn. So no falling or landed toast, and the lawn table is shown empty and without the slices around it.
