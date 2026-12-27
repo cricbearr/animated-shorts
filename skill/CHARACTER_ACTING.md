@@ -21,6 +21,8 @@ Spread `LOOK` (from `rig/toon.ts`) into every `Outfit`: `{ ...LOOK, jacket: ... 
   `light` angle. Shapes a short fills by hand (`longHair`, drawn props) need `rimLine` (`rig/rim.ts`) after the fill, before the outline.
   Pass `edge: 0` to `setCardLight`: it turns off the old rim that sat on the black outline.
 
+Animals: RENDERING.md §3.12.
+
 ## Supported poses (pose library)
 
 | Pose | Drawing | Options |

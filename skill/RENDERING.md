@@ -209,6 +209,19 @@ Low sun through a gate, door or window into a darker place. `shared/render/sunbe
 - **Staging:** `lands()` gives the spot on the ground where the light ends up: put the thing that matters there. Call `clearTo(cam, ...feet)` every frame so the haze stays behind the people: in
   front of them it turns black outlines and arms brown.
 
+### 3.11 Edge light on the surroundings (owner, 2026-12-27; first used in the donkey short, waiting for his render)
+The people's rim highlight for everything around them: a thin light line on the side of each object that faces the light. It comes from the world's depth and normals
+(`shared/render/aopass.ts`), so nothing has to be built for it. Return `edge: { k, sun, col? }` from `frame()`: `k` 0.8 with the sun's direction by day, 0.55-0.6 toward the lamp
+indoors and at night, with `col` = the lamp's colour. Black things stay black, floors get less, and it fades out between 14 and 48 m. Left out = the old picture.
+Try another strength without changing code: `--props '{"stage":{"edge":0.5}}'`. Checks: `scripts/edge_check.mjs`, and `lookShot` in `scripts/look_board.ts` draws it.
+
+### 3.12 Animals (owner, 2026-12-27: a smooth 3D donkey looked like a plastic toy beside the drawn people)
+- Small or simple animals: draw them with the people's pen on a card (whisper's parrot and dog). They match by themselves.
+- Animals that need head turns or many angles: model them on `shared/actor/animal.ts` (`animalSkin`, `Tube`, `part`, `Eye`): flat colour, one soft shadow, rim, an outline as thick as the
+  people's that also runs inside the shape, drawn eyes with a level lid. Example: `videos/donkey/beast.ts`. Never a normal material on an animal.
+- **Colour:** a clear coat (25 % saturation or more), white only in small places, one loud accent (a halter, a bow) that isn't the colour of the set behind it.
+- **Check:** copy `scripts/donkey_look.ts`; look at front, side and rear, eyes half shut and shut, and that ears and tail touch nothing.
+
 ## 4. Render cost
 Renders run on the owner's Mac (commands: SKILL.md step 9). On its GPU a frame takes about 0.1 s at 1080p, so a half-res draft
 is under a minute and a 50 s final about 3 minutes, with a peak of about 1.5 GB. Pictures match between GPUs, so the draft and

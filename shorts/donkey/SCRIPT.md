@@ -66,3 +66,10 @@ Pull this donkey's tail. If it SCREAMS, you're the thief. A rich merchant's gold
 - Sound: `audio/make_audio.py`, -14.1 LUFS, -1.3 dBTP. The music stops dead at every "Silence". No synthesized voices, laughs or donkey noises.
 - Tools: `scripts/donkey_board.ts` (flat storyboard, no rendering).
 - Needs the owner's render: how the kitchen and the tent light come out, motion_check, look_check (`--night` for 49.6-61.0 s and the tent, 40.7-44.5 s).
+
+## Draft 2 (2026-12-27, after the owner's note on draft 1: the donkey sets itself apart and looks dull)
+- **Donkey rebuilt in the drawn look** (`shared/actor/animal.ts`): flat blue-grey coat, one soft shadow, the people's outline and rim, level half-shut drawn eyes high on the head, a red halter with brass rings, cream only on the muzzle and feet. Same shots, chewing, yawn and head turns.
+- **Ears** stay in front of the sign on all frames (they cut into it in the yawn and in "Your magic donkey").
+- **Edge light** on the surroundings: sun by day, the lamp in the kitchen, the glowing cloth inside the tent.
+- Unchanged: voice, sound, timing, cameras, people.
+- Checked: `tsc`, all frames build, 0 shader errors, `edge_check.mjs`, `framing_check.mjs` 0 FAIL, look board (`scripts/donkey_look.ts`). To judge on the render: strength of the edge light, the donkey's lines in motion.

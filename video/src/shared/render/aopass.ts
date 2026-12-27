@@ -70,12 +70,35 @@ void main() {
   gl_FragColor = vec4(vec3(s / max(w, 1e-4)), 1.0);
 }`;
 
+/** THE EDGE LIGHT OF THE SURROUNDINGS (owner, 2026-12-27): the people's rim highlight for everything in the place. A thin line in the light's colour on the side of
+ *  each object that faces the light: where the object ends (something farther behind it) and, softer, along its own corners. Found from the world's depth and
+ *  normals, so no object needs anything. 1 / depth is a straight line across a flat surface, so floors and walls seen at a slant stay clean.
+ *  Black things stay black, far things (14-48 m) lose it, a floor gets less. Same maths: scripts/look_board.ts */
+export type EdgeLight = { /** strength 0..1 (0.8 = by day) */ k: number; /** world direction toward the light */ sun: [number, number, number]; col?: string; /** metres, default 0.024 */ width?: number };
+const EDGE_GLSL = /* glsl */ `
+uniform sampler2D tNormal; uniform vec2 eRes; uniform vec2 eDir; uniform vec3 eUp; uniform vec3 eCol; uniform float eK, eW, eP11;
+float ez(vec2 uv) { return texture2D(tNormal, uv).a < 0.25 ? 0.0 : 1.0 / vz(tDepth, uv); }
+float edgeAt(vec4 nc, float z) {
+  float q = 1.0 / z, px = eRes.x / 1080.0, w = clamp(eW * eP11 * 0.5 * eRes.y / px / z, 2.2, 6.0) * px, sil = 0.0, cre = 0.0;
+  vec3 n = normalize(nc.xyz);
+  for (int i = 0; i < 3; i++) {
+    float t = i == 0 ? 0.34 : i == 1 ? 0.67 : 1.0, wt = i == 0 ? 0.25 : i == 1 ? 0.35 : 0.4;
+    vec2 o = eDir * w * t; if (max(abs(o.x), abs(o.y)) < 0.5) continue; o /= eRes;
+    vec4 na = texture2D(tNormal, vUv + o); float r = (2.0 * q - ez(vUv + o) - max(ez(vUv - o), q * 0.97)) / q, s = smoothstep(0.02, 0.06, r);
+    sil += wt * s; if (na.a > 0.25) cre += wt * (1.0 - s) * smoothstep(0.12, 0.4, 1.0 - dot(n, normalize(na.xyz))) * step(0.0004, r);
+  }
+  return min(1.0, sil + 0.65 * cre * (1.0 - 0.6 * smoothstep(0.75, 0.95, dot(n, eUp)))) * (1.0 - smoothstep(14.0, 48.0, z)) * eK;
+}
+`;
 const COMP_FRAG = /* glsl */ `
 #include <packing>
 uniform sampler2D inputBuffer; uniform sampler2D tAO; uniform sampler2D tDepth; uniform sampler2D tMainDepth;
 uniform float useMain; uniform float cNear; uniform float cFar; uniform float strength; uniform int debug;
 varying vec2 vUv;
 float vz(sampler2D t, vec2 uv) { return -perspectiveDepthToViewZ(texture2D(t, uv).x, cNear, cFar); }
+#ifdef EDGE
+//EDGE_GLSL
+#endif
 void main() {
   vec4 c = texture2D(inputBuffer, vUv);
   float ao = texture2D(tAO, vUv).r;
@@ -83,13 +106,21 @@ void main() {
   if (useMain > 0.5) { float zw = vz(tDepth, vUv), zm = vz(tMainDepth, vUv); k = 1.0 - smoothstep(0.02, 0.06, (zw - zm) / max(zw, 1e-3)); }
   float a = mix(1.0, ao, strength * k);
   if (debug == 1) { gl_FragColor = vec4(vec3(a), 1.0); return; }
-  gl_FragColor = vec4(c.rgb * a, c.a);
+  c.rgb *= a;
+  #ifdef EDGE
+  vec4 nc = texture2D(tNormal, vUv);
+  if (nc.a > 0.75 && eK > 0.0) { float e = edgeAt(nc, vz(tDepth, vUv)) * k, lum = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); float L = min(1.05, lum * 5.0 + 0.03); vec3 own = c.rgb * min(4.5, L / max(lum, 1e-3)); c.rgb = mix(c.rgb, max(c.rgb, mix(min(own, vec3(1.1)), eCol * L, 0.5)), 0.85 * e); } // half its own colour made bright, half the light's
+  #endif
+  gl_FragColor = vec4(c.rgb, c.a);
 }`;
 const COPY_FRAG = "uniform sampler2D tSrc; varying vec2 vUv; void main() { gl_FragColor = texture2D(tSrc, vUv); }";
 
 export class AOPass extends Pass {
   debug = 0;
   strength = 0.85;
+  /** the edge light for this frame; null = none (older shorts: nothing changes, the world pass stays at half size) */
+  edge: EdgeLight | null = null;
+  private full = false; private size = [1, 1]; private sv = new THREE.Vector3();
   private rt: THREE.WebGLRenderTarget; private aoA: THREE.WebGLRenderTarget; private aoB: THREE.WebGLRenderTarget; private tmp: THREE.WebGLRenderTarget;
   private normalMat: THREE.ShaderMaterial; private aoMat: THREE.ShaderMaterial; private blurMat: THREE.ShaderMaterial; private compMat: THREE.ShaderMaterial; private copyMat: THREE.ShaderMaterial;
   private fsScene = new THREE.Scene(); private fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private quad: THREE.Mesh;
@@ -112,12 +143,16 @@ export class AOPass extends Pass {
   }
   override setDepthTexture(t: THREE.Texture) { this.compMat.uniforms.tMainDepth.value = t ?? null; this.compMat.uniforms.useMain.value = t ? 1 : 0; }
   override setSize(w: number, h: number) {
-    const hw = Math.max(1, Math.round(w / 2)), hh = Math.max(1, Math.round(h / 2));
-    this.rt.setSize(hw, hh); this.aoA.setSize(hw, hh); this.aoB.setSize(hw, hh); this.tmp.setSize(w, h);
+    const hw = Math.max(1, Math.round(w / 2)), hh = Math.max(1, Math.round(h / 2)); this.size = [w, h];
+    if (this.full) this.rt.setSize(w, h); else this.rt.setSize(hw, hh); this.aoA.setSize(hw, hh); this.aoB.setSize(hw, hh); this.tmp.setSize(w, h);
     (this.aoMat.uniforms.res.value as THREE.Vector2).set(hw, hh);
   }
   private fs(m: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null, r: THREE.WebGLRenderer) { this.quad.material = m; r.setRenderTarget(target); r.render(this.fsScene, this.fsCam); }
   override render(r: THREE.WebGLRenderer, input: THREE.WebGLRenderTarget) {
+    if (this.edge && !this.full) { // the lines need the world at full size
+      this.full = true; this.rt.setSize(this.size[0], this.size[1]); const m = this.compMat; m.defines = { EDGE: "" }; m.fragmentShader = COMP_FRAG.replace("//EDGE_GLSL", EDGE_GLSL); m.needsUpdate = true;
+      Object.assign(m.uniforms, { tNormal: { value: this.rt.texture }, eRes: { value: new THREE.Vector2(1, 1) }, eDir: { value: new THREE.Vector2(0, 1) }, eUp: { value: new THREE.Vector3(0, 1, 0) }, eCol: { value: new THREE.Color() }, eK: { value: 0 }, eW: { value: 0.024 }, eP11: { value: 1 } });
+    }
     const scene = this.world, cam = this.cam, autoClear = r.autoClear, shadowAuto = r.shadowMap.autoUpdate;
     const mask = cam.layers.mask, ov = scene.overrideMaterial, bg = scene.background, fog = scene.fog;
     r.getClearColor(this.clearCol); const ca = r.getClearAlpha();
@@ -135,6 +170,7 @@ export class AOPass extends Pass {
       b.tAO.value = this.aoB.texture; (b.dir.value as THREE.Vector2).set(0, 1 / res.y); this.fs(this.blurMat, this.aoA, r);
     }
     const c = this.compMat.uniforms; c.inputBuffer.value = input.texture; c.strength.value = this.strength; c.debug.value = this.debug;
+    if (this.full) { const E = this.edge; c.eK.value = E?.k ?? 0; if (E) { const v = this.sv.set(...E.sun).transformDirection(cam.matrixWorldInverse), x = v.x, y = v.y + 0.12, l = Math.hypot(x, y) || 1; c.eDir.value.set(x / l, y / l); c.eUp.value.set(0, 1, 0).transformDirection(cam.matrixWorldInverse); c.eCol.value.set(E.col ?? "#fff0d2"); c.eW.value = E.width ?? 0.024; } c.eP11.value = e[5]; c.eRes.value.set(this.size[0], this.size[1]); }
     this.fs(this.compMat, this.tmp, r);
     this.fs(this.copyMat, this.renderToScreen ? null : input, r);
     r.autoClear = autoClear;

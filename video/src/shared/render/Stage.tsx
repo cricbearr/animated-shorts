@@ -11,7 +11,7 @@ import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { EffectComposer } from "@react-three/postprocessing";
 import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode, type EffectComposer as Composer } from "postprocessing";
-import { AOPass } from "./aopass";
+import { AOPass, type EdgeLight } from "./aopass";
 import { LensBlur } from "./lensblur";
 import { GradeEffect, GradeParams } from "./grade";
 import { OVERLAY } from "./layers";
@@ -21,7 +21,9 @@ import type { Exposure } from "./direct";
 import { DECAL_DEBUG } from "../actor/card";
 
 export type V3 = [number, number, number];
-export type StageFrame = { dof?: { cInf: number; focus: V3 }; grade?: GradeParams };
+export type StageFrame = { dof?: { cInf: number; focus: V3 }; grade?: GradeParams;
+  /** the thin light line on everything in the surroundings (aopass.ts); left out = none */
+  edge?: EdgeLight };
 export type StageWorld = { root: THREE.Object3D; prepare?: (gl: THREE.WebGLRenderer) => void; frame: (f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) => StageFrame;
   /** optional motion blur (shared/render/direct.ts `moments`): the moments frame f is drawn at and averaged over. Left out, or one moment = the normal single draw */
   moments?: (f: number) => number[];
@@ -32,7 +34,7 @@ export type StageWorld = { root: THREE.Object3D; prepare?: (gl: THREE.WebGLRende
 export const GRADE_STYLIZED: GradeParams = { ky: [0, 0.105, 0.315, 0.635, 0.855, 0.93, 0.985], sat: [0.97, 1.02, 1.0], tintS: [0, 0], tintM: [0, 0], tintH: [0, 0], vig: [0.06, 0.55] };
 
 /** review overrides from inputProps: { "stage": { "ao": 0.85, "debug": "ao", "bloom": 0.3, "blur": false } } (blur: motion blur off, for a fast draft) */
-type StageOver = { ao?: number; debug?: "ao" | "contact"; bloom?: number; blur?: boolean }; // "contact": see actor/card.ts
+type StageOver = { ao?: number; edge?: number; debug?: "ao" | "contact"; bloom?: number; blur?: boolean }; // "contact": see actor/card.ts
 const stageOver = (): StageOver => (getInputProps() as { stage?: StageOver }).stage ?? {};
 
 const makeBloom = (intensity: number) => {
@@ -75,6 +77,7 @@ const Inner: React.FC<{ world: StageWorld; at?: number }> = ({ world, at }) => {
     cam.getWorldDirection(fwd); fpt.set(...d.focus);
     fx.lens.focus = Math.max(0.2, fpt.sub(cam.position).dot(fwd)); fx.lens.cInf = d.cInf;
     if (r.grade) fx.grade.set(r.grade);
+    fx.ao.edge = r.edge ? { ...r.edge, k: o.edge ?? r.edge.k } : null;
   };
   // motion blur: only in a render, only for worlds that ask for it, only on frames with more than one moment
   const { isRendering } = useRemotionEnvironment(), shots: Exposure[] | null = isRendering && o.blur !== false ? (world.shutter?.(f) ?? world.moments?.(f).map((t) => ({ t })) ?? null) : null, many = shots && (shots.length > 1 || shots[0].turn) ? shots : null;

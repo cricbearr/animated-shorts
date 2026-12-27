@@ -43,7 +43,7 @@ const HID: Act = { l: "back", r: "back" }, FEAR: Expr[] = ["worry", "worry", "do
 
 export const donkeyWorld = async (load?: Parameters<typeof loadTown>[0]): Promise<StageWorld> => {
   const kit = await loadTown(load), root = new THREE.Group(), mt = materials(paintAll()), place = buildPlace(mt, root, kit), L = Object.fromEntries(LIGHT.map((k) => [k, new StageLight(root, SKY[k], SUN[k])])) as Record<Light, StageLight>;
-  const donkey = new Donkey(root, mt), chest = new Chest(root, mt), coins = new Coins(root, mt), bag = moneyBag(root, mt), soot = new Soot(root, mt), tin = new Tin(root, mt), dust = new Dust(root);
+  const donkey = new Donkey(root), chest = new Chest(root, mt), coins = new Coins(root, mt), bag = moneyBag(root, mt), soot = new Soot(root, mt), tin = new Tin(root, mt), dust = new Dust(root);
   const ten = TEN.map((_, i) => new LitCard(root, i === GIRL || i === MERCHANT ? 2.2 : 2)), judge = new LitCard(root, 2.2), wife = new LitCard(root, 2.2), crowd = CROWD.map((_, i) => ({ who: folk(i), card: new LitCard(root, i < 13 ? 1.4 : 1) })), kc = new LitCard(root), cards = [...ten, judge, wife, kc, ...crowd.map((x) => x.card)];
   const lamp = new THREE.PointLight("#ffc27a", 0, 8, 1.5), hearth = new THREE.PointLight("#ff8a3c", 0, 5, 1.6), canvas = new THREE.PointLight("#ffb98a", 0, 6, 1.4); lamp.position.set(K[0] - 0.95, 2.05, K[2] + 0.35); hearth.position.set(K[0] - 2.2, 0.5, K[2] - 0.7); canvas.position.set(-1.2, 1.9, 1.3); root.add(lamp, hearth, canvas); const TAN = new THREE.Color("#e6d3b3");
 
@@ -75,7 +75,7 @@ export const donkeyWorld = async (load?: Parameters<typeof loadTown>[0]): Promis
     const blink = (n: number) => (f % 71 < 4 || (f + 30) % 113 < 4 ? 1 : n), g0 = home ? f - TOTAL : f, flick = (a: number) => Math.sin(Math.PI * c01((f - a) / 14)), yk = sm((f - YAWN.a) / 14) * (1 - sm((f - YAWN.b + 12) / 12));
     const m: Mood = { f: g0, straw: true, chew: is("hook", "loop", "nothing", "broken", "soot", "scared") || (f > S(5) && f < YAWN.a) ? 1 : 0.25, lid: blink(is("nothing") ? 0.62 : 0.5), look: 0, flick: is("hook") ? flick(24) : is("still") ? flick(S(4, 13) + 4) : is("nothing") ? flick(S(6, 11) + 2) : 0 };
     if (id === "side~yawn") { m.jaw = yk; m.up = 0.42 * yk; m.lid = lp(blink(0.5), 1, yk); m.chew = 0.4 * (1 - yk); } if (is("broken") && f < S(8, 7) + 12) { m.look = 0.42 * sm((f - S(8, 2)) / 14); m.eye = -0.6; m.lid = blink(0.6); } if (is("row", "gold", "point", "lock")) m.look = -0.3;
-    if (!is("laugh", "deadpan", "lean", "ears", "run", "pay")) { if (home) donkey.set(DONK_K[0], DONK_K[2], 90, m); else donkey.set(DONK[0], DONK[2], 0, m); } else donkey.g.visible = false;
+    if (!is("laugh", "deadpan", "lean", "ears", "run", "pay")) { if (home) donkey.set(DONK_K[0], DONK_K[2], 90, m, cam.position); else donkey.set(DONK[0], DONK[2], 0, m, cam.position); } else donkey.g.visible = false;
 
     // ================= line 1: the line =================
     if (is("hook")) for (let i = 0; i < 6; i++) { const acc = S(1, 7), turn = f > acc + 3 ? (i % 2 ? 1 : -1) * sm((f - acc - 3 - 2 * i) / 6) * (1 - sm((f - S(1, 9) - 6) / 6)) : 0; wait(i, facing(ROW(i), FACE), 1.0, { expr: [[-9, FEAR[i]], [acc + 2 * i, (["shock", "wow", "worry", "wow", "shock", "nervous"] as Expr[])[i]], [S(1, 9) + 4 + i, "nervous"]], front: { ...(turn ? { headTurn: 1.1 * turn, look: turn } : {}), tilt: (i % 2 ? 2 : -2) * Math.sin(f * 0.07 + i), shoulders: 0.3 + 0.6 * sm((f - acc) / 6) * (1 - sm((f - acc - 22) / 10)) } }, [ROW(i)[0], 0, 1.5 + (i % 2 ? 0.1 : -0.02)]); }
@@ -138,7 +138,9 @@ export const donkeyWorld = async (load?: Parameters<typeof loadTown>[0]): Promis
       const up = f < HANDS_K ? 0 : c01(gestureK(f, HANDS_K, 9999)), see = gestureK(f, S(15, 8) - 4, S(15, 9) + 10), drop = sm((f - S(16, 6) - 2) / 10), hand = (s: number): Hand => (up < 0.04 ? "back" : { at: mix3(add(jp, [s * 0.36, 0.76, 0.04]), add(jp, [s * lp(0.36, 0.24, drop), lp(1.42, 1.22, drop) + 0.05 * c01(see) + 0.01 * Math.sin(f * 0.4 + s), 0.24]), up), open: lp(15, 30, up), soot: true });
       if (!is("tin") || f > S(14, 4)) person(judge, JUDGE, jp, cheat(cam, jp, facing(jp, wp), is("innocent") ? 2 : 0.95), { l: hand(-1), r: hand(1), over: crumbs, front: { ...face(f, [[-9, "whistle"], [S(14, 12), "nervous"], [S(15) - 2, "neutral"], [HANDS_K + 4, "joy"], [S(15, 9) + 12, "smug"], [S(16, 6) + 2, "doubt"], [S(16, 9) - 2, "shock"]]), talk: talkShape(Q.see, t), headTilt: is("innocent") ? 4 * Math.sin(f * 0.13) + 4 * see : -3 + 6 * drop, look: f < S(15) ? 0.7 * Math.sin(f * 0.11) : drop ? 0 : -0.6, shoulders: 0.35 * up + 0.4 * drop } }); }
     coins.end(); dust.end();
-    return { dof: { cInf: c.blur, focus: c.focus }, grade: home ? HOME : undefined };
+    // the light line on everything round the people: from the sun by day, from the lamp in the kitchen, from the glowing cloth inside the tent
+    const from = (p: THREE.Vector3): V3 => unit([p.x - F[0], p.y - F[1], p.z - F[2]]), edge = home ? { k: 0.6, sun: from(lamp.position), col: "#ffd9a0" } : inside ? { k: 0.55, sun: from(canvas.position), col: "#ffd2a6" } : { k: 0.8, sun: sun as V3 };
+    return { dof: { cInf: c.blur, focus: c.focus }, grade: home ? HOME : undefined, edge };
   };
   return { root, prepare: (gl) => Object.values(L).forEach((x) => x.prepare(gl)), frame, shutter: shutterAt };
 };

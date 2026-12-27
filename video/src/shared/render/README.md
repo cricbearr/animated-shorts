@@ -18,6 +18,8 @@ modules (only `shared/framing.ts`), so nothing here changes them.
 | `render/shutter.ts` | `Shutter` | Motion blur on the GPU: `Stage` adds up a frame's pictures there. Plain pictures give the same bytes as the older CPU version. |
 | `render/aopass.ts` | `AOPass` | Horizon AO from world normals + depth; skips `OVERLAY`, sees `AO_PROXY`. |
 | `render/lensblur.ts`, `render/grade.ts`, `render/lfb.ts` | `LensBlur`, `GradeEffect`, light-loop chunk | Used by `Stage` and `cardlit`. |
+| `render/aopass.ts` `EdgeLight` | `edge` in `StageFrame` | A thin light line on every object of the surroundings, on the light side. `skill/RENDERING.md` §3.11. |
+| `actor/animal.ts` | `animalSkin`, `Tube`, `part`, `Eye`, `ownLight` | Modelled animals painted like the drawn people. §3.12. |
 | `render/sunbeam.ts` | `sunbeam`, `glowThrough` | Visible sunlight through an opening (haze, dust, beams) and grass that glows against the sun. `skill/RENDERING.md` §3.10. |
 | `render/layers.ts` | `OVERLAY` (3), `AO_PROXY` (4) | Cards, sky, glass, water, beams on `OVERLAY`; AO stand-ins on `AO_PROXY`. |
 | `render/stats.ts` | `statsFrame` | `{"stats": true}`: draw calls, triangles, textures, programs, texture and shadow MB, JS heap. |
