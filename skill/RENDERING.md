@@ -198,7 +198,7 @@ More polygons or texture never make up for failing one. No photo textures, rust 
 `hold.ts` a hand in front of a prop, on an arm of fixed length · `touch.ts` the front of a cloth as a surface, so blades and loose pieces lie on it.
 **Check contact in numbers** (copy `validate` in `scripts/heroprop_check.ts`): nothing passes through anything, the whole prop is in frame, no arm longer than itself.
 
-### 3.10 Sunlight you can see (added 2026-12-27, waiting for the owner's look-test render)
+### 3.10 Sunlight you can see (owner's look test 2026-12-27: patch, wall and grass work; haze moved behind the people after it, not re-rendered yet)
 Low sun through a gate, door or window into a darker place. `shared/render/sunbeam.ts`; worked example `videos/looktest/world.ts`.
 - **When:** one or two shots that matter (a reveal, somebody arriving, hope). Never a default.
 - **The light first:** the sun behind the opening and 15-25° to the side, preset `golden`, and a real wall that casts the shadow. That alone gives the bright patch, the
@@ -206,7 +206,8 @@ Low sun through a gate, door or window into a darker place. `shared/render/sunbe
 - **The air:** `sunbeam({ c, w, h, sun: light.sunDir, len, arch })`, then `show(on, t)` every frame. `haze` 0.2 a hint, 0.4 golden, 0.6 thick. `rays` 0.7-0.9 with `slats` splits it into
   beams, only when something splits the light (bars, leaves, planks).
 - **Grass and leaves:** `glowThrough(material)` lights them when the sun is behind them; shade stays shade.
-- **Staging:** `lands()` gives the spot on the ground where the light ends up: put the thing that matters there. Keep the face out of the thickest haze.
+- **Staging:** `lands()` gives the spot on the ground where the light ends up: put the thing that matters there. Call `clearTo(cam, ...feet)` every frame so the haze stays behind the people: in
+  front of them it turns black outlines and arms brown.
 
 ## 4. Render cost
 Renders run on the owner's Mac (commands: SKILL.md step 9). On its GPU a frame takes about 0.1 s at 1080p, so a half-res draft

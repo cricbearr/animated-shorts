@@ -26,7 +26,7 @@ const SMITH_O: Outfit = { ...LOOK, build: "stout", skin: "#e9b98a", hat: "cap", 
 const LADY_O: Outfit = { ...LOOK, build: "adult", skin: "#f4c9a6", hat: "hair", hair: "#7a3f22", bun: "#7a3f22", jacket: "#2f8f83", skirt: { col: "#2f8f83", len: 0.7 }, pants: "#4a4038", boots: "#3a2a22" };
 
 const buildSet = (root: THREE.Group) => {
-  const T = { wall: calmStone("ltStone", ["#6f6f74", "#7f7f83", "#8f8e90", "#77777c"], 1.3), oak: wood("ltOak"), mud: mud("ltMud"), iron: paintedMetal("ltIron", "#2c2b2e", 0.5), leaves: leaves("ltLeaves") };
+  const T = { wall: calmStone("ltStone", ["#6f6f74", "#7f7f83", "#8f8e90", "#77777c"], 1.3), oak: wood("ltOak"), mud: mud("ltMud", 3, undefined, 0), iron: paintedMetal("ltIron", "#2c2b2e", 0.5), leaves: leaves("ltLeaves") };
   const S: Record<string, Spec> = {
     wall: { key: "ltWall", set: T.wall, vcol: true, normal: 1.2, vary: "blend" }, core: { key: "ltCore", color: "#55534f", rough: 1, vcol: true }, ground: { key: "ltGround", set: T.mud, vcol: true, normal: 1.1, vary: "blend" },
     oak: { key: "ltOakM", set: T.oak, vcol: true }, iron: { key: "ltIronM", set: T.iron, metal: 1, vcol: true }, grass: { key: "ltGrass", color: "#6f9a3a", rough: 0.75, vcol: true, side: THREE.DoubleSide },
@@ -69,7 +69,7 @@ export const lookTestWorld = (): StageWorld => {
       { pos: mix3([-0.9, 0.95, 7.4], [-0.45, 1.05, 6.7], u), look: [0.0, 1.6, 0] as V3, fov: 52 }][s];
     cam.position.set(...C.pos); cam.up.set(0, 1, 0); cam.lookAt(...C.look); cam.fov = C.fov; cam.near = 0.02; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const cl = light.apply(scene, cam, { place: "out", shadow: { c: [0, 1, 3], r: 8 } });
-    grid.visible = s === 2; air.show(s < 2, t); beams.show(s === 2, t);
+    grid.visible = s === 2; air.show(s < 2, t); beams.show(s === 2, t); for (const a of [air, beams]) a.clearTo(cam, ...(s === 1 ? [SMITH] : [SMITH, LADY]));
     const g0 = gestureK(f, 40, 100), g1 = gestureK(f, 124, 178), away = s === 2;
     stand({ cam, sun: light.sunDir, card: smith, outfit: SMITH_O, seed: 5, t, at: SMITH, to: away ? facing(SMITH, LADY) : facing(SMITH, [s ? 0.9 : -0.6, 0, 7]), act: { front: { expr: s === 1 ? "smug" : "neutral", gesture: s === 1 ? { name: "hips", k: g1, t } : { name: "palm", k: g0, side: -1, t } }, side: { expr: "neutral" } } });
     stand({ cam, sun: light.sunDir, card: lady, outfit: LADY_O, seed: 8, t: t + 3, at: LADY, to: facing(LADY, s === 2 ? SMITH : [0.9, 0, 6]), act: { front: { expr: "neutral" }, side: { expr: "neutral" } } });

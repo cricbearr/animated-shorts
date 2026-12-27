@@ -2,9 +2,10 @@
 // split beams (bars, leaves), and grass / leaves that glow when the sun is behind them. The sun patch on the ground needs nothing from here: the wall's real
 // shadow makes it. Use it on one or two shots that matter (skill/RENDERING.md 3.10), not everywhere.
 //   const air = sunbeam({ c: [0, 1.4, -4], w: 2, h: 2.8, sun: light.sunDir, len: 5 }); root.add(air.root);   // c = middle of the opening
-//   air.show(on, f / FPS);                                                                                 // every frame
+//   air.show(on, f / FPS); air.clearTo(cam, HIM, HER);                                                     // every frame; the people stay out of the haze
 // The haze fills the slanted box the light makes behind the opening. It is drawn as thin layers facing the lens, each hidden by whatever stands in front of it,
-// so somebody inside the beam has haze behind and in front of him. Nothing here casts or receives shadows; OVERLAY layer, so no AO on it.
+// so people have the glow behind them. In front of them it is almost gone (clearTo): haze over a drawing turned the
+// black outlines and arms brown (owner's look test, 2026-12-27). Nothing here casts or receives shadows; OVERLAY layer, so no AO on it.
 import * as THREE from "three";
 import { OVERLAY } from "./layers";
 import { LFB } from "./lfb";
@@ -53,18 +54,18 @@ export const sunbeam = (o: SunbeamOpts) => {
   for (let i = N - 1; i >= 0; i--) for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) pos.push(x, y, (i + 0.5) / N);
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   const haze = new THREE.ShaderMaterial({ ...base, side: THREE.DoubleSide,
-    uniforms: { ...shared, uD: { value: new THREE.Vector2(0, 0) }, uBox: { value: new THREE.Vector4(-1, -1, 1, 1) }, uHaze: { value: (o.haze ?? 0.45) }, uStep: { value: 0 }, uSun: { value: D.clone().negate() } },
+    uniforms: { ...shared, uD: { value: new THREE.Vector2(0, 0) }, uBox: { value: new THREE.Vector4(-1, -1, 1, 1) }, uHaze: { value: (o.haze ?? 0.45) }, uStep: { value: 0 }, uSun: { value: D.clone().negate() }, uClear: { value: 0.25 } },
     vertexShader: /* glsl */ `uniform vec2 uD; uniform vec4 uBox; varying vec3 vW;
 void main() {
   float d = mix(uD.x, uD.y, position.z); vec2 s = mix(uBox.xy, uBox.zw, position.xy * 0.5 + 0.5);
   vec3 v = vec3((s.x + projectionMatrix[2][0]) * d / projectionMatrix[0][0], (s.y + projectionMatrix[2][1]) * d / projectionMatrix[1][1], -d);
   vW = cameraPosition + transpose(mat3(viewMatrix)) * v; gl_Position = projectionMatrix * vec4(v, 1.0);
 }`,
-    fragmentShader: COMMON + /* glsl */ `uniform vec3 uCol, uSun; uniform float uK, uHaze, uStep; varying vec3 vW;
+    fragmentShader: COMMON + /* glsl */ `uniform vec3 uCol, uSun; uniform float uK, uHaze, uStep, uClear; varying vec3 vW;
 void main() {
   float a = lit(uInv * (vW - uO)); if (a <= 0.0005) discard;
   vec3 p = vW * 1.1 + vec3(0.05, -0.02, 0.03) * uT; float cloud = 0.55 + 0.9 * (0.65 * n3(p) + 0.35 * n3(p * 2.7 + 4.0));
-  vec3 ray = vW - cameraPosition; float toSun = max(0.0, dot(normalize(ray), uSun)), near = smoothstep(0.25, 1.1, length(ray)); // brighter looking into the light; clear right at the lens
+  vec3 ray = vW - cameraPosition; float toSun = max(0.0, dot(normalize(ray), uSun)), near = max(smoothstep(uClear, uClear + 0.85, length(ray)), 0.05 * smoothstep(0.25, 1.1, length(ray))); // brighter looking into the light; clear up to the people
   gl_FragColor = vec4(uCol * uK * uHaze * 0.45 * uStep * a * cloud * near * (0.45 + 0.75 * toSun * toSun), 1.0);
 }` });
   const hz = new THREE.Mesh(g, haze), p4 = new THREE.Vector4(), v3 = new THREE.Vector3();
@@ -100,6 +101,8 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(m
     root, haze, dust,
     /** on this shot or not; t in seconds; k = extra strength (fade it in, or up when a door opens); warm by day, set col for night */
     show(on: boolean, t = 0, k = 1) { root.visible = on && k > 0.002; shared.uT.value = t; shared.uK.value = k; },
+    /** keep the haze behind these people (their feet): call it every frame, with everybody whose drawing must stay clean */
+    clearTo(cam: THREE.Camera, ...who: V3[]) { haze.uniforms.uClear.value = who.length ? Math.max(...who.map((p) => Math.hypot(cam.position.x - p[0], cam.position.z - p[2]))) + 0.1 : 0.25; },
     /** where the middle of the light lands on the ground: put the thing that matters there */
     lands: (y = 0): V3 => { const s = (o.c[1] - y) / Math.max(1e-3, -D.y); return [o.c[0] + D.x * s, y, o.c[2] + D.z * s]; },
   };

@@ -13,7 +13,7 @@ published soup short was made with: don't edit it. To place somebody and let the
 5. The mild leg crossover on long strides toward the lens is true perspective and stays. Never distort the anatomy to hide it.
 
 ## The look of every new character (owner, 2026-12-27)
-Spread `LOOK` (from `rig/toon.ts`) into every `Outfit`: `{ ...LOOK, jacket: ... }`. Check drawing: `video/scripts/look_sheet.ts`. Older shorts and Roshan (`skill/ROSHAN.md`) don't have it and draw as before.
+Spread `LOOK` (from `rig/toon.ts`) into every `Outfit`: `{ ...LOOK, jacket: ... }`. Check drawing: `video/scripts/look_sheet.ts`. Roshan has it too. Older shorts don't, and draw as before.
 - **Black arms and hands** (`inkArms`): plain ink, as thick as the legs. No sleeve over the arm, no skin-coloured hand. It wins over `sleeve` and `armInk`. The shared
   `drawArm` (`props/hold.ts`) follows it; a short that draws its own arms checks `OverInfo.ink`. Avoid near-black clothes and backdrops behind a gesture: the arm disappears.
   - **Exception:** when the story turns on what the hands look like (soot, paint, a glove), use `{ ...LOOK, inkArms: false, armInk: true }` for that short: skin hands.

@@ -21,11 +21,12 @@ Every short still stands alone.
 | Build | `compact`: a slightly oversized head on a short body, so he stands a little shorter than the other adults. Head shape from seed 3 |
 | Hair | Dark brown-black (`#2b1d19`), `messy`: a mop of uneven spikes with two stray hairs off the crown. His silhouette |
 | Face | Clean-shaven, skin `#d9a273`. `bigEyes`: every face has big white eyes and visible eyebrows, even `neutral` (half-lidded, deadpan) |
-| Top | Mustard T-shirt (`#f2b632`), sleeve `tee`: outlined half sleeves over outlined bare forearms |
+| Top | Mustard T-shirt (`#f2b632`), no sleeves drawn |
+| Arms and hands | Plain black, as thick as the legs |
 | Jeans and sneakers | Blue (`#3f5f9a`), red (`#e8483a`) |
 | Channel colours | Teal `#17838a` behind him, coral `#ef5b4c` as the accent (`RT`) |
 
-The black arms and rim highlight of the other channel (`LOOK`, 2026-12-27) are not on him: his look changes only with the owner.
+The black arms and hands and the rim highlight (`LOOK`, `skill/CHARACTER_ACTING.md`) were added on the owner's word on 2026-12-27. The toast short keeps his first look (`ROSHAN_TOAST`).
 
 He wears this in every short. A story may add something on top (an apron, a towel, a helmet) through the rig's `over`
 option; it never replaces the T-shirt or the hair.
@@ -47,4 +48,4 @@ drawWalk({ outfit: ROSHAN, seed: ROSHAN_SEED, stride: ROSHAN_STRIDE, ... })
 - Poses, walks and limits: `skill/CHARACTER_ACTING.md`. Every expression reads on a phone because of `bigEyes`.
 - Other people in a short never wear a mustard top, and nobody else has messy hair.
 - **In a short on the stylized renderer use `ROSHAN_LIT`,** not `ROSHAN`: its light turns the mustard shirt lemon (measured 2026-12-27).
-- When the short draws his arms itself, use `teeArm` (`video/src/videos/toast/people.ts`): the shared `drawArm` gives him long sleeves.
+- When the short draws his arms itself, use the shared `drawArm` (`props/hold.ts`): it gives him black arms.
