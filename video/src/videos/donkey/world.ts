@@ -53,7 +53,7 @@ export const donkeyWorld = async (load?: Parameters<typeof loadTown>[0]): Promis
     // ---------------- the light ----------------
     const home = is("tin", "innocent", "she", "loop"), inside = is("soot", "scared"), mood: Light = home ? "night" : "day"; for (const k of LIGHT) L[k].sun.visible = L[k].sky.visible = L[k].bounce.visible = k === mood;
     const l = L[mood], F = c.focus, seen = 2 * Math.hypot(c.pos[0] - F[0], c.pos[1] - F[1], c.pos[2] - F[2]) * Math.tan((c.fov * Math.PI) / 360), sun = l.sunDir, cl = l.apply(scene, cam, { place: "out", shadow: { c: [F[0], Math.max(0.8, F[1] * 0.8), F[2]], r: Math.max(3.4, Math.min(11, 2.4 + 0.75 * seen)) } }, { expo: home ? 1 : inside ? 0.92 : 1.06 });
-    setCardLight(home ? { amb: [0.66, 0.55, 0.44], sun: [0.2, 0.15, 0.1], ground: [0.5, 0.37, 0.26] } : inside ? { amb: [0.62, 0.48, 0.42], sun: [0.12, 0.08, 0.06], ground: [0.44, 0.32, 0.26] } : cl); CARD_LIT.uFaceFloor.value = home ? 0.72 : inside ? 0.62 : 0.78;
+    setCardLight({ ...(home ? { amb: [0.66, 0.55, 0.44], sun: [0.2, 0.15, 0.1], ground: [0.5, 0.37, 0.26] } : inside ? { amb: [0.62, 0.48, 0.42], sun: [0.12, 0.08, 0.06], ground: [0.44, 0.32, 0.26] } : cl), edge: 0 }); CARD_LIT.uFaceFloor.value = home ? 0.72 : inside ? 0.62 : 0.78;
     place.outside.visible = place.tent.visible = !home; place.kitchen.visible = home; place.inside(inside); lamp.intensity = home ? 7 + 0.25 * Math.sin(f * 0.7) : 0; hearth.intensity = home ? 4 + 0.8 * Math.sin(f * 0.9) * Math.sin(f * 0.37) : 0; canvas.intensity = inside ? 5 : 0;
 
     // ---------------- everybody off, then on again where they belong ----------------

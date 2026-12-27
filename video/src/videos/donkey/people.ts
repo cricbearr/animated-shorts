@@ -1,11 +1,11 @@
 // The people of "Why Ten Suspects Pulled a Donkey's Tail": ten suspects, the judge and his wife, the market crowd. Outfits for the shared character rig,
 // and what the rig does not have: the wig, the cook's hat, aprons, hands behind the back, and hands with or without soot.
 import type { FrontOpts, OverInfo, Outfit, Pen } from "../../shared/actor/rig/toon";
-import { mix, shade } from "../../shared/actor/rig/toon";
+import { LOOK, mix, shade } from "../../shared/actor/rig/toon";
 
 type P2 = [number, number];
 export type Over = NonNullable<FrontOpts["over"]>;
-const L = (-130 * Math.PI) / 180, base = { hat: "hair", armInk: true, boots: "#3a2a26" } as const;
+const L = (-130 * Math.PI) / 180, /* the new look, with skin hands: in this story black hands mean soot (CHARACTER_ACTING.md, the exception) */ base = { ...LOOK, inkArms: false, armInk: true, hat: "hair", boots: "#3a2a26" } as const;
 /** Catmull-Rom through closed points, so cloth and hair have no corners */
 export const soft = (q: P2[], n = 5): P2[] => { const o: P2[] = [], N = q.length; for (let i = 0; i < N; i++) { const [a, b, c, d] = [-1, 0, 1, 2].map((k) => q[(i + k + N) % N]); for (let j = 0; j < n; j++) { const t = j / n, f = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); o.push([f(0), f(1)]); } } return o; };
 

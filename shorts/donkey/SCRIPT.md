@@ -58,6 +58,7 @@ Pull this donkey's tail. If it SCREAMS, you're the thief. A rich merchant's gold
 - Hero props: the donkey (modelled, always bored: chews, blinks, flicks an ear, yawns once), the gold (coins that fall, hop and lie flat), the cake tin (she turns it round on "soot": two black hands on the far side).
 - Supporting: the tent, the empty chest, the bag, the soot bucket and brush.
 - Signs: THE DONKEY KNOWS, THIEF TEST, MY GOLD, SOOT, CAKE.
+- Look: the new character look (rim highlight) with skin-coloured hands on everybody, the exception in CHARACTER_ACTING.md: here black hands mean soot.
 - The tail is seen once, in line 11, at medium size and only after the hands.
 
 ## Checks before draft 1 (2026-12-27)
