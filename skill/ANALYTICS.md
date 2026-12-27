@@ -119,5 +119,5 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - One spooky short is one data point, but it fits the scorecard: no physical trick behind it, 3.5/5, and it stalled.
 - **Graves vs boulder: same curve, 7x the views (2026-12-27):** the retention shapes are nearly identical (~65 % mid, ~55 % at the end). What differs is who stayed and who liked.
   - **Stayed:** 76.7 % vs 72.5 %. Around the 74 % line a few points matter a lot: AC 70.1 % → 3.2K, boulder 72.5 % → 4.7K, bread 74.3 % → 10.2K, graves 76.7 % → 35K. Above the line it stops ranking the hits.
-  - **Likes per 100 views:** 2.5 vs 0.9. The biggest shorts are all high (soup 2.6, graves 2.5, coin 2.3; cow eyes 1.6, bread 1.3) and the stalled ones sit around 1 or below (whisper 1.2, rice 1.1, snow cave 1.1, sticks 0.6). It may be a cause or just a sign of a good match; track it from now on.
+  - **Likes per 100 views:** 2.5 vs 0.9. The three shorts over 25K with likes logged are the only ones above 2 (soup 2.6, graves 2.5, coin 2.3). Everything else is 0.6-1.7, including two hits (cow eyes 1.6, bread 1.3) and some stalled ones (wombat 1.7, AC 1.6). It may be a cause or just a sign of a good match; track it from now on.
   - **Subs do not follow views:** graves +6 on 35K, soup +74 on 38K.
