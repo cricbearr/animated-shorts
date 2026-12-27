@@ -198,7 +198,7 @@ More polygons or texture never make up for failing one. No photo textures, rust 
 `hold.ts` a hand in front of a prop, on an arm of fixed length · `touch.ts` the front of a cloth as a surface, so blades and loose pieces lie on it.
 **Check contact in numbers** (copy `validate` in `scripts/heroprop_check.ts`): nothing passes through anything, the whole prop is in frame, no arm longer than itself.
 
-### 3.10 Sunlight you can see (owner's look test 2026-12-27: patch, wall and grass work; haze moved behind the people after it, not re-rendered yet)
+### 3.10 Sunlight you can see (accepted by the owner on the look test, 2026-12-27; the fade into the ground came after it, measured but not re-rendered: check it on the first draft that uses it)
 Low sun through a gate, door or window into a darker place. `shared/render/sunbeam.ts`; worked example `videos/looktest/world.ts`.
 - **When:** one or two shots that matter (a reveal, somebody arriving, hope). Never a default.
 - **The light first:** the sun behind the opening and 15-25° to the side, preset `golden`, and a real wall that casts the shadow. That alone gives the bright patch, the

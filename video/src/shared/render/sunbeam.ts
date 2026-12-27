@@ -22,6 +22,8 @@ export type SunbeamOpts = {
   /** a round top on the opening, as a share of its height (gate arch) */
   arch?: number;
   dust?: number; layers?: number; seed?: number;
+  /** height of the ground (default 0): the haze fades into it, else every layer leaves a faint line where it meets it */
+  floor?: number;
 };
 
 const COMMON = /* glsl */ `
@@ -41,7 +43,7 @@ float lit(vec3 q) {
 }`;
 
 export const sunbeam = (o: SunbeamOpts) => {
-  const len = o.len ?? 5, N = o.layers ?? 18, D = new THREE.Vector3(...o.sun).normalize().negate(), across = new THREE.Vector3(...(o.across ?? [1, 0, 0])).normalize();
+  const len = o.len ?? 5, N = o.layers ?? 26, D = new THREE.Vector3(...o.sun).normalize().negate(), across = new THREE.Vector3(...(o.across ?? [1, 0, 0])).normalize();
   const U = across.multiplyScalar(o.w), V = new THREE.Vector3(0, o.h, 0), S = D.clone().multiplyScalar(len), O = new THREE.Vector3(...o.c).addScaledVector(U, -0.5).addScaledVector(V, -0.5);
   const inv = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeBasis(U, V, S)).invert();
   const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => O.clone().addScaledVector(U, i & 1).addScaledVector(V, (i >> 1) & 1).addScaledVector(S, i >> 2));
@@ -54,18 +56,19 @@ export const sunbeam = (o: SunbeamOpts) => {
   for (let i = N - 1; i >= 0; i--) for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) pos.push(x, y, (i + 0.5) / N);
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   const haze = new THREE.ShaderMaterial({ ...base, side: THREE.DoubleSide,
-    uniforms: { ...shared, uD: { value: new THREE.Vector2(0, 0) }, uBox: { value: new THREE.Vector4(-1, -1, 1, 1) }, uHaze: { value: (o.haze ?? 0.45) }, uStep: { value: 0 }, uSun: { value: D.clone().negate() }, uClear: { value: 0.25 } },
-    vertexShader: /* glsl */ `uniform vec2 uD; uniform vec4 uBox; varying vec3 vW;
+    uniforms: { ...shared, uD: { value: new THREE.Vector2(0, 0) }, uBox: { value: new THREE.Vector4(-1, -1, 1, 1) }, uHaze: { value: (o.haze ?? 0.45) }, uStep: { value: 0 }, uSun: { value: D.clone().negate() }, uClear: { value: 0.25 }, uFloor: { value: o.floor ?? 0 } },
+    vertexShader: /* glsl */ `uniform vec2 uD; uniform vec4 uBox; uniform float uStep; varying vec3 vW; varying float vD;
 void main() {
   float d = mix(uD.x, uD.y, position.z); vec2 s = mix(uBox.xy, uBox.zw, position.xy * 0.5 + 0.5);
   vec3 v = vec3((s.x + projectionMatrix[2][0]) * d / projectionMatrix[0][0], (s.y + projectionMatrix[2][1]) * d / projectionMatrix[1][1], -d);
-  vW = cameraPosition + transpose(mat3(viewMatrix)) * v; gl_Position = projectionMatrix * vec4(v, 1.0);
+  vW = cameraPosition + transpose(mat3(viewMatrix)) * v; vD = d; gl_Position = projectionMatrix * vec4(v * (d - 0.5 * uStep) / d, 1.0); // drawn at the front of its slab, asked in the middle
 }`,
-    fragmentShader: COMMON + /* glsl */ `uniform vec3 uCol, uSun; uniform float uK, uHaze, uStep, uClear; varying vec3 vW;
+    fragmentShader: COMMON + /* glsl */ `uniform vec3 uCol, uSun; uniform float uK, uHaze, uStep, uClear, uFloor; varying vec3 vW; varying float vD;
 void main() {
   float a = lit(uInv * (vW - uO)); if (a <= 0.0005) discard;
   vec3 p = vW * 1.1 + vec3(0.05, -0.02, 0.03) * uT; float cloud = 0.55 + 0.9 * (0.65 * n3(p) + 0.35 * n3(p * 2.7 + 4.0));
-  vec3 ray = vW - cameraPosition; float toSun = max(0.0, dot(normalize(ray), uSun)), near = max(smoothstep(uClear, uClear + 0.85, length(ray)), 0.05 * smoothstep(0.25, 1.1, length(ray))); // brighter looking into the light; clear up to the people
+  vec3 ray = vW - cameraPosition; float toSun = max(0.0, dot(normalize(ray), uSun)), near = smoothstep(uClear, uClear + 0.85, length(ray)); // brighter looking into the light; clear up to the people
+  float down = cameraPosition.y - vW.y, hit = down > 1e-4 ? vD * (cameraPosition.y - uFloor) / down : 1e6; near *= clamp((hit - vD) / uStep + 0.5, 0.0, 1.0); // only the part of the slab above the ground
   gl_FragColor = vec4(uCol * uK * uHaze * 0.45 * uStep * a * cloud * near * (0.45 + 0.75 * toSun * toSun), 1.0);
 }` });
   const hz = new THREE.Mesh(g, haze), p4 = new THREE.Vector4(), v3 = new THREE.Vector3();
@@ -73,7 +76,7 @@ void main() {
     const c = cam as THREE.PerspectiveCamera; let d0 = Infinity, d1 = -Infinity, x0 = 1, y0 = 1, x1 = -1, y1 = -1, behind = false;
     for (const q of corners) { const d = -v3.copy(q).applyMatrix4(c.matrixWorldInverse).z; d0 = Math.min(d0, d); d1 = Math.max(d1, d);
       if (d < 0.05) { behind = true; continue; } p4.set(v3.x, v3.y, v3.z, 1).applyMatrix4(c.projectionMatrix); const X = p4.x / p4.w, Y = p4.y / p4.w; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }
-    d0 = Math.max(d0, c.near * 1.5, 0.05); d1 = Math.max(d1, d0);
+    d0 = Math.max(d0, c.near * 1.5, 0.05, haze.uniforms.uClear.value * 0.8); d1 = Math.max(d1, d0);
     if (behind) { x0 = y0 = -1; x1 = y1 = 1; }
     const cl = (v: number) => Math.max(-1, Math.min(1, v)), un = haze.uniforms;
     un.uD.value.set(d0, d1); un.uBox.value.set(cl(x0), cl(y0), cl(x1), cl(y1)); un.uStep.value = (d1 - d0) / N; haze.uniformsNeedUpdate = true;
