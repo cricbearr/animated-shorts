@@ -3,6 +3,7 @@
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Scorecard (RETENTION.md §1d):** 4.5/5.
 - **Title:** He Eats Breakfast on a 10-Foot Table
+- **Description:** She opens her upstairs window and finds the man next door at eye level, having breakfast. She has questions. #shorts #story #animation
 - **Cover:** shows only the tall table. No falling toast, nothing about the reason.
 - **Frame 1:** he is at the top of a wobbling ladder in his garden, calmly eating at a table on ten-foot legs.
 - **Loop:** the last picture is both of them with the butter; frame 1 is him buttering his toast. The tune starts again there.
