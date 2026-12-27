@@ -29,7 +29,7 @@
 ## Lines (v1)
 1. He is having breakfast ten feet off the ground.
 2. The ladder wobbles. He carries on buttering his toast.
-3. Then the window next door swings open, and his neighbour is looking him straight in the eye.
+3. His neighbour opens her window and looks him straight in the eye.
 4. "Do I want to know?" "Probably not."
 5. So she looks down instead.
 6. There's a perfectly good table on the lawn, and nine slices of toast around it, every single one butter-side down.
@@ -48,5 +48,5 @@
 
 ## ElevenLabs paste (model Eleven v3, voice Alex, stability 50 / similarity 75, speed 1.1; one block)
 ```
-He is having breakfast ten feet off the ground. The ladder wobbles. He carries on buttering his toast. Then the window next door swings open, and his neighbour is looking him straight in the eye. [curious] "Do I want to know?" [serious] "Probably not." So she looks down instead. There's a perfectly good table on the lawn, and nine slices of toast around it, every single one butter-side DOWN. [smug] "It's the butter," she says. "It's heavier." She goes in to her own breakfast, very pleased with that, and her toast slides right off the kitchen table. Splat. Butter-side down. So she tries a dry slice, with a little face drawn on top. It lands flat on its face. She comes back to the window. "It isn't the butter." [serious] "No," he says. He has one slice left. He sets it on the edge, butter up, and gives it a tiny nudge. It slides, it tips, and they both watch it go. From a normal table, toast only has time for HALF a turn. From ten feet, it finishes the whole one. [excited] Butter-side UP. Next morning, there are two tables up there. "Pass the butter," she says.
+He is having breakfast ten feet off the ground. The ladder wobbles. He carries on buttering his toast. His neighbour opens her window and looks him straight in the eye. [curious] "Do I want to know?" [serious] "Probably not." So she looks down instead. There's a perfectly good table on the lawn, and nine slices of toast around it, every single one butter-side DOWN. [smug] "It's the butter," she says. "It's heavier." She goes in to her own breakfast, very pleased with that, and her toast slides right off the kitchen table. Splat. Butter-side down. So she tries a dry slice, with a little face drawn on top. It lands flat on its face. She comes back to the window. "It isn't the butter." [serious] "No," he says. He has one slice left. He sets it on the edge, butter up, and gives it a tiny nudge. It slides, it tips, and they both watch it go. From a normal table, toast only has time for HALF a turn. From ten feet, it finishes the whole one. [excited] Butter-side UP. Next morning, there are two tables up there. "Pass the butter," she says.
 ```
