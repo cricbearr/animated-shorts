@@ -1,7 +1,7 @@
 # Roshan: the lead of the Roshan Tales channel
 
-**Status:** second design, 2026-12-27 (the owner asked for messy hair, a bigger head on a compact body, expressive
-features and casual clothes), waiting for his approval. The first design (quiff, moustache, long-sleeved shirt) is in
+**Status:** approved by the owner on 2026-12-27: the second design (messy spiky hair, a bigger head on a compact body,
+expressive features, casual clothes). The first design (quiff, moustache, long-sleeved shirt) is in
 git history at ee65ccb. Roshan Tales is a second channel built on this pipeline; its rules are in its Claude Project's
 instructions. This file is only about how the lead looks and how to draw him.
 
