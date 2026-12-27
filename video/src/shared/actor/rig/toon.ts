@@ -21,7 +21,7 @@ const SH_SKIN: C3 = [0.96, 0.86, 0.84]; // measured shadow/lit ratio on skin hea
 const SH_CLOTH: C3 = [0.64, 0.66, 0.74]; // torsos: lit side -> far side ~0.65
 const SH_FELT: C3 = [0.62, 0.62, 0.7];
 
-export type Build = "adult" | "stout" | "kid" | "tall" | "lean" | "baby";
+export type Build = "adult" | "stout" | "kid" | "tall" | "lean" | "baby" | "compact";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
@@ -35,8 +35,9 @@ export type Outfit = {
   vest?: string;
   /** cloth below the waist over the legs: kurta hem (len ~0.45 of the leg) or a lungi (~0.85); stripe = woven check */
   skirt?: { col: string; len: number; stripe?: string };
-  /** "short" = half sleeves (bare forearms), "none" = sleeveless banian (bare arms) */
-  sleeve?: "short" | "none";
+  /** "short" = half sleeves (bare forearms), "none" = sleeveless banian (bare arms); "tee" (2026-12-27, Roshan) = half
+   *  sleeves in the shirt colour over bare forearms, both with an ink outline (use it with armInk) */
+  sleeve?: "short" | "none" | "tee";
   /** no buttons down the front (banian) */
   noButtons?: boolean;
   /** whistle on a cord round the neck (cord colour) */
@@ -57,6 +58,10 @@ export type Outfit = {
   bushy?: boolean;
   /** the colour of the top hat's band (default: the jacket's) */
   hatBand?: string;
+  /** 2026-12-27 (Roshan): every face gets the big white eyes with pupils (lid -> half-lidded big eye, dot / small -> big,
+   *  slit -> lidded big eye), so even his neutral face reads at phone size. Hat "messy" = a mop of uneven spikes with two
+   *  stray hairs; build "compact" = a slightly bigger head on a shorter body */
+  bigEyes?: boolean;
 };
 type P2 = [number, number];
 
@@ -313,6 +318,9 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   worry: { eye: ["big", "big"], brow: [-5, 3], mouth: "wave" },
 };
 const isBig = (k: EyeK) => k === "big" || k === "bigHalf" || k === "bigLid";
+const bigOf = (k: EyeK): EyeK => (k === "lid" ? "bigHalf" : k === "dot" || k === "small" ? "big" : k === "slit" ? "bigLid" : k);
+type FaceDef = { eye: [EyeK, EyeK]; brow: [number, number]; mouth: MouthK };
+const faceOf = (expr: Expr, bigEyes: boolean): FaceDef => { const F = FACE[expr]; return bigEyes ? { ...F, eye: [bigOf(F.eye[0]), bigOf(F.eye[1])] } : F; };
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k === "big" ? "bigHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
   lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
@@ -417,10 +425,10 @@ const bushyM = (p: Pen, mx: number, y: number, u: number, col: string, k: number
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
-  skin: string, moustache?: string, stout = false, talk?: TalkShape | null, bushy = false, turn = 0) => {
+  skin: string, moustache?: string, stout = false, talk?: TalkShape | null, bushy = false, turn = 0, bigEyes = false) => {
   // BENCH: turn slides the features toward the turn, keeps the near eye full and narrows the far one, adds a nose tick
   const tt = Math.min(1.5, Math.abs(turn)), td = Math.sign(turn) || 1;
-  const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing + 19 * u * turn, big = isBig(F.eye[0]);
+  const u = W / 100, F = faceOf(expr, bigEyes), fx = cx + 7 * u * facing + 19 * u * turn, big = isBig(F.eye[0]);
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy + (big ? 1 * u : 0);
   for (const side of [-1, 1]) {
     const far = tt > 0 && side === td, x = fx + side * ex * (far ? 1 - 0.28 * tt : 1 + 0.04 * tt), ws = far ? 1 - 0.38 * tt : 1;
@@ -445,8 +453,8 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
 
 /** profile face (facing screen-right): one eye, brow, nose tick, mouth near the front edge; no skin bump nose, no ear */
 const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, moustache?: string, stout = false,
-  talk?: TalkShape | null, bushy = false) => {
-  const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy, big = isBig(F.eye[1]);
+  talk?: TalkShape | null, bushy = false, bigEyes = false) => {
+  const u = W / 100, F = faceOf(expr, bigEyes), ex = hx + 27 * u, ey = hy, big = isBig(F.eye[1]);
   const kind = eyeKind(F.eye[1], lid);
   eye(p, kind, ex, ey, u, 1, 0.6, skin);
   const by = ey - (brim ? 17 : 20) * u, [dI, dO] = F.brow;
@@ -517,18 +525,30 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       const [tx, ty] = R([[cx, yb - ht - 6 * u]])[0];
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
-  } else if (o.hat === "cap" || o.hat === "hair" || o.hat === "quiff") {
-    const isHair = o.hat !== "cap";
-    const cut = crown + (o.hat === "cap" ? 0.3 : 0.42) * HH;
+  } else if (o.hat === "cap" || o.hat === "hair" || o.hat === "quiff" || o.hat === "messy") {
+    const isHair = o.hat !== "cap", messy = o.hat === "messy";
+    const cut = crown + (o.hat === "cap" ? 0.3 : o.hat === "messy" ? 0.25 : 0.42) * HH;
     const keep = (x: number, y: number) => y < cut || (side && isHair && x < cx - 6 * u && y < hc + 0.42 * H.b);
     // start the arc at the first kept point after a dropped one, so the kept run is contiguous and the cut closes it
     const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
     const arc = [...hp.slice(startIdx), ...hp.slice(0, startIdx)].filter(([x, y]) => keep(x, y))
       .map(([x, y]) => [cx + (x - cx) * 1.03, hc + (y - hc) * 1.03] as P2);
     if (arc.length < 3) return;
-    if (isHair) { // scalloped lower edge
-      const [x0, y0] = arc[arc.length - 1], [x1, y1] = arc[0];
-      for (let i = 1; i < 6; i++) arc.push([x0 + ((x1 - x0) * i) / 6, y0 + ((y1 - y0) * i) / 6 + (i % 2 ? 4 * u : 0)]);
+    if (messy) { // a mop of uneven spikes: every stretch of the hairline is pushed out to a leaning tip
+      const LEN = [10, 24, 13, 30, 16, 27, 12, 22, 9], LEAN = [0.5, -0.35, 0.45, -0.2, 0.3, -0.45, 0.35, -0.3, 0.4];
+      const N = LEN.length, m = arc.length - 1, out: P2[] = [];
+      for (let k = 0; k < N; k++) {
+        const i0 = Math.round((k / N) * m), i1 = Math.round(((k + 1) / N) * m), ic = Math.round((i0 + i1) / 2);
+        const [bx, by] = arc[ic], nl = Math.hypot(bx - cx, by - hc) || 1, nx = (bx - cx) / nl, ny = (by - hc) / nl;
+        const [ax, ay] = arc[i0], [ex, ey] = arc[i1], lean = LEAN[k] * (side ? 1 : facing || 1);
+        out.push(arc[i0], [bx + nx * LEN[k] * u + (ex - ax) * lean, by + ny * LEN[k] * u + (ey - ay) * lean]);
+      }
+      out.push(arc[m]);
+      arc.length = 0; arc.push(...out);
+    }
+    if (isHair) { // scalloped lower edge (messy: an uneven jagged fringe)
+      const [x0, y0] = arc[arc.length - 1], [x1, y1] = arc[0], dip = messy ? [0, 5, -2, 6, 1, 4] : [0, 4, 0, 4, 0, 4];
+      for (let i = 1; i < 6; i++) arc.push([x0 + ((x1 - x0) * i) / 6, y0 + ((y1 - y0) * i) / 6 + dip[i] * u]);
     }
     const col = o.hat === "cap" ? o.cap! : o.hair!;
     p.shadedFill(arc, col, mul(col, SH_FELT), light, H.a, 0.35);
@@ -536,6 +556,12 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     if (o.hat === "hair") {
       const s = side ? -1 : facing || 1;
       p.stroke([[cx + s * 10 * u, cut - 30 * u], [cx + s * 2 * u, cut - 12 * u]], 1.2 * u);
+    }
+    if (messy) { // two stray hairs off the crown and a couple of strand lines
+      const sx = cx + (side ? -4 : 6 * (facing || 1)) * u, sy = crown - 6 * u;
+      p.stroke(R(curve([sx, sy + 14 * u], [sx - 4 * u, sy - 16 * u], [sx + 13 * u, sy - 30 * u], 8)), 3.4 * u, mix(col, INK, 0.5));
+      p.stroke(R(curve([sx - 14 * u, sy + 16 * u], [sx - 22 * u, sy - 4 * u], [sx - 30 * u, sy - 16 * u], 8)), 3.2 * u, mix(col, INK, 0.5));
+      for (const k of [-0.5, 0.05, 0.5]) p.stroke(R([[cx + k * 0.6 * W - 5 * u, crown + 0.1 * HH], [cx + k * 0.6 * W + 3 * u, crown + 0.24 * HH]]), 1.6 * u);
     }
     if (o.hat === "quiff") { // a tall swept-up front: a leaning blob over the forehead + two comb strokes
       const qx = side ? cx + 0.2 * W : cx + 9 * u * (facing || 1), qy = crown + 0.02 * HH;
@@ -723,9 +749,11 @@ const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number 
   lean: { a: 112, torso: 1.06, legs: 1.36, tw: 0.64 },
   // a toddler (2026-12-11, claps short): big head on a short round body and stubby legs (Lorenz's baby schema)
   baby: { a: 124, torso: 0.62, legs: 0.56, tw: 0.9 },
+  // 2026-12-27 (Roshan): a slightly oversized head on a compact body
+  compact: { a: 134, torso: 0.88, legs: 1.0, tw: 0.88 },
 };
 const isBread = (prop: Prop | undefined): prop is ["bread", number] => Array.isArray(prop) && prop[0] === "bread";
-const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald", "turban", "toque"];
+const NO_BRIM = ["hair", "bonnet", "cap", "hood", "quiff", "bald", "turban", "toque", "messy"];
 const hasBrim = (o: Outfit) => !!o.hat && !NO_BRIM.includes(o.hat);
 
 /** 2026-12-16 (coinedge short): body geometry handed to FrontOpts.over, in final canvas units (the body tilt is already
@@ -985,6 +1013,12 @@ const skinHand = (p: Pen, hx: number, hy: number, u: number, skin: string, hand:
 };
 const armPaint = (p: Pen, c: P2[], w: number, sleeveCol: string, o: Outfit, skin: string) => {
   if (!o.sleeve) { if (o.armInk) p.stroke(c, w * 1.95, INK); p.stroke(c, o.armInk ? w * 1.2 : w, sleeveCol); return; }
+  if (o.sleeve === "tee") { // outlined bare arm with an outlined half sleeve over the upper part
+    const up = c.slice(0, Math.max(3, Math.ceil(c.length * 0.42)));
+    p.stroke(c, w * 1.95, INK); p.stroke(c, w * 1.2, skin);
+    p.stroke(up, w * 2.6, INK); p.stroke(up, w * 1.85, sleeveCol);
+    return;
+  }
   p.stroke(c, w, mix(skin, INK, 0.28));
   if (o.sleeve === "short") p.stroke(c.slice(0, 5), w * 1.3, mix(o.jacket, INK, 0.3));
 };
@@ -1515,7 +1549,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       if (o.moustache) p.ell(ex + hd * 1 * u, hcH + 15 * u, 5 * u * k, 4 * u, o.moustache, 0);
     }
   } else {
-    faceFront(p, 300, hcH, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", talk, o.bushy, hq);
+    faceFront(p, 300, hcH, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", talk, o.bushy, hq, !!o.bigEyes);
     const fx = 300 + 7 * u * facing + 19 * u * hq; faceThings(p, o, [[fx - 13 * u, hcH], [fx + 13 * u, hcH]], [300 + 0.98 * H.a, hcH - 0.05 * H.b], u, false);
   }
   // a hand over the face (facepalm) is drawn last, in the body's rotation
@@ -1809,7 +1843,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
   const brim = hasBrim(o);
-  faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", talk, o.bushy);
+  faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", talk, o.bushy, !!o.bigEyes);
   faceThings(p, o, [[hx + 27 * u, hc]], [hx - 18 * u, hc - 2 * u], u, true);
   if (!opts.noNearArm && opts.armsOver) { p.rot = lean ? [rad(lean), 300, hipY] : null; drawNear(); }
   p.rot = null;

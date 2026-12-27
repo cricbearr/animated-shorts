@@ -8,7 +8,7 @@
 # Channel branding (Roshan Tales)
 
 A second channel on this pipeline. Its art lives in `roshan-tales/` and is made by `video/scripts/roshan_brand.ts`
-from the lead's own drawing (`skill/ROSHAN.md`). First design, 2026-12-27, waiting for the owner's approval.
+from the lead's own drawing (`skill/ROSHAN.md`). Second design of the lead, 2026-12-27, waiting for the owner's approval.
 
 - **Logo:** `roshan-tales/logo/logo.png` = concept A (worried face on teal), 800x800. Concepts B (shocked, coral) and
   C (nervous, navy) plus `logo_sheet.png` are kept for the choice; `LOGO_PICK` in the script sets which one is `logo.png`.

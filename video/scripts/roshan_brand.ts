@@ -47,7 +47,7 @@ const burst = (g: G, W: number, H: number, cx: number, cy: number, a: string, b:
   g.font = "600 28px M"; g.fillStyle = "#6a5a62"; g.fillText("the lead of Roshan Tales: the same man in every short", 62, 144);
   const label = (t: string, x: number, y: number) => { g.fillStyle = "#6a5a62"; g.font = "600 22px M"; g.fillText(t, x, y); };
   // big front
-  place(g, front({ expr: "worry", gesture: { name: "shrug", k: 1 } }), 0, 0, 600, 70, 170, 700);
+  place(g, front({ expr: "worry", gesture: { name: "shrug", k: 1 } }), 0, 0, 600, 70, 190, 690);
   // turnaround
   const turn: [string, (p: Pen) => void][] = [["front", front({})], ["3/4", front({ turn: 1, expr: "smile" })], ["side", side({})], ["3/4 rear", front({ back: true, turn: 1 })], ["rear", front({ back: true })]];
   turn.forEach(([n, d], i) => { const x = 800 + i * 310; place(g, d, 0, 0, 600, x, 150, 330); label(n, x + 120, 730); });
@@ -56,11 +56,11 @@ const burst = (g: G, W: number, H: number, cx: number, cy: number, a: string, b:
   const faces: FrontOpts["expr"][] = ["neutral", "worry", "nervous", "shock", "wow", "doubt", "smug", "joy", "pained", "angry"];
   faces.forEach((e, i) => {
     const x = 830 + (i % 5) * 310, y = 790 + Math.floor(i / 5) * 340;
-    g.save(); g.beginPath(); g.rect(x, y, 270, 270); g.clip(); place(g, front({ expr: e }), 130, 105, 340, x, y, 270); g.restore();
+    g.save(); g.beginPath(); g.rect(x, y, 270, 270); g.clip(); place(g, front({ expr: e }), 105, 118, 390, x, y, 270); g.restore();
     label(String(e), x + 90, y + 302);
   });
   // colours
-  const sw: [string, string][] = [["shirt", ROSHAN.jacket], ["trousers", ROSHAN.pants], ["shoes", ROSHAN.boots], ["hair", ROSHAN.hair!], ["skin", ROSHAN.skin!], ["channel teal", RT.teal], ["coral", RT.coral]];
+  const sw: [string, string][] = [["T-shirt", ROSHAN.jacket], ["jeans", ROSHAN.pants], ["sneakers", ROSHAN.boots], ["hair", ROSHAN.hair!], ["skin", ROSHAN.skin!], ["channel teal", RT.teal], ["coral", RT.coral]];
   sw.forEach(([n, col], i) => { const x = 60 + i * 104; g.fillStyle = col; g.fillRect(x, 1370, 84, 60); g.strokeStyle = RT.ink; g.lineWidth = 4; g.strokeRect(x, 1370, 84, 60); g.fillStyle = "#6a5a62"; g.font = "600 15px M"; g.fillText(n, x, 1455); g.fillText(col, x, 1474); });
   writeFileSync(`${ROOT}/skill/roshan_concept.png`, c.toBuffer("image/png"));
 }
@@ -69,7 +69,7 @@ const burst = (g: G, W: number, H: number, cx: number, cy: number, a: string, b:
 {
   const S = 800, OUT = `${ROOT}/channel/roshan-tales/logo`;
   mkdirSync(OUT, { recursive: true });
-  const bust = (g: G, o: FrontOpts) => place(g, front(o), 70, 72, 460, 0, 0, S);
+  const bust = (g: G, o: FrontOpts) => place(g, front(o), 60, 100, 480, 0, 0, S);
   const concepts: Record<string, [string, (g: G) => void]> = {
     a: ["worried, teal", (g) => { burst(g, S, S, 400, 380, RT.teal, RT.tealRay, 18, 430); bust(g, { expr: "worry" }); }],
     b: ["shocked, coral", (g) => { burst(g, S, S, 400, 380, RT.coral, "#f47264", 18, 430); bust(g, { expr: "shock" }); }],
@@ -108,18 +108,18 @@ const burst = (g: G, W: number, H: number, cx: number, cy: number, a: string, b:
   const SAFE = { x: (W - 1546) / 2, y: (H - 423) / 2, w: 1546, h: 423 };
   const draw = (guides: boolean) => {
     const c = createCanvas(W, H), g = c.getContext("2d") as G;
-    const k = 1.06, cx = SAFE.x + 255, top = SAFE.y + 22;      // his head (design y 140..410) sits inside the safe area
-    burst(g, W, H, cx, top + 135 * k, RT.teal, RT.tealRay, 28, 900);
+    const k = 1.0, cx = SAFE.x + 200, top = SAFE.y + 16;       // his hair and head (design y 130..500) sit inside the safe area
+    burst(g, W, H, cx, top + 235 * k, RT.teal, RT.tealRay, 28, 900);
     // floor: he stands full height on TVs, where the whole image shows
-    const floorY = top + (968 - 140) * k;
+    const floorY = top + (968 - 130) * k;
     g.fillStyle = "#0f6d73"; g.fillRect(0, floorY - 26, W, H - floorY + 26);
     g.strokeStyle = RT.ink; g.lineWidth = 14; g.beginPath(); g.moveTo(0, floorY - 26); g.lineTo(W, floorY - 26); g.stroke();
-    g.save(); g.translate(cx - 300 * k, top - 140 * k); g.scale(k, k); roshanFront(new Pen(g), { expr: "worry", gesture: { name: "shrug", k: 1 } }); g.restore();
+    g.save(); g.translate(cx - 300 * k, top - 130 * k); g.scale(k, k); roshanFront(new Pen(g), { expr: "worry" }); g.restore();   // arms down: nothing is cut by the phone crop
     // wordmark
-    const tx = SAFE.x + 500, ty = SAFE.y + 215;
+    const tx = SAFE.x + 420, ty = SAFE.y + 215;
     g.lineJoin = "round";
     let fs = 168; g.font = `900 ${fs}px M`;
-    while (g.measureText("ROSHAN TALES").width > SAFE.w - 500 - 40) { fs -= 2; g.font = `900 ${fs}px M`; }
+    while (g.measureText("ROSHAN TALES").width > SAFE.w - 420 - 40) { fs -= 2; g.font = `900 ${fs}px M`; }
     const word = (txt: string, x: number, fill: string) => { g.lineWidth = 26; g.strokeStyle = RT.ink; g.strokeText(txt, x, ty); g.fillStyle = fill; g.fillText(txt, x, ty); };
     word("ROSHAN", tx, "#ffffff");
     word("TALES", tx + g.measureText("ROSHAN ").width, RT.shirt);
