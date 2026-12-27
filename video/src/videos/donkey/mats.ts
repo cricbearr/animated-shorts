@@ -5,7 +5,7 @@ import { Spec, calmStone, fabric, leaves, mud, paintedMetal, pbr, planks, plaste
 export const paintAll = () => ({
   pave: calmStone("dkPave", ["#b8a686", "#c8b695", "#d6c6a6", "#bdad8d"], 1.1), earth: mud("dkEarth", 3.0, ["#b09a76", "#bda784", "#c9b491", "#d3c09e"], 0), turf: mud("dkTurf", 3.0, ["#948b78", "#a39a86", "#b1a893", "#beb5a1"]),
   oak: wood("dkOak", ["#6a4329", "#815434", "#9a6842", "#ad7a50"]), planks: planks("dkPlanks", ["#8a5836", "#9c6841", "#ae784d", "#bd885b"], 1.4, 7), iron: paintedMetal("dkIron", "#55555c", 0.5), tin: paintedMetal("dkTin", "#dfe6ea", 0.7),
-  cloth: fabric("dkCloth", "#f4f0e6", 0.3), leaves: leaves("dkLeaves"), wall: plaster("dkWall", "#e3d3b2", 2.4), tile: calmStone("dkTile", ["#b9785a", "#c78666", "#d29474", "#bd7d5f"], 1.2),
+  cloth: fabric("dkCloth", "#f4f0e6", 0.3), leaves: leaves("dkLeaves"), wall: plaster("dkWall", "#e3d3b2", 2.4, 0), tile: calmStone("dkTile", ["#b9785a", "#c78666", "#d29474", "#bd7d5f"], 1.2),
 });
 export type Tex = ReturnType<typeof paintAll>;
 export const specs = (T: Tex): Record<string, Spec> => ({

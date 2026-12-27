@@ -14,24 +14,26 @@ Length 60.967 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -   7.60 s (f228): a knock like a gavel
 -   7.67 s (f230): the judge
 -  10.60 s (f318): you too
+-  11.07 s (f332): the flap, pulled aside
 -  11.13 s (f334): tiptoe up, and up
--  11.33 s (f340): the cook goes in
--  12.13 s (f364): the tent flap
+-  11.67 s (f350): the cook goes in
+-  11.93 s (f358): it falls shut
 -  13.73 s (f412): the whole market leans in
 -  14.43 s (f433): SILENCE: the music stops dead, every time
 -  14.57 s (f437): nothing at all
--  15.17 s (f455): the gardener
--  16.50 s (f495): the guard
+-  15.53 s (f466): the gardener
+-  16.00 s (f480): the guard marches up
+-  16.93 s (f508): the guard
 -  18.20 s (f546): the donkey's two notes
 -  18.27 s (f548): the yawn: air only
 -  19.47 s (f584): a music box for the girl
--  19.67 s (f590): the girl, very small steps
+-  20.30 s (f609): the girl, very small steps
 -  20.60 s (f618): her teeth
 -  21.10 s (f633): hands over ears
 -  22.53 s (f676): chew, chew
--  23.27 s (f698): he strolls in
+-  23.20 s (f696): he strolls in
 -  23.27 s (f698): his stroll: the same tune, hands behind its back
--  24.73 s (f742): and out
+-  24.80 s (f744): and out
 -  27.10 s (f813): a wink
 -  30.40 s (f912): the whole market laughs: the band does it
 -  31.30 s (f939): slapped knees, stamping feet
@@ -46,11 +48,15 @@ Length 60.967 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -  41.97 s (f1259): the bucket
 -  43.63 s (f1309): he snatches his hand back
 -  44.57 s (f1337): he runs
--  44.60 s (f1338): off he goes
--  45.97 s (f1379): gold
--  46.33 s (f1390): it rains gold
+-  44.73 s (f1342): he spins round
+-  44.97 s (f1349): the judge, in no hurry
+-  45.03 s (f1351): off he goes
+-  46.13 s (f1384): gold
+-  46.17 s (f1385): he skids
+-  46.30 s (f1389): the bag flies
+-  46.49 s (f1395): it rains gold
 -  47.10 s (f1413): the last coin spins
--  47.27 s (f1418): the bag
+-  47.20 s (f1416): caught
 -  49.40 s (f1482): into her hands
 -  49.40 s (f1482): the first warm chord, for the girl
 -  49.67 s (f1490): a fire crackles

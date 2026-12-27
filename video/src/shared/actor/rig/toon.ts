@@ -55,6 +55,8 @@ export type Outfit = {
   /** 2026-12-16 (coinedge draft 2): arms in the sleeve's own colour with an ink outline and small skin hands (the default
    *  thin half-ink arms vanish against bright walls) */
   armInk?: boolean;
+  /** colour of the hands when it is not the skin (soot, gloves); with armInk */
+  hands?: string;
   /** a big two-lobed moustache with an outline instead of the thin tapered one */
   bushy?: boolean;
   /** the colour of the top hat's band (default: the jacket's) */
@@ -1397,7 +1399,7 @@ const bodyFrontIn = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const drawArm = (a: Arm) => {
     armPaint(p, curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol, o, skin);
     const [hx, hy] = a.pts[2];
-    if (o.armInk && !o.inkArms && !a.over) { skinHand(p, hx, hy, u, skin, String(a.hand), a.dir ?? [hx - a.pts[1][0], hy - a.pts[1][1]]); return; }
+    if (o.armInk && !o.inkArms && !a.over) { skinHand(p, hx, hy, u, o.hands ?? skin, String(a.hand), a.dir ?? [hx - a.pts[1][0], hy - a.pts[1][1]]); return; }
     if (a.hand === "finger") { // a pointing / raised index finger
       const d = a.dir ?? [hx - a.pts[1][0], hy - a.pts[1][1]], l = Math.hypot(d[0], d[1]) || 1;
       p.stroke([[hx, hy], [hx + (d[0] / l) * 11 * u, hy + (d[1] / l) * 11 * u]], 3.6 * u);
@@ -1589,6 +1591,9 @@ export type Foot = { x: number; h: number; stance: boolean; s: number };
 export type Feet = { near: Foot; far: Foot; amp: number; air: number };
 
 export type SideOpts = {
+  /** 2026-12-27: like FrontOpts.over, for the side drawing (a hat, a wig, a collar that the rig doesn't have). Called with the lean and the head's tilt still set on the pen, so what
+   *  it draws leans along: give upright coordinates. Without it a hand-drawn hat vanished in the middle of a turn */
+  over?: (p: Pen, g: OverInfo, layer: "body" | "head") => void;
   /** 2026-12-16: leave the near arm out (the short draws a reaching arm itself) */
   noNearArm?: boolean;
   /** exact foot placement from acting.gait: replaces `phase` for walk / run (the planted way; use it for every
@@ -1824,7 +1829,7 @@ const bodySideIn = (p: Pen, o: Outfit, opts: SideOpts) => {
     const sw = run ? 1.6 : 1, flare = (4 + 14 * o.skirt.len) * u * sw;
     skirtCloth(p, o, tcx - 0.95 * T.a, tcx + 0.95 * T.a, torsoBot - 0.3 * HH, torsoBot + o.skirt.len * Bd.legs * HH * (run ? 0.92 : 1), flare, -6 * u * nearFwd, light, thick, u);
   }
-  if (far) { armPaint(p, curve(far[0], far[1], far[2]), 5.2 * u, farArm, o, skin); if (o.armInk && !o.inkArms) skinHand(p, far[2][0], far[2][1], u, mul(skin, [0.9, 0.86, 0.86]), "dot", [0, 1]); else p.dot(far[2][0], far[2][1], 5.5 * u); }
+  if (far) { armPaint(p, curve(far[0], far[1], far[2]), 5.2 * u, farArm, o, skin); if (o.armInk && !o.inkArms) skinHand(p, far[2][0], far[2][1], u, o.hands ?? mul(skin, [0.9, 0.86, 0.86]), "dot", [0, 1]); else p.dot(far[2][0], far[2][1], 5.5 * u); }
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
   p.clip(tp, () => {
     if (o.belt) p.band([[tcx - 0.65 * T.a, chin - 0.05 * HH], [tcx + 0.75 * T.a, torsoBot - 0.1 * HH]], o.belt!, 5.5 * u, 1.8 * u);
@@ -1842,7 +1847,7 @@ const bodySideIn = (p: Pen, o: Outfit, opts: SideOpts) => {
       armPaint(p, curve(near[0], near[1], near[2]), 5.2 * u, armCol, o, skin);
     {
       const [hx0, hy0] = near[2];
-      if (o.armInk && !o.inkArms) skinHand(p, hx0, hy0, u, skin, String(nearHand), nearDir ?? [hx0 - near[1][0], hy0 - near[1][1]]);
+      if (o.armInk && !o.inkArms) skinHand(p, hx0, hy0, u, o.hands ?? skin, String(nearHand), nearDir ?? [hx0 - near[1][0], hy0 - near[1][1]]);
       else if (nearHand === "finger") {
         const d = nearDir ?? [hx0 - near[1][0], hy0 - near[1][1]], l = Math.hypot(d[0], d[1]) || 1;
         p.stroke([[hx0, hy0], [hx0 + (d[0] / l) * 11 * u, hy0 + (d[1] / l) * 11 * u]], 3.6 * u);
@@ -1851,6 +1856,7 @@ const bodySideIn = (p: Pen, o: Outfit, opts: SideOpts) => {
       else p.dot(hx0, hy0, 5.5 * u);
     }
   };
+  const info: OverInfo = { sh: [S, S], u, HH, chin, hc, hip: hipY, armCol, skin, ink: !!o.inkArms, hx: 300 + 4 * u }; opts.over?.(p, info, "body");
   if (!opts.noNearArm && !opts.armsOver) drawNear();
   // ---- head ----
   const hx = 300 + 4 * u;
@@ -1863,6 +1869,7 @@ const bodySideIn = (p: Pen, o: Outfit, opts: SideOpts) => {
   const brim = hasBrim(o);
   faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout", talk, o.bushy, !!o.bigEyes);
   faceThings(p, o, [[hx + 27 * u, hc]], [hx - 18 * u, hc - 2 * u], u, true);
+  opts.over?.(p, info, "head");
   if (!opts.noNearArm && opts.armsOver) { p.rot = lean ? [rad(lean), 300, hipY] : null; drawNear(); }
   p.rot = null;
 };

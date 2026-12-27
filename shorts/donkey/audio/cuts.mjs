@@ -13,5 +13,5 @@ const st = (s) => (!s.join ? 0 : "cut" in s.join ? s.join.cut : s.join.f);
 const shots = m.SCENE.shots.map((s, i, l) => [s.id, st(s), i + 1 < l.length ? st(l[i + 1]) : m.TOTAL]);
 const cuts = m.SCENE.shots.filter((s) => s.join && "cut" in s.join).map(st);
 const w = m.WALK, r = (x) => ({ a: x.a, b: x.b });
-writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, walk: Object.fromEntries(Object.entries(w).map(([k, v]) => [k, r(v)])), yawn: m.YAWN, up: Array.from({ length: 10 }, (_, i) => m.UP(i)), run: { a: m.RUN.a, b: m.RUN.b }, spill: m.SPILL, give: m.GIVE, lids: m.LIDS, handsK: m.HANDS_K }));
+writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, walk: Object.fromEntries(Object.entries(w).map(([k, v]) => [k, r(v)])), yawn: m.YAWN, up: Array.from({ length: 10 }, (_, i) => m.UP(i)), run: { a: m.RUN.a, b: m.RUN.b }, spill: m.SPILL, flaps: m.FLAP, after: Object.fromEntries(Object.entries(m.AFTER).map(([k, v]) => [k, r(v)])), bag: m.BAG, spin: m.SPIN, give: m.GIVE, lids: m.LIDS, handsK: m.HANDS_K }));
 console.log(shots.length, "shots,", cuts.length, "cuts");

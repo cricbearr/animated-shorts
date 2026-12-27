@@ -10,7 +10,7 @@ const L = (-130 * Math.PI) / 180, /* the new look, with skin hands: in this stor
 export const soft = (q: P2[], n = 5): P2[] => { const o: P2[] = [], N = q.length; for (let i = 0; i < N; i++) { const [a, b, c, d] = [-1, 0, 1, 2].map((k) => q[(i + k + N) % N]); for (let j = 0; j < n; j++) { const t = j / n, f = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); o.push([f(0), f(1)]); } } return o; };
 
 /** tall white cook's hat */
-const cookHat: Over = (p, i, layer) => { if (layer !== "head") return; const x = i.hx ?? 300, u = i.u, y = i.hc - 30 * u, w = 40 * u, q = soft([[x - w, y], [x - w * 1.02, y - 22 * u], [x - w * 1.42, y - 44 * u], [x - w * 0.95, y - 70 * u], [x, y - 78 * u], [x + w * 0.95, y - 70 * u], [x + w * 1.42, y - 44 * u], [x + w * 1.02, y - 22 * u], [x + w, y], [x, y + 6 * u]]); p.gradFill(q, "#ffffff", "#cdd3df", L, 0.4); p.poly(q, null, 10); p.stroke([[x - w * 1.0, y - 18 * u], [x, y - 12 * u], [x + w * 1.0, y - 18 * u]], 5, "#b8bfce"); for (const k of [-0.45, 0.4]) p.stroke([[x + k * w, y - 26 * u], [x + k * w * 1.1, y - 52 * u]], 4, "#c3cad8"); };
+const cookHat: Over = (p, i, layer) => { if (layer !== "head") return; const x = i.hx ?? 300, u = i.u, y = i.hc - 30 * u, w = 40 * u, q = soft([[x - w, y], [x - w * 1.02, y - 22 * u], [x - w * 1.42, y - 38 * u], [x - w * 0.95, y - 56 * u], [x, y - 61 * u], [x + w * 0.95, y - 56 * u], [x + w * 1.42, y - 38 * u], [x + w * 1.02, y - 22 * u], [x + w, y], [x, y + 6 * u]]); p.gradFill(q, "#ffffff", "#cdd3df", L, 0.4); p.poly(q, null, 10); p.stroke([[x - w * 1.0, y - 18 * u], [x, y - 12 * u], [x + w * 1.0, y - 18 * u]], 5, "#b8bfce"); for (const k of [-0.45, 0.4]) p.stroke([[x + k * w, y - 26 * u], [x + k * w * 1.1, y - 44 * u]], 4, "#c3cad8"); };
 /** a white apron: bib and skirt, over the body */
 const apron = (col = "#fbf6ea"): Over => (p, i, layer) => { if (layer !== "body") return; const u = i.u, top = i.chin + 22 * u, h = i.hip, w = 30 * u, q = soft([[300 - w * 0.72, top], [300 + w * 0.72, top], [300 + w * 0.95, h - 22 * u], [300 + w * 1.35, h - 4 * u], [300 + w * 1.4, h + 48 * u], [300, h + 54 * u], [300 - w * 1.4, h + 48 * u], [300 - w * 1.35, h - 4 * u], [300 - w * 0.95, h - 22 * u]], 4); p.gradFill(q, col, shade(col, 0.8), L, 0.4); p.poly(q, null, 7); p.stroke([[300 - w * 1.2, h - 10 * u], [300 + w * 1.2, h - 10 * u]], 5, shade(col, 0.72)); };
 /** the judge's wig: rolls of white curls down both sides, and his white bands */
@@ -31,7 +31,7 @@ export const sweat = (k: number): Over => (p, i, layer) => { if (layer !== "head
 /** several overlays on one body */
 export const both = (...f: (Over | undefined)[]): Over => (p, i, l) => f.forEach((x) => x?.(p, i, l));
 
-export type Person = { o: Outfit; seed: number; sc: number; len?: number; over?: Over; /** what of it is seen from behind */ rear?: Over };
+export type Person = { o: Outfit; seed: number; sc: number; len?: number; over?: Over; /** what of it is seen from behind, and from the side */ rear?: Over; side?: Over };
 const P = (o: Partial<Outfit> & { jacket: string; pants: string }, seed: number, over?: Over, sc = 1, len?: number): Person => ({ o: { ...base, ...o } as Outfit, seed, sc, over, len });
 /** the ten, in the order they stand and go in. The merchant is the last one */
 export const TEN: Person[] = [
@@ -60,4 +60,5 @@ export const palm = (g: Pen, q: P2, skin: string, r: number, soot: boolean) => {
 /** an arm from the shoulder that folds behind the back: drawn behind everything that is on the card already */
 export const armBehind = (g: Pen, i: OverInfo, n: 0 | 1, len = 199) => { const s = i.sh[n], sg = n ? 1 : -1, k = len / 199, pts: P2[] = soft2([[s[0], s[1]], [s[0] + sg * 30 * k, s[1] + 78 * k], [s[0] + sg * 6 * k, s[1] + 138 * k], [s[0] - sg * 46 * k, s[1] + 142 * k]]), c = g.g; c.save(); c.globalCompositeOperation = "destination-over"; g.stroke(pts, 14.5, i.armCol); g.stroke(pts, 22); c.restore(); g.stroke(pts.slice(0, 5), 13.5, i.armCol); };
 const soft2 = (q: P2[]): P2[] => { const o: P2[] = []; for (let i = 0; i + 1 < q.length; i++) { const a = q[Math.max(0, i - 1)], b = q[i], c = q[i + 1], d = q[Math.min(q.length - 1, i + 2)]; for (let j = 0; j < 7; j++) { const t = j / 7, f = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); o.push([f(0), f(1)]); } } o.push(q[q.length - 1]); return o; };
-TEN[0].rear = both(hairBack("#7a4a2a", -34), cookHat); TEN[GIRL].rear = hairBack("#5a3222", -47, true); TEN[MERCHANT].rear = both(furBack, hairBack("#2a2125", -20));
+TEN[0].rear = both(hairBack("#7a4a2a", -34), cookHat); TEN[GIRL].rear = hairBack("#5a3222", -47, true); TEN[0].side = cookHat; TEN[MERCHANT].side = furBack; TEN[MERCHANT].rear = both(furBack, hairBack("#2a2125", -20));
+JUDGE.side = wig;

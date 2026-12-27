@@ -77,8 +77,10 @@ put(creak(0.3, rng(30), 90, 190) * 0.6, fr(L[2]), -14, 0.3, "the empty chest"); 
 # 3 the judge
 put(knock(rng(40), 1.2, 230), fr(L[3] - 2), -9, 0.0, "a knock like a gavel"); put(rustle(0.3, rng(41), 1.0, 700, 3800), fr(at(3, 1) - 4), -17); put(whoosh(0.26, rng(42), 0.45, 500, 2700), fr(at(3, 11) - 5), -16, 0.2); put(knock(rng(43), 1.2, 230), fr(at(3, 12)), -9, 0.1, "you too")
 # 4-5 the test
-steps(W["cook"], 10, -12, 0.2, 0.0, "the cook goes in", 0); flap(at(4, 6), 50); put(creak(0.55, rng(51), 70, 130) * 0.5, fr(at(4, 11)), -13, 0.0, "the whole market leans in"); put(rustle(0.4, rng(52), 1.2, 600, 3000), fr(at(4, 11) - 2), -14)
-steps(W["gardener"], 9, -14, -0.6, -0.3, "the gardener", 20); steps(W["guard"], 9, -14, -0.6, -0.3, "the guard", 40)
+for i, e in enumerate(CJ["flaps"]):  # the cloth is pulled aside, and falls shut
+    put(rustle(0.24, rng(1400 + i), 1.0, 700, 4200), fr(e["grab"]), -15, -0.3, "the flap, pulled aside" if i == 0 else None); put(rustle(0.34, rng(1420 + i), 1.1, 400, 2600), fr(e["rel"]), -14, -0.25, "it falls shut" if i == 0 else None); put(thump(rng(1440 + i), 90, 0.18, 0.5), fr(e["rel"] + 6), -19, -0.25)
+steps(W["cook"], 9, -12, -0.4, -0.2, "the cook goes in", 0); put(creak(0.55, rng(51), 70, 130) * 0.5, fr(at(4, 11)), -13, 0.0, "the whole market leans in"); put(rustle(0.4, rng(52), 1.2, 600, 3000), fr(at(4, 11) - 2), -14)
+steps(W["gardener"], 8, -14, -0.6, -0.3, "the gardener", 20); steps(W["guardUp"], 6, -12, 0.0, -0.4, "the guard marches up", 30); steps(W["guard"], 8, -14, -0.6, -0.3, "the guard", 40)
 for i, f in enumerate((at(4, 13) + 4, at(5, 2) + 6, at(5, 5) + 6)): put(clink(rng(60 + i), 3400, 0.05, 0.5), fr(f), -25, 0.3, "nothing at all" if i == 0 else None)
 Y = CJ["yawn"]; t_ = tt(1.05); put(fades(bp(rng(70).standard_normal(len(t_)), 300, 1500) * np.sin(np.pi * t_ / 1.05) ** 1.3 * 0.7, 0.05, 0.2), fr(Y["a"] + 4), -14, 0.2, "the yawn: air only")
 # 6 the girl
@@ -100,14 +102,14 @@ put(boom(rng(190), 40, 1.6, 1.1), fr(at(10, 20)), -5, 0.0, "the merchant's", wet
 for i in range(6): put(rustle(0.2, rng(200 + i), 1.3, 1300, 6000), fr(at(11, 1) + 8 * i), -13, 0.15 * (-1) ** i, "brush, brush" if i == 0 else None)
 put(clink(rng(210), 900, 0.12, 0.7), fr(at(11, 6)), -17, -0.3, "the bucket"); put(creak(0.4, rng(211), 60, 110) * 0.4, fr(at(11, 9)), -15); put(whoosh(0.22, rng(212), 0.3, 600, 3200), fr(at(11, 13)), -14, 0.0, "he snatches his hand back"); put(thump(rng(213), 120, 0.15, 0.9), fr(at(11, 13) + 3), -13)
 # 12 gold
-R = CJ["run"]; put(whoosh(0.35, rng(220), 0.3, 400, 2400), fr(R["a"]), -13, 0.0, "off he goes")
+R = CJ["run"]; put(whoosh(0.35, rng(220), 0.3, 400, 2400), fr(CJ["spin"]), -13, 0.2, "he spins round"); put(whoosh(0.35, rng(219), 0.35, 400, 2400), fr(R["a"]), -14, 0.3, "off he goes"); steps(CJ["after"]["judge"], 13, -17, -0.4, 0.0, "the judge, in no hurry", 700); put(rustle(0.3, rng(218), 1.2, 300, 1800), fr(R["b"] - 5), -13, 0.4, "he skids")
 for i, f in enumerate(np.arange(R["a"] + 2, R["b"] - 2, 6.5)): put(boot(rng(221 + i), 0.9), fr(f), -10, 0.0)
 SP = CJ["spill"]
 for i in range(64):
     q = rng(240 + i); a = fr(SP) + 0.36 + 1.15 * (i / 64) ** 0.8; put(clink(q, 2600 + 2200 * q.random(), 0.10 + 0.12 * q.random(), 0.9), a, -14 + 3 * q.random(), 0.5 * (q.random() * 2 - 1), "it rains gold" if i == 0 else None); put(clink(q, 3300 + 1500 * q.random(), 0.06, 0.7), a + 0.26, -20, 0.5 * (q.random() * 2 - 1))
 for i, d in enumerate((0, 0.12, 0.2, 0.26, 0.30, 0.33, 0.35)): put(clink(rng(310 + i), 3900, 0.07, 0.8), fr(at(12, 12) + 6) + d, -19, 0.4, "the last coin spins" if i == 0 else None)
 # 13 pay her
-put(clink(rng(320), 2700, 0.2, 0.9), fr(L[13] - 3), -14, -0.1, "the bag"); put(whoosh(0.3, rng(321), 0.4, 400, 2000), fr(CJ["give"]), -17, -0.2); put(thump(rng(322), 130, 0.2, 1.0), fr(CJ["give"] + 12), -9, -0.2, "into her hands"); [put(clink(rng(323 + i), 2500 + 300 * i, 0.18, 0.9), fr(CJ["give"] + 12) + 0.03 * i, -14, -0.2) for i in range(4)]
+put(whoosh(0.4, rng(319), 0.4, 500, 1900), fr(CJ["bag"]["a"]), -19, 0.2, "the bag flies"); put(thump(rng(318), 150, 0.16, 0.9), fr(CJ["bag"]["b"]), -11, 0.0, "caught"); put(clink(rng(320), 2700, 0.2, 0.9), fr(CJ["bag"]["b"]), -14, -0.1); put(whoosh(0.3, rng(321), 0.4, 400, 2000), fr(CJ["give"]), -17, -0.2); put(thump(rng(322), 130, 0.2, 1.0), fr(CJ["give"] + 12), -9, -0.2, "into her hands"); [put(clink(rng(323 + i), 2500 + 300 * i, 0.18, 0.9), fr(CJ["give"] + 12) + 0.03 * i, -14, -0.2) for i in range(4)]
 # 14 the tin
 LD = CJ["lids"]; put(creak(0.12, rng(330), 200, 420) * 0.5, fr(LD["a"]), -14, -0.1); put(clink(rng(331), 1250, 0.45, 1.0), fr(LD["a"] + 5), -8, -0.1, "the lid of the tin", wet=True); put(clink(rng(332), 1700, 0.25, 0.8), fr(LD["b"] + 1), -12, -0.3)
 put(knock(rng(333), 1.0, 330), fr(at(14, 11)), -8, 0.0, "empty", wet=True); put(clink(rng(334), 1500, 0.4, 0.7), fr(at(14, 11)), -13, 0.0, wet=True); put(whoosh(0.35, rng(335), 0.4, 300, 1600), fr(SHOT["tin~who"][0]), -20)

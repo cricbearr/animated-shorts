@@ -4,7 +4,7 @@ import { Buckets, bbox, lathe, place, prep, rod, worldUV } from "../../shared/bu
 import { hash } from "../../shared/props/hash";
 import type { M } from "./mats";
 import { board } from "./place";
-import { V3, c01, lp } from "./story";
+import { FLAP, TENT, V3, c01, lp, sm } from "./story";
 
 const group = (root: THREE.Object3D, mt: M, fill: (b: Buckets) => void) => { const g = new THREE.Group(), b = new Buckets(); fill(b); b.meshes(mt, g); root.add(g); g.visible = false; return g; };
 /** the merchant's chest on its stand, lid up, nothing in it but one moth-eaten corner */
@@ -48,4 +48,19 @@ export class Tin { g: THREE.Group; lid: THREE.Group; static R = 0.21; static H =
   /** the rim of the lid where her hands hold it */
   grip(s: 1 | -1): V3 { return this.lid.localToWorld(new THREE.Vector3(s * (Tin.R + 0.015), -0.01, 0.03)).toArray() as V3; }
 }
-void lp;
+/** the two cloth flaps at the way in (hero). They hang closed, a hand pulls one aside or a body pushes through, and they fall back and swing. The cloth is
+ *  worked out anew for every frame: gathered into folds where it is pulled, fixed along the top, heavy at the hem */
+export type FlapState = { /** pulled open, 0 closed .. 1 */ o: number; /** swinging in (+) or out (-), metres at the hem */ sway: number };
+export class Flaps { private m: THREE.Mesh[] = []; private static U = 26; private static V = 24;
+  constructor(root: THREE.Object3D, mt: M) { const { U, V } = Flaps, id: number[] = []; for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) { const a = j * (U + 1) + i; id.push(a, a + 1, a + U + 1, a + 1, a + U + 2, a + U + 1); }
+    for (const s of [-1, 1]) { const g = new THREE.BufferGeometry(), n = (U + 1) * (V + 1), uv = new Float32Array(n * 2), c = new Float32Array(n * 3); for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) { const k = j * (U + 1) + i, hem = j > V - 3 ? 1 : 0, edge = i > U - 2 ? 1 : 0; uv.set([(i / U) * 0.8 + s, (j / V) * 2.2], k * 2); c.set(hem || edge ? [0.62, 0.07, 0.06] : [0.86, 0.6, 0.2], k * 3); } g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.setIndex(id); const m = new THREE.Mesh(g, mt("cloth")); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.name = "flap"; root.add(m); this.m.push(m); } }
+  set(f: number, north: FlapState, south: FlapState) { const { U, V } = Flaps; [north, south].forEach((q, n) => { const p = this.m[n].geometry.attributes.position as THREE.BufferAttribute; for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) { const [x, y, z] = flapPoint(n ? 1 : -1, i / U, j / V, q, f); p.setXYZ(j * (U + 1) + i, x, y, z); } p.needsUpdate = true; this.m[n].geometry.computeVertexNormals(); }); }
+}
+const FX = TENT.x0 - 0.06, top = (z: number) => Math.min(2.4, lp(TENT.ridge - 0.02, TENT.wall - 0.02, Math.abs(z) / TENT.w) - 0.1 * Math.sin((Math.PI * Math.abs(z)) / TENT.w) + 0.05);
+/** a point of a flap: s = -1 north, 1 south; u 0 at its post .. 1 at its free edge; v 0 at the top .. 1 at the hem */
+export const flapPoint = (s: 1 | -1, u: number, v: number, q: FlapState, f: number): V3 => { const out = s * 0.8, free = s < 0 ? 0.07 : -0.03, hand = Math.exp(-(((v - 0.56) / 0.3) ** 2)), g = c01(q.o) * sm(v / 0.24) * (0.8 + 0.2 * hand), zc = lp(out, free, u), z = lp(zc, lp(out, out * 0.86, u), g), wind = 0.012 * Math.sin(f * 0.09 + u * 2 + s) * v;
+  return [FX - (s < 0 ? 0.02 : -0.02) + (0.014 + 0.05 * g) * Math.sin(u * 23 + s) * (0.35 + 0.65 * v) + (q.sway * (0.25 + 0.75 * u) + wind) * v ** 1.6, lp(top(zc), 0.03 + 0.04 * g * u, v), z + 0.35 * Math.abs(q.sway) * u * v * s * 0.6]; };
+/** where a hand holds the free edge */
+export const flapEdge = (s: 1 | -1, q: FlapState, f: number): V3 => { const p = flapPoint(s, 0.97, 0.56, q, f); return [p[0] - 0.05, p[1], p[2]]; };
+/** what the flaps do at frame f: pulled by a hand, or pushed by somebody coming out, then falling back and swinging until they hang still */
+export const flapsAt = (f: number): [FlapState, FlapState] => { const n: FlapState = { o: 0, sway: 0 }, s: FlapState = { o: 0, sway: 0 }; for (const e of FLAP) { const pull = (0.62 * sm((f - e.grab) / (e.open - e.grab)) + 0.33 * sm((f - e.push) / 7)) * (1 - sm((f - e.rel) / 7)), d = f - e.rel - 3, sw = d > 0 && d < 60 ? Math.exp(-d / 12) * Math.sin(d * 0.42) : 0, bulge = Math.sin(Math.PI * c01((f - e.grab) / (e.rel - e.grab))); n.o = Math.max(n.o, pull); s.o = Math.max(s.o, (0.18 * sm((f - e.grab) / (e.open - e.grab)) + 0.62 * sm((f - e.push) / 6)) * (1 - sm((f - e.rel) / 7))); n.sway += e.dir * (0.2 * sw + 0.1 * bulge * pull); s.sway += e.dir * (0.15 * sw + 0.08 * bulge * pull); } return [n, s]; };

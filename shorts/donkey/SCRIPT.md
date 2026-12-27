@@ -73,3 +73,10 @@ Pull this donkey's tail. If it SCREAMS, you're the thief. A rich merchant's gold
 - **Edge light** on the surroundings: sun by day, the lamp in the kitchen, the glowing cloth inside the tent.
 - Unchanged: voice, sound, timing, cameras, people.
 - Checked: `tsc`, all frames build, 0 shader errors, `edge_check.mjs`, `framing_check.mjs` 0 FAIL, look board (`scripts/donkey_look.ts`). To judge on the render: strength of the edge light, the donkey's lines in motion.
+
+## Draft 3 (2026-12-27, after the owner's notes on the draft 2 render)
+- **Into the tent:** a real cloth flap at the way in. Each one stands at it, looks back, pulls it aside and goes in through the middle; it falls shut and swings. The next in line stand whole in the picture. The guard marches up and salutes first, the judge listens at the cloth (this replaces the wide side view), the merchant is smug behind the girl, and she watches him stroll in and out.
+- **The run:** wide, with the row, the girl and the judge in the picture. The merchant ducks, spins and runs in side view past his own empty chest, leaking coins; the gold bursts out as he skids. The judge walks after him, the girl hurries behind, and the money bag flies out of the coat into the judge's hand, so line 13 needs no jump.
+- **More movement:** the draft 2 render failed motion_check (35 % near-static, median 13, three frozen stretches at 0-1.5, 7.75-8.75 and 15.25-17.25 s). Held shots now push in slowly.
+- Kitchen walls without cracks and less orange; the sign over the donkey hangs higher, so its ears no longer cover KNOWS.
+- Shared, opt-in: `over` on the side drawing (hats, wigs), `Outfit.hands` (sooty hands while walking), `plaster(..., cracks)`.
