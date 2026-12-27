@@ -80,3 +80,7 @@ Pull this donkey's tail. If it SCREAMS, you're the thief. A rich merchant's gold
 - **More movement:** the draft 2 render failed motion_check (35 % near-static, median 13, three frozen stretches at 0-1.5, 7.75-8.75 and 15.25-17.25 s). Held shots now push in slowly.
 - Kitchen walls without cracks and less orange; the sign over the donkey hangs higher, so its ears no longer cover KNOWS.
 - Shared, opt-in: `over` on the side drawing (hats, wigs), `Outfit.hands` (sooty hands while walking), `plaster(..., cracks)`.
+
+## Draft 4 (2026-12-27, after the draft 3 render: 5 % near-static, median 16, no frozen stretch, look_check fine)
+- The lens scraped along the tent cloth at 17.7 s: the travel to the yawn is now a cut, and "Silence" holds on the shut flap and the listening judge (18 real cuts; motion_check counts fast travels too, 32 in draft 3).
+- Nobody is cut in half at the edge of the entry shots; the run has less empty floor.
