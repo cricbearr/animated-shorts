@@ -26,6 +26,7 @@ import { EggdropShort, EGGDROP_FRAMES } from "./videos/eggdrop/Eggdrop";
 import { WhisperShort, WHISPER_FRAMES } from "./videos/whisper/Whisper";
 import { BoulderShort, BOULDER_FRAMES } from "./videos/boulder/Boulder";
 import { GRAVES_FRAMES, GravesShort } from "./videos/graves/Graves";
+import { DONKEY_FRAMES, DonkeyShort } from "./videos/donkey/Donkey";
 import { TOAST_FRAMES, ToastShort } from "./videos/toast/Toast";
 import { SoupbarsShort, SOUPBARS_FRAMES } from "./videos/soupbars/Soupbars";
 import { VisualBenchNew, VisualBenchOld, VISUALBENCH_FRAMES } from "./videos/visualbench/VisualBench";
@@ -79,6 +80,7 @@ export const Root: React.FC = () => (
     <Composition id="WhisperShort" component={WhisperShort} durationInFrames={WHISPER_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BoulderShort" component={BoulderShort} durationInFrames={BOULDER_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="GravesShort" component={GravesShort} durationInFrames={GRAVES_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="DonkeyShort" component={DonkeyShort} durationInFrames={DONKEY_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ToastShort" component={ToastShort} durationInFrames={TOAST_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SoupbarsShort" component={SoupbarsShort} durationInFrames={SOUPBARS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="WetphoneCover" component={WetphoneCover} width={1080} height={1920} />

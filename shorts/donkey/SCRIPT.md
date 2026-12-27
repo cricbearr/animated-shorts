@@ -1,11 +1,12 @@
-# "Why Ten Suspects Pulled a Donkey's Tail": script v2 (hook picked by the owner), waiting for the voice take (2026-12-27)
+# "Why Ten Suspects Pulled a Donkey's Tail": draft 1 ready for the owner's Mac (2026-12-27)
 
 - **Type:** story lane (§1c), FICTION around an old story.
 - **Scorecard (§1d):** 4.5/5 (owner's score).
 - **Title:** Why Ten Suspects Pulled a Donkey's Tail
 - **Description:** One thief, ten suspects, and a donkey that really doesn't care. An old story, retold. #shorts #story #animation
 - **Frame 1:** a bright, noisy market. A donkey's bored face pokes out of one end of a dark tent; a line of sweating suspects waits at the other. Already moving.
-- **KC cameo:** at a market stall, covering his ears with everyone else on line 6 (under 1.5 s).
+- **KC cameo:** stands in the crowd sipping chai while everybody else covers their ears (21.0-22.5 s, 1.5 s).
+- **Composition:** `DonkeyShort` (`video/src/videos/donkey/`)
 - **Loop:** in the last shot the donkey's bored face pokes in through the judge's kitchen window; the lens goes to it and lands on frame 1.
 
 ## Facts and sources
@@ -46,3 +47,21 @@
 ```
 Pull this donkey's tail. If it SCREAMS, you're the thief. A rich merchant's gold is gone, and he points straight at his servant girl. [shouting] "Lock her up!" "All ten people in the house get tested," says the judge. "You too." The cook goes into the dark tent first. The whole market leans in. Silence. The gardener. Silence. The guard. Silence. The donkey yawns. Then the girl goes in, shaking, and everybody covers their ears. Nothing. Last, the merchant strolls in, strolls out, and smiles. Not a sound. [laughs] "Your magic donkey is BROKEN!" he yells, and the whole market laughs with him. The judge doesn't. "Show me your hands." Nine pairs of hands come up, and every single one is black. One pair is perfectly clean. And it's the MERCHANT'S. The tail was covered in black soot, and only the thief was too scared to touch it. He turns to run, and his own gold falls out of his coat. "Good," says the judge. "Now you can pay her." That night, the judge's wife opens the cake tin, and it's empty. "Who ate my cake?" The judge proudly holds up two black hands. [sarcastic] "See? Innocent." She smiles. "Today, I put the soot on the cake tin."
 ```
+
+## Voice (owner's take of 2026-12-27)
+- `voice/take.mp3` -> `voice/voice.wav`: only pauses were shortened (0.16 s at most), speed untouched. 60.2 s of speech, 3.40 words/s, `pace_check.py donkey --story` passes (just: 0.18 s would be 3.36). Short length 61.0 s (1829 frames).
+- Whisper hears the first "soot" right, but the last one ("the soot on the cake tin") as "sit". The caption and the black marks on the tin carry it; re-take that line if it also sounds like that to the owner.
+
+## Picture
+- Places: the market square with the tent (day), the inside of the tent (dim red), the judge's kitchen (night, lamplight). 36 camera setups in `story.ts`, each with its reason, 17 cuts, no transition moves.
+- Longest unbroken stretch: lines 8-9, from the merchant and the donkey past the laughing crowd onto the judge.
+- Hero props: the donkey (modelled, always bored: chews, blinks, flicks an ear, yawns once), the gold (coins that fall, hop and lie flat), the cake tin (she turns it round on "soot": two black hands on the far side).
+- Supporting: the tent, the empty chest, the bag, the soot bucket and brush.
+- Signs: THE DONKEY KNOWS, THIEF TEST, MY GOLD, SOOT, CAKE.
+- The tail is seen once, in line 11, at medium size and only after the hands.
+
+## Checks before draft 1 (2026-12-27)
+- `tsc` clean, `framing_check.mjs donkey` 0 FAIL, `check_transitions.mjs donkey` 0 moves, all 1829 frames build, `scripts/donkey_compile.mjs` 0 shader errors.
+- Sound: `audio/make_audio.py`, -14.1 LUFS, -1.3 dBTP. The music stops dead at every "Silence". No synthesized voices, laughs or donkey noises.
+- Tools: `scripts/donkey_board.ts` (flat storyboard, no rendering).
+- Needs the owner's render: how the kitchen and the tent light come out, motion_check, look_check (`--night` for 49.6-61.0 s and the tent, 40.7-44.5 s).
