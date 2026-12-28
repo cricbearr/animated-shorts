@@ -5,7 +5,9 @@ Length 58.267 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 -   0.00 s (f0): music: the waddle, one beat a step
 -   0.00 s (f0): the yard: light wind, birds
 -   0.00 s (f0): two hundred pairs of shoes, all in step
--   0.67 s (f20): up over the yard
+-   0.35 s (f11): straight up into the air
+-   1.20 s (f36): wind, high over the jail
+-   2.78 s (f83): and down like a bird
 -   3.60 s (f108): slapped knees
 -   4.93 s (f148): he whistles the same tune, before the door and after it
 -   5.70 s (f171): the bars fall

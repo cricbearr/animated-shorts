@@ -78,7 +78,7 @@ def shut(t, k=1.0, name=None, g=-5):  # a cell door
     for i, f0 in enumerate((172, 389, 611, 934, 1530)): put(clink(rng(600 + i), f0, 0.7 - 0.09 * i, 0.9) * k, t, g - 2 * i, 0.1 * (-1) ** i, name if i == 0 else None, wet=True)
     put(boom(rng(610), 52, 0.7, k), t, g - 2)
 # 1 the yard
-waddle(0, L[2] - 6, -18, 3, name="two hundred pairs of shoes, all in step"); put(whoosh(0.7, rng(20), 0.45, 250, 1500), fr(sh("hook~wide")), -20, -0.2, "up over the yard"); put(whoosh(0.6, rng(21), 0.45, 250, 1700), fr(sh("hook~row")), -20, 0.2); put(whoosh(0.35, rng(22), 0.4, 400, 2200), fr(sh("hook~guards")), -18, 0.2)
+waddle(0, L[2] - 6, -18, 3, name="two hundred pairs of shoes, all in step"); put(whoosh(1.5, rng(20), 0.45, 160, 1700), fr(sh("hook~drone")) - 0.05, -13, 0.0, "straight up into the air"); bed(1.0 * breeze(D(sh("hook~drone") + 24, sh("hook~guards") + 14), rng(23), 1.0, 0.5, 700), sh("hook~drone") + 24, sh("hook~guards") + 14, -19, 0.4, 0.35, "wind, high over the jail"); put(whoosh(1.0, rng(21), 0.62, 200, 2100), fr(sh("hook~guards")) - 0.02, -13, 0.1, "and down like a bird"); put(whoosh(0.35, rng(22), 0.4, 400, 2200), fr(sh("hook~guards")) + 0.6, -20, 0.2)
 for i in range(7): put(thump(rng(120 + i), 150 + 30 * (i % 3), 0.09, 0.8), fr(at(1, 11) + 5 * i), -17, 0.5 * np.sin(i * 1.9), "slapped knees" if i == 0 else None)
 # 2 the whistler
 for i, f in enumerate(range(L[2], CJ["slam"] - 4, 9)): put(boot(rng(30 + i), 0.4), fr(f), -20, 0.1)

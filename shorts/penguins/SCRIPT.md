@@ -1,4 +1,4 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 4 waiting for his render
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 5 waiting for his render
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
@@ -55,7 +55,7 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - 3.35 words/s including about 1 s of laughter before line 9 (that gap is the laugh, not silence).
 
 ## Build
-- `video/src/videos/penguins/`: `story.ts` (41 shots, 15 cuts, two of them hidden behind a post in the seasons race), `people.ts`, `crowd.ts`, `place.ts`, `props.ts`, `world.ts`.
+- `video/src/videos/penguins/`: `story.ts` (40 shots, 15 cuts, two of them hidden behind a post in the seasons race), `people.ts`, `crowd.ts`, `place.ts`, `props.ts`, `world.ts`.
 - The people always stand at y = 0; the wall, the stairs, the cell block and the world outside sink by `riseAt(shot)`. Outside, a bank of grass starts at the top of the wall and runs 8 m down into the valley (draft 2).
 - New shared tools, first used here: leafy trees and meadows (`build/leafy.ts`), rain, snow, wind (`render/weather.ts`), striped suits (`toon.ts`).
 - Sound: one tune, the waddle, one beat a step (`audio/make_audio.py`, `audio/cues.md`). The band laughs, no made voices.
@@ -87,4 +87,11 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - **Three camera jerks** when the warden opens the floor (21.7, 22.2 and 22.6 s, each stronger). The five boards now come up in three heaves (two, two, one) with a thud each.
 - From the self review: last faint hairlines beside people, blue sky through the corner of the cell, rings round the footprints, far trees that looked brown (evening haze is neutral now).
 - Checked: `tsc`, every frame builds, 0 shader errors, `edge_check`, `framing_check` 0 FAIL, mix -14.2 LUFS, -1.3 dBTP.
+
+## Draft 5 (2026-12-28; the owner on draft 4: "looks fine", one thing to try)
+- Self review of draft 4: the three jerks sit exactly on the three heaves; hairlines, blue strip, footprint rings and brown trees are gone; motion_check passes (9 % near-static).
+- **Opening:** the first picture is unchanged, then the lens goes straight up (0.4-1.9 s) to a drone shot of the whole jail, drifts forward (1.9-2.8 s) and dives to the laughing guards (3.7 s). It replaces the low wide shot and the low run along the line.
+- For it the jail got a cell block with roof and chimneys, closed walls, forest and fields to the west, a ring of men who waddle in a circle, a washing line, benches, and a big chalk penguin on the ground that is seen only from the air. All of this is visible in line 1 only (`aerial`, `country` in `place.ts`).
+- Footprints a little darker (they were paler than the ground in the shade).
+- Checked: `tsc`, every frame builds (2.21 M triangles in the opening), 0 shader errors, `framing_check` 0 FAIL, `check_transitions` ok, mix -14.2 LUFS, -1.3 dBTP.
 
