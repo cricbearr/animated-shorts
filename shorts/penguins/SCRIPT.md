@@ -1,4 +1,4 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 5 waiting for his render
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 6 waiting for his render
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
@@ -94,4 +94,9 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - For it the jail got a cell block with roof and chimneys, closed walls, forest and fields to the west, a ring of men who waddle in a circle, a washing line, benches, and a big chalk penguin on the ground that is seen only from the air. All of this is visible in line 1 only (`aerial`, `country` in `place.ts`).
 - Footprints a little darker (they were paler than the ground in the shade).
 - Checked: `tsc`, every frame builds (2.21 M triangles in the opening), 0 shader errors, `framing_check` 0 FAIL, `check_transitions` ok, mix -14.2 LUFS, -1.3 dBTP.
+
+## Draft 6 (2026-12-28; the owner on draft 5: "everything looks good", the cave should be darker and candle-lit)
+- **Cave:** the background light is nearly off; the candle on his cap is the only lamp: golden, falling off quickly, with a soft glow round the flame and a weak warm bounce. About a third darker on average (60 instead of 90 of 255), bright near the candle, dark at the ends. Dimmer near the end wall so that the spoon does not burn out.
+- Self review of draft 5: the caption covered the chalk penguin (moved up the yard); a black gap in the corner beside the spoon (closed).
+- Checked: `tsc`, the changed frames build, 0 shader errors, `framing_check` 0 FAIL. look_check will call 24-28 s dark: planned. Sound unchanged.
 

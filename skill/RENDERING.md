@@ -229,6 +229,7 @@ The owner's comparison with other channels: our trees looked like clay and our p
 - **Dug earth:** layers, scoops and stones built as geometry with colours per point (the tunnel in `videos/penguins/place.ts`); a flat soil texture looked like caramel in the render.
 - **Greens:** dark side about #1a2c14, middle #45582e, sunlit #8fa45a. Lime or pale yellow leaves look cheap. Leaves and grass get no edge light. `scripts/penguins_light.mjs` prints the greens of a frame.
 - **Wind:** `sway` is only for plants built 1 m tall and scaled up. On anything placed high up (ivy) it throws the points off the wall, and the storyboard doesn't show it, because it draws no shaders.
+- **Candlelight:** switch the ambient light nearly off (`env.out` about 0.36) and let one golden point light with fast falloff do the work, plus a weak bounce and an additive glow (`Candle` in `videos/penguins/props.ts`). Bright ambient light under ground looks like sunshine.
 - **Seasons:** `shared/render/weather.ts` (`season`, `seasoned`, `sway`, `Falling`): snow that settles, wet ground, wind, rain and flakes the lens flies through.
 - **Crowds:** `videos/penguins/crowd.ts` repeats a few drawn people as instances. Keep the nearest ranks as real cards, because the instances do not act.
 - **Striped or loose suits:** `print: { kind: "stripes" }` and `trousers` in the outfit (`actor/rig/toon.ts`).
