@@ -1,4 +1,4 @@
-# "Why He Cut a Hole in His Umbrella" (Roshan Tales, short 2): script v2, waiting for the owner's approval
+# "Why He Cut a Hole in His Umbrella" (Roshan Tales, short 2): script v2 approved (he sent the take, 2026-12-28), draft 1 ready to render
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Scorecard (RETENTION.md §1d):** 4.5/5 (the owner's idea brief, 2026-12-28).
@@ -49,7 +49,29 @@
 18. The man with a hole in his umbrella waves from below. "Buy a better one!"
 19. And now the whole bus stop is lining up for his scissors.
 
-## ElevenLabs paste (model Eleven v3, voice Alex, stability 50 / similarity 75, speed 1.1; one block)
+## ElevenLabs paste (voice Alex; the owner made the take with Eleven v4, stability 45 / similarity 75; one block)
 ```
 [excited] It's POURING, and he's cutting a hole in his brand-new umbrella! The wind has already wrecked FIVE this week. The umbrella seller laughs so hard he has to hold on to his stall. [laughs] "You broke it before the wind did!" He sold him every single one, and he's already holding out number seven, for DOUBLE the price. "Buy a better one!" [mischievously] But the man with the scissors just grins. He ties a little flap of cloth over the hole, like a silly hat. Now the whole bus stop is giggling. [excited] The first gust steals a hat. The second one tips over the bin, and five dead umbrellas go rolling down the street. The seller rubs his hands. Then the biggest gust of the day comes howling around the corner. Snap, snap, SNAP! Every umbrella at the bus stop flips inside out. He squeezes his eyes shut and holds on tight. The little flap pops up, and his umbrella doesn't even MOVE. He opens one eye. The wind goes out through the hole, so it has nothing to push. But that same gust gets under the seller's GIANT umbrella, and up he goes, screaming. The man with a hole in his umbrella waves from below. "Buy a better one!" And now the whole bus stop is lining up for his scissors.
 ```
+
+## Voice (the owner's take of 2026-12-28, already sped up to 1.15x by him)
+- `voice/take.mp3` -> `voice/voice.wav`: the speed is untouched, only pauses were shortened (`tighten_gaps.py umbrella --max 0.2 --keep "eye"`). `fix_words.py` joins "brand-new" and splits "on to".
+- 58.0 s of speech, 3.79 words/s, `pace_check.py umbrella --story` passes. One pause is kept on purpose: after "He opens one eye."
+
+## Picture
+- `video/src/videos/umbrella/`: `story.ts` (42 camera setups, 12 cuts, no transition moves), `brolly.ts` (the umbrella, the cut piece, the little hat), `place.ts` (the corner), `people.ts`, `fx.ts` (rain, leaves, gusts, spray), `world.ts`. `UmbrellaShort`, 1755 frames, 58.5 s.
+- One street corner. The wind always blows from the corner on the left to the right: bus stop first, then him, then the seller. Rain, leaves, scarves, shop signs and trees follow one wind curve (`windAt`).
+- Hero props: the umbrella (eight bending ribs, stretched cloth; one build for open, inside out, wrecked, with a hole, and the seller's giant one), the scissors (`shared/props/scissors.ts`), the little dotted hat with bows.
+- The cut runs on through the loop: at 58.5 s it is exactly as far as in frame 1.
+- Air is drawn at his umbrella only in line 16: in under the cloth, up through the hole and out under the little hat. In line 17 the same strokes go in under the giant umbrella and find no way out.
+- In-world text: BUS, CAKES, BOOKS, TEA, and the price sign that turns from 10 to 20 on "double". No KC.
+
+## Sound
+- `audio/make_audio.py`: a rainy-day tango in D minor on plucked strings; the seller has it on a tuba; one chord for every snap; only a drum roll when the wind hits him, one small bell for the hat; D major through the hole; a trombone slide for the scream; the whole band into frame 1. No synthesized voices.
+
+## Draft 1 checks (2026-12-28, no rendering)
+- `tsc` clean; `framing_check` 0 FAIL, 14 WARN; `check_transitions` ok; all 1755 frames build (at most 139 draw calls, 0.45 M triangles); 0 shader errors.
+- Movement estimated from flat sketches: 6 % near-static, median change 24, no still stretch. Light in numbers before the post chain: 107-145, darkest while the big gust comes and on the close shot of his grin.
+- Mix -14.0 LUFS, -1.3 dBTP. Whisper on the finished mix hears every line (three small connecting words differ).
+- Needs the owner's render: rain and gust strokes in motion, wet surfaces, brightness (`look_check.py`), the inside of the umbrellas, his shirt colour, `motion_check.py`.
+- Tools: `scripts/umbrella_board.ts` (flat sketches), `scripts/umbrella_compile.mjs` (shaders), `scripts/umbrella_light.mjs` (light in numbers). `scripts/storyboard.ts` now shows the right average colour for cloth with a drawn texture.

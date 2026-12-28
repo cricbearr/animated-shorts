@@ -1,0 +1,64 @@
+# Why He Cut a Hole in His Umbrella - sound cues
+
+Length 58.500 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): music: a rainy-day tango, plucked
+-   0.00 s (f0): rain, from the first frame to the last
+-   0.13 s (f4): snip, snip
+-   2.87 s (f86): the last bit tears
+-   3.07 s (f92): the round piece flies off
+-   3.47 s (f104): five wrecks shiver in the bin
+-   5.50 s (f165): down the street
+-   5.68 s (f170): the seller: the tune on a tuba
+-   7.63 s (f229): the stall shakes with him
+-  11.34 s (f340): a coin for every umbrella
+-  12.85 s (f386): number seven
+-  13.00 s (f390): number seven
+-  15.24 s (f457): the price turns over
+-  15.27 s (f458): ka-ching
+-  17.40 s (f522): he snips the air
+-  17.43 s (f523): the grin, on tiptoe
+-  19.40 s (f582): a bow for every bar
+-  19.75 s (f592): a scrap of cloth
+-  20.17 s (f605): four bows
+-  21.05 s (f632): up it goes
+-  21.10 s (f633): ta-da
+-  22.55 s (f676): the bus stop giggles in fifes
+-  24.30 s (f729): the wind rises with the picture
+-  24.83 s (f745): the first gust
+-  25.03 s (f751): off comes the hat
+-  25.97 s (f779): the second one
+-  26.67 s (f800): the bin goes over
+-  26.93 s (f808): five dead umbrellas roll off
+-  26.93 s (f808): five umbrellas run away with the tune
+-  29.85 s (f895): the tuba rubs its hands
+-  29.97 s (f899): he rubs his hands
+-  31.33 s (f940): a low chord climbs
+-  31.33 s (f940): it comes down the side street
+-  33.20 s (f996): shop signs rattle
+-  34.43 s (f1033): SNAP
+-  34.53 s (f1036): a chord a snap
+-  34.83 s (f1045): SNAP
+-  35.13 s (f1054): SNAP
+-  36.80 s (f1104): and the last one
+-  37.02 s (f1111): the lady: a slide downhill
+-  37.10 s (f1113): she is dragged off
+-  38.13 s (f1144): it hits him
+-  38.33 s (f1150): a drum roll
+-  41.10 s (f1233): and flutters
+-  41.10 s (f1233): one small bell
+-  41.10 s (f1233): the little hat pops up
+-  41.23 s (f1237): people run past
+-  41.67 s (f1250): the tune, very small, not moved at all
+-  44.00 s (f1320): one eye
+-  44.95 s (f1348): the air whistles out through the hole
+-  45.05 s (f1352): through the hole into D major
+-  47.55 s (f1427): the tuba has no idea
+-  48.30 s (f1449): the giant umbrella creaks
+-  50.20 s (f1506): off the ground
+-  50.33 s (f1510): the whole stall follows
+-  51.30 s (f1539): the scream: a trombone slides up
+-  52.08 s (f1562): him, in major
+-  52.93 s (f1588): down to him
+-  55.40 s (f1662): the whole band, and round again
+-  55.53 s (f1666): snip, snip again

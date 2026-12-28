@@ -1,0 +1,44 @@
+// The people of "Why He Cut a Hole in His Umbrella": him (shared/roshan.ts), the umbrella seller, four people at the bus stop, a few passers-by.
+import type { FrontOpts, OverInfo, Outfit, Pen } from "../../shared/actor/rig/toon";
+import { LOOK, shade } from "../../shared/actor/rig/toon";
+import { rimLine } from "../../shared/actor/rig/rim";
+import { ROSHAN_LIT, ROSHAN_SEED } from "../../shared/roshan";
+
+export type P2 = [number, number];
+export type Over = NonNullable<FrontOpts["over"]>;
+export type Person = { o: Outfit; seed: number; sc: number; len?: number; over?: Over; rear?: Over; side?: Over };
+const L = (-130 * Math.PI) / 180;
+/** Catmull-Rom through closed points, so cloth and hair have no corners */
+export const soft = (q: P2[], n = 5): P2[] => { const o: P2[] = [], N = q.length; for (let i = 0; i < N; i++) { const [a, b, c, d] = [-1, 0, 1, 2].map((k) => q[(i + k + N) % N]); for (let j = 0; j < n; j++) { const t = j / n, f = (k: 0 | 1) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t); o.push([f(0), f(1)]); } } return o; };
+export const both = (...f: (Over | undefined)[]): Over => (p, i, l) => f.forEach((x) => x?.(p, i, l));
+
+/** a bowler: round crown, band, curled brim. dy lifts it, tilt in degrees */
+export const bowler = (col: string, band: string, dy = 0, tilt = 0): Over => (p, i, l) => { if (l !== "head") return; const x0 = i.hx ?? 300, u = i.u, y0 = i.hc - 27 * u - dy * u, t = (tilt * Math.PI) / 180, r = (a: number, b: number): P2 => [x0 + (a * Math.cos(t) - b * Math.sin(t)) * u, y0 + (a * Math.sin(t) + b * Math.cos(t)) * u];
+  const crown = soft([r(-37, 0), r(-38, -16), r(-30, -35), r(-12, -44), r(12, -44), r(30, -35), r(38, -16), r(37, 0), r(0, 6)], 5); p.gradFill(crown, col, shade(col, 0.66), L, 0.42); rimLine(p as never, crown, col, L, { u, k: 1 } as never); p.poly(crown, null, 10); const b = soft([r(-38, -13), r(0, -6), r(38, -13), r(38, 0), r(0, 7), r(-38, 0)], 4); p.gradFill(b, band, shade(band, 0.75), L, 0.4); p.poly(b, null, 6);
+  const brim = soft([r(-59, -5), r(-46, 0), r(-22, 4), r(0, 5), r(22, 4), r(46, 0), r(59, -5), r(56, 4), r(32, 12), r(0, 15), r(-32, 12), r(-56, 4)], 5); p.gradFill(brim, col, shade(col, 0.66), L, 0.42); rimLine(p as never, brim, col, L, { u, k: 0.8 } as never); p.poly(brim, null, 9); };
+/** the seller's moustache: two long points, waxed and curled up; k = how far they stand up (he is pleased) */
+export const curls = (k = 0.5, col = "#2a1c22"): Over => (p, i, l) => { if (l !== "head") return; const x = i.hx ?? 300, u = i.u, y = i.hc + 14 * u; for (const s of [-1, 1]) { const q = soft([[x, y - 1 * u], [x + s * 12 * u, y - 5 * u], [x + s * 27 * u, y - 1 * u], [x + s * 38 * u, y - (4 + 5 * k) * u], [x + s * 44 * u, y - (13 + 9 * k) * u], [x + s * 38 * u, y - (19 + 11 * k) * u], [x + s * 40 * u, y - (13 + 7 * k) * u], [x + s * 34 * u, y - (7 + 3 * k) * u], [x + s * 24 * u, y + 7 * u], [x + s * 10 * u, y + 8 * u], [x, y + 4 * u]], 5); p.poly(q, col, 3); p.stroke([[x + s * 9 * u, y - 1 * u], [x + s * 22 * u, y + 0.5 * u]], 3, "#6d5560"); } };
+/** a money belt with a pouch, and a bow tie */
+const trader: Over = (p, i, l) => { if (l !== "body") return; const u = i.u, y = i.hip - 14 * u; p.stroke([[300 - 47 * u, y - 3 * u], [300, y + 4 * u], [300 + 47 * u, y - 3 * u]], 9 * u, "#241726"); p.stroke([[300 - 46 * u, y - 3 * u], [300, y + 4 * u], [300 + 46 * u, y - 3 * u]], 6 * u, "#8a5230"); const q = soft([[300 - 17 * u, y - 2 * u], [300 + 17 * u, y - 2 * u], [300 + 19 * u, y + 20 * u], [300, y + 25 * u], [300 - 19 * u, y + 20 * u]], 4); p.gradFill(q, "#b06d3e", "#7a4526", L, 0.4); p.poly(q, null, 7); p.ell(300, y + 9 * u, 4 * u, 4 * u, "#ffd24a", 4); const t = i.chin + 9 * u; for (const s of [-1, 1]) { const b = soft([[300, t], [300 + s * 17 * u, t - 9 * u], [300 + s * 19 * u, t], [300 + s * 17 * u, t + 9 * u]], 4); p.gradFill(b, "#ff5d5d", "#c23340", L, 0.4); p.poly(b, null, 6); } p.ell(300, t, 5 * u, 5 * u, "#ff7a6b", 5); };
+/** a scarf whose loose end flies on the wind. s = which way on the picture, w = 0..1 how strongly, t seconds */
+export const scarf = (col: string, s: number, w: number, t: number): Over => (p, i, l) => { if (l !== "body") return; const u = i.u, y = i.chin + 6 * u, A: P2[] = [], B: P2[] = [], n = 12, len = 74 * u; for (let k = 0; k <= n; k++) { const v = k / n, a = lp(1.25, 0.05, c(w)) + 0.25 * Math.sin(t * 9 - v * 5), wave = 9 * u * v * Math.sin(t * 14 - v * 7), x = 300 + s * (14 * u + Math.cos(a) * len * v), yy = y + 5 * u + Math.sin(a) * len * v + wave, h = (6.5 + 2.5 * v) * u; A.push([x, yy - h]); B.push([x, yy + h]); } const tail = [...A, ...B.reverse()]; p.gradFill(tail, col, shade(col, 0.74), L, 0.4); p.poly(tail, null, 7); for (const k of [0.62, 0.8]) p.stroke([A[Math.round(k * n)], B[n - Math.round(k * n)]], 4 * u, shade(col, 1.35)); const q = soft([[300 - 27 * u, y - 2 * u], [300, y + 5 * u], [300 + 27 * u, y - 2 * u], [300 + 24 * u, y + 11 * u], [300, y + 18 * u], [300 - 24 * u, y + 11 * u]], 4); p.gradFill(q, col, shade(col, 0.74), L, 0.4); p.poly(q, null, 7); };
+const lp = (a: number, b: number, k: number) => a + (b - a) * k, c = (x: number) => Math.max(0, Math.min(1, x));
+/** drops that run down the temples (rain); k = phase 0..1 */
+export const drops = (k: number, n = 4): Over => (p, i, l) => { if (l !== "head") return; const x = i.hx ?? 300, u = i.u; ([[-1, 0], [1, 0.45], [-1, 0.6], [1, 0.8], [-0.35, 0.3]] as const).slice(0, n).forEach(([s, o]) => { const t = (k + o) % 1, r = 5 * u * Math.sin(Math.PI * Math.min(1, 0.2 + t)); if (r > 1.5) { const cx = x + s * (38 + 3 * t) * u, cy = i.hc + (-16 + 50 * t) * u; p.poly(soft([[cx, cy - r * 1.9], [cx + r, cy], [cx, cy + r * 1.05], [cx - r, cy]], 4), "#a9dcf7", 5); } }); };
+/** tears of laughter */
+export const tears = (f: number): Over => (p, i, l) => { if (l !== "head") return; const x = i.hx ?? 300, u = i.u; for (const s of [-1, 1]) for (const o of [0, 0.5]) { const k = ((f * 0.06 + o) % 1 + 1) % 1, cx = x + s * (34 + 26 * k) * u, cy = i.hc + (-4 - 22 * k + 46 * k * k) * u, r = 5 * u * Math.sin(Math.PI * Math.min(1, k + 0.15)); if (r > 1) p.poly(soft([[cx, cy - r * 1.7], [cx + r, cy], [cx, cy + r], [cx - r, cy]], 4), "#a9dcf7", 5); } };
+/** hair from behind */
+const nape = (col: string): Over => (p, i, l) => { if (l !== "head") return; const x = i.hx ?? 300, u = i.u, y = i.hc, q = soft([[x - 44 * u, y - 12 * u], [x - 45 * u, y + 14 * u], [x - 30 * u, y + 33 * u], [x, y + 37 * u], [x + 30 * u, y + 33 * u], [x + 45 * u, y + 14 * u], [x + 44 * u, y - 12 * u], [x, y - 24 * u]]); p.gradFill(q, col, shade(col, 0.66), L, 0.4); p.poly(q, null, 8); };
+
+const P = (o: Partial<Outfit> & { jacket: string; pants: string }, seed: number, over?: Over, sc = 1, len?: number): Person => ({ o: { ...LOOK, hat: "hair", boots: "#33262a", ...o } as Outfit, seed, sc, over, rear: over, side: over, len });
+export const HE: Person = { o: ROSHAN_LIT, seed: ROSHAN_SEED, sc: 1 };
+export const TRADER: Person = P({ build: "stout", skin: "#f3bb94", hair: "#2a1c22", jacket: "#f3ecdc", vest: "#7a3fa0", pants: "#3a2f52", trousers: { col: "#4a3c78", stripe: "#7463ab" }, noButtons: true, bigEyes: true }, 21, both(trader, bowler("#2f9a5a", "#f4c542")), 1.06);
+export const GRANNY: Person = P({ build: "stout", skin: "#f4c8a4", bun: "#d9d2ca", hair: "#d9d2ca", glasses: true, jacket: "#a65fc4", skirt: { col: "#a65fc4", len: 0.8 }, pants: "#6b3a86", noButtons: true, bigEyes: true }, 44, undefined, 0.94);
+export const GIRL: Person = P({ build: "kid", skin: "#b9794e", hat: "cap", cap: "#ff7f50", hair: "#2a1d1a", jacket: "#46b36b", pants: "#2f5f8a", bigEyes: true }, 9, undefined, 1.12, 160);
+export const HATTER: Person = { ...P({ build: "tall", skin: "#eebd96", hat: "bald", hair: "#8a5a34", moustache: "#8a5a34", bushy: true, jacket: "#4c79b8", pants: "#2f3f5c", buttons: "#ffe3a0", bigEyes: true }, 17), sc: 1 };
+export const LADY: Person = P({ build: "lean", skin: "#8f5c3c", bun: "#2a1d22", hair: "#2a1d22", jacket: "#ef6f9a", skirt: { col: "#ef6f9a", len: 0.7 }, pants: "#8e2f58", noButtons: true, bigEyes: true }, 31, undefined, 1.02);
+export const FOLK: Person[] = [GRANNY, GIRL, HATTER, LADY];
+const COAT = ["#e0693f", "#3f8fbf", "#6aa84f", "#b4568f", "#4aa7a0", "#7c6fc0"], SKIN = ["#f1c6a2", "#c98f66", "#8f5c3c", "#f6d2b2", "#a96f4a"], HAIR = ["#2a2125", "#7a4a2a", "#c89a4a", "#8a8480", "#b3542c"];
+/** passers-by */
+export const passer = (n: number): Person => { const h = HAIR[(n * 3 + 1) % 5]; return { ...P({ build: (["adult", "lean", "stout", "tall"] as const)[n % 4], skin: SKIN[(n * 2 + 1) % 5], hair: h, jacket: COAT[(n * 5 + 1) % 6], pants: "#4a4a5c", bigEyes: true, ...(n % 3 === 0 ? { moustache: h } : {}) }, 70 + n), rear: nape(h) }; };
+export type { OverInfo, Pen };

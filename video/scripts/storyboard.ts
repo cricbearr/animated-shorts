@@ -12,7 +12,7 @@ export const kitLoader = (dir: string) => { const gl = new GLTFLoader(); gl.regi
   return (n: string) => new Promise<THREE.Object3D>((ok, no) => { const b = readFileSync(`${dir}/${n}.glb`); gl.parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), dir + "/", (g) => ok(g.scene), no); }); };
 const avg = new Map<any, number[]>();
 const mean = (t: any): number[] => { if (!t) return [1, 1, 1]; let m = avg.get(t); if (m) return m; m = [1, 1, 1];
-  try { const im = t.image; let d: any = im?.data; if (!d && im?.getContext) d = im.getContext("2d").getImageData(0, 0, im.width, im.height).data;
+  try { const im = t.image; let d: any = typeof im?.data === "function" ? null : im?.data; /* the sketch canvas has a method called data */ if (!d && im?.getContext) d = im.getContext("2d").getImageData(0, 0, im.width, im.height).data;
     if (d) { const s = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4 * 97) { s[0] += (d[i] / 255) ** 2.2; s[1] += (d[i + 1] / 255) ** 2.2; s[2] += (d[i + 2] / 255) ** 2.2; n++; } m = s.map((x) => x / n); if (!(m[0] + m[1] + m[2] >= 0.03)) m = [0.42, 0.36, 0.28]; } } catch { /* keep white */ }
   avg.set(t, m); return m; };
 /** one frame as RGBA bytes, W x H */
