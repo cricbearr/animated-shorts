@@ -1,4 +1,4 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 6 waiting for his render
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 6 approved by the owner (2026-12-28), final render on his Mac
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
@@ -100,3 +100,5 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - Self review of draft 5: the caption covered the chalk penguin (moved up the yard); a black gap in the corner beside the spoon (closed).
 - Checked: `tsc`, the changed frames build, 0 shader errors, `framing_check` 0 FAIL. look_check will call 24-28 s dark: planned. Sound unchanged.
 
+## Approved (2026-12-28)
+- The owner approved draft 6. Next: final render on his Mac, final QA (SKILL.md step 10), then upload.
