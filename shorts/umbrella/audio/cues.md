@@ -8,7 +8,7 @@ Length 58.500 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.3 dBT
 -   2.87 s (f86): the last bit tears
 -   3.07 s (f92): the round piece flies off
 -   3.47 s (f104): five wrecks shiver in the bin
--   5.27 s (f158): down the street
+-   5.10 s (f153): down the street
 -   5.68 s (f170): the seller: the tune on a tuba
 -   7.63 s (f229): the stall shakes with him
 -  11.34 s (f340): a coin for every umbrella
@@ -33,8 +33,8 @@ Length 58.500 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.3 dBT
 -  26.93 s (f808): five umbrellas run away with the tune
 -  29.85 s (f895): the tuba rubs its hands
 -  29.97 s (f899): he rubs his hands
--  32.10 s (f963): a low chord climbs
--  32.10 s (f963): it comes down the side street
+-  31.97 s (f959): a low chord climbs
+-  31.97 s (f959): it comes down the side street
 -  33.20 s (f996): shop signs rattle
 -  34.43 s (f1033): SNAP
 -  34.53 s (f1036): a chord a snap

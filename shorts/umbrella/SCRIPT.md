@@ -83,3 +83,8 @@ His note: "I think we have a little bit more wide angle shots" (read as: too man
 - Shots `corner` and `corner~run` are now `listen`, `listen~corner`, `listen~run`: the granny and the girl hear the gust first, so that stretch no longer has two seconds without a character.
 - The big gust now darkens the street a little. The sound was rebuilt for the new cut times (-14.0 LUFS, -1.3 dBTP).
 - Checks without a render: `tsc` clean, `framing_check` 0 FAIL, 25 WARN, `check_transitions` ok, 0 shader errors, 8 % near-static.
+
+## Draft 2 review (his render, 2026-12-28; he attached it without notes) and draft 3
+- Gates on draft 2: near-static 4 %, median change 29, no frozen run, brightness 140, sound -14.1 LUFS. **Hard cuts failed: 25 in 58 s** (13 real cuts, 12 fast lens moves). The sketches had predicted 17, so they undercount by about 8.
+- Fixed in draft 3: the seller's arm ran across his face while he screams (now one hand high beside his head, one low); the old man's arm across his mouth when his umbrella snaps; captions over his mouth on "a silly hat", "grins" and "is giggling"; tiny drops that read as black dots; he was small on "with a hole in his umbrella"; nine fast camera moves are longer.
+- Checks without a render: `tsc` clean, `framing_check` 0 FAIL, 22 WARN, `check_transitions` ok, 0 shader errors, sketches count 18 cuts and 7 % near-static, mix -14.0 LUFS, -1.3 dBTP.
