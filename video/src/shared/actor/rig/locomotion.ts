@@ -59,7 +59,7 @@ export const planGait = (key: string, posAt: (f: number) => V3, f0: number, f1: 
   const lands: Land[] = [];
   let p = 0;
   while (D > 0.02) {
-    const v = vAtS(Math.min(D, p + 0.5 * stepOf(vAtS(p + 0.2), stride))), L = Math.max(0.25, stepOf(v, stride));
+    const v = vAtS(Math.min(D, p + 0.5 * stepOf(vAtS(p + 0.2), stride))), L = Math.max(stride < 0.45 ? 0.12 : 0.25, stepOf(v, stride)); /* under 0.45: a shuffle (2026-12-28, the penguin walk) */
     if (p + L >= D - 0.25 * L) { lands.push({ p: D, land: 0, lift: 0, L: D - p, runK: runOf(v) }); break; }
     p += L; lands.push({ p, land: 0, lift: 0, L, runK: runOf(v) });
   }

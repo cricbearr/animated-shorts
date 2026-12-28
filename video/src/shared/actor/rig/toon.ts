@@ -31,7 +31,7 @@ export type Outfit = {
   sock?: { col: string; stripe: string; cuff: string };
   // ---- extra costume parts (2026-12-09); hats "quiff" (swept-up front) and "bald" (side tufts + comb-over) ----
   /** a pattern printed on the shirt / kurta */
-  print?: { col: string; kind: "flowers" | "dots" | "check" };
+  print?: { col: string; kind: "flowers" | "dots" | "check" | /** 2026-12-28: broad bands across the body */ "stripes" };
   /** sleeveless vest (bandi) over the shirt: two front panels */
   vest?: string;
   /** cloth below the waist over the legs: kurta hem (len ~0.45 of the leg) or a lungi (~0.85); stripe = woven check */
@@ -43,6 +43,9 @@ export type Outfit = {
   noButtons?: boolean;
   /** whistle on a cord round the neck (cord colour) */
   whistle?: string;
+  /** 2026-12-28 (penguins): baggy trousers drawn over the legs (all the others have plain ink legs): colour, stripe colour, how far down they reach (default 0.9 of
+   *  the leg) and how wide the hem is (default 1) */
+  trousers?: { col: string; stripe?: string; len?: number; wide?: number };
   /** round spectacles */
   glasses?: boolean;
   /** pen tucked behind the ear (pen colour) */
@@ -973,6 +976,16 @@ export const footOriented = (p: Pen, ank: P2, toe: P2, pitch: number, w: number,
   p.poly(pts, col, col === INK ? 0 : 3 * u);
 };
 
+/** a baggy trouser leg round a drawn leg (hip .. ankle): a tube that widens to the hem, shaded on one side, with stripes across it */
+const trouserOn = (p: Pen, leg: P2[], t: NonNullable<Outfit["trousers"]>, u: number, light: number, far = false) => {
+  const L = [0]; for (let i = 1; i < leg.length; i++) L.push(L[i - 1] + Math.hypot(leg[i][0] - leg[i - 1][0], leg[i][1] - leg[i - 1][1]));
+  const D = L[L.length - 1] * (t.len ?? 0.9), N = 14, at = (s: number): P2 => { let i = 1; while (i < leg.length - 1 && L[i] < s) i++; const k = (s - L[i - 1]) / Math.max(1e-6, L[i] - L[i - 1]); return [leg[i - 1][0] + (leg[i][0] - leg[i - 1][0]) * k, leg[i - 1][1] + (leg[i][1] - leg[i - 1][1]) * k]; };
+  const C: P2[] = Array.from({ length: N + 1 }, (_, i) => at((D * i) / N)), nrm = (i: number): P2 => { const a = C[Math.max(0, i - 1)], b = C[Math.min(N, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; };
+  const w = (i: number) => (12.5 + 4.5 * (i / N) ** 1.5) * u * (t.wide ?? 1), side = (sg: number) => C.map((c, i): P2 => { const n = nrm(i); return [c[0] + n[0] * w(i) * sg, c[1] + n[1] * w(i) * sg]; }), A = side(1), B = side(-1), pts: P2[] = [...A, ...B.reverse()], col = far ? mix(t.col, INK, 0.18) : t.col;
+  p.gradFill(pts, col, mul(col, SH_CLOTH), light);
+  if (t.stripe) for (let i = 2; i <= N; i += 4) { const a = A[i], b = side(-1)[i], m: P2 = [(a[0] + b[0]) / 2 , (a[1] + b[1]) / 2 + 2.5 * u]; p.stroke([a, m, b], 8.4 * u, far ? mix(t.stripe, INK, 0.18) : t.stripe); }
+  p.stroke(A, 4.6 * u); p.stroke([...side(-1)], 4.6 * u); p.stroke([A[N], side(-1)[N]], 4.6 * u);
+};
 /** a wool sock on a stick leg: the knit tube follows the leg curve from the ankle up (k = pulled-up fraction; a pulled
  *  sock stretches at the cuff, an unpulled one bunches in rings over the foot); returns the cuff point */
 const sockOn = (p: Pen, leg: P2[], heel: P2, toe: P2, k: number, s: NonNullable<Outfit["sock"]>, u: number): P2 => {
@@ -1036,7 +1049,11 @@ const armPaint = (p: Pen, c: P2[], w: number, sleeveCol: string, o: Outfit, skin
 };
 /** print / vest drawn inside the torso clip; front = true for the front view (vest = two panels), else profile */
 const torsoCloth = (p: Pen, o: Outfit, tcx: number, chin: number, torsoBot: number, Ta: number, HH: number, u: number, front: boolean, seed: number) => {
-  if (o.print) {
+  if (o.print?.kind === "stripes") for (let y = chin - 0.1 * HH, i = 0; y < torsoBot + 0.3 * HH; y += 19 * u, i++) {
+    const q: P2[] = []; for (let k = 0; k <= 8; k++) { const a = -1 + k / 4; q.push([tcx + a * 1.4 * Ta, y + (front ? 4 * u * (1 - a * a) : 1.5 * u * a)]); }
+    p.stroke(q, 9.6 * u, o.print.col);
+  }
+  if (o.print && o.print.kind !== "stripes") {
     const pc = o.print.col, step = 17 * u;
     for (let y = chin - 0.2 * HH, r = 0; y < torsoBot + 0.1 * HH; y += step, r++)
       for (let x = tcx - 1.3 * Ta + (r % 2) * step * 0.5; x < tcx + 1.3 * Ta; x += step) {
@@ -1208,7 +1225,7 @@ const bodyFrontIn = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const h: P2 = [300 + side * 15 * u, hipY], fx = 300 + side * (22 + 9 * (1 - hipK)) * u, fy = sole - 4 * u;
       const kSeat: P2 = [300 + side * 41 * u, hipY + 0.1 * HH], kStand: P2 = [(h[0] + fx) / 2 + side * 1.5 * u, (hipY + fy) / 2];
       const leg = curve(h, lerp2(kSeat, kStand, hipK), [fx, fy]), sk = sockK(side);
-      p.stroke(leg, legW, legCol);
+      p.stroke(leg, legW, legCol); if (o.trousers) trouserOn(p, leg, o.trousers, u, light);
       if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - side * 3 * u, fy], [fx + side * 14 * u, fy + 0.5 * u], sk, o.sock, u);
       else footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, sk < 0 && o.sock ? skin : footCol);
     }
@@ -1227,7 +1244,7 @@ const bodyFrontIn = (p: Pen, o: Outfit, opts: FrontOpts) => {
         leg = [[hx, hipY], [(hx + fx) / 2 + nx * h, (hipY + fy) / 2 + ny * h], [fx, fy]];
       } else leg = curve([hx, hipY], [(hx + fx) / 2 + kd * (1.5 * u + 0.4 * bend), (hipY + fy) / 2 - 0.15 * bend], [fx, fy]);
       const sk = sockK(side), tip = -Math.min(1, lf / 60) * 5 * u, toe = (back ? 6 : 13) * u, tv = (side < 0 ? opts.plant.l : opts.plant.r);
-      p.stroke(leg, legW, legCol);
+      p.stroke(leg, legW, legCol); if (o.trousers) trouserOn(p, leg, o.trousers, u, light);
       if (tv.length > 4 && !(sk >= 0 && o.sock)) { footOriented(p, [fx, fy], [tv[3], tv[4]], -Math.min(1, lf / 60) * 0.5 * Math.sign(tv[3] || 1), footW, footCol, u); continue; }
       if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - fd * 3 * u, fy], [fx + fd * (toe + u), fy + 0.5 * u + tip], sk, o.sock, u);
       else footStroke(p, [fx - fd * 3 * u, fy], [fx + fd * toe, fy + 0.5 * u + tip], footW, sk < 0 && o.sock ? skin : footCol);
@@ -1246,7 +1263,7 @@ const bodyFrontIn = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const kd = tt > 0.45 ? dir : side, fd = tt > 0.45 ? dir : side, toe = (back ? 6 : tt > 0.45 ? 11 + 3 * tt : 13) * u;
       const k: P2 = [(hx + fx) / 2 + kd * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
       const leg = curve([hx, hipY], k, [fx, fy]), sk = sockK(side);
-      p.stroke(leg, legW, far ? mix(legCol, INK, 0.25) : legCol);
+      p.stroke(leg, legW, far ? mix(legCol, INK, 0.25) : legCol); if (o.trousers) trouserOn(p, leg, o.trousers, u, light);
       if (sk >= 0 && o.sock) cuffs[side < 0 ? 0 : 1] = sockOn(p, leg, [fx - fd * 3 * u, fy], [fx + fd * (toe + u), fy + 0.5 * u], sk, o.sock, u);
       else footStroke(p, [fx - fd * 3 * u, fy], [fx + fd * toe, fy + 0.5 * u], footW, sk < 0 && o.sock ? skin : footCol);
     }
@@ -1442,6 +1459,7 @@ const bodyFrontIn = (p: Pen, o: Outfit, opts: FrontOpts) => {
       }
       if (o.sash) p.band([[tcx - 1.3 * T.a, torsoBot - 0.32 * HH], [tcx + 1.3 * T.a, torsoBot - 0.32 * HH]], o.sash, 0.13 * HH, 1.8 * u);
       if (back) { // BENCH rear artwork: collar band, centre-back seam, a darker yoke under the collar
+        if (o.print?.kind === "stripes") torsoCloth(p, { ...o, vest: undefined }, tcx, chin, torsoBot, T.a, HH, u, true, seed);
         const sx = tcx - dir * 0.32 * T.a * tt;
         p.band([[tcx - 0.5 * T.a, chin + 0.03 * HH], [tcx + 0.5 * T.a, chin + 0.03 * HH]], shade(o.jacket, 0.82), 0.09 * HH, 0);
         p.stroke([[sx, chin + 0.1 * HH], [sx + dir * 2 * u * tt, torsoBot - 0.04 * HH]], 1.8 * u, "rgba(40,30,30,0.45)");
@@ -1746,7 +1764,7 @@ const bodySideIn = (p: Pen, o: Outfit, opts: SideOpts) => {
   for (const L of legs) {
     const knee = mode === "swing" ? ([300 + l1 * 0.98 + (L.near ? 0 : -6 * u), hipY + 6 * u] as P2) : opts.legs ? ikFwd(hip, L.ank, l1, l2) : ik(hip, L.ank, l1, l2);
     const hp0: P2 = [300 + (L.near ? 0 : -5 * u), hipY];
-    p.stroke([hp0, knee, L.ank], 5.8 * u, L.near ? nearCol : farCol);
+    p.stroke([hp0, knee, L.ank], 5.8 * u, L.near ? nearCol : farCol); if (o.trousers) trouserOn(p, curve(hp0, knee, L.ank), o.trousers, u, light, !L.near);
     const c = Math.cos(L.pitch), s = Math.sin(L.pitch), fcol = L.near ? footCol : footCol === INK ? INK : shade(footCol, 0.82);
     if (L.toe) footOriented(p, L.ank, L.toe, L.pitch, 7.5 * u, fcol, u);
     else footStroke(p, [L.ank[0] - 3 * u * c, L.ank[1] - 3 * u * s], [L.ank[0] + 13 * u * c, L.ank[1] + 13 * u * s + 0.5 * u], 7.5 * u, fcol);

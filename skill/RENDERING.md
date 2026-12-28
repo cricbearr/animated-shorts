@@ -222,6 +222,14 @@ Try another strength without changing code: `--props '{"stage":{"edge":0.5}}'`. 
 - **Colour:** a clear coat (25 % saturation or more), white only in small places, one loud accent (a halter, a bow) that isn't the colour of the set behind it.
 - **Check:** copy `scripts/donkey_look.ts`; look at front, side and rear, eyes half shut and shut, and that ears and tail touch nothing.
 
+### 3.13 Leafy trees, weather and crowds (first used in the penguins short, 2026-12-28, waiting for the owner's render)
+The owner's comparison with other channels: our trees looked like clay and our places empty.
+- **Trees and grass:** `shared/build/leafy.ts` (`leafTree`, `woods`, `meadow`, `flowers`): crowns of separate leaves over a dark core, a few grown trees repeated as instances.
+- **Seasons:** `shared/render/weather.ts` (`season`, `seasoned`, `sway`, `Falling`): snow that settles, wet ground, wind, rain and flakes the lens flies through.
+- **Crowds:** `videos/penguins/crowd.ts` repeats a few drawn people as instances. Keep the nearest ranks as real cards, because the instances do not act.
+- **Striped or loose suits:** `print: { kind: "stripes" }` and `trousers` in the outfit (`actor/rig/toon.ts`).
+- **Light without a render:** `scripts/penguins_light.mjs` prints average colours and brightness for chosen frames. It finds black or burnt-out shots, not taste.
+
 ## 4. Render cost
 Renders run on the owner's Mac (commands: SKILL.md step 9). On its GPU a frame takes about 0.1 s at 1080p, so a half-res draft
 is under a minute and a 50 s final about 3 minutes, with a peak of about 1.5 GB. Pictures match between GPUs, so the draft and

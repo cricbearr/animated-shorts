@@ -1,12 +1,12 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28), waiting for the owner's OK and voice take
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 1 waiting for his render
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
 - **Description:** Two hundred prisoners, one giant wall, and a very silly walk. #shorts #story #animation
 - **Frame 1:** sunny prison yard, a line of prisoners already waddling past the lens, the oldest one's calm face in front, guards bent over laughing, the wall towering behind.
-- **KC cameo:** waddles in the line with his chai in the snow part of line 4, 1.2 s.
+- **KC cameo:** waddles in the line with his chai in the snow part of line 4 (12.2-13.5 s, 1.3 s at most).
 - **Loop:** the last picture is frame 1 with the warden in the oldest prisoner's place and the wall towering again.
-- **Length:** 193 words, about 56 s at 3.42 words/s (the pace of `graves`).
+- **Length:** 193 words, 58.27 s (1748 frames).
 
 ## Facts and sources
 - FICTION: the prison, the warden, the prisoners, the tunnel to nowhere, the rising yard. The amount of dirt is a cartoon exaggeration.
@@ -21,8 +21,8 @@
 
 ## Rules for this short
 - No dirt, digging or bulging trousers on screen before line 5.
-- **The wall is the hidden clue.** It gets lower in every yard shot and nobody says so. Heights against a standing man: line 1 about 4x, rain 3x,
-  snow 2.4x, summer 1.8x, line 5 1.4x, line 13 knee-high. Low lens in the early shots so it never looks odd too soon.
+- **The wall is the hidden clue.** It gets lower in every yard shot and nobody says so. It is 9 m high; the yard has
+  risen 2.1 m in the rain, 4.0 in the snow, 5.0 in summer and 8.5 in the end, which leaves 0.5 m: knee-high. Low lens in the early shots so it never looks odd too soon.
 - **The tall guard is the running joke and the second clue.** Same door every season: lots of room, then his cap brushes the top, then he ducks.
 - Line 4 is one long shot: the camera races along the waddling line while the seasons change around it.
 - Must look nothing like `soupbars`: daylight, open yard, a crowd. No tower, lone prisoner or ladle.
@@ -49,3 +49,19 @@
 ```
 Every morning, two hundred prisoners walk like penguins, and the guards can't stop laughing. The warden once jailed a man for whistling. [sarcastic] "Waddle all you like," he says. "Nobody has ever got over my wall." They waddle in the rain. They waddle in the snow. By summer, one of the guards is waddling too. Then, in the third year, a guard spots dirt trickling out of a trouser leg. [shouting] "They're digging a tunnel!" The warden rips up the floor of cell nine, and there it is. He crawls for an hour, and finds a dead end, and a spoon. [laughs] "Three years of digging," he says, "and you got nowhere!" The oldest prisoner smiles. "Oh, that was never the way out, sir. That's just where we got the dirt." The warden stops laughing. He runs outside. Three years. Two hundred men. Two trouser legs each. And his giant wall only comes up to their knees. Two hundred hats go up. Two hundred men step over, and waddle home. So the wall is rebuilt, twice as high, and the first man locked up behind it is the warden. The next morning, he starts to waddle.
 ```
+
+## Voice (the owner's take of 2026-12-28, model and settings as above)
+- `voice/take.mp3` untouched in speed; only its pauses are shortened (`tighten_gaps.py penguins --max 0.2 --keep "spoon,dirt"`). `fix_words.py` puts back "two hundred" and the laugh, which Whisper missed.
+- 3.35 words/s including about 1 s of laughter before line 9 (that gap is the laugh, not silence).
+
+## Build
+- `video/src/videos/penguins/`: `story.ts` (35 shots, 15 cuts, two of them hidden behind a post in the seasons race), `people.ts`, `crowd.ts`, `place.ts`, `props.ts`, `world.ts`.
+- The people always stand at y = 0; the wall, the stairs, the cell block and the world outside sink by `riseAt(shot)`. The world outside lies as high as the top of the wall.
+- New shared tools, first used here: leafy trees and meadows (`build/leafy.ts`), rain, snow, wind (`render/weather.ts`), striped suits (`toon.ts`).
+- Sound: one tune, the waddle, one beat a step (`audio/make_audio.py`, `audio/cues.md`). The band laughs, no made voices.
+
+## Draft 1 checks (2026-12-28, no rendering)
+- `tsc` clean; every frame builds (at most 169 draw calls, 1.37 M triangles); 0 shader errors; `framing_check.mjs` 0 FAIL, 13 WARN; `check_transitions.mjs` ok; the donkey short draws exactly as before.
+- Light measured in numbers (`scripts/penguins_light.mjs`): no black areas, nothing burnt out.
+- Mix -14.2 LUFS, -1.3 dBTP.
+- Needs the owner's render: the new trees and grass in motion, rain and snow, cell and tunnel brightness, motion_check, look_check, render time. The jump into frame 0 (warden to old man) is on purpose.

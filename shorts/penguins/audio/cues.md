@@ -1,0 +1,72 @@
+# Why 200 Prisoners Walked Like Penguins - sound cues
+
+Length 58.267 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): music: the waddle, one beat a step
+-   0.00 s (f0): the yard: light wind, birds
+-   0.00 s (f0): two hundred pairs of shoes, all in step
+-   0.67 s (f20): up over the yard
+-   3.60 s (f108): slapped knees
+-   4.93 s (f148): he whistles the same tune, before the door and after it
+-   5.70 s (f171): the bars fall
+-   7.00 s (f210): heels together
+-   7.00 s (f210): the warden: the tune in boots, in minor
+-   8.50 s (f255): back and up, to the wall
+-  10.87 s (f326): rain
+-  10.87 s (f326): rain: plucked, in minor
+-  11.11 s (f333): puddles
+-  12.00 s (f360): a post passes the lens
+-  12.20 s (f366): snow: on glass
+-  12.20 s (f366): snow: the wind goes soft
+-  12.44 s (f373): crunch, crunch
+-  13.33 s (f400): a post passes the lens
+-  13.53 s (f406): summer: birds
+-  13.53 s (f406): summer: the whole band
+-  13.78 s (f413): dry ground again
+-  14.87 s (f446): the guard waddles too
+-  14.87 s (f446): the tuba, for the guard
+-  16.37 s (f491): his tea
+-  18.03 s (f541): dirt runs out of a trouser leg
+-  18.13 s (f544): SILENCE: only the dirt
+-  20.17 s (f605): alarm
+-  20.29 s (f609): the cup falls
+-  21.50 s (f645): he tears up the floor
+-  21.73 s (f652): boards fly
+-  23.33 s (f700): down into the hole
+-  24.57 s (f737): hands and knees
+-  24.67 s (f740): he crawls
+-  26.60 s (f798): BONK
+-  27.50 s (f825): a spoon
+-  27.50 s (f825): ping
+-  28.23 s (f847): the warden laughs to their tune
+-  29.23 s (f877): he waves the spoon
+-  32.17 s (f965): he slaps the floor
+-  32.43 s (f973): the old man: the same tune, slowly
+-  32.97 s (f989): the old man smiles
+-  36.90 s (f1107): the last of the dirt
+-  37.23 s (f1117): the laugh runs out of air
+-  38.63 s (f1159): the spoon drops
+-  39.00 s (f1170): evening air
+-  39.13 s (f1174): the shutters burst open
+-  39.47 s (f1184): he lands at once
+-  40.37 s (f1211): the sum
+-  40.37 s (f1211): three years
+-  41.40 s (f1242): two hundred men
+-  42.30 s (f1269): through the ranks
+-  42.77 s (f1283): it runs out of every leg
+-  42.77 s (f1283): two trouser legs each
+-  45.23 s (f1357): over the wall
+-  45.77 s (f1373): the first wide major chord: the world outside
+-  47.97 s (f1439): two hundred caps
+-  48.63 s (f1459): two hundred men and the whole band
+-  48.83 s (f1465): over the wall
+-  49.78 s (f1493): grass
+-  51.23 s (f1537): a note for every course
+-  51.23 s (f1537): stone on stone
+-  53.37 s (f1601): the last block
+-  53.40 s (f1602): all the way down
+-  54.23 s (f1627): locked up
+-  55.47 s (f1664): the warden's boots, very small
+-  56.93 s (f1708): three steps, and into the tune of frame 0
+-  57.33 s (f1720): one pair of shoes
+-  57.40 s (f1722): and a little dirt

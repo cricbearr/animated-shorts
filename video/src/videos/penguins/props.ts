@@ -1,0 +1,24 @@
+// What is held, dug with and spilled: the spoon (hero), the crowbar, the candle on his cap, and the earth that runs out of the trousers (hero).
+import * as THREE from "three";
+import { Buckets, bbox, lathe, place, rod } from "../../shared/build/geo";
+import { hash } from "../../shared/props/hash";
+import type { M } from "./mats";
+import type { Bits } from "./fx";
+import type { V3 } from "./story";
+
+const group = (root: THREE.Object3D, mt: M, fill: (b: Buckets) => void) => { const g = new THREE.Group(), b = new Buckets(); fill(b); b.meshes(mt, g); root.add(g); g.visible = false; return g; };
+/** a real spoon, 0.3 m long (a big one): a hollow bowl with a rim, a neck, a handle that widens. The bowl's middle is the origin, the handle runs along +x, the hollow looks along +z */
+export const spoon = (root: THREE.Object3D, mt: M) => group(root, mt, (b) => {
+  const P: number[] = [], id: number[] = [], n = 22, m = 8; for (const back of [0, 1]) for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) { const a = (j / n) * 6.2832, r = i / m, x = Math.cos(a) * 0.058 * r * (1 + 0.14 * Math.cos(a)), y = Math.sin(a) * 0.041 * r; P.push(x, y, -0.026 * (1 - r * r) - 0.0045 * back * (0.3 + 0.7 * (1 - r))); if (i < m && j < n) { const o = back * (m + 1) * (n + 1) + i * (n + 1) + j; back ? id.push(o, o + 1, o + n + 1, o + 1, o + n + 2, o + n + 1) : id.push(o, o + n + 1, o + 1, o + 1, o + n + 1, o + n + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setIndex(id); g.computeVertexNormals(); b.add("steel", place(g, [0, 0, 0])); b.add("steel", place(new THREE.TorusGeometry(1, 0.055, 8, 40), [0.004, 0, 0], { scale: [0.0585, 0.041, 0.05] }));
+  for (let i = 0; i < 12; i++) { const x0 = 0.058 + i * 0.018, w = 0.012 + 0.011 * Math.max(0, (i - 4) / 7); b.add("steel", bbox([x0 + 0.009, 0, -0.006 + 0.01 * Math.sin((i / 11) * Math.PI)], [0.0195, w, 0.007], 0.003)); } });
+/** a crowbar, 0.75 m: the hooked end is the origin, the shaft runs up +y */
+export const crowbar = (root: THREE.Object3D, mt: M) => group(root, mt, (b) => { b.add("iron", rod([0, 0.1, 0], [0, 0.75, 0], 0.017, 10), rod([0, 0.1, 0], [0.035, 0.035, 0], 0.017, 10), rod([0.035, 0.035, 0], [0.1, 0.012, 0], 0.016, 10), bbox([0.125, 0.006, 0], [0.07, 0.012, 0.045], 0.004)); });
+/** a stump of candle that burns on top of a cap */
+export class Candle { g: THREE.Group; light = new THREE.PointLight("#ffd09a", 0, 6.5, 1.4); private fl: THREE.Mesh;
+  constructor(root: THREE.Object3D, mt: M) { this.g = group(root, mt, (b) => { b.add("goods", place(lathe([[0, 0], [0.032, 0], [0.029, 0.09], [0.024, 0.1], [0.018, 0.093], [0, 0.092]], 16), [0, 0, 0], { tint: [1, 0.95, 0.8] })); for (let i = 0; i < 4; i++) b.add("goods", place(new THREE.CapsuleGeometry(0.006, 0.03 + 0.02 * hash(i, 3), 3, 6), [0.03 * Math.cos(i * 1.7), 0.065, 0.03 * Math.sin(i * 1.7)], { tint: [1, 0.95, 0.8] })); b.add("dark", rod([0, 0.09, 0], [0.002, 0.115, 0], 0.003, 5)); }); const f = new THREE.SphereGeometry(0.02, 12, 10); f.scale(1, 2.1, 1); this.fl = new THREE.Mesh(f, mt("flame")); this.fl.position.set(0, 0.143, 0); this.g.add(this.fl); root.add(this.light); }
+  off() { this.g.visible = false; this.light.intensity = 0; }
+  set(p: V3, f: number, tilt = 0, k = 1) { this.g.visible = true; this.g.position.set(...p); this.g.rotation.set(0, 0, tilt); const w = 1 + 0.1 * Math.sin(f * 0.9) + 0.08 * Math.sin(f * 2.3); this.fl.scale.set(1, w, 1); this.fl.rotation.z = -tilt * 0.8 + 0.1 * Math.sin(f * 0.7); this.light.position.set(p[0] + 0.25, p[1] + 0.2, p[2] + 0.45); this.light.intensity = 4.2 * w * k; }
+}
+/** earth that runs out of a trouser leg: `hem` gives the hem per frame, it runs from f0 to f1. Crumbs pour out, bounce once and stay lying as a little heap that grows (or a trail, if the leg moves) */
+export const trickle = (b: Bits, f: number, f0: number, f1: number, hem: (f: number) => V3, seed: number, o: { n?: number; size?: number; spread?: number; h?: number } = {}) => { const n = o.n ?? 60, sz = o.size ?? 0.016, sp = o.spread ?? 0.05; for (let i = 0; i < n; i++) { const b0 = f0 + ((f1 - f0) * (i + hash(i, seed))) / n, t = (f - b0) / 30; if (t < 0) continue; const q = hem(b0), a = hash(i, seed + 1) * 6.283, r = sp * Math.sqrt(hash(i, seed + 2)), v = 0.1 + 0.22 * hash(i, seed + 3), y0 = q[1] + 0.02 * hash(i, seed + 4), pile = (o.h ?? 0.035) * (i / n) * (1 - r / sp / 1.4), T = Math.sqrt((2 * Math.max(0.01, y0 - pile)) / 9.8), s = Math.min(t, T), d = Math.min(1, Math.max(0, t - T) * 7), S = sz * (0.45 + 0.9 * hash(i, seed + 5) ** 2); b.put([q[0] + Math.cos(a) * (r * 0.55 + v * s + r * 0.7 * d), Math.max(pile, y0 - 4.9 * s * s) + (t > T ? 0.012 * Math.sin(Math.PI * d) : 0) + S * 0.2, q[2] + Math.sin(a) * (r * 0.4 + v * s + r * 0.6 * d)], [S, S * 0.75, S * 0.9], [a + s * 8, a * 2, s * 6]); } };
