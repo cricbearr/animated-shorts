@@ -41,10 +41,12 @@ export type Shot = {
 };
 /** a kick on an impact, gone in 7 frames: [frame, strength in degrees] */
 export type Hit = [number, number];
+/** a jerk of the camera on a heave: [frame, strength in degrees, side]. One sharp jump, then it swings back and settles in about a third of a second (a hit only rattles). side -1 / 1 = which way it tilts */
+export type Jolt = [number, number, number];
 /** a focus pull: from frame f over n frames to `on`, held until `until`, then back to the shot's own target over `back` frames */
 export type Pull = { f: number; n: number; on: (f: number, cam: Cam) => V3; until: number; back: number };
 /** soft: the whip blur of 2026-12-23, shorter and lighter while somebody is still in the picture. New shorts set it; scenes without it keep the blur they were approved with */
-export type Scene = { a: number; b: number; shots: Shot[]; hits?: Hit[]; pulls?: Pull[]; soft?: boolean };
+export type Scene = { a: number; b: number; shots: Shot[]; hits?: Hit[]; jolts?: Jolt[]; pulls?: Pull[]; soft?: boolean };
 export type Cam = { pos: V3; look: V3; fov: number; roll: number; blur: number; focus: V3 };
 
 const D = Math.PI / 180, IX = [0, 1, 2] as const;
@@ -120,6 +122,7 @@ export const camera = (s: Scene, f: number): Cam => {
   if (isCut(next) && next.via) L = toward(L, next.via, 0, c01((f - next.cut + next.via.out) / next.via.out) ** LEAVE[next.via.kind], f);
   let kick = 0, twist = 0;
   for (const [h, k] of s.hits ?? []) { const n = f - h; if (n >= 0 && n < 7) { const e = k * (1 - n / 7) ** 2, sg = Math.floor(n) % 2 ? -1 : 1; kick += sg * e; twist -= 0.5 * sg * e; } }
+  for (const [h, k, side] of s.jolts ?? []) { const n = f - h; if (n >= 0 && n < 14) { const e = k * Math.exp(-n / 3.4) * Math.cos(n * 1.15) * (1 - n / 14); kick += e; twist += 0.8 * side * e; } }
   const y = L.yaw * D, q = (L.pitch + kick) * D, dir: V3 = [Math.cos(q) * Math.sin(y), Math.sin(q), -Math.cos(q) * Math.cos(y)], along = (d: number) => v3((i) => L.pos[i] + dir[i] * d);
   const cam: Cam = { pos: L.pos, look: along(1), fov: L.fov, roll: (L.roll + twist) * D, blur: L.blur, focus: along(L.dist) };
   let dist = L.dist;
@@ -129,7 +132,7 @@ export const camera = (s: Scene, f: number): Cam => {
 
 /** how far the picture moves in half a frame, px at 1080 x 1920, on the subject's plane */
 const shift = (s: Scene, f: number): number => {
-  const a = camera({ ...s, hits: [], pulls: [] }, f), b = camera({ ...s, hits: [], pulls: [] }, f + 0.499), d = Math.hypot(...v3((i) => a.focus[i] - a.pos[i])); let m = 0;
+  const a = camera({ ...s, hits: [], jolts: [], pulls: [] }, f), b = camera({ ...s, hits: [], jolts: [], pulls: [] }, f + 0.499), d = Math.hypot(...v3((i) => a.focus[i] - a.pos[i])); let m = 0;
   for (const [x, y] of [[0, 0], [-0.7, 0.7], [0.7, 0.7], [-0.7, -0.7], [0.7, -0.7]]) { const p = project(b, inFrame(a, x, y, d)); m = Math.max(m, p.z <= 0 ? 960 : Math.hypot((p.x - x) * 540, (p.y - y) * 960)); }
   return m;
 };

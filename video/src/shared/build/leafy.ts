@@ -10,8 +10,8 @@ import { mergeGeometries, mergeVertices } from "three/examples/jsm/utils/BufferG
 import { rng } from "../render/noise";
 import { prep, V3 } from "./geo";
 
-/** foliage gets no edge light (aopass.ts): a pale line along every single leaf turned the crowns lime and frayed (owner, 2026-12-28). It keeps its soft shading (AO) */
-const noEdge = <T extends THREE.Object3D>(m: T): T => { const flag = (v: number) => ((_r: unknown, _s: unknown, _c: unknown, _g: unknown, mm: THREE.Material) => { const u = (mm as THREE.ShaderMaterial).uniforms?.uProxy; if (u) { u.value = v; (mm as THREE.ShaderMaterial).uniformsNeedUpdate = true; } }) as unknown as THREE.Object3D["onBeforeRender"]; m.onBeforeRender = flag(0.4); m.onAfterRender = flag(0) as unknown as THREE.Object3D["onAfterRender"]; return m; };
+/** also for flat marks on the ground (footprints, litter). Foliage gets no edge light (aopass.ts): a pale line along every single leaf turned the crowns lime and frayed (owner, 2026-12-28). It keeps its soft shading (AO) */
+export const noEdge = <T extends THREE.Object3D>(m: T): T => { const flag = (v: number) => ((_r: unknown, _s: unknown, _c: unknown, _g: unknown, mm: THREE.Material) => { const u = (mm as THREE.ShaderMaterial).uniforms?.uProxy; if (u) { u.value = v; (mm as THREE.ShaderMaterial).uniformsNeedUpdate = true; } }) as unknown as THREE.Object3D["onBeforeRender"]; m.onBeforeRender = flag(0.4); m.onAfterRender = flag(0) as unknown as THREE.Object3D["onAfterRender"]; return m; };
 
 export type LeafKind = "broad" | "birch" | "fir";
 type Leaf = { p: V3; n: V3; d: V3; l: number; w: number; c: V3; c2: V3 };
@@ -25,7 +25,7 @@ const blades = (L: Leaf[]) => {
   });
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.BufferAttribute(N, 3)); g.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(L.length * 12), 2)); g.setAttribute("color", new THREE.BufferAttribute(C, 3)); return g;
 };
-const BARK: Record<LeafKind, V3> = { broad: [0.2, 0.125, 0.08], birch: [0.72, 0.68, 0.6], fir: [0.17, 0.1, 0.065] };
+const BARK: Record<LeafKind, V3> = { broad: [0.2, 0.125, 0.08], birch: [0.5, 0.48, 0.42], fir: [0.17, 0.1, 0.065] };
 const limb = (a: V3, b: V3, r0: number, r1: number, col: V3, seg = 7) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r1, r0, A.distanceTo(B), seg, 1, true), d = B.clone().sub(A); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return prep(g, col); };
 
 /** one tree, 1 m tall, standing on y = 0. far: about a third of the leaves, each bigger */

@@ -78,13 +78,14 @@ export type EdgeLight = { /** strength 0..1 (0.8 = by day) */ k: number; /** wor
 const EDGE_GLSL = /* glsl */ `
 uniform sampler2D tNormal; uniform vec2 eRes; uniform vec2 eDir; uniform vec3 eUp; uniform vec3 eCol; uniform float eK, eW, eP11;
 float ez(vec2 uv) { return texture2D(tNormal, uv).a < 0.25 ? 0.0 : 1.0 / vz(tDepth, uv); }
+bool standIn(vec2 uv) { return texture2D(tNormal, uv).a < 0.25 && texture2D(tDepth, uv).x < 0.9999999; } // an AO stand-in (LitCard's body ellipsoid), not the end of the thing: without this a hairline ran round every person
 float edgeAt(vec4 nc, float z) {
   float q = 1.0 / z, px = eRes.x / 1080.0, w = clamp(eW * eP11 * 0.5 * eRes.y / px / z, 2.2, 6.0) * px, sil = 0.0, cre = 0.0;
   vec3 n = normalize(nc.xyz);
   for (int i = 0; i < 3; i++) {
     float t = i == 0 ? 0.34 : i == 1 ? 0.67 : 1.0, wt = i == 0 ? 0.25 : i == 1 ? 0.35 : 0.4;
     vec2 o = eDir * w * t; if (max(abs(o.x), abs(o.y)) < 0.5) continue; o /= eRes;
-    vec4 na = texture2D(tNormal, vUv + o); if (na.a < 0.25 && texture2D(tDepth, vUv + o).x < 0.9999999) continue; // an AO stand-in (LitCard's body ellipsoid), not the end of the thing: without this a hairline ran round every person (seen in the penguins draft 1)
+    vec4 na = texture2D(tNormal, vUv + o); if (standIn(vUv + o) || standIn(vUv - o)) continue;
     float r = (2.0 * q - ez(vUv + o) - max(ez(vUv - o), q * 0.97)) / q, s = smoothstep(0.02, 0.06, r);
     sil += wt * s; if (na.a > 0.25) cre += wt * (1.0 - s) * smoothstep(0.12, 0.4, 1.0 - dot(n, normalize(na.xyz))) * step(0.0004, r);
   }

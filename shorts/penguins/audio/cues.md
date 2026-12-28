@@ -31,6 +31,7 @@ Length 58.267 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 -  20.17 s (f605): alarm
 -  20.29 s (f609): the cup falls
 -  21.50 s (f645): he tears up the floor
+-  21.73 s (f652): a heave: the camera jerks
 -  21.73 s (f652): boards fly
 -  23.33 s (f700): down into the hole
 -  24.57 s (f737): hands and knees

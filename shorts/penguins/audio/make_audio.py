@@ -95,7 +95,7 @@ put(clink(rng(80), 1500, 0.2, 0.7), fr(L[5] + 8), -20, 0.2, "his tea"); put(whoo
 put(whoosh(0.22, rng(82), 0.3, 600, 3200), fr(sh("spot~shout")), -13); put(clink(rng(83), 1100, 0.3, 1.0), fr(L[6]) + 0.12, -12, 0.3, "the cup falls", wet=True); put(boom(rng(84), 50, 0.8), fr(at(6, 3)), -10)
 # 7 the floor
 RP = CJ["rip"]
-for i in range(RP["n"]): f = RP["a"] + i * RP["every"]; put(timber_tear(rng(90 + i), 0.4), fr(f), -10, 0.4 * (-1) ** i, "boards fly" if i == 0 else None); put(knock(rng(96 + i), 1.0, 170 + 20 * i), fr(f + 13), -13, -0.5 * (-1) ** i)
+for i in range(RP["n"]): f = RP["a"] + i * RP["every"]; put(boom(rng(700 + i), 58 - 4 * i, 0.6, 0.9 + 0.15 * i), fr(f), -8 + i, 0.0, "a heave: the camera jerks" if i == 0 else None); put(timber_tear(rng(90 + i), 0.4), fr(f), -8, 0.4 * (-1) ** i, "boards fly" if i == 0 else None); put(knock(rng(96 + i), 1.0, 170 + 20 * i), fr(f + 13), -13, -0.5 * (-1) ** i)
 put(whoosh(0.7, rng(101), 0.5, 120, 800), fr(sh("rip~hole")), -14, 0.0, "down into the hole", wet=True); put(boom(rng(102), 36, 1.2, 0.8), fr(at(7, 12)), -10, wet=True)
 # 8 the tunnel
 for i, f in enumerate(np.arange(sh("crawl"), CJ["bonk"] - 2, 4.5)): put(rustle(0.13, rng(1000 + i), 1.1, 300, 2000), fr(f), -13, 0.2 * (-1) ** i, "hands and knees" if i == 0 else None); put(thump(rng(1050 + i), 130, 0.1, 0.8), fr(f), -16, 0.2 * (-1) ** i)
@@ -177,8 +177,8 @@ def tiptoe(a, b, root, k=1.0, sp=0.2):
 [mput(vibes(m2f(n), 0.2, MR, 1.2), fr(L[5]) + 0.44 * i, 1.0, 0.2 * (-1) ** i) for i, n in enumerate((67, 70, 74))]; tiptoe(at(5, 4), at(5, 8) - 2, 50, 1.0, 0.18); stop(at(5, 8) - 2, at(5, 13) - 3); cue(fr(at(5, 8)), "SILENCE: only the dirt"); low(at(5, 11), L[6] - 2, (31, 38), 0.9, 0.2, 0.05)
 hit(fr(L[6]), (67, 70, 73), 0.9); [mput(brass(m2f(n), 0.09, 0.8, MR), fr(L[6]) + 0.125 * i, 0.9, 0.2 * (-1) ** i) for i, n in enumerate((62, 68, 62, 68, 62, 68, 62, 68))]; cue(fr(L[6]), "alarm")
 # 7 boards: a note a board
-oom(fr(L[7]), fr(at(7, 9)) - 0.05, ("g", "g", "D"), 0.9, 0.222, chord=False)
-for i in range(RP["n"]): f = RP["a"] + i * RP["every"]; [mput(brass(m2f(n + i), 0.12, 0.62, MR), fr(f), 0.9, 0.1) for n in (58, 62)]
+oom(fr(L[7]), fr(at(7, 9)) - 0.05, ("g", "g", "D"), 0.9, RP["every"] / 60, chord=False)
+for i in range(RP["n"]): f = RP["a"] + i * RP["every"]; [mput(brass(m2f(n + 2 * i), 0.16, 0.75, MR), fr(f), 1.0, 0.1) for n in (58, 62)]
 cue(fr(L[7]), "he tears up the floor"); stop(at(7, 9) - 2, at(7, 10) - 1); hit(fr(at(7, 12)), (55, 61, 64), 1.0); low(at(7, 10), L[8] - 2, (31, 37), 0.9, 0.05, 0.1)
 # 8 the crawl, and the end of it
 CB = 0.148; seq = [0, 1, 3, 1, 5, 3, 6, 5]; t, i = fr(L[8] - 2), 0

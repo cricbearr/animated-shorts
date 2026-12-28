@@ -49,11 +49,11 @@ export const STEP = at(14, 7) - 10, homeZ = (z0: number, f: number, late = 0) =>
 export const overWall = (z: number) => { const d = Math.abs(z - (WALL.z - WALL.t / 2)); return 0.5 * sm((0.95 - d) / 0.5); };
 /** the new wall grows: height of its top */
 export const NEWH = 13.02, GROW = { a: at(15) - 2, b: at(15, 7) + 6 }, newTop = (f: number) => NEWH * lp(0, 1, sm((f - GROW.a) / (GROW.b - GROW.a)) * 0.85 + 0.15 * c01((f - GROW.a) / (GROW.b - GROW.a)));
-export const RIP = { a: at(7, 2) - 4, n: 5, every: 8 }, SLAM = at(2, 3) + 3;
+export const RIP = { a: at(7, 2) - 4, n: 3, every: 13 }, /** the frame board i (of five) comes up: three heaves, two boards, two boards, one */ ripAt = (i: number) => RIP.a + RIP.every * Math.floor(i / 2) + (i % 2) * 2, SLAM = at(2, 3) + 3;
 
 const N = LENS.normal, W = LENS.wide, up = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]], HOOK = { size: 2.35, az: 50, el: -3, at: [0.05, 0.1] as [number, number], lens: W };
 const HITS: Hit[] = [[SLAM + 1, 0.6], [at(6, 3), 0.35], [BONK, 0.7], [BURST + 10, 0.4], [GROW.b, 0.5]];
-export const SCENE: Scene = { a: 0, b: TOTAL, soft: true, hits: HITS, shots: [
+export const SCENE: Scene = { a: 0, b: TOTAL, soft: true, hits: HITS, jolts: [[RIP.a, 1.5, -1], [RIP.a + RIP.every, 1.9, 1], [RIP.a + 2 * RIP.every, 2.4, -1]], shots: [
   { id: "hook", who: "the oldest prisoner, waddling, the line behind him", why: "The strangest picture first: a dignified old man who walks like a penguin, and a wall that nobody could climb.", on: (f) => up(oldPos(f), 1.42), ...HOOK },
   { id: "hook~wide", who: "the whole yard", why: "Up and back on 'two hundred': it is not one madman, it is all of them.", join: { f: 20, n: 30 }, on: [0.6, 0.6, -0.6], size: 17.5, az: 16, el: 25, at: [0, 0.02], lens: W, creep: 0.3 },
   { id: "hook~row", who: "the line, rocking from foot to foot", why: "Straight down again into the walk on the word walk.", join: { f: 55, n: 27 }, on: (f) => [oldPos(f)[0] - 0.5, 1.02, 2.0], size: 3.4, az: 42, el: -1, at: [0, 0.02], lens: W },

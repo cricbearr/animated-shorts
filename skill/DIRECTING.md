@@ -93,3 +93,7 @@ without either are drawn exactly as before (checked frame by frame against the p
 5. **After the draft:** the usual QA, plus obstruction, awkward travel, size of close-ups, focus and subtitle collisions, watched at full speed.
    Note render minutes and work time next to the last short's, for the decision on making this the standard.
    `motion_check.py` can count a fast turn as a hard cut: compare its list with the plan.
+
+## Jerk on a heave (2026-12-28, waiting for the owner's look)
+`Scene.jolts: [[frame, degrees, side]]`: one sharp jump of the lens on the frame a heavy thing gives way, settled within about 0.4 s. 1.5-2.4 degrees, growing over a series,
+tilting left and right in turn. One jerk for each action the viewer can count. `hits` stays the small rattle of an impact.

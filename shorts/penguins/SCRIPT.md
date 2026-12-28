@@ -1,4 +1,4 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 3 waiting for his render
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 4 waiting for his render
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
@@ -81,4 +81,10 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - Softer, smaller footprints; no bush in front of the lens on the way home.
 - Measured without a render (`penguins_light.mjs`, "greens"): village view, dark / middle / light = #142409 / #49582e / #828b51 (before: #253608 / #6d7b33 / #a6ac46).
 - Checked: `tsc`, every frame builds (1.91 M triangles), 0 shader errors, `framing_check` 0 FAIL. Sound unchanged.
+
+## Draft 4 (2026-12-28; the owner on draft 3: "looks good", one wish)
+- Draft 3 measured: 59 % of the time with fast movement, 10 % near-static, no frozen stretch, motion_check and look_check gates pass, the greens are in the range of the examples.
+- **Three camera jerks** when the warden opens the floor (21.7, 22.2 and 22.6 s, each stronger). The five boards now come up in three heaves (two, two, one) with a thud each.
+- From the self review: last faint hairlines beside people, blue sky through the corner of the cell, rings round the footprints, far trees that looked brown (evening haze is neutral now).
+- Checked: `tsc`, every frame builds, 0 shader errors, `edge_check`, `framing_check` 0 FAIL, mix -14.2 LUFS, -1.3 dBTP.
 
