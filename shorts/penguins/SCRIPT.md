@@ -1,4 +1,4 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 6 approved by the owner (2026-12-28), final render on his Mac
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), approved by the owner (2026-12-28), second final render on his Mac
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
@@ -102,3 +102,5 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 
 ## Approved (2026-12-28)
 - The owner approved draft 6. Next: final render on his Mac, final QA (SKILL.md step 10), then upload.
+- First final render checked (1748 frames, no black, white or frozen frames, -14.2 LUFS, -1.1 dBTP, motion_check passes). Three flaws fixed before the upload: the lone shadow of a window
+  shutter in the drone shot (2.0-3.0 s), the candle glow drawn over his cap (now behind him), and a beam burnt out by the candle at 26.9 s. Sound unchanged. Second final render needed.
