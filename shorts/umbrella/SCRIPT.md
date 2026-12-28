@@ -3,7 +3,8 @@
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Scorecard (RETENTION.md §1d):** 4.5/5 (the owner's idea brief, 2026-12-28).
 - **Title:** Why He Cut a Hole in His Umbrella
-- **Cover:** shows the hole, never the reason.
+- **Description:** It's pouring, five umbrellas are already in the bin, and now he's cutting up number six. The man who sold him all of them can't stop laughing. #shorts #story #animation
+- **Cover:** shows the hole, never the reason. `thumbnail/cover.png`, waiting for the owner.
 - **Opening:** the odd act (option A, picked by the owner 2026-12-28; v1 opened on the fourth umbrella snapping, see git history).
 - **Frame 1:** close on him, big in the frame, soaked and grinning, scissors ripping through the umbrella while the wind yanks at it. Rain, leaves and his hair are flying: never calm.
 - **Loop:** the last picture is him grinning with the scissors going through the next umbrella, the same framing as frame 1.
