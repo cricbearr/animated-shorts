@@ -75,3 +75,11 @@
 - Mix -14.0 LUFS, -1.3 dBTP. Whisper on the finished mix hears every line (three small connecting words differ).
 - Needs the owner's render: rain and gust strokes in motion, wet surfaces, brightness (`look_check.py`), the inside of the umbrellas, his shirt colour, `motion_check.py`.
 - Tools: `scripts/umbrella_board.ts` (flat sketches), `scripts/umbrella_compile.mjs` (shaders), `scripts/umbrella_light.mjs` (light in numbers). `scripts/storyboard.ts` now shows the right average colour for cloth with a drawn texture.
+
+## Draft 1 review (his render, 2026-12-28) and draft 2
+His note: "I think we have a little bit more wide angle shots" (read as: too many). Measured on draft 1: 39 % of the time framed wider than 2.8 m, 19 % wider than 3.8 m. Draft 2: 18 % and 1 %.
+- Gates on draft 1: near-static 2 %, median change 27, no frozen run, brightness 151; **hard cuts failed, 27 in 58 s** (12 real cuts, the rest fast lens moves). Draft 2: the fast moves are longer; the flat sketches count 17 (gate 19).
+- Fixed: he blinked in the first 0.3 s; the price sign's post stood in front of the coin tin; captions over his face at 46-47 s; the CAKES and BUS signs overlapped; dark worn patches on the painted shopfronts; pinkish umbrella red and haze; rain and one leaf too close to the lens; gust strokes too thick; the seller's scream hidden by his moustache, his floor shadow in the air, the pole through the tin.
+- Shots `corner` and `corner~run` are now `listen`, `listen~corner`, `listen~run`: the granny and the girl hear the gust first, so that stretch no longer has two seconds without a character.
+- The big gust now darkens the street a little. The sound was rebuilt for the new cut times (-14.0 LUFS, -1.3 dBTP).
+- Checks without a render: `tsc` clean, `framing_check` 0 FAIL, 25 WARN, `check_transitions` ok, 0 shader errors, 8 % near-static.

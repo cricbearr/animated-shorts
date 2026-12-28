@@ -56,7 +56,7 @@ def bed(x, a, b, g_db, fin=0.15, fout=0.15, name=None):
     if name: cue(fr(a), name)
 D = lambda a, b: fr(b - a) + 0.5
 F = lambda f: fr(f)
-SN, POP, LIFT, STRAIN = CJ["snaps"], CJ["pop"], CJ["lift"], CJ["strain"]; WIND = np.array(CJ["wind"]); sh = lambda i: SHOT[i][0]
+SN, POP, LIFT, STRAIN = CJ["snaps"], CJ["pop"], CJ["lift"], CJ["strain"]; WIND = np.array(CJ["wind"]); sh = lambda i: SHOT[i][0]; GUST0 = F(SHOT["listen~corner"][0] - 6)
 def grains(dur, r, per_s, lo, hi, amp=1.0):  # a great many tiny ticks: rain
     n = ns(dur); x = np.zeros(n); k = int(per_s * dur); x[r.integers(0, n, k)] = r.standard_normal(k); return bp(x, lo, hi) * 6 * amp
 def snip_(r, k=1.0):  # two blades: a hiss that closes on a click
@@ -95,7 +95,7 @@ for i in range(16): f = C9 + 8 + 5.2 * i; put(clink(rng(160 + i), 1000 + 900 * r
 put(cloth(2.4, rng(220), 14), F(C9), -14, 0.2)
 for i in range(7): put(rustle(0.13, rng(230 + i), 1.0, 1200, 5000), F(L[10] + 2) + 0.16 * i, -17, 0.1 * (-1) ** i, "he rubs his hands" if i == 0 else None)
 # 11 the biggest gust
-t = tt(F(SN[0]) - F(sh("corner")) + 0.4); n = len(t); u = np.linspace(0, 1, n); roar = lp(rng(240).standard_normal(n), 420) * 2.2 + bp(rng(241).standard_normal(n), 300, 2600) * u; put(fades(roar * (0.12 + 0.88 * u ** 1.6), 0.1, 0.3), F(sh("corner")), -5, -0.3, "it comes down the side street"); [put(clink(rng(245 + i), 520 + 180 * i, 0.3, 0.9), F(at(11, 8)) + 0.14 * i, -15, -0.5 + 0.1 * i, "shop signs rattle" if i == 0 else None, wet=True) for i in range(6)]
+t = tt(F(SN[0]) - GUST0 + 0.4); n = len(t); u = np.linspace(0, 1, n); roar = lp(rng(240).standard_normal(n), 420) * 2.2 + bp(rng(241).standard_normal(n), 300, 2600) * u; put(fades(roar * (0.12 + 0.88 * u ** 1.6), 0.1, 0.3), GUST0, -5, -0.3, "it comes down the side street"); [put(clink(rng(245 + i), 520 + 180 * i, 0.3, 0.9), F(at(11, 8)) + 0.14 * i, -15, -0.5 + 0.1 * i, "shop signs rattle" if i == 0 else None, wet=True) for i in range(6)]
 # 12 snap, snap, snap
 for i, f in enumerate(SN): put(snapped(rng(250 + i), 1.0 + 0.06 * i), F(f) - 0.1, -3, [-0.45, -0.2, 0.05, 0.25][i], "SNAP" if i < 3 else "and the last one", wet=False); put(boom(rng(260 + i), 74 - 5 * i, 0.4, 0.8), F(f), -9)
 put(cloth(2.6, rng(265), 19), F(SN[0] + 6), -12, -0.2); [put(boot(rng(270 + i), 0.7), F(SN[3] + 6 + 6 * i), -13, 0.1 * i, "she is dragged off" if i == 0 else None) for i in range(5)]
@@ -168,15 +168,15 @@ G8 = F(L[8]) + 0.05; [[mput(fife(m2f(n + 12), 0.07, 0.36, MR), G8 + 0.62 * j + 0
 # 9-10 two gusts: the tune is blown down the street
 stop(H9 - 3, H9 + 2); [mput(fife(m2f(n), 0.09, 0.4, MR), F(H9) + 0.07 * i, 1.0, -0.4 + 0.08 * i) for i, n in enumerate((74, 77, 81, 84, 86, 89, 93))]; [mput(pluck(m2f(n), 0.6, MR, 0.3, 0.5), F(H9 + 20) + 0.13 * i, 1.0) for i, n in enumerate((57, 58, 60, 61, 62))]
 hit(F(C9), (50, 56, 62), 1.1); R9 = F(C9 + 8); comp(R9, F(L[10]) - 0.05, PM, 1.0, "pluck", 0.29); tune(R9, F(L[10]) - 0.05, "pluck", 1.0, 0, 0.29); tune(R9, F(L[10]) - 0.05, "fife", 0.75, 0, 0.29); cue(R9, "five umbrellas run away with the tune")
-T10 = F(L[10]) - 0.05; tune(T10, F(sh("corner")) - 0.05, "brass", 0.9, -24, 0.36); comp(T10, F(sh("corner")) - 0.05, PM, 0.7, "brass", 0.36, chords=False); cue(T10, "the tuba rubs its hands")
+T10 = F(L[10]) - 0.05; tune(T10, GUST0 - 0.05, "brass", 0.9, -24, 0.36); comp(T10, GUST0 - 0.05, PM, 0.7, "brass", 0.36, chords=False); cue(T10, "the tuba rubs its hands")
 # 11 the gust: a low chord that climbs
 def swell(a, b, notes, k=1.0):
     d = b - a; x = tt(d); y = np.zeros((2, len(x)))
     for j, n in enumerate(notes):
         for c, det in ((0, 0.996), (1, 1.004)): y[c] += signal.sawtooth(phase(np.geomspace(m2f(n), m2f(n + 5), len(x)) * det) + j) / len(notes)
     y = np.array([lp(c, 700) for c in y]) * (0.12 + 0.88 * (x / d) ** 1.7) * (0.8 + 0.2 * np.sin(2 * np.pi * np.interp(x, [0, d], [5, 14]) * x)); y[:, -ns(0.03):] *= np.linspace(1, 0, ns(0.03)); place(mus, y * 0.55 * k, a, 1.0)
-swell(F(sh("corner")) + 0.05, F(SN[0]) - 0.04, (38, 45, 50, 56), 1.0); cue(F(sh("corner")), "a low chord climbs"); t0, i = F(sh("corner")) + 0.1, 0
-while t0 < F(SN[0]) - 0.08: g_ = 0.3 * (1 - 0.72 * (t0 - F(sh("corner"))) / (F(SN[0]) - F(sh("corner")))); mput(timpani(m2f(50), 0.35 + 0.02 * i, MR, 0.5), t0, 0.7); t0 += g_; i += 1
+swell(GUST0 + 0.05, F(SN[0]) - 0.04, (38, 45, 50, 56), 1.0); cue(GUST0, "a low chord climbs"); t0, i = GUST0 + 0.1, 0
+while t0 < F(SN[0]) - 0.08: g_ = 0.3 * (1 - 0.72 * (t0 - GUST0) / (F(SN[0]) - GUST0)); mput(timpani(m2f(50), 0.35 + 0.02 * i, MR, 0.5), t0, 0.7); t0 += g_; i += 1
 # 12 a chord on every snap, one voice fewer each time
 for i, (f, c) in enumerate(zip(SN, ((50, 57, 62, 65, 69, 74), (50, 56, 62, 65, 68), (50, 55, 61, 64), (49, 56, 61, 68)))): hit(F(f), c[:4], 1.0, 38 - i); [mput(brass(m2f(n), 0.12, 0.7, MR), F(f), 0.9, 0.12 * (-1) ** j) for j, n in enumerate(c)]
 cue(F(SN[0]), "a chord a snap"); t0, i = F(SN[2] + 9), 0
