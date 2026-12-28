@@ -84,7 +84,8 @@ float edgeAt(vec4 nc, float z) {
   for (int i = 0; i < 3; i++) {
     float t = i == 0 ? 0.34 : i == 1 ? 0.67 : 1.0, wt = i == 0 ? 0.25 : i == 1 ? 0.35 : 0.4;
     vec2 o = eDir * w * t; if (max(abs(o.x), abs(o.y)) < 0.5) continue; o /= eRes;
-    vec4 na = texture2D(tNormal, vUv + o); float r = (2.0 * q - ez(vUv + o) - max(ez(vUv - o), q * 0.97)) / q, s = smoothstep(0.02, 0.06, r);
+    vec4 na = texture2D(tNormal, vUv + o); if (na.a < 0.25 && texture2D(tDepth, vUv + o).x < 0.9999999) continue; // an AO stand-in (LitCard's body ellipsoid), not the end of the thing: without this a hairline ran round every person (seen in the penguins draft 1)
+    float r = (2.0 * q - ez(vUv + o) - max(ez(vUv - o), q * 0.97)) / q, s = smoothstep(0.02, 0.06, r);
     sil += wt * s; if (na.a > 0.25) cre += wt * (1.0 - s) * smoothstep(0.12, 0.4, 1.0 - dot(n, normalize(na.xyz))) * step(0.0004, r);
   }
   return min(1.0, sil + 0.65 * cre * (1.0 - 0.6 * smoothstep(0.75, 0.95, dot(n, eUp)))) * (1.0 - smoothstep(14.0, 48.0, z)) * eK;

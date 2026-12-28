@@ -1,4 +1,4 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 1 waiting for his render
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 2 waiting for his render
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
@@ -55,8 +55,8 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - 3.35 words/s including about 1 s of laughter before line 9 (that gap is the laugh, not silence).
 
 ## Build
-- `video/src/videos/penguins/`: `story.ts` (35 shots, 15 cuts, two of them hidden behind a post in the seasons race), `people.ts`, `crowd.ts`, `place.ts`, `props.ts`, `world.ts`.
-- The people always stand at y = 0; the wall, the stairs, the cell block and the world outside sink by `riseAt(shot)`. The world outside lies as high as the top of the wall.
+- `video/src/videos/penguins/`: `story.ts` (41 shots, 15 cuts, two of them hidden behind a post in the seasons race), `people.ts`, `crowd.ts`, `place.ts`, `props.ts`, `world.ts`.
+- The people always stand at y = 0; the wall, the stairs, the cell block and the world outside sink by `riseAt(shot)`. Outside, a bank of grass starts at the top of the wall and runs 8 m down into the valley (draft 2).
 - New shared tools, first used here: leafy trees and meadows (`build/leafy.ts`), rain, snow, wind (`render/weather.ts`), striped suits (`toon.ts`).
 - Sound: one tune, the waddle, one beat a step (`audio/make_audio.py`, `audio/cues.md`). The band laughs, no made voices.
 
@@ -65,3 +65,11 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - Light measured in numbers (`scripts/penguins_light.mjs`): no black areas, nothing burnt out.
 - Mix -14.2 LUFS, -1.3 dBTP.
 - Needs the owner's render: the new trees and grass in motion, rain and snow, cell and tunnel brightness, motion_check, look_check, render time. The jump into frame 0 (warden to old man) is on purpose.
+
+## Draft 2 (2026-12-28, after the owner's notes on the draft 1 render)
+- **Cave:** dug out with spoons (thousands of small scoops), layers of dark, red, pale and ochre earth, coloured stones, roots, crumbs, a worm, proper wooden props; less orange light.
+- **Outside is a hillside now**, not level with the yard: they step over and walk down to the village. The last walk home is seen from the side so the slope reads.
+- **Yard:** ivy on the old wall, footprints along the paths, fallen leaves, flat stones.
+- **Movement:** draft 1 measured 48 % of the time with fast movement (the owner's three examples: 45, 77 and 89 %; the donkey short 20-26 %), but almost none from 28 to 38 s. New moves in the brag, cell nine, the caps and the way down the new wall. Estimate from flat sketches: about 60 %, no still stretch. Check with motion_check on the render.
+- **Bugs fixed:** pale hairlines round the people (edge light traced the invisible shading body, `aopass.ts`), stripes sticking out of the trousers (`toon.ts`).
+- Checked: `tsc`, every frame builds, 0 shader errors, `framing_check` 0 FAIL, `check_transitions` ok, mix -14.2 LUFS.

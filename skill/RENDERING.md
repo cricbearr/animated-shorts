@@ -225,6 +225,8 @@ Try another strength without changing code: `--props '{"stage":{"edge":0.5}}'`. 
 ### 3.13 Leafy trees, weather and crowds (first used in the penguins short, 2026-12-28, waiting for the owner's render)
 The owner's comparison with other channels: our trees looked like clay and our places empty.
 - **Trees and grass:** `shared/build/leafy.ts` (`leafTree`, `woods`, `meadow`, `flowers`): crowns of separate leaves over a dark core, a few grown trees repeated as instances.
+- **Walls and ground:** `ivy()` in `leafy.ts` for plants that hang down a wall. Bare ground reads as empty: give it footprints, fallen leaves and flat stones (`videos/penguins/place.ts`).
+- **Dug earth:** layers, scoops and stones built as geometry with colours per point (the tunnel in `videos/penguins/place.ts`); a flat soil texture looked like caramel in the render.
 - **Seasons:** `shared/render/weather.ts` (`season`, `seasoned`, `sway`, `Falling`): snow that settles, wet ground, wind, rain and flakes the lens flies through.
 - **Crowds:** `videos/penguins/crowd.ts` repeats a few drawn people as instances. Keep the nearest ranks as real cards, because the instances do not act.
 - **Striped or loose suits:** `print: { kind: "stripes" }` and `trousers` in the outfit (`actor/rig/toon.ts`).

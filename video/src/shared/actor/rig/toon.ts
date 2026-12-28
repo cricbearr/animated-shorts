@@ -983,7 +983,8 @@ const trouserOn = (p: Pen, leg: P2[], t: NonNullable<Outfit["trousers"]>, u: num
   const C: P2[] = Array.from({ length: N + 1 }, (_, i) => at((D * i) / N)), nrm = (i: number): P2 => { const a = C[Math.max(0, i - 1)], b = C[Math.min(N, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; };
   const w = (i: number) => (12.5 + 4.5 * (i / N) ** 1.5) * u * (t.wide ?? 1), side = (sg: number) => C.map((c, i): P2 => { const n = nrm(i); return [c[0] + n[0] * w(i) * sg, c[1] + n[1] * w(i) * sg]; }), A = side(1), B = side(-1), pts: P2[] = [...A, ...B.reverse()], col = far ? mix(t.col, INK, 0.18) : t.col;
   p.gradFill(pts, col, mul(col, SH_CLOTH), light);
-  if (t.stripe) for (let i = 2; i <= N; i += 4) { const a = A[i], b = side(-1)[i], m: P2 = [(a[0] + b[0]) / 2 , (a[1] + b[1]) / 2 + 2.5 * u]; p.stroke([a, m, b], 8.4 * u, far ? mix(t.stripe, INK, 0.18) : t.stripe); }
+  if (t.stripe) { const g = p.g; g.save(); g.beginPath(); pts.forEach((q, i) => { const [x, y] = p.P(q[0], q[1]); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.closePath(); g.clip(); // the stripes end at the outline
+    for (let i = 2; i <= N; i += 4) { const a = A[i], b = side(-1)[i], m: P2 = [(a[0] + b[0]) / 2 , (a[1] + b[1]) / 2 + 2.5 * u]; p.stroke([a, m, b], 8.4 * u, far ? mix(t.stripe, INK, 0.18) : t.stripe); } g.restore(); }
   p.stroke(A, 4.6 * u); p.stroke([...side(-1)], 4.6 * u); p.stroke([A[N], side(-1)[N]], 4.6 * u);
 };
 /** a wool sock on a stick leg: the knit tube follows the leg curve from the ankle up (k = pulled-up fraction; a pulled

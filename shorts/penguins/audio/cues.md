@@ -55,8 +55,8 @@ Length 58.267 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 -  42.30 s (f1269): through the ranks
 -  42.77 s (f1283): it runs out of every leg
 -  42.77 s (f1283): two trouser legs each
--  45.23 s (f1357): over the wall
--  45.77 s (f1373): the first wide major chord: the world outside
+-  45.50 s (f1365): over the wall
+-  46.03 s (f1381): the first wide major chord: the world outside
 -  47.97 s (f1439): two hundred caps
 -  48.63 s (f1459): two hundred men and the whole band
 -  48.83 s (f1465): over the wall
