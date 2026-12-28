@@ -97,3 +97,6 @@ The owner corrected his draft 1 note: he meant the short **can have a little mor
 
 ## Draft 4 review (his render, 2026-12-28)
 All gates pass: near-static 4 %, median change 26, hard cuts 18 in 58 s, no frozen run, brightness 144, sound -14.1 LUFS, -1.1 dBTP. Looked at four frames a second: no fault that needs another draft. Left as is: one caption ("on tight", 40.5 s) crosses his mouth for a moment while the camera moves. Approved by the owner 2026-12-28; the final render command is with him.
+
+## Final QA (his final render, 2026-12-28): ready to upload
+`short_qa.py`: 1080x1920, 30 fps, 1755 frames, 58.5 s; no black, white or frozen frames; the 12 frame jumps it lists are all planned cuts; -14.1 LUFS, -1.1 dBTP. Every frame matches the approved draft 4 (PSNR at least 32 dB). `motion_check` and brightness pass.
