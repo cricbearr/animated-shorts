@@ -96,4 +96,4 @@ The owner corrected his draft 1 note: he meant the short **can have a little mor
 - All fixes from drafts 2 and 3 stay. Checks without a render: `tsc` clean, `framing_check` 0 FAIL, 5 WARN, `check_transitions` ok, 0 shader errors, sketches count 18 cuts and 7 % near-static, mix -14.0 LUFS, -1.3 dBTP.
 
 ## Draft 4 review (his render, 2026-12-28)
-All gates pass: near-static 4 %, median change 26, hard cuts 18 in 58 s, no frozen run, brightness 144, sound -14.1 LUFS, -1.1 dBTP. Looked at four frames a second: no fault that needs another draft. Left as is: one caption ("on tight", 40.5 s) crosses his mouth for a moment while the camera moves. Waiting for the owner's approval, then the final command.
+All gates pass: near-static 4 %, median change 26, hard cuts 18 in 58 s, no frozen run, brightness 144, sound -14.1 LUFS, -1.1 dBTP. Looked at four frames a second: no fault that needs another draft. Left as is: one caption ("on tight", 40.5 s) crosses his mouth for a moment while the camera moves. Approved by the owner 2026-12-28; the final render command is with him.
