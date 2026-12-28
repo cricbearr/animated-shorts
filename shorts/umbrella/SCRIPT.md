@@ -94,3 +94,6 @@ The owner corrected his draft 1 note: he meant the short **can have a little mor
 - Time framed wider than 2.8 m / 3.8 m: draft 1 39 % / 19 %, draft 2 18 % / 1 %, draft 4 49 % / 26 %.
 - Widest: the two of them, the bus stop (giggling, snapping, queueing), the bin rolling, the gust round the corner, him standing still, the seller going up, the view from above. Kept close: frame 1, the grin, the one open eye, the seller's lines, tying the cloth.
 - All fixes from drafts 2 and 3 stay. Checks without a render: `tsc` clean, `framing_check` 0 FAIL, 5 WARN, `check_transitions` ok, 0 shader errors, sketches count 18 cuts and 7 % near-static, mix -14.0 LUFS, -1.3 dBTP.
+
+## Draft 4 review (his render, 2026-12-28)
+All gates pass: near-static 4 %, median change 26, hard cuts 18 in 58 s, no frozen run, brightness 144, sound -14.1 LUFS, -1.1 dBTP. Looked at four frames a second: no fault that needs another draft. Left as is: one caption ("on tight", 40.5 s) crosses his mouth for a moment while the camera moves. Waiting for the owner's approval, then the final command.
