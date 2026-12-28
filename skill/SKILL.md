@@ -48,6 +48,9 @@ This file is the order of work, the commands and the traps.
    ```
    Final, after approval: the same with `--scale 1`, no `--props`, `--crf 16` and `final` in the file names. 2K
    (`--scale 1.3333`) only if he asks. The `-map` flags matter: Remotion writes a silent audio track of its own.
+   **Fixing one scene of a finished final** (tested 2026-12-28): render only its frames (`--frames=A-B`, same flags) and swap them in without re-encoding, if A and B+1 are key frames
+   (hard cuts usually are; check with `ffprobe -skip_frame nokey`): `ffmpeg -i final.mp4 -map 0:v:0 -c copy -f segment -segment_frames A,B+1 -reset_timestamps 1 part%d.mp4`, then join
+   part0, the new scene and part2 with `-f concat` and `-c:v copy`, and add `mix.wav`.
 10. **Final QA:** `python3 video/scripts/short_qa.py <final.mp4> <outdir> [shots.json]` finds black, white, frozen and pop
     frames and checks loudness. After the upload, log the numbers in ANALYTICS.md.
 

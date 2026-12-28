@@ -104,3 +104,5 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - The owner approved draft 6. Next: final render on his Mac, final QA (SKILL.md step 10), then upload.
 - First final render checked (1748 frames, no black, white or frozen frames, -14.2 LUFS, -1.1 dBTP, motion_check passes). Three flaws fixed before the upload: the lone shadow of a window
   shutter in the drone shot (2.0-3.0 s), the candle glow drawn over his cap (now behind him), and a beam burnt out by the candle at 26.9 s. Sound unchanged. Second final render needed.
+- Second final checked: the stray shadow, the cap colours and the beam are fine, but the glow cut through his drawing (a hard edge down the cap, 26-28 s). The glow now lies parallel to
+  the drawing, 8 cm behind it (measured on all 110 frames). Only frames 737-846 are rendered again and swapped in without re-encoding the rest.
