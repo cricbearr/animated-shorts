@@ -1,4 +1,4 @@
-# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 2 waiting for his render
+# "Why 200 Prisoners Walked Like Penguins": script v1 (2026-12-28, approved by the owner), draft 3 waiting for his render
 
 - **Type:** story lane (§1c), FICTION around a real trick. Scorecard 4/5 (familiar object ½, physical reason ½, the rest 1).
 - **Title:** Why 200 Prisoners Walked Like Penguins
@@ -73,3 +73,12 @@ Every morning, two hundred prisoners walk like penguins, and the guards can't st
 - **Movement:** draft 1 measured 48 % of the time with fast movement (the owner's three examples: 45, 77 and 89 %; the donkey short 20-26 %), but almost none from 28 to 38 s. New moves in the brag, cell nine, the caps and the way down the new wall. Estimate from flat sketches: about 60 %, no still stretch. Check with motion_check on the render.
 - **Bugs fixed:** pale hairlines round the people (edge light traced the invisible shading body, `aopass.ts`), stripes sticking out of the trousers (`toon.ts`).
 - Checked: `tsc`, every frame builds, 0 shader errors, `framing_check` 0 FAIL, `check_transitions` ok, mix -14.2 LUFS.
+
+## Draft 3 (2026-12-28, after the owner's notes on the draft 2 render)
+- Draft 2 measured: 60 % of the time with fast movement, 10 % near-static, no frozen stretch, motion_check passes.
+- **Floating green leaves:** the ivy had the tree wind (`sway`), which grows with the square of the height, so it flew off the 9 m wall. It has its own still material now.
+- **Trees, grass, hill:** our greens were about 1.5 times as bright as the owner's examples and yellow. Now: no edge light on leaves, less and greener light through them, crowns of many small lumps with small dense leaves (light on top, dark below), denser and darker woods with more firs that turn blue with distance, tree and cloud shade on the meadow, and a clearer evening (blue sky, less orange sun).
+- Softer, smaller footprints; no bush in front of the lens on the way home.
+- Measured without a render (`penguins_light.mjs`, "greens"): village view, dark / middle / light = #142409 / #49582e / #828b51 (before: #253608 / #6d7b33 / #a6ac46).
+- Checked: `tsc`, every frame builds (1.91 M triangles), 0 shader errors, `framing_check` 0 FAIL. Sound unchanged.
+
