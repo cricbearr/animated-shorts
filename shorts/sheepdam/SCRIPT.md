@@ -1,4 +1,4 @@
-# "Why He Let Sheep Ruin His Dam": script v1 (2026-12-29), waiting for the owner's approval
+# "Why He Let Sheep Ruin His Dam": script v1, approved by the owner (2026-12-29), waiting for his voice take
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. First of the "two ways tested in front of you" shorts (ANALYTICS.md, 2026-12-29). Scorecard 4.5/5 (scored with the owner's pitch).
 - **Title:** Why He Let Sheep Ruin His Dam
@@ -46,3 +46,8 @@
 14. But little hooves push deep, and they packed every single layer.
 15. Next spring, the engineer is back, with a roller covered in little wooden feet.
 16. And right behind it, just to be safe,
+
+## ElevenLabs v3 paste (model Eleven v3, voice Alex, stability 50 / similarity 75, speed 1.15; one block)
+```
+Five hundred sheep are trampling his brand new dam, and he invited them. The town has two streams, two builders, and one big flood on the way. The famous engineer piles his dam up in a day, then rolls the top until it shines. [laughs] "I built a dam," he says. "You built a sheep toilet!" The farmer adds another layer of mud, and whistles for the sheep. Soon there are sheep in the bakery, in the school, and in the mayor's bath. [shouting] "Stop!" yells the mayor. "It's full of holes!" "One more layer," says the farmer, and whistles. That night, the flood hits both dams. The shiny one drips. Then it sprays. Then it slides away like wet cake. All that water crashes into the ugly one. The whole town holds its breath. Not one drop gets through. You see, the roller only pressed the top. Inside, the mud was still loose. But little hooves push deep, and they packed every single layer. Next spring, the engineer is back, with a roller covered in little wooden feet. And right behind it, just to be safe,
+```
