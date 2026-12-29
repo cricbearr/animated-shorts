@@ -29,7 +29,7 @@ g.fillStyle = lin(1080, 1360, [[0, "#d9ab74"], [1, "#c4935c"]]); g.beginPath(); 
 const sheep = (x: number, y: number, k: number, o: SheepOpts, dark = 0) => { const c = createCanvas(Math.ceil(900 * k), Math.ceil(1100 * k)), q = c.getContext("2d") as any; q.scale(k, k); q.translate(150, 60); drawSheep(new Pen(q) as any, { light: -2.3, ...o }); if (dark) { q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = "source-atop"; q.fillStyle = `rgba(38,44,88,${dark})`; q.fillRect(0, 0, 4000, 4000); } g.drawImage(c, x - 450 * k, y - 1035 * k); };
 const LK = ["wide", "happy", "wide", "calm", "happy"] as const;
 // the herd behind him, row on row, coming over the crest
-for (let r = 0; r < 6; r++) for (let i = 0; i < 9 - r; i++) { const k = 0.36 + r * 0.095, step = 370 * k, x = W / 2 + (i - (8 - r) / 2) * step + (r % 2) * 30 + 26 * (rnd(i + r * 9) - 0.5), n = i + r * 11; if (r > 3 && Math.abs(x - W / 2) < 170) continue; sheep(x, 1070 + r * 62 + 14 * rnd(n), k, { yaw: (W / 2 - x) * 0.02, seed: n + 3, look: LK[n % 5], mouth: n % 3 === 0 ? "baa" : "shut", ph: n * 1.7, amp: 1.6, run: 1 }, Math.max(0, 0.32 - r * 0.065)); }
+for (let r = 0; r < 6; r++) for (let i = 0; i < 9 - r; i++) { const k = 0.36 + r * 0.095, step = 370 * k, x = W / 2 + (i - (8 - r) / 2) * step + (r % 2) * 30 + 26 * (rnd(i + r * 9) - 0.5), n = i + r * 11; if (r > 3 && Math.abs(x - W / 2) < 170) continue; sheep(x, 1070 + r * 42 + 12 * rnd(n), k, { yaw: (W / 2 - x) * 0.02, seed: n + 3, look: LK[n % 5], mouth: n % 3 === 0 ? "baa" : "shut", ph: n * 1.7, amp: 1.6, run: 1 }, Math.max(0, 0.32 - r * 0.065)); }
 
 // ---- the dam: its trodden top and its crumbling face ----
 const crest = (x: number) => CREST + 16 * Math.sin(x * 0.011) + 12 * Math.sin(x * 0.037 + 1) + 9 * Math.sin(x * 0.09);

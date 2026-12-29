@@ -7,9 +7,9 @@
 
 | Concept | Impact | Clarity | Curiosity | Mobile | Accuracy | Originality | Title fit | Weighted (of 5) |
 |---|---|---|---|---|---|---|---|---|
-| A Open arms: he welcomes the herd onto the dam (script line 1) | 5 | 5 | 5 | 5 | 5 | 4 | 5 | **4.88** |
+| A Open arms: he welcomes the herd onto the dam (script line 1) | 5 | 5 | 5 | 5 | 5 | 4 | 5 | **4.87** |
 | B Mud wall against the storm: a tiny farmer, a giant cloud | 4 | 4 | 4 | 3 | 5 | 4 | 4 | 3.80 |
-| C Sheep in the mayor's bath, the mayor furious | 5 | 3 | 4 | 4 | 5 | 5 | 2 | 3.97 |
+| C Sheep in the mayor's bath, the mayor furious | 5 | 3 | 4 | 4 | 5 | 5 | 2 | 3.90 |
 | D Only a hoof over smooth fresh mud | 3 | 3 | 4 | 4 | 5 | 4 | 4 | 3.63, and it points at the hooves, which is the secret |
 
 Text: COME IN! (no word shared with the title). Drawn by `make_cover.ts` from the short's own farmer, sheep and storm clouds; arms and mud by hand.
