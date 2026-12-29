@@ -78,3 +78,5 @@ Owner: boulders more textured; open on the sheep trampling, with the camera shak
 - **Water:** `waves.ts` (moving ripples, clear when shallow, dark when deep, drifting foam), jets as bent tubes instead of beads, spray with droplets instead of smoke.
 - **Own findings, fixed:** storm clouds looked like boulders; stretched texture on steep hills; engineer gone for 6 frames at 10.5 s; thick rain bars at the lens; rolled skin in the cut looked like bricks and the packed layers like wicker; hooves stood in front of the soil, not in it; too dark (mean 123, gate 130); 21 hard cuts counted, 18 planned now, fast travels slowed or made cuts.
 - **Checked without a render:** 0 type errors, 0 shader errors, every frame builds (before the last small fixes), framing 0 FAIL, mix -14.1 LUFS / -1.3 dBTP. **To check on the render:** movement and hard-cut gates, brightness, how the water, spray and clouds look.
+
+**Draft 2 approved by the owner (2026-12-29).** On his render: near-static 3 %, median change 28, 18 hard cuts (0.33/s), no frozen run, brightness 131, dark samples 10 %: all PASS. Seen and left as approved: the drops at 32-33 s are large and white. Next: final render.
