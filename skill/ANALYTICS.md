@@ -128,3 +128,12 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - **High likes did not save it:** 2.2 likes per 100 views, as good as coin, and it still was not pushed. Stayed is the gate; the like rate is not a cause.
   - **The scorecard alone does not predict a hit:** of the last four ideas scored 4.5, soup and graves hit, boulder and donkey missed. It says nothing about line 1.
   - **Line 1 (a guess from six shorts, not proven):** the hits open on something strange that is already happening and leave a question ("forty people are crying and nobody knows who died", "every night for six years he threw his soup at the bars", "someone was making the money smaller"). Donkey opens by explaining the rules, and boulder describes an odd act with nothing at stake.
+- **Why we stop near 30K (2026-12-29), our 27 shorts against Gus Tales' 22 (public numbers; they started 2026-11-23, now 18.7K subs):**
+  - **Their size:** 9 of 22 over 100K, median 52K, lowest 9.5K. Ours: none over 100K, 5 over 25K, 19 under 5K. Their first five got 9.5K-32K too; the sixth (train wheels) got 494K.
+  - **Not likes or comments:** their hits got fewer likes per 100 views (1.4) than our channel average (1.9), and about the same comments per 1,000 (0.06). This replaces the coin note that comments hold us back.
+    Shares stay unknown: ours are 28 in 203K views, theirs are not public.
+  - **The kind of story (sorted by us afterwards, so a strong guess, not proof):**
+    - *A secret plan in an invented place* (ice seller, potato field, spears, gold mine, toilet, clay pots, spilled drink): 7 shorts, 9.5K-32K, none higher. Soup, graves and penguins are this kind, and 28K-38K is about its ceiling.
+    - *A famous thing, tested in front of you* (road, train wheel, sword, shield, sniper, knife, bowling): everyone tries the obvious stronger way and fails, one man does it an odd way and wins,
+      and both tries are on screen. 15 shorts, 23K-12.6M, median 244K, 9 over 100K.
+  - **Test:** make the next five in the second kind, with our own topics (none of theirs), then compare the median with ~30K. One over 100K means it works.
