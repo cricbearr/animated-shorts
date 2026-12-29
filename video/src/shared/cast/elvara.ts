@@ -24,7 +24,7 @@ const smile = (p: Pen, x: number, y: number, u: number, k: number) => {
 
 export const ELVARA: CastChar = {
   name: "Elvara", seed: 28, rest: "smile", torso: 0.88,
-  outfit: { ...CAST_BASE, skin: "#e0a478", jacket: BLAZER, pants: "#3d3a55", boots: "#241726" },
+  outfit: { ...CAST_BASE, skin: "#fbdfcc", jacket: BLAZER, pants: "#3d3a55", boots: "#241726" },
   head: { top: 2, jaw: 2.1, egg: -0.08, map: (x, y) => [x * 0.94, y > 0 ? y * 1.06 : y] }, rearHair: true,
   brow: { col: "#3e2216", w: 5.6, len: 1.16, lift: 1.5 },
   mouth: { smirk: smile },

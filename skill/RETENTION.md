@@ -47,7 +47,7 @@ ANALYTICS.md so each is judged on its own numbers.
 | 35–45 s | **The catch nobody expected:** the twist that flips the premise, anchored in a real fact where possible (marked REAL). |
 | last line | **Punchline that loops** back to line 1. No moral. |
 - One guide character (or "you") carries it; other people are crowds and one-liners.
-- Keep the consequences in the everyday world viewers know. Light and family-safe: no doom, real people or real brands.
+- Keep the consequences in the everyday world viewers know. Light and family-safe: no doom or real brands (real people: §7).
 - Title is the question in plain words: "What If AI Got Too Smart?".
 
 **B. Real mystery (space, WW2, history).** A true, little-known story with a strange image: "Four soldiers lift a 40-ton
@@ -245,8 +245,10 @@ Poses, options, interactions and limits are in CHARACTER_ACTING.md. The rules:
 - The mix is in SKILL.md step 6.
 
 ## 7. Channel safety (real, invented and brain-rot content)
-- **Fiction must never pass as news about real people or events.** Invented stories use invented people and places or a clearly
-  absurd premise. No living real people, companies or brands in made-up events, and no fake quotes from real people.
+- **Real people are fine** (owner, 2026-12-29), living ones too, as cartoons in made-up stories, as long as the video is not illegal or something
+  worse. That keeps out: defamation (a made-up crime or scandal told as true), hate, threats, sexual content, and anything made to fool viewers.
+- **Fiction must never pass as news about real people or events.** A story with a real person in it is clearly a joke or absurd, and a line written
+  for them is never presented as a real quote. Companies and brands still stay out of made-up events.
 - **Real facts stay sourced** at the top of SCRIPT.md and marked REAL / INVENTED CHARACTER / FICTION. A mechanism wrapped in an
   invented character must be true. Pure fiction must not claim "this really happened".
 - **No misinformation that could hurt someone:** health or medical claims, dangerous "life hacks", elections, current disasters,

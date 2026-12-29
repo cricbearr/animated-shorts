@@ -17,7 +17,9 @@ export type CastChar = {
   /** the face he has when a short gives no expression */
   rest: Expr;
   /** head contour: crown and jaw roundness (2 = round, 3 = square), egg (- = narrower chin), then any change in head units (x, y in -1..1, y down) */
-  head: { top?: number; jaw?: number; egg?: number; map?: (x: number, y: number) => P2 };
+  head: { top?: number; jaw?: number; egg?: number; /** 0 = both sides equal when he turns */ bulge?: number; map?: (x: number, y: number) => P2 };
+  /** size of the eyes, 1 = the rig's */
+  eyes?: number;
   /** the hair hides nose and cheek from behind */
   rearHair?: boolean;
   /** torso width, 1 = the rig's */
@@ -164,6 +166,11 @@ export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
   const side = view.kind === "side", back = view.kind === "back";
   const centre = (q: P2[]): P2 => [(q[18][0] + q[54][0]) / 2, (q[18][1] + q[54][1]) / 2];
   const afterBrow = () => { if (++brows === (side ? 1 : 2) && c.glass && H) { g.save(); if (M) g.setTransform(M); face = false; c.glass(p, H); face = true; g.restore(); } };
+  // smaller eyes: while an eye is drawn (up to its brow) its points move toward its centre; the outline keeps its weight
+  if (c.eyes) own.P = (x: number, y: number): P2 => {
+    if (face && H && brows < (side ? 1 : 2)) { const e = eyesOf(H)[brows]; x = e.x + (x - e.x) * c.eyes!; y = e.y + (y - e.y) * c.eyes!; }
+    return Pen.prototype.P.call(p, x, y) as P2;
+  };
   own.gradFill = (pts: P2[], base: string, ...r: any[]) => {
     if (!T && base === c.outfit.jacket && pts.length === 72) {
       const [cx, cy] = centre(pts), k = c.torso ?? 1; for (const q of pts) q[0] = cx + (q[0] - cx) * k;
@@ -177,7 +184,7 @@ export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
     if (T && !H && base === skin && pts.length === 72) {
       const [cx, cy] = centre(pts), b = Math.hypot(pts[18][0] - pts[54][0], pts[18][1] - pts[54][1]) / 2;
       // his own contour in place of the seed's, in the same point order; a slight bulge to the side he faces, like the rig's
-      const S = c.head, bulge = side ? 0.1 : 0.05 * clamp(view.q, -1, 1);
+      const S = c.head, bulge = (side ? 0.1 : 0.05 * clamp(view.q, -1, 1)) * (S.bulge ?? 1);
       pts.forEach((q, i) => {
         const a = (i / 72) * 2 * Math.PI, C = Math.cos(a), s = Math.sin(a), e = 2 / (s < 0 ? S.top ?? 1.9 : S.jaw ?? 2.4), Y = Math.sign(s) * Math.abs(s) ** e;
         let X = Math.sign(C) * Math.abs(C) ** e * (1 + (S.egg ?? -0.08) * Y); const m = S.map ? S.map(X, Y) : ([X, Y] as P2); X = m[0] * (1 + bulge * Math.sign(m[0]));
@@ -203,7 +210,7 @@ export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
     const A2: P2 = [a[0] - (b[0] - a[0]) * dl, a[1] - (b[1] - a[1]) * dl + ly], B2: P2 = [b[0] + (b[0] - a[0]) * dl, b[1] + (b[1] - a[1]) * dl + ly], dx = B2[0] - A2[0], dy = B2[1] - A2[1], l = Math.hypot(dx, dy) || 1, nx = (-dy / l) * u, ny = (dx / l) * u;
     const e = (t: number, w: number, s: number): P2 => [A2[0] + dx * t + s * nx * w, A2[1] + dy * t + s * ny * w], w = B.w;
     const q = spline([e(0, w * 0.42, 1), e(0.5, w * 0.5, 1), e(1, w * 0.2, 1), e(1, w * 0.2, -1), e(0.5, w * 0.5, -1), e(0, w * 0.42, -1)], true, 5);
-    O.poly.call(p, q, B.col, B.col === INK ? 0 : 1.6 * u); skip = 2; afterBrow();
+    face = false; O.poly.call(p, q, B.col, B.col === INK ? 0 : 1.6 * u); face = true; skip = 2; afterBrow();
   };
   own.dot = (x: number, y: number, r: number, fill?: string) => { if (skip > 0) { skip--; return; } O.dot.call(p, x, y, r, fill); };
   own.arc = (cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, w: number, fill?: string) => {
@@ -218,7 +225,7 @@ export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
     if (face && c.mouth?.dash && pts.length === 2 && near(w, 4 * u) && near(pts[1][1] - pts[0][1], -0.8 * u)) { const k = (pts[1][0] - pts[0][0]) / (11 * u); face = false; c.mouth.dash(p, (pts[0][0] + pts[1][0]) / 2, pts[0][1], u, k); face = true; return; }
     O.stroke.call(p, pts, w, fill);
   };
-  try { draw(); } finally { for (const k of Object.keys(O)) delete own[k]; }
+  try { draw(); } finally { for (const k of [...Object.keys(O), "P"]) delete own[k]; }
 };
 
 // ---------------------------------------------------------------- drawing calls (the same options as the rig's)

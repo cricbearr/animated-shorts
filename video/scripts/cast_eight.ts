@@ -15,7 +15,7 @@ const place = (g: G, draw: F, x0: number, y0: number, w: number, dx: number, dy:
 const fr = (c: CastChar, o: FrontOpts = {}): F => (p) => castFront(p, c, o), sd = (c: CastChar, o: SideOpts = {}): F => (p) => castSide(p, c, o);
 const text = (g: G, t: string, x: number, y: number, size: number, w = 600, col = "#6a5a62", al = "center") => { g.fillStyle = col; g.font = `${w} ${size}px M`; g.textAlign = al; g.fillText(t, x, y); };
 const clipBox = (g: G, x: number, y: number, w: number, h: number, fn: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); fn(); g.restore(); };
-const TRADE: Record<string, string> = { Arven: "big white beard, rimless glasses", Draxen: "swept-back golden hair, very long red tie", Varek: "receding hairline, tall forehead", Korven: "high flat-top, shaved sides", Shenro: "round cheeks, neat side part", Belvar: "big forehead, thick sharp brows", Maelor: "angular jaw, styled dark hair", Elvara: "long full brown hair, broad smile" };
+const TRADE: Record<string, string> = { Arven: "big white beard, rimless glasses", Draxen: "swept-back golden hair, very long red tie", Varek: "receding hairline, tall forehead", Korven: "high flat-top, faded sides", Shenro: "round cheeks, neat side part", Belvar: "big forehead, thick sharp brows", Maelor: "angular jaw, styled dark hair", Elvara: "long full brown hair, broad smile" };
 
 {
   const W = 3200, H = 1960, cv = createCanvas(W, H), g = cv.getContext("2d") as G;

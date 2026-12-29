@@ -1,18 +1,18 @@
 # The recurring cast: eight characters for the Roshan Tales channel
 
-**Status:** designed 2026-12-29, waiting for the owner's design approval. Not used in any short yet.
+**Status:** approved by the owner on 2026-12-29 with changes to Arven, Korven, Shenro and Elvara, made the same day. Not used in any short yet.
 Sheets: `skill/cast/cast_sheet.png` (all eight), `skill/cast/<name>.png` (five views, faces, gestures).
 
 | Character | Never changes |
 |---|---|
-| Arven | oversized neat white beard, white hair, rimless glasses; light kurta, sleeveless orange jacket, lotus on the left pocket |
+| Arven | fair skin, oversized neat white beard, white hair, rimless glasses; light kurta, sleeveless orange jacket, lotus on the left pocket |
 | Draxen | swept-back golden-blond hair jutting over the forehead, orange tan, pursed lips; navy suit, red tie hanging far past the hem |
 | Varek | tall forehead with a far-back thin light-brown hairline, narrow lips, pale; dark suit, quiet tie |
-| Korven | high flat-top over shaved sides, round face, thick brows, broad body; black stand-collar suit with buttons and two pockets |
-| Shenro | full round cheeks, side-parted black hair, gentle smile; dark suit, red tie |
+| Korven | high flat-top standing in one straight line with a square face, sides faded to the skin, thick brows, broad body; black stand-collar suit with buttons and two pockets |
+| Shenro | full round cheeks, slightly smaller eyes, half-lidded at rest, side-parted black hair, gentle smile; dark suit, red tie |
 | Belvar | big square forehead, thick sharp brows, grey hair; dark suit, blue tie |
 | Maelor | angular jaw, lifted dark-brown hair, bright eyes; dark fitted suit, dark tie |
-| Elvara | long full dark-brown hair, big eyes with lashes, broad smile; dark blazer, plain top |
+| Elvara | very fair skin, long full dark-brown hair, big eyes with lashes, broad smile; dark blazer, plain top |
 
 ## How they are built
 - Code: `video/src/shared/cast/`, one file per character plus `kit.ts` (how they are drawn) and `stage.ts` (standing and walking in a scene).
@@ -35,6 +35,5 @@ castWalk(ARVEN, { cam, card, light, key, posAt, f0, f1, f, idle })              
 ## Checks
 - Sheets: `video/scripts/cast_eight.ts`. Motion: `video/scripts/cast_eight_check.ts` (every expression, gesture, turn and walk; writes `out/cast_motion.png`).
 
-## Limit on stories
-Several of them read as caricatures of living political leaders. RETENTION.md §7 (no living real people in made-up events, no invented quotes) is still in
-force, so settle that with the owner before one of them goes into a short.
+## In stories
+Several of them read as caricatures of living political leaders. The owner allows real people in stories since 2026-12-29, within RETENTION.md §7.

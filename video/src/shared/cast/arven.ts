@@ -2,7 +2,7 @@
 import { CAST_BASE, CastChar, Frame, P2, INK, N, NN, bump, cap, clamp, eyesOf, facesUs, mix, onChest, shape, spline, strands, table, turn } from "./kit";
 import { Pen } from "../actor/rig/toon";
 
-const HAIR = "#f3f1ec", LINE = "#b9b6b4", VEST = "#ee8130", KURTA = "#f3ead6", SKIN = "#d39a68";
+const HAIR = "#f3f1ec", LINE = "#b9b6b4", VEST = "#ee8130", KURTA = "#f3ead6", SKIN = "#efc59c";
 const hairline = table([[0, -0.64], [34, -0.68], [56, -0.44], [74, 0.02], [96, 0.1], [118, 0.2], [180, 0.5]]);
 const EDGE = table([[0, 0.34], [34, 0.36], [58, 0.28], [76, 0.0], [95, -0.12]]);
 /** the beard: from the sideburns along the cheek line and round the chin, fullest at the chin */
