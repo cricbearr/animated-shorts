@@ -1,8 +1,8 @@
 # The recurring cast: eight characters for the Roshan Tales channel
 
-**Status:** approved by the owner on 2026-12-29 with changes to Modi, Kim, Xi and Elvara, made the same day. Not used in any short yet.
-Renamed by the owner the same day to who they look like (before: Arven, Draxen, Varek, Korven, Shenro, Maelor). Belvar and Elvara keep their names
-until he says who they are.
+**Status:** approved by the owner on 2026-12-29 with changes to Modi, Kim, Xi and Meloni, made the same day. Not used in any short yet.
+Renamed by the owner the same day to who they look like, one well-known name each (before: Arven, Draxen, Varek, Korven, Shenro, Belvar, Maelor,
+Elvara). Meloni's hair went from brown to blonde with the new name.
 Sheets: `skill/cast/cast_sheet.png` (all eight), `skill/cast/<name>.png` (five views, faces, gestures).
 
 | Character | Never changes |
@@ -12,9 +12,9 @@ Sheets: `skill/cast/cast_sheet.png` (all eight), `skill/cast/<name>.png` (five v
 | Putin | tall forehead with a far-back thin light-brown hairline, narrow lips, pale; dark suit, quiet tie |
 | Kim | high flat-top standing in one straight line with a square face, sides faded to the skin, thick brows, broad body; black stand-collar suit with buttons and two pockets |
 | Xi | full round cheeks, slightly smaller eyes, half-lidded at rest, side-parted black hair, gentle smile; dark suit, red tie |
-| Belvar | big square forehead, thick sharp brows, grey hair; dark suit, blue tie |
+| Netanyahu | big square forehead, thick sharp brows, grey hair; dark suit, blue tie |
 | Macron | angular jaw, lifted dark-brown hair, bright eyes; dark fitted suit, dark tie |
-| Elvara | very fair skin, long full dark-brown hair, big eyes with lashes, broad smile; dark blazer, plain top |
+| Meloni | very fair skin, long full blonde hair, big eyes with lashes, broad smile; dark blazer, plain top |
 
 ## How they are built
 - Code: `video/src/shared/cast/`, one file per character plus `kit.ts` (how they are drawn) and `stage.ts` (standing and walking in a scene).

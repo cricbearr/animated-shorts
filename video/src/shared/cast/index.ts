@@ -2,8 +2,8 @@
 //   import { castFront, castSide } from "../../shared/cast/kit"; import { MODI } from "../../shared/cast/modi";
 //   draw: (p) => castFront(p, MODI, { turn: 1, expr: "worry", gesture: { name: "shrug", k } })
 import { MODI } from "./modi"; import { TRUMP } from "./trump"; import { PUTIN } from "./putin"; import { KIM } from "./kim";
-import { XI } from "./xi"; import { BELVAR } from "./belvar"; import { MACRON } from "./macron"; import { ELVARA } from "./elvara";
-export { MODI, TRUMP, PUTIN, KIM, XI, BELVAR, MACRON, ELVARA };
-export const CAST = [MODI, TRUMP, PUTIN, KIM, XI, BELVAR, MACRON, ELVARA];
+import { XI } from "./xi"; import { NETANYAHU } from "./netanyahu"; import { MACRON } from "./macron"; import { MELONI } from "./meloni";
+export { MODI, TRUMP, PUTIN, KIM, XI, NETANYAHU, MACRON, MELONI };
+export const CAST = [MODI, TRUMP, PUTIN, KIM, XI, NETANYAHU, MACRON, MELONI];
 export { castFront, castSide, dressed, CAST_STRIDE } from "./kit";
 export type { CastChar } from "./kit";

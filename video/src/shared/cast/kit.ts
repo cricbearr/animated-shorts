@@ -1,4 +1,4 @@
-// CAST KIT: how the recurring cast (modi.ts ... elvara.ts) is drawn on the shared rig (shared/actor/rig/toon) without changing the rig.
+// CAST KIT: how the recurring cast (modi.ts ... meloni.ts) is drawn on the shared rig (shared/actor/rig/toon) without changing the rig.
 // The rig draws the body, face, arms, walk and gestures as for everybody else. While it draws, `dressed` listens on the pen and adds the
 // character's own parts at the right depth: head shape, hair, beard, suit, brows, resting mouth. So every pose, gesture, expression and walk
 // in skill/CHARACTER_ACTING.md works, and hands stay in front of the suit.

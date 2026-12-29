@@ -1,11 +1,11 @@
-// BELVAR: big square forehead, thick sharply cut brows, short combed grey hair, angular jaw, dark suit and blue tie.
+// NETANYAHU: big square forehead, thick sharply cut brows, short combed grey hair, angular jaw, dark suit and blue tie.
 import { CAST_BASE, CastChar, P2, bump, cap, shape, strands, suit, table } from "./kit";
 
 const HAIR = "#a9adb6", LINE = "#72767f", SUIT = "#3a3e4a";
 const hairline = table([[0, -0.8], [18, -0.82], [34, -0.94], [48, -0.74], [60, -0.36], [72, 0.0], [84, 0.12], [98, -0.04], [120, 0.12], [180, 0.44]]);
 
-export const BELVAR: CastChar = {
-  name: "Belvar", seed: 26, rest: "stern", torso: 1.04,
+export const NETANYAHU: CastChar = {
+  name: "Netanyahu", seed: 26, rest: "stern", torso: 1.04,
   outfit: { ...CAST_BASE, skin: "#eebf98", jacket: SUIT, pants: "#3a3e4a", boots: "#241726" },
   head: { top: 2.7, jaw: 3.1, egg: -0.06, map: (x, y) => [x * 0.98, y < 0 ? y * 1.12 : y * 1.02] },
   brow: { col: "#4b4e58", w: 9.6, len: 1.14 },
