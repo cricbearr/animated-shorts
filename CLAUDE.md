@@ -16,6 +16,7 @@ rendered with three.js inside Remotion. Picture, music and SFX are all code; onl
 | build a prop the story turns on | `skill/RENDERING.md` §3.9 (hero prop standard, `video/src/shared/props/`) |
 | draw KC | `skill/MASCOT.md` |
 | draw Roshan (the Roshan Tales channel) | `skill/ROSHAN.md` |
+| draw one of the eight cast members (Roshan Tales) | `skill/CAST.md` |
 | make a thumbnail | `skill/thumbnail-learnings.md` |
 
 **Roshan Tales** is a second channel built here. Its format (one recurring lead, no KC cameo) comes from its own Claude
