@@ -1,4 +1,4 @@
-// KORVEN: a high flat-top block of slicked-back black hair, sides faded to the skin and in line with a square face, thick brows, broad body, buttoned black suit with a stand collar.
+// KIM: a high flat-top block of slicked-back black hair, sides faded to the skin and in line with a square face, thick brows, broad body, buttoned black suit with a stand collar.
 import { CAST_BASE, CastChar, Edges, Frame, INK, N, NN, P2, cap, facesUs, hairMass, mix, onChest, shape, strands, table, turn } from "./kit";
 import { Pen } from "../actor/rig/toon";
 
@@ -16,8 +16,8 @@ const fade = (p: Pen, f: Frame) => p.clip(cap(f, shaved, () => 1), () => {
   p.path(NN(f, [[-1.2, -1.2], [1.2, -1.2], [1.2, 0.6], [-1.2, 0.6]]), true); p.g.fillStyle = gr; p.g.fill();
 });
 
-export const KORVEN: CastChar = {
-  name: "Korven", seed: 24, rest: "neutral", torso: 1.16,
+export const KIM: CastChar = {
+  name: "Kim", seed: 24, rest: "neutral", torso: 1.16,
   outfit: { ...CAST_BASE, skin: SKIN, jacket: SUIT, pants: "#33343f", boots: "#241726" },
   head: { top: 3.6, jaw: 4, egg: 0, bulge: 0 },
   brow: { col: INK, w: 8.2, len: 0.98 },

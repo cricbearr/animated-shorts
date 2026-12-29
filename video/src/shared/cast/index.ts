@@ -1,9 +1,9 @@
 // THE RECURRING CAST: eight independent characters on the shared rig (skill/CAST.md). Each one is its own file; import only who the short needs:
-//   import { castFront, castSide } from "../../shared/cast/kit"; import { ARVEN } from "../../shared/cast/arven";
-//   draw: (p) => castFront(p, ARVEN, { turn: 1, expr: "worry", gesture: { name: "shrug", k } })
-import { ARVEN } from "./arven"; import { DRAXEN } from "./draxen"; import { VAREK } from "./varek"; import { KORVEN } from "./korven";
-import { SHENRO } from "./shenro"; import { BELVAR } from "./belvar"; import { MAELOR } from "./maelor"; import { ELVARA } from "./elvara";
-export { ARVEN, DRAXEN, VAREK, KORVEN, SHENRO, BELVAR, MAELOR, ELVARA };
-export const CAST = [ARVEN, DRAXEN, VAREK, KORVEN, SHENRO, BELVAR, MAELOR, ELVARA];
+//   import { castFront, castSide } from "../../shared/cast/kit"; import { MODI } from "../../shared/cast/modi";
+//   draw: (p) => castFront(p, MODI, { turn: 1, expr: "worry", gesture: { name: "shrug", k } })
+import { MODI } from "./modi"; import { TRUMP } from "./trump"; import { PUTIN } from "./putin"; import { KIM } from "./kim";
+import { XI } from "./xi"; import { BELVAR } from "./belvar"; import { MACRON } from "./macron"; import { ELVARA } from "./elvara";
+export { MODI, TRUMP, PUTIN, KIM, XI, BELVAR, MACRON, ELVARA };
+export const CAST = [MODI, TRUMP, PUTIN, KIM, XI, BELVAR, MACRON, ELVARA];
 export { castFront, castSide, dressed, CAST_STRIDE } from "./kit";
 export type { CastChar } from "./kit";

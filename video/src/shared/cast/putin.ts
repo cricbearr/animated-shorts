@@ -1,11 +1,11 @@
-// VAREK: tall bare forehead, thin light-brown hair far back on it, narrow lips, pale skin, dark suit, quiet tie.
+// PUTIN: tall bare forehead, thin light-brown hair far back on it, narrow lips, pale skin, dark suit, quiet tie.
 import { CAST_BASE, CastChar, bump, cap, shape, strands, suit, table } from "./kit";
 
 const HAIR = "#b48d5e", LINE = "#85633c", SUIT = "#3b4254";
 const hairline = table([[0, -0.86], [16, -0.88], [34, -1.0], [50, -0.8], [62, -0.4], [74, -0.02], [84, 0.1], [98, -0.06], [118, 0.1], [180, 0.44]]);
 
-export const VAREK: CastChar = {
-  name: "Varek", seed: 23, rest: "neutral", torso: 0.96,
+export const PUTIN: CastChar = {
+  name: "Putin", seed: 23, rest: "neutral", torso: 0.96,
   outfit: { ...CAST_BASE, skin: "#f7dcc6", jacket: SUIT, pants: "#3b4254", boots: "#2a2230" },
   head: { top: 2.15, jaw: 2.3, egg: -0.08, map: (x, y) => [x * 0.97, y < 0 ? y * 1.13 : y] },
   brow: { col: "#9b7748", w: 4.6, len: 1.08, lift: -1 },

@@ -1,4 +1,4 @@
-// DRAXEN: swept-back golden-blond hair that juts over his forehead, orange tan, pursed lips, navy suit, a red tie that hangs far past the jacket.
+// TRUMP: swept-back golden-blond hair that juts over his forehead, orange tan, pursed lips, navy suit, a red tie that hangs far past the jacket.
 import { CAST_BASE, CastChar, Edges, bump, hairMass, mix, shape, strands, suit, tie, onChest, NN, P2, INK } from "./kit";
 
 const HAIR = "#f4bf3f", LINE = "#c88a1e", NAVY = "#2c3f7c", RED = "#e3262e";
@@ -7,8 +7,8 @@ const SD: Edges = { top: [[-0.92, 0.6], [-1.3, 0.24], [-1.22, -0.5], [-0.82, -1.
 const BK: Edges = { top: [[-0.95, 0.42], [-1.18, -0.2], [-1.14, -0.9], [-0.64, -1.36], [0, -1.5], [0.64, -1.4], [1.18, -0.96], [1.18, -0.2], [0.95, 0.42]], low: [[-0.95, 0.42], [-0.74, 0.66], [-0.5, 0.56], [-0.2, 0.72], [0, 0.6], [0.24, 0.74], [0.5, 0.58], [0.74, 0.66], [0.95, 0.42]] };
 const S = suit({ jacket: NAVY, shirt: "#ffffff", tie: RED, v: 0.58, buttons: 0 });
 
-export const DRAXEN: CastChar = {
-  name: "Draxen", seed: 22, rest: "neutral", torso: 1.08,
+export const TRUMP: CastChar = {
+  name: "Trump", seed: 22, rest: "neutral", torso: 1.08,
   outfit: { ...CAST_BASE, skin: "#f0a35c", jacket: NAVY, pants: "#2c3f7c", boots: "#2a2230" },
   head: { top: 2.1, jaw: 2.8, egg: 0.0, map: (x, y) => [x * (1.02 + 0.05 * bump(y, 0.5, 0.35)), y] },
   brow: { col: "#d9992a", w: 7.6, len: 1.1 },

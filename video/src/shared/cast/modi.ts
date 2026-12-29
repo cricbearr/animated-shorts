@@ -1,4 +1,4 @@
-// ARVEN: big, neatly shaped white beard, white hair, rimless glasses, light kurta, sleeveless orange jacket with a lotus on the left pocket.
+// MODI: big, neatly shaped white beard, white hair, rimless glasses, light kurta, sleeveless orange jacket with a lotus on the left pocket.
 import { CAST_BASE, CastChar, Frame, P2, INK, N, NN, bump, cap, clamp, eyesOf, facesUs, mix, onChest, shape, spline, strands, table, turn } from "./kit";
 import { Pen } from "../actor/rig/toon";
 
@@ -28,8 +28,8 @@ const lotus = (p: Pen, x: number, y: number, r: number, sq: number, u: number) =
   petal(0, r * 1.15, r * 0.3, "#ffe6ec");
 };
 
-export const ARVEN: CastChar = {
-  name: "Arven", seed: 21, rest: "smile",
+export const MODI: CastChar = {
+  name: "Modi", seed: 21, rest: "smile",
   outfit: { ...CAST_BASE, skin: SKIN, jacket: KURTA, skirt: { col: KURTA, len: 0.42 }, pants: "#8a8478", boots: "#6b4a30" },
   head: { jaw: 2.5, egg: -0.05, map: (x, y) => [x * (1 + 0.04 * bump(y, 0.2, 0.35)), y] },
   brow: { col: HAIR, w: 8, len: 1.12, lift: 1 },
