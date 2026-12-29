@@ -1,0 +1,68 @@
+# Why He Let Sheep Ruin His Dam - sound cues
+
+Length 55.333 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): music: the herd's jig
+-   0.00 s (f0): two thousand hooves
+-   0.02 s (f1): his whistle
+-   0.51 s (f15): up over the herd
+-   2.58 s (f78): and down to the sign
+-   3.27 s (f98): he pats his sign
+-   4.13 s (f124): the wide chord: the whole valley
+-   5.10 s (f153): up the valley
+-   6.23 s (f187): the cloud
+-   6.47 s (f194): up to the cloud
+-   6.57 s (f197): thunder behind the hills
+-   8.37 s (f251): the engineer's march
+-   8.50 s (f255): the sun runs across the sky
+-   8.57 s (f257): earth lands on the heap
+-  10.90 s (f327): the giant roller
+-  12.27 s (f368): it shines
+-  13.07 s (f392): he slaps his belly
+-  14.60 s (f438): down to the ugly one
+-  15.60 s (f468): a newspaper
+-  15.60 s (f468): a rude tuba
+-  16.10 s (f483): the shovel
+-  16.73 s (f502): splat
+-  18.15 s (f545): the whistle again
+-  18.17 s (f545): here they come
+-  18.30 s (f549): the whole band runs
+-  19.17 s (f575): the bakery's door bell
+-  20.17 s (f605): crust
+-  20.93 s (f628): the school bell
+-  21.50 s (f645): the bath
+-  22.30 s (f669): the rubber duck
+-  22.57 s (f677): stop!
+-  24.77 s (f743): holes
+-  26.13 s (f784): thunder, nearer
+-  28.13 s (f844): and again
+-  28.20 s (f846): again
+-  28.40 s (f852): rain and wind
+-  28.40 s (f852): the flood in both valleys
+-  28.40 s (f852): the race of the two waves
+-  28.70 s (f861): lightning
+-  30.20 s (f906): it hits both dams
+-  32.27 s (f968): drip
+-  33.13 s (f994): it sprays
+-  34.10 s (f1023): all that water
+-  34.10 s (f1023): his march falls down the stairs
+-  34.10 s (f1023): like wet cake
+-  34.17 s (f1025): the shining dam goes
+-  37.00 s (f1110): into the ugly dam
+-  37.00 s (f1110): the biggest hit
+-  37.40 s (f1122): it slaps at the brim
+-  38.52 s (f1156): the town breathes in
+-  38.57 s (f1157): one held note
+-  40.47 s (f1214): down the dry side
+-  41.43 s (f1243): it holds
+-  42.00 s (f1260): the roller again
+-  43.53 s (f1306): down through the skin
+-  43.80 s (f1314): crumbs
+-  44.10 s (f1323): hollow
+-  46.10 s (f1383): the jig, a layer at a time
+-  46.93 s (f1408): a layer is trodden in
+-  49.53 s (f1486): his brass, their tune
+-  49.53 s (f1486): little wooden feet
+-  52.17 s (f1565): four bars, straight into frame 0
+-  53.20 s (f1596): and who comes behind it
+-  53.40 s (f1602): back past him

@@ -1,0 +1,16 @@
+// Drawings only (no render): the people and the sheep of the sheep dam short -> out/sheepdam_cast.png. From video/:
+//   npx esbuild scripts/sheepdam_cast.ts --bundle --platform=node --format=cjs --external:@napi-rs/canvas --outfile=out/sheepdam_cast.cjs && node -r ./scripts/canvas_shim.cjs out/sheepdam_cast.cjs
+import { createCanvas } from "@napi-rs/canvas";
+import { writeFileSync } from "node:fs";
+import { Pen, bodyFront, bodySide } from "../src/shared/actor/rig/toon";
+import { BAKER, ENGINEER, FARMER, KIDS, MAYOR, Over, Person, TEACHER, both, drops, folk, lantern, muddy, puffed, shovel, umbrella } from "../src/videos/sheepdam/people";
+import { BOSS, SheepOpts, drawSheep, scarf } from "../src/videos/sheepdam/sheep";
+type F = (g: Pen) => void;
+const f = (q: Person, x: any = {}, more?: Over): F => (g) => bodyFront(g, q.o, { mode: "stand", seed: q.seed, ...x, over: both(x.back ? q.rear : q.over, more) }), s = (q: Person, x: any = {}): F => (g) => bodySide(g, q.o, { mode: "stand", stance: 24, seed: q.seed, over: q.side, ...x }), sh = (o: SheepOpts): F => (g) => drawSheep(g, o);
+const cells: [string, F][] = [["farmer", f(FARMER, { expr: "whistle" })], ["farmer 3/4", f(FARMER, { expr: "smug", turn: 0.9 })], ["farmer side", s(FARMER)], ["farmer rear", f(FARMER, { back: true })], ["engineer", f(ENGINEER, { expr: "smug", gesture: { name: "hips", k: 1 } })], ["engineer laugh", f(ENGINEER, { expr: "laugh", turn: -0.9 })], ["engineer side", s(ENGINEER)], ["engineer mud", f(ENGINEER, { expr: "worry" }, both(muddy, drops(0.4, 4)))],
+  ["mayor", f(MAYOR, { expr: "angry", gesture: { name: "up", k: 1 } })], ["mayor puff", f(MAYOR, {}, puffed("#f2b48c", 0.8))], ["baker", f(BAKER, { expr: "shock" })], ["teacher", f(TEACHER, { expr: "wow" })], ...[0, 1, 2, 3, 4, 5, 6, 7].map((i): [string, F] => ["folk " + i, f(folk(i), { expr: "wow" }, puffed(folk(i).o.skin!, 0.4))]), ["kid", f(KIDS, {}, puffed("#f7d4b2", 1))],
+  ["shovel", (g) => shovel(g, [220, 300], [330, 560], 2.4, 1)], ["umbrella", (g) => umbrella(g, [300, 500], 2.4)], ["lantern", (g) => lantern(g, [300, 400], 2.4)],
+  ...[0, 35, 65, 90, 120, 150, 180, -50, -90].map((y, i): [string, F] => ["sheep " + y, sh({ yaw: y, seed: i, ph: 0.9 + i, amp: 1, look: "calm" })]), ["boss", sh({ yaw: 20, ...BOSS, look: "sly", over: (g, h) => scarf(g, h) })], ["run", sh({ yaw: 5, seed: 5, ph: 0.7, amp: 1, run: 1, look: "wide", mouth: "baa" })], ["run side", sh({ yaw: 80, seed: 6, ph: 2.0, amp: 1, run: 1, look: "happy" })], ["bliss", sh({ yaw: 30, seed: 2, look: "bliss" })], ["puff", sh({ yaw: -20, seed: 3, look: "puff" })], ["graze", sh({ yaw: 70, seed: 4, nod: 0.9 })]];
+const CW = 300, CH = 500, N = 9, cv = createCanvas(CW * N, CH * Math.ceil(cells.length / N)), c = cv.getContext("2d"); c.fillStyle = "#8fae8f"; c.fillRect(0, 0, cv.width, cv.height);
+cells.forEach(([t, fn], i) => { const k = createCanvas(900, 1500), g = k.getContext("2d"); g.scale(1.5, 1.5); fn(new Pen(g as never)); c.drawImage(k, (i % N) * CW, Math.floor(i / N) * CH, CW, CH); c.fillStyle = "#111"; c.font = "17px sans-serif"; c.fillText(t, (i % N) * CW + 10, Math.floor(i / N) * CH + 22); });
+writeFileSync("out/sheepdam_cast.png", cv.toBuffer("image/png"));

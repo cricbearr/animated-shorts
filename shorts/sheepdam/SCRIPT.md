@@ -1,10 +1,11 @@
-# "Why He Let Sheep Ruin His Dam": script v1, approved by the owner (2026-12-29), waiting for his voice take
+# "Why He Let Sheep Ruin His Dam": script v1, approved by the owner (2026-12-29), draft 1 waiting for his render
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. First of the "two ways tested in front of you" shorts (ANALYTICS.md, 2026-12-29). Scorecard 4.5/5 (scored with the owner's pitch).
 - **Title:** Why He Let Sheep Ruin His Dam
 - **Description:** Two dams, one flood, and five hundred sheep. #shorts #story #animation
 - **Frame 1:** the farmer's calm face in front, whistling, while a river of sheep pours over the fresh mud dam behind him; black clouds over the hills. Already moving.
-- **KC cameo:** in the sheep-in-town part of line 6, at most 1.5 s.
+- **KC cameo:** with his chai in front of the blackboard in the school of line 6 (about 20.8-21.5 s).
+- **Length:** 185 words, 55.33 s (1660 frames). Composition `SheepdamShort`.
 - **Loop:** line 16 is left open and line 1 finishes it. The last picture is the engineer's new dam with sheep pouring over it, framed like frame 1.
 
 ## Facts and sources (read 2026-12-29)
@@ -51,3 +52,19 @@
 ```
 Five hundred sheep are trampling his brand new dam, and he invited them. The town has two streams, two builders, and one big flood on the way. The famous engineer piles his dam up in a day, then rolls the top until it shines. [laughs] "I built a dam," he says. "You built a sheep toilet!" The farmer adds another layer of mud, and whistles for the sheep. Soon there are sheep in the bakery, in the school, and in the mayor's bath. [shouting] "Stop!" yells the mayor. "It's full of holes!" "One more layer," says the farmer, and whistles. That night, the flood hits both dams. The shiny one drips. Then it sprays. Then it slides away like wet cake. All that water crashes into the ugly one. The whole town holds its breath. Not one drop gets through. You see, the roller only pressed the top. Inside, the mud was still loose. But little hooves push deep, and they packed every single layer. Next spring, the engineer is back, with a roller covered in little wooden feet. And right behind it, just to be safe,
 ```
+
+## Voice (the owner's take of 2026-12-29)
+- `voice/take.mp3` untouched in speed; only its pauses are shortened (`tighten_gaps.py sheepdam --max 0.18`). 55.0 s of speech, no pause over 0.18 s, 3.36 words/s (the gate says 3.4; penguins was approved at 3.35).
+- Whisper skipped 28-41 s: that stretch is in `voice/words_mid.json`, `voice/fix_words.py` puts it all together. It heard "pushed deep"; the caption says "push".
+
+## Build
+- `video/src/videos/sheepdam/`: `land.ts` (the two valleys as plain functions), `story.ts` (43 camera setups, 16 cuts), `sheep.ts` (one drawing function for every angle), `people.ts`, `place.ts`, `water.ts` (lakes, flood wave, torrent, jets), `props.ts` (both rollers, the dam that slides), `world.ts`.
+- The rival's dam stands higher up in its own valley; its water jumps the low place in the ridge into the farmer's lake. The town and all sheep are on the west bank, the engineer on the east bank: nobody is on or below a dam.
+- The farmer's dam grows layer by layer (4, 5, 6, 7, 8 layers), every layer keeps its colour. The engineer's is one heap in one day.
+- Sound: the herd's jig, called up by every whistle, against the engineer's march; the march falls down the stairs with his dam, and in spring his brass plays the jig. Hooves and bells, no made voices or bleats. `audio/make_audio.py`, `audio/cues.md`.
+
+## Draft 1 checks (2026-12-29, no rendering)
+- `tsc` clean; every frame builds (at most 161 draw calls, 2.07 M triangles); 0 shader errors; `framing_check.mjs` 0 FAIL, 20 WARN; `check_transitions.mjs` ok; mix -14.1 LUFS, -1.3 dBTP.
+- Movement, estimated from flat sketches before the last camera changes: 22 % near-static, median change 17.
+- Night on purpose: 28.4-42.0 s (`look_check.py --night 28.4-42.0`). The light in numbers: `scripts/sheepdam_light.mjs`.
+- Needs the owner's render: the water, spray and foam (sketches don't show them), the storm clouds, how dark the night is, the gloss on the engineer's dam, render time.
