@@ -1,4 +1,4 @@
-# Cover: "Why 200 Prisoners Walked Like Penguins" (2026-12-28). Status: v3, waiting for the owner
+# Cover: "Why 200 Prisoners Walked Like Penguins" (2026-12-28). Status: v3, used on the published short
 
 - **Hook:** grown prisoners waddle past the guards and keep a straight face. **Question it raises:** why is he walking like that?
 - **Split:** COVER SHOWS one calm old man and a penguin's shadow / TITLE TELLS there are 200 of them / VIDEO shows why.
