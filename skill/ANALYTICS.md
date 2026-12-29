@@ -137,3 +137,9 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
     - *A famous thing, tested in front of you* (road, train wheel, sword, shield, sniper, knife, bowling): everyone tries the obvious stronger way and fails, one man does it an odd way and wins,
       and both tries are on screen. 15 shorts, 23K-12.6M, median 244K, 9 over 100K.
   - **Test:** make the next five in the second kind, with our own topics (none of theirs), then compare the median with ~30K. One over 100K means it works.
+
+## Roshan Tales (its own channel; not part of the table above)
+
+| Short | Published | Length | Views | Engaged views | Stayed | Avg % viewed | Avg view | Likes | Subs | Notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Umbrella, "Why He Cut a Hole in His Umbrella" (`umbrella`) | 2026-12-28 18:22 IST | 0:58 | 1.5K (16.5 h, provisional) | 864 | **70.2 %** | 71.3 % | 0:42 | 21 | +3 | Read from Studio 2026-12-29 10:50. Shorts feed 97.7 %, search 1.5 %. Climbed in four steps to ~1.4K in about 3 h, then flat (3 views in the last hour). 11.2 h watched, 1 share, 0 comments. Watch time: phone 62 %, TV 23 %, tablet 12 %. Retention curve and countries not ready. Toast, for comparison: 57.1 % stayed |
