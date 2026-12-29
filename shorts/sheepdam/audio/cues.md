@@ -3,10 +3,12 @@
 Length 55.333 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
 
 -   0.00 s (f0): music: the herd's jig
--   0.00 s (f0): two thousand hooves
--   0.02 s (f1): his whistle
--   0.51 s (f15): up over the herd
--   2.58 s (f78): and down to the sign
+-   0.00 s (f0): the ground shakes
+-   0.00 s (f0): two thousand hooves, right at the lens
+-   0.10 s (f3): mud flies
+-   0.71 s (f21): up over the herd
+-   2.52 s (f76): and down to the sign
+-   2.81 s (f84): his whistle
 -   3.27 s (f98): he pats his sign
 -   4.13 s (f124): the wide chord: the whole valley
 -   5.10 s (f153): up the valley
@@ -19,7 +21,7 @@ Length 55.333 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -  10.90 s (f327): the giant roller
 -  12.27 s (f368): it shines
 -  13.07 s (f392): he slaps his belly
--  14.60 s (f438): down to the ugly one
+-  14.87 s (f446): down to the ugly one
 -  15.60 s (f468): a newspaper
 -  15.60 s (f468): a rude tuba
 -  16.10 s (f483): the shovel
@@ -56,13 +58,15 @@ Length 55.333 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -  40.47 s (f1214): down the dry side
 -  41.43 s (f1243): it holds
 -  42.00 s (f1260): the roller again
--  43.53 s (f1306): down through the skin
--  43.80 s (f1314): crumbs
+-  43.33 s (f1300): down through the skin
+-  43.60 s (f1308): crumbs
 -  44.10 s (f1323): hollow
 -  46.10 s (f1383): the jig, a layer at a time
 -  46.93 s (f1408): a layer is trodden in
 -  49.53 s (f1486): his brass, their tune
 -  49.53 s (f1486): little wooden feet
 -  52.17 s (f1565): four bars, straight into frame 0
--  53.20 s (f1596): and who comes behind it
--  53.40 s (f1602): back past him
+-  53.17 s (f1595): and who comes behind it
+-  53.37 s (f1601): back past him
+-  53.70 s (f1611): the engineer whistles
+-  54.17 s (f1625): straight at the lens again

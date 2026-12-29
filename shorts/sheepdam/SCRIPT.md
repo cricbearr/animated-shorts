@@ -68,3 +68,13 @@ Five hundred sheep are trampling his brand new dam, and he invited them. The tow
 - Movement, estimated from flat sketches before the last camera changes: 22 % near-static, median change 17.
 - Night on purpose: 28.4-42.0 s (`look_check.py --night 28.4-42.0`). The light in numbers: `scripts/sheepdam_light.mjs`.
 - Needs the owner's render: the water, spray and foam (sketches don't show them), the storm clouds, how dark the night is, the gloss on the engineer's dam, render time.
+
+## Draft 1 review (2026-12-29) and draft 2
+Owner: boulders more textured; open on the sheep trampling, with the camera shaking; roller and dam more realistic; water like real water.
+- **Opening:** frame 0 is the stampede at the lens (bell-wether, seven more on cards, mud, dust), `rumble()` in story.ts shakes the lens on every hoofbeat; then up over the herd, then down to the farmer, who whistles beside his sign. The last shot runs into the same frame on the engineer's new dam, so the loop still closes. Sound: a ground tremble and thumps on the same beat; his whistle moved to "he invited".
+- **Boulders:** cut stones with a painted field-stone surface (faces, cracks, lichen); the lumps in the cut ground carry real soil.
+- **Dams:** `paint.ts` soil and hoof-trodden ground; the farmer's layers bulge, crumble, have damp seams, stones and rubble at the foot; the engineer's is raw soil, polished only where he rolled it, with a real crack and a wet patch that spreads.
+- **Rollers:** riveted steel drum, cast wheels, bearing blocks, timber frame with straps, scraper; the second one has staves, nailed hoops and cloven iron shoes.
+- **Water:** `waves.ts` (moving ripples, clear when shallow, dark when deep, drifting foam), jets as bent tubes instead of beads, spray with droplets instead of smoke.
+- **Own findings, fixed:** storm clouds looked like boulders; stretched texture on steep hills; engineer gone for 6 frames at 10.5 s; thick rain bars at the lens; rolled skin in the cut looked like bricks and the packed layers like wicker; hooves stood in front of the soil, not in it; too dark (mean 123, gate 130); 21 hard cuts counted, 18 planned now, fast travels slowed or made cuts.
+- **Checked without a render:** 0 type errors, 0 shader errors, every frame builds (before the last small fixes), framing 0 FAIL, mix -14.1 LUFS / -1.3 dBTP. **To check on the render:** movement and hard-cut gates, brightness, how the water, spray and clouds look.

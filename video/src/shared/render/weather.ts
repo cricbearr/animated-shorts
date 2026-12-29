@@ -51,10 +51,10 @@ export class Falling { private rain: THREE.InstancedMesh; private snow: THREE.In
   }
   off() { this.rain.visible = this.snow.visible = false; }
   /** t in seconds; k 0..1 = how much of it; wind = sideways speed (m/s, world x and z) */
-  show(kind: "rain" | "snow", cam: THREE.PerspectiveCamera, t: number, k = 1, wind: [number, number] = [0.8, 0.2]) {
+  show(kind: "rain" | "snow", cam: THREE.PerspectiveCamera, t: number, k = 1, wind: [number, number] = [0.8, 0.2], /** opt-in (2026-12-29): no streak nearer than this to the lens, and how thick they are (1 = as before) */ near = 0.45, thick = 1) {
     const R = kind === "rain", m = R ? this.rain : this.snow, n = Math.round((R ? this.nR : this.nS) * k), B = R ? [9, 7, 11] : [10, 7, 12], fw = this.d.set(0, 0, -1).applyQuaternion(cam.quaternion), c = cam.position, C = [c.x + fw.x * B[2] * 0.42, Math.max(B[1] * 0.42, c.y), c.z + fw.z * B[2] * 0.42]; m.visible = n > 0; m.count = n;
     for (let i = 0; i < n; i++) { const vy = R ? -9 - 3 * H(i, 4) : -1.1 - 0.9 * H(i, 4), dr = R ? 0 : 0.35 * Math.sin(t * (1 + H(i, 6)) + i), q = [H(i, 1) * B[0] + wind[0] * t + dr, H(i, 2) * B[1] + vy * t, H(i, 3) * B[2] + wind[1] * t], p = q.map((x, a) => { const w = x - C[a] + B[a] / 2; return C[a] - B[a] / 2 + (w - Math.floor(w / B[a]) * B[a]); });
-      if (p[1] < 0.02) p[1] = 0.02; const far = this.v.set(p[0] - c.x, p[1] - c.y, p[2] - c.z).length(); this.o.position.set(p[0], p[1], p[2]); if (R) { this.o.rotation.set(0, Math.atan2(c.x - p[0], c.z - p[2]), -wind[0] * 0.1); const s = Math.max(0.006, far * 0.0016); this.o.scale.set(s, 0.32 + 0.25 * H(i, 5), 1); } else { this.o.quaternion.copy(cam.quaternion); this.o.scale.setScalar((0.035 + 0.05 * H(i, 5)) * Math.min(1, far / 0.9)); } if (far < 0.45) this.o.scale.setScalar(1e-4); this.o.updateMatrix(); m.setMatrixAt(i, this.o.matrix); }
+      if (p[1] < 0.02) p[1] = 0.02; const far = this.v.set(p[0] - c.x, p[1] - c.y, p[2] - c.z).length(); this.o.position.set(p[0], p[1], p[2]); if (R) { this.o.rotation.set(0, Math.atan2(c.x - p[0], c.z - p[2]), -wind[0] * 0.1); const s = Math.max(0.006, far * 0.0016) * thick; this.o.scale.set(s, 0.32 + 0.25 * H(i, 5), 1); } else { this.o.quaternion.copy(cam.quaternion); this.o.scale.setScalar((0.035 + 0.05 * H(i, 5)) * Math.min(1, far / 0.9)); } if (far < near) this.o.scale.setScalar(1e-4); this.o.updateMatrix(); m.setMatrixAt(i, this.o.matrix); }
     m.instanceMatrix.needsUpdate = true;
   }
 }

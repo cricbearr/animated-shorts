@@ -84,7 +84,11 @@ def thunder(f, k=1.0, name=None): t = tt(2.2); q = rng(int(f) + 5); put(fades(lp
 def ting(t, g=-14, n=(98, 105)): [put(glock(m2f(x), 0.5, rng(int(t * 977) + x), 1.1), t + 0.05 * i, g - 3 * i, 0.15 * i) for i, x in enumerate(n)]
 
 # 1 five hundred sheep
-herd(0, sh("town") - 1, -11, 58, 1, 1.0, "two thousand hooves", 0.03); bells(2, sh("town"), 21)
+def quake(a, b, k0, k1, s, name=None):  # the ground under a stampede: a low tremble and one dull thump for every hoofbeat (3.3 frames, as in story.ts)
+    n = ns(fr(b - a)); q = rng(s); x = lp(q.standard_normal(n), 95) * 3.0 * (0.7 + 0.5 * np.maximum(0, smooth_noise(n, q, 9))); f = 0.0
+    while f < b - a: h = thump(q, 46 + 14 * q.random(), 0.16, 0.6 + 0.5 * q.random()); i = ns(fr(f)); m = min(len(h), n - i); x[i:i + m] += h[:m]; f += 3.3
+    bed(st(x * np.linspace(k0, k1, n)), a, b, -5, 0.004, 0.004, name)
+quake(0, 64, 1.0, 0.45, 23, "the ground shakes"); quake(64, sh("town") - 1, 0.45, 0.25, 24); herd(0, 50, -5, 95, 2, 1.3, "two thousand hooves, right at the lens", 0.004); herd(50, sh("town") - 1, -10, 62, 1, 1.0, None, 0.1); put(boom(rng(25), 44, 0.9, 0.9), 0.0, -6); [put(squelch(rng(26 + i), 0.9), fr(3 + 9 * i), -12, 0.6 * (-1) ** i, "mud flies" if i == 0 else None) for i in range(4)]; bells(2, sh("town"), 21)
 put(whoosh(1.3, rng(20), 0.45, 160, 1700), fr(sh("hook~air")) - 0.02, -14, 0.0, "up over the herd"); put(whoosh(0.9, rng(21), 0.62, 200, 2100), fr(sh("hook~sign")) - 0.05, -14, 0.1, "and down to the sign"); put(knock(rng(22), 0.9, 240), fr(at(1, 11)), -13, 0.3, "he pats his sign")
 # 2 the valley
 put(whoosh(1.1, rng(30), 0.5, 180, 1500), fr(sh("town~two")), -15, 0.0, "up the valley"); put(whoosh(1.3, rng(31), 0.6, 130, 1000), fr(sh("town~flood")), -13, 0.0, "up to the cloud"); thunder(at(2, 8) - 2, 0.9, "thunder behind the hills")
@@ -126,7 +130,7 @@ herd(sh("hooves"), sh("spring"), -11, 30, 14, 1.0)
 # 15-16 little wooden feet
 sp = sh("spring"); q = rng(200); f = sp
 while f < CJ["spring"]["b"]: put(knock(q, 0.5 + 0.3 * q.random(), 300 + 160 * q.random()), fr(f), -17, 0.7 * (q.random() - 0.5), "little wooden feet" if f == sp else None); f += 2.6 + 1.6 * q.random()
-[put(creak(0.22, rng(210 + i), 100, 160), fr(sp + 12 + 26 * i), -18, 0.2) for i in range(4)]; put(whoosh(0.9, rng(215), 0.55, 200, 1600), fr(sh("loop")), -16, 0.2, "back past him"); herd(sh("loop") - 6, TOTAL, -10, 52, 16, 1.0, "and who comes behind it", 0.06); bells(L[16], TOTAL, 29)
+[put(creak(0.22, rng(210 + i), 100, 160), fr(sp + 12 + 26 * i), -18, 0.2) for i in range(4)]; put(whoosh(0.9, rng(215), 0.55, 200, 1600), fr(sh("loop")), -16, 0.2, "back past him"); herd(sh("loop") - 6, sh("loop~herd") + 10, -11, 52, 16, 1.0, "and who comes behind it", 0.06); herd(sh("loop~herd") + 6, TOTAL, -5, 95, 17, 1.3, "straight at the lens again", 0.3); quake(sh("loop~herd"), TOTAL, 0.05, 1.0, 218); bells(L[16], TOTAL, 29)
 sfx += 0.75 * room + 0.5 * convolve_st(room, hall)[:, :N]
 # the big hits would eat the whole loudness budget: everything over a reference level is pulled down by ratio, so the small sounds stay audible
 env = np.sqrt(uniform_filter1d((sfx ** 2).max(0), ns(0.03)) + 1e-12); ref = np.percentile(env[env > 1e-4], 55); sfx *= uniform_filter1d(np.minimum(1, (env / ref) ** -0.6), ns(0.012))[None, :]
@@ -183,7 +187,7 @@ def march(t0, t1, k=1.0, bt=0.3):  # the engineer: stiff, in four, proud of ever
     i = 0
     while t0 + i * bt < t1 - 0.06: mput(brass(m2f((38, 45)[i % 2]), 0.16, 0.55 * k, MR), t0 + i * bt, 0.85, -0.15); mput(snare(0.22 * k, MR), t0 + (i + 0.5) * bt, 0.5, 0.2); i += 1
 # 1 the whistle, and the jig is there at once
-T2 = fr(sh("town") - 1); call(0.02, 1.0, "his whistle"); oom(0.0, T2, ("D", "D", "G", "A"), 1.0); [jig(0.0, T2, a, b, c) for a, b, c in (("pluck", 1.0, 0), ("fife", 0.85, 0), ("glock", 0.5, 0))]; cue(0.0, "music: the herd's jig")
+T2 = fr(sh("town") - 1); call(fr(at(1, 9)) - 0.22, 1.1, "his whistle"); oom(0.0, T2, ("D", "D", "G", "A"), 1.0); [jig(0.0, T2, a, b, c) for a, b, c in (("pluck", 1.0, 0), ("fife", 0.85, 0), ("glock", 0.5, 0))]; cue(0.0, "music: the herd's jig")
 # 2 the valley
 V0 = fr(sh("town") - 1); mput(pad([m2f(n) for n in (50, 57, 62, 66, 69, 74)], fr(at(2, 7)) - V0 + 0.5, 0.75, MR, 0.12, 0.4), V0, 1.1); [mput(glock(m2f(n), 0.3, MR, 1.2), V0 + 0.13 * i, 1.0, 0.3 * (-1) ** i) for i, n in enumerate((74, 78, 81, 86))]; cue(V0, "the wide chord: the whole valley")
 [mput(vibes(m2f(n), 0.32, MR, 1.0), fr(at(2, 5)) + 0.27 * i, 1.0) for i, n in enumerate((69, 62))]; low(at(2, 7), L[3] - 2, (26, 33, 38), 1.1, 0.4, 0.1); hit(fr(at(2, 10)), (62, 65, 68), 0.9); cue(fr(at(2, 7)), "the cloud")
@@ -212,6 +216,7 @@ stop(L[12] - 2, L[12] + 6); mput(fife(m2f(81), fr(at(12, 6)) - fr(L[12]) - 0.3, 
 Y0 = fr(sh("why")); [mput(brass(m2f(n), 0.15, 0.5, MR), Y0 + 0.3 * i, 0.9) for i, n in enumerate((62, 66, 69, 69))]; low(at(13, 7), at(13, 13), (33, 36), 0.7, 0.3, 0.2); [mput(vibes(m2f(n), 0.28, MR, 0.9), fr(at(13, 8)) + 0.24 * i, 1.0, 0.2 * (-1) ** i) for i, n in enumerate((74, 71, 68, 65, 62, 59))]; cue(fr(at(13, 8)), "hollow")
 H0, H1 = fr(sh("hooves")), fr(sh("spring") - 2); TR = [fr(x) for x in CJ["tread"]]; jig(H0, H1, "pluck", 1.0); oom(H0, TR[1], ("D", "G"), 0.5, E8, True); oom(TR[1], H1, ("G", "D", "A"), 1.0, E8, False, int(round((TR[1] - H0) / E8))); f0 = (TR[2] - H0) / E8; jig(H0 + np.ceil(f0) * E8, H1, "fife", 0.9, 0, E8, int(np.ceil(f0)) % 24); cue(H0, "the jig, a layer at a time")
 [mput(timpani(m2f(38 + 2 * i), 0.8, MR, 0.9), t0 + 5 / 30, 1.0) for i, t0 in enumerate(TR)]
+call(fr(at(16)) + 0.2, 1.0, "the engineer whistles")
 # 15 the engineer learns the jig: his brass, their tune
 S0 = fr(sh("spring")); BAR4 = 24 * E8; T0 = DUR - BAR4  # the last four bars end exactly where frame 0 begins
 S1 = T0; lead = (S1 - S0) / E8; e2 = (S1 - S0) / max(1, round(lead / 6) * 6); oom(S0, S1, ("D", "G", "A"), 0.85, e2); jig(S0, S1, "brass", 0.8, 0, e2); jig(S0, S1, "glock", 0.45, 0, e2); cue(S0, "his brass, their tune")

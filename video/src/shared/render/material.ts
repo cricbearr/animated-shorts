@@ -63,6 +63,9 @@ const tone = (pal: string[], t: number): [number, number, number] => {
 };
 const mul = (c: [number, number, number], k: number): [number, number, number] => [c[0] * k, c[1] * k, c[2] * k];
 
+/** for a short's own painters (opt-in, 2026-12-29): the same set builder and tone ramp */
+export { build as paintSet, tone as paintTone };
+
 // ---------------------------------------------------------------- painters
 /** worked stone (flagstones, sills, quoins): mineral grain, pits, faint chisel striations, soft stains */
 export const stone = (key = "stone", pal = ["#8f8778", "#a49b8a", "#b8ae9b", "#9a9282"], meters = 1.2) => build(key, 1024, meters, 2.2, 1.0, (x, y, u, v) => {
