@@ -37,33 +37,33 @@
 
 ## Lines (v1) and what we see
 1. "An elephant sat on my scooter!" | Frame 1.
-2. That's his excuse for being late, and it's a complete lie. | His boss leans in, red in the face, tapping his watch.
-3. Except there's an elephant sitting on his scooter. | Past his shoulder to the elephant; the scooter's wheels splay out.
+2. That's his excuse for being late, and it's a lie. | His boss leans in, red in the face, tapping his watch.
+3. Except there's an elephant on his scooter. | Past his shoulder to the elephant; the scooter's wheels splay out.
 4. His boss sees it. Then he sees it, and screams louder than the elephant. | The boss's jaw drops; he turns round slowly; both scream, ears and hair blown back.
 5. "Why didn't you just call?" "My phone died!" | The boss shakes him; he whips the phone out.
-6. It's fully charged. And then it dies, right there in his hand. | Close-up: a full green battery, then black.
-7. He looks at the phone. He looks at the elephant. And he starts to grin. | His eyes go down, then back; the grin spreads.
+6. It's fully charged. Then it dies in his hand. | Close-up: a full green battery, then black.
+7. He looks at the phone, then the elephant, and starts to grin. | His eyes go down, then back; the grin spreads.
 8. Every lie he tells comes true, word for word. | Slow turn round him, the idea landing on his face.
-9. So he throws out his arms. "I'm drowning in money!" | He jumps on a bench, arms wide.
+9. So he goes big. "I'm drowning in money!" | He jumps on a bench, arms wide.
 10. Big mistake. | One coin bounces off his head. A shadow falls over the street.
 11. It pours out of the sky, buries him up to his chin, and the whole street comes running. | Money crashes down; only his head sticks out; doors fly open, people with buckets.
 12. So he tries the truth. "Okay! I made it all up!" | Close on his head in the pile, shouting.
 13. Nothing happens. The truth doesn't do a thing. | The elephant blinks. One last note lands on his nose.
 14. So he goes back to lying. "There's no elephant on my scooter!" | He squeezes his eyes shut and yells.
 15. And he's right. Now it's on his boss's car. | The scooter pops back up, empty. Crunch: the car folds under the elephant.
-16. "That's not my money!" Now two policemen want to know whose it is. | They pull him out of the pile by the arms.
+16. "That's not my money!" Now the police want to know whose it is. | Two policemen pull him out of the pile by the arms.
 17. "Relax! That elephant loves me!" Now it wants a hug. | The elephant's eyes go huge; it slides off the car and opens its front legs.
-18. So he runs. | He bolts straight at the lens.
-19. And everything he's said today runs after him: the elephant, the money, the police, and half the city. | A wave of money rolls down the street with all of them on it, his boss holding on to his hat.
-20. He turns a corner. Dead end. | A narrow shaded alley, a high wall; the shadow of the wave climbs up it.
+18. So he runs, and everything he's said runs after him: | He bolts straight at the lens.
+19. the elephant, the money, the police, half the city. | A wave of money rolls down the street with all of them on it, his boss holding on to his hat.
+20. Dead end. | He skids round a corner: a narrow shaded alley, a high wall; the shadow of the wave climbs up it.
 21. He stops. He smiles. "I never lie." | He turns round to face it. Very close on the smile, the wave right behind the lens.
 22. And it's all gone. | Bright morning again, one leaf blowing by.
 23. No elephant. No money. No crowd. | The scooter without a scratch, the clean street, the closed doors.
 24. Because if he never lies, he never said any of it. | He pats himself down and does a little victory dance.
-25. There's just one problem. Now he really can't lie. | The dance stops; a hand taps his shoulder.
+25. But now he really can't lie. | The dance stops; a hand taps his shoulder.
 26. And his boss takes off his hat. "Do you like my new haircut?" | The terrible haircut springs up. He covers his mouth, his cheeks swell, his mouth starts to open: frame 1's framing.
 
 ## ElevenLabs paste (Eleven v4, voice Alex, stability 45 / similarity 75; one block)
 ```
-[shouting] "An elephant sat on my SCOOTER!" [excited] That's his excuse for being late, and it's a complete lie. Except there's an elephant sitting on his scooter. His boss sees it. Then HE sees it, and screams louder than the elephant. "Why didn't you just CALL?" "My phone died!" It's fully charged. And then it dies, right there in his hand. He looks at the phone. He looks at the elephant. [mischievously] And he starts to grin. Every lie he tells comes true, word for word. So he throws out his arms. [shouting] "I'm DROWNING in money!" [excited] Big mistake. It pours out of the sky, buries him up to his chin, and the whole street comes running. So he tries the truth. "Okay! I made it all up!" Nothing happens. The truth doesn't do a thing. So he goes back to lying. [shouting] "There's no elephant on my scooter!" [excited] And he's right. Now it's on his BOSS'S CAR. "That's not my money!" Now two policemen want to know whose it is. "Relax! That elephant LOVES me!" Now it wants a hug. So he runs. And everything he's said today runs after him: the elephant, the money, the police, and half the city. He turns a corner. Dead end. He stops. He smiles. [mischievously] "I never lie." [excited] And it's all GONE. No elephant. No money. No crowd. Because if he never lies, he never said any of it. There's just one problem. Now he really CAN'T lie. And his boss takes off his hat. [curious] "Do you like my new haircut?"
+[shouting] "An elephant sat on my SCOOTER!" [excited] That's his excuse for being late, and it's a lie. Except there's an elephant ON his scooter. His boss sees it. Then HE sees it, and screams louder than the elephant. "Why didn't you just CALL?" "My phone died!" It's fully charged. Then it dies in his hand. [mischievously] He looks at the phone, then the elephant, and starts to grin. Every lie he tells comes true, word for word. So he goes big. [shouting] "I'm DROWNING in money!" [excited] Big mistake. It pours out of the sky, buries him up to his chin, and the whole street comes running. So he tries the truth. "Okay! I made it all up!" Nothing happens. The truth doesn't do a thing. So he goes back to lying. [shouting] "There's no elephant on my scooter!" [excited] And he's right. Now it's on his BOSS'S CAR. "That's not my money!" Now the police want to know whose it is. "Relax! That elephant LOVES me!" Now it wants a hug. So he runs, and everything he's said runs after him: the elephant, the money, the police, half the city. DEAD END. He stops. He smiles. [mischievously] "I never lie." [excited] And it's all GONE. No elephant. No money. No crowd. Because if he never lies, he never said any of it. But now he really CAN'T lie. And his boss takes off his hat. [curious] "Do you like my new haircut?"
 ```
