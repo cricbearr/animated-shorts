@@ -134,7 +134,7 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - **Not likes or comments:** their hits got fewer likes per 100 views (1.4) than our channel average (1.9), and about the same comments per 1,000 (0.06). This replaces the coin note that comments hold us back.
     Shares stay unknown: ours are 28 in 203K views, theirs are not public.
   - **The kind of story (sorted by us afterwards, so a strong guess, not proof):**
-    - *A secret plan in an invented place* (ice seller, potato field, spears, gold mine, toilet, clay pots, spilled drink): 7 shorts, 9.5K-32K, none higher. Soup, graves and penguins are this kind, and 28K-38K is about its ceiling.
+    - *A secret plan in an invented place* (ice seller, potato field, spears, gold mine, toilet, clay pots, spilled drink): 7 shorts, 9.5K-32K, none higher. Soup, graves and penguins are this kind. (**Wrong as a ceiling, 2026-12-30:** a small channel's prisoner-with-a-secret-plan short has 1.8M, a pickpocket's secret plan 9.3M. See the five saved shorts below.)
     - *A famous thing, tested in front of you* (road, train wheel, sword, shield, sniper, knife, bowling): everyone tries the obvious stronger way and fails, one man does it an odd way and wins,
       and both tries are on screen. 15 shorts, 23K-12.6M, median 244K, 9 over 100K.
   - **Test:** make the next five in the second kind, with our own topics (none of theirs), then compare the median with ~30K. One over 100K means it works.
@@ -145,6 +145,17 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
     The sheep script planned the farmer's calm face in frame 1; the published short shows only sheep for the first 2.4 s, and walking sheep are not strange.
   - **The "two ways tested" idea is not judged yet:** nearly half the viewers left before the test. It counts as 1 miss of the 5.
   - **Posting time (IST) does not explain it:** hits 12:48, 13:18, 14:02, 14:14, 18:16; misses 12:31, 13:43, 15:15, 16:20, 20:45, 21:40. Both posts after 20:00 missed, so post at 13:00-14:30 to keep that out of the comparison.
+- **Five shorts the owner saved (2026-12-30), all over 400K:** a painter and the spot under a ship (3.7M, channel 1.1K subs), a prisoner who begs for a heavier ball and chain (1.8M, 1.6K subs), a saw blade under a train (407K, 445 subs), a pickpocket who mails wallets back (9.3M, 22.8K subs), and the reference channel's dashcam story (7.6M). Frames and words read (the ship and dashcam words from their captions).
+  - **How much is luck:** the three small channels made 64 shorts: 8 over 100K, 4 over 400K. Their usual short (median) gets 7K, 34K and 10K, and one short holds 64-73 % of all their views. So the big one is rare for them too. The pickpocket's channel is steadier: 22 of 39 over 100K, median 133K.
+    Our median is 1.6K and best 38K. Only 8 of ours held 74 % or more, so we have had about 8 real chances. All three small-channel hits were posted 24-25 December (holidays, or just what the feed shows now).
+  - **What the stories share (five shorts, a strong guess):**
+    1. *One person to follow* in nearly every shot, with one goal. Penguins, graves and sheep dam have a crowd and three or four speakers each. Soup, our best for subscribers (+74), has one baker.
+    2. *A second, bigger question halfway* (25-34 s): 300 houses robbed with their own keys, the prisoner gone and nobody swimming, the smooth wheels spinning on ice. "Why does he do that?" becomes "how is that possible?"
+    3. *The answer is something the viewer has done:* a cup pushed upside down into the sink, running up a playground slide, a key pressed into soap. Ours explain with roller pressure and loose mud.
+    4. *The clue is in plain sight early* (he scrubs the soup pot every evening; every wallet holds an address), so the answer feels fair.
+    5. *No side jokes:* each line causes the next one. The sheep dam stops for the bakery, the school and the bath.
+  - **The same as ours, so not the reason:** length (46-65 s), a character already doing the odd thing in the first second, a late answer, a one-line joke at the end, picture quality.
+  - **For the next script:** one lead, a bigger question at about 28 s, an answer the viewer has felt with his own hands, the clue shown before 20 s, no side jokes. Own story, nothing from these five.
 
 ## Roshan Tales (its own channel; not part of the table above)
 
