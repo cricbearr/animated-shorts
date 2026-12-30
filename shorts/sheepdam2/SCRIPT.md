@@ -8,3 +8,7 @@
 - **Safety:** the mayor is carried standing on the sheep's backs, he doesn't fall and nobody is trampled.
 - **Build:** `video/src/videos/sheepdam2/` is a copy of `sheepdam`; changed are the three `hook` shots in `story.ts`, line 1 in `world.ts` and `scream` in `people.ts`. The published `sheepdam` is untouched. Composition `Sheepdam2Short`; only frames 0-124 are rendered and put in front of the finished final with `video/scripts/swap_opening.sh`.
 - **Checked without a render:** 0 type errors, 0 shader errors, frames 0-125 build, framing 0 FAIL. **To check on the render:** how fast the pull-back feels, whether the scream reads, light on the two faces.
+
+## Draft 1 review (2026-12-30, the owner's render, 140 frames)
+- Good: both faces and the scream read at once, the layers of the dam are clear in the pull-back, mean light 132, no frozen frames, a clean cut to the town at frame 125.
+- Fixed after it: the farmer's waving arm was so long and straight that it looked like a black stick along his face (now shorter, beside his hat); the front sheep's eyes were lost under its wool (now open). Seen in the flat sketch only, not in a render.
