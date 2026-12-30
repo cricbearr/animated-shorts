@@ -156,6 +156,12 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
     5. *No side jokes:* each line causes the next one. The sheep dam stops for the bakery, the school and the bath.
   - **The same as ours, so not the reason:** length (46-65 s), a character already doing the odd thing in the first second, a late answer, a one-line joke at the end, picture quality.
   - **For the next script:** one lead, a bigger question at about 28 s, an answer the viewer has felt with his own hands, the clue shown before 20 s, no side jokes. Own story, nothing from these five.
+- **Direction, ours against three of the saved shorts (2026-12-30, about one frame a second, counted by eye):**
+  - **Close-ups of hands and things:** pickpocket 18 of 60 frames (30 %), soup 17 of 60 (28 %, our best), penguins 4 of 60 (7 %). In the pickpocket short every clue has its own close-up: the photo, the note, the address, the key, the soap.
+  - **Two people talking in one room:** penguins stays in the cell with the warden and the old man for about 10 s (29-39 s), with no new thing to look at.
+  - **Colour turns with the story:** pickpocket goes from day to night at the robbery (29 s), the prisoner from grey to bright green water at the answer (43 s), soup from brown to a blue storm at the escape. Penguins is sunny yellow and orange apart from the tunnel and the snow.
+  - **Camera speed is not it:** the ship short (3.7M) has calm, long shots, mostly in one place, with a few seconds without words. We put a lot of work into a faster camera; it may matter less than what the shot shows.
+  - **So, in the script:** write what we SEE next to every line. No picture beyond "he says it" = rewrite the line. The clue gets a close-up of its own when it is planted and again at the answer. Place or light changes at the halfway question. One or two big camera moves, the rest calm.
 
 ## Roshan Tales (its own channel; not part of the table above)
 
