@@ -6,7 +6,7 @@ import { curls, hemBand, lashes, mid } from "./parts";
 const HAIR = "#b9aed0", LINE = "#8475a3", DRESS = "#cf7f92", LACE = "#fff4e4", BAG = "#8a5a3c", GOLD = "#edbf4d", LIP = "#c8394c";
 const hairline = table([[0, -0.7], [30, -0.68], [52, -0.44], [72, 0.02], [92, 0.16], [120, 0.3], [180, 0.52]]);
 /** the purse, hanging from the hand by its strap; two yellowed coupons stick out */
-const purse = (p: Pen, x: number, y: number, u: number) => {
+export const purse = (p: Pen, x: number, y: number, u: number) => {
   const w = 21 * u, t = y + 17 * u, b = t + 29 * u;
   p.arc(x, t + 1 * u, 13 * u, 18 * u, 180, 360, 6.4 * u); p.arc(x, t + 1 * u, 13 * u, 18 * u, 180, 360, 3 * u, BAG);
   for (const [dx, a] of [[-7, -0.24], [5, 0.16]]) { const R = (px: number, py: number): P2 => [x + dx * u + (px * Math.cos(a) - py * Math.sin(a)) * u, t + 5 * u + (px * Math.sin(a) + py * Math.cos(a)) * u]; p.poly([R(-6, 0), R(-6, -16), R(6, -16), R(6, 0)], "#efe0a8", 1.8 * u); p.stroke([R(-3.4, -11.6), R(3.4, -11.6)], 1.7 * u, "#a08b4c"); p.stroke([R(-3.4, -8), R(1.6, -8)], 1.5 * u, "#a08b4c"); }

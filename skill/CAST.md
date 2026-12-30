@@ -1,6 +1,6 @@
 # The leaders: eight invented, recurring characters for the Roshan Tales channel
 
-**Status:** designed 2026-12-30 from the owner's list, waiting for his approval. They come back in later shorts. They replaced an earlier set of eight, removed the same day.
+**Status:** designed 2026-12-30 from the owner's list, approved by him the same day. First used in the dinner bill short (`BillShort`). They come back in later shorts. They replaced an earlier set of eight, removed the same day.
 Sheets: `skill/cast/cast_sheet.png` (all eight), `skill/cast/<name>.png` (five views, faces, gestures).
 **Nobody here is a real person.** Keep it that way: no real leader's face, hair, clothes, flag or badge, and no names, only the titles.
 
