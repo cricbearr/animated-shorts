@@ -1,4 +1,4 @@
-# "Why He Keeps Yelling at the Fog" (Roshan Tales): script v1, waiting for the owner's choice
+# "Why He Keeps Yelling at the Fog" (Roshan Tales): script v1, not made: the owner chose his own dolphins idea instead (2026-12-30)
 
 From the idea backlog of 2026-12-30. The owner is choosing between this and `shorts/lies/` v2.
 

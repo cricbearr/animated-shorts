@@ -15,6 +15,8 @@ const mean = (t: any): number[] => { if (!t) return [1, 1, 1]; let m = avg.get(t
   try { const im = t.image; let d: any = typeof im?.data === "function" ? null : im?.data; /* the sketch canvas has a method called data */ if (!d && im?.getContext) d = im.getContext("2d").getImageData(0, 0, im.width, im.height).data;
     if (d) { const s = [0, 0, 0]; let n = 0; for (let i = 0; i < d.length; i += 4 * 97) { s[0] += (d[i] / 255) ** 2.2; s[1] += (d[i + 1] / 255) ** 2.2; s[2] += (d[i + 2] / 255) ** 2.2; n++; } m = s.map((x) => x / n); if (!(m[0] + m[1] + m[2] >= 0.03)) m = [0.42, 0.36, 0.28]; } } catch { /* keep white */ }
   avg.set(t, m); return m; };
+/** the depth of the last picture from shoot(), metres (1e9 = nothing there): for a short's own fog and puffs */
+export let depth = new Float32Array(W * H);
 /** one frame as RGBA bytes, W x H */
 export const shoot = (root: THREE.Object3D, cam: THREE.PerspectiveCamera, sun: THREE.Vector3) => {
   const px = new Uint8ClampedArray(W * H * 4), zb = new Float32Array(W * H).fill(1e9), PV = new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
@@ -53,7 +55,7 @@ export const shoot = (root: THREE.Object3D, cam: THREE.PerspectiveCamera, sun: T
     let bx0 = W, bx1 = 0, by0 = H, by1 = 0; for (const [X, Y] of [[-0.65, -0.06], [0.65, -0.06], [-0.65, 2.11], [0.65, 2.11]]) { v.set(X, Y, 0).applyMatrix4(o.matrixWorld); const z = v.clone().sub(cam.position).dot(fw); if (z < 0.05) { bx0 = by0 = 0; bx1 = W; by1 = H; break; } v.project(cam); bx0 = Math.min(bx0, (v.x + 1) * W / 2); bx1 = Math.max(bx1, (v.x + 1) * W / 2); by0 = Math.min(by0, (1 - v.y) * H / 2); by1 = Math.max(by1, (1 - v.y) * H / 2); } bx0 = Math.max(0, Math.floor(bx0)); by0 = Math.max(0, Math.floor(by0)); bx1 = Math.min(W, Math.ceil(bx1)); by1 = Math.min(H, Math.ceil(by1));
     for (let y = by0; y < by1; y++) for (let x = bx0; x < bx1; x++) { v.set(((x + 0.5) / W) * 2 - 1, 1 - ((y + 0.5) / H) * 2, 0.5).unproject(cam).applyMatrix4(inv).sub(e); const t = -e.z / v.z; if (!(t > 0)) continue; const X = e.x + v.x * t, Y = e.y + v.y * t, uu = X / w0 + 0.5, vv = 1 - (Y - yb) / h0; if (uu < 0 || uu >= 1 || vv < 0 || vv >= 1) continue;
       const i = (Math.floor(vv * im.height) * im.width + Math.floor(uu * im.width)) * 4; if (d[i + 3] < 128) continue; const q = new THREE.Vector3(X, Y, 0).applyMatrix4(o.matrixWorld).sub(cam.position), z = q.dot(fw), k = y * W + x; if (z >= zb[k] || z < 0.03) continue; zb[k] = z; px[k * 4] = d[i]; px[k * 4 + 1] = d[i + 1]; px[k * 4 + 2] = d[i + 2]; } }
-  return px;
+  depth = zb; return px;
 };
 
 /** a contact sheet: `cells` are pictures from shoot() with a label each */

@@ -1,0 +1,99 @@
+# How to Find Your Way Home in Fog - sound cues
+
+Length 63.700 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): music: a music box that has lost its way
+-   0.00 s (f0): small waves on the hull
+-   0.20 s (f6): hands in and out of the fog
+-   4.23 s (f127): a very deep breath
+-   4.33 s (f130): higher, and higher, and it stops
+-   5.75 s (f172): cheeks under pressure
+-   6.83 s (f205): THE SHOUT
+-   7.77 s (f233): it hits the cliff
+-   7.79 s (f234): and comes back
+-   8.27 s (f248): his hair
+-   8.47 s (f254): very pleased with himself
+-   9.98 s (f299): tap, tap on the clever head
+-  11.27 s (f338): the party: the whole tune, at last
+-  11.29 s (f339): through the surface
+-  11.37 s (f341): under water
+-  13.10 s (f393): ting on the glass
+-  14.18 s (f425): the shout comes down
+-  14.60 s (f438): and it is over
+-  14.60 s (f438): everything breaks
+-  14.76 s (f443): the cake
+-  15.45 s (f464): the last piece of glass
+-  15.68 s (f470): the best man
+-  15.70 s (f471): the best man has a very loud opinion
+-  16.80 s (f504): eleven more
+-  17.87 s (f536): the little book
+-  17.95 s (f538): a cheerful school film
+-  20.47 s (f614): a page turns
+-  20.98 s (f629): step one
+-  21.28 s (f638): he tears down his own flag
+-  21.73 s (f652): zip
+-  22.83 s (f685): one eyebrow
+-  23.50 s (f705): a hat
+-  24.13 s (f724): a page turns
+-  24.57 s (f737): step two
+-  25.00 s (f750): the groom
+-  26.07 s (f782): everything overboard
+-  26.22 s (f787): a rubber duck
+-  26.87 s (f806): it shines
+-  26.97 s (f809): it points home
+-  29.37 s (f881): nothing: he ate it
+-  29.43 s (f883): snap
+-  29.57 s (f887): gulp
+-  29.83 s (f895): pardon
+-  30.03 s (f901): now he points home
+-  30.27 s (f908): a page turns
+-  31.00 s (f930): a very small dance
+-  31.00 s (f930): very small steps
+-  31.60 s (f948): 1. 0.
+-  32.73 s (f982): like a chicken
+-  32.73 s (f982): worse
+-  33.30 s (f999): WORSE
+-  33.30 s (f999): all arms
+-  33.90 s (f1017): 10. 10.
+-  33.90 s (f1017): flippers clap
+-  34.60 s (f1038): over the top
+-  34.72 s (f1042): the party is back
+-  36.20 s (f1086): so beautiful
+-  36.27 s (f1088): tears
+-  37.57 s (f1127): the poor boat
+-  38.73 s (f1162): tick, tock
+-  40.10 s (f1203): THE WEDDING
+-  40.63 s (f1219): three o'clock
+-  41.62 s (f1248): the rope goes tight
+-  42.03 s (f1261): twang
+-  42.39 s (f1272): GO
+-  42.47 s (f1274): the boat takes off: wind and spray
+-  42.47 s (f1274): the race: the same tune, in the minor, flat out
+-  42.67 s (f1280): he flutters
+-  44.58 s (f1337): a cliff, very close
+-  45.45 s (f1363): a cliff, very close
+-  48.73 s (f1462): click, click, click
+-  49.65 s (f1489): a cliff, very close
+-  49.73 s (f1492): and back
+-  50.92 s (f1528): stop
+-  51.42 s (f1543): he turns, slowly
+-  52.60 s (f1578): his own shout, very small
+-  52.77 s (f1583): the best man looks at the sky
+-  53.38 s (f1601): out of the fog
+-  53.60 s (f1608): home, in G major, everybody
+-  54.43 s (f1633): and down
+-  55.07 s (f1652): gulls
+-  56.21 s (f1686): it slides in
+-  57.33 s (f1720): solid ground
+-  57.57 s (f1727): flat on the pier
+-  57.70 s (f1731): kiss
+-  58.30 s (f1749): tidied up in a hurry
+-  58.40 s (f1752): brush, brush
+-  59.00 s (f1770): zip
+-  60.63 s (f1819): the best man's fanfare
+-  60.87 s (f1826): best man
+-  61.93 s (f1858): somebody coughs, nearly
+-  62.60 s (f1878): one bubble
+-  63.00 s (f1890): he swallows
+-  63.17 s (f1895): higher, and higher, as at the start
+-  63.17 s (f1895): the deep breath again, into frame 0

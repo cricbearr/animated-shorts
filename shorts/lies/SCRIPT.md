@@ -1,4 +1,4 @@
-# "Every Lie He Tells Comes True" (Roshan Tales): script v2, waiting for the owner's choice
+# "Every Lie He Tells Comes True" (Roshan Tales): script v2, not made: the owner chose his own dolphins idea instead (2026-12-30)
 
 v1 was turned down by the owner on 2026-12-30 ("doesn't look good"); it is in git history at cd766bb. v2 is one chain: each lie
 is told to get out of the last one, and it ends on a countdown. He is choosing between this and `shorts/fog/`.
