@@ -1,4 +1,4 @@
-// CAST KIT: how the recurring cast (modi.ts ... meloni.ts) is drawn on the shared rig (shared/actor/rig/toon) without changing the rig.
+// CAST KIT: how the recurring cast (king.ts ... president.ts) is drawn on the shared rig (shared/actor/rig/toon) without changing the rig.
 // The rig draws the body, face, arms, walk and gestures as for everybody else. While it draws, `dressed` listens on the pen and adds the
 // character's own parts at the right depth: head shape, hair, beard, suit, brows, resting mouth. So every pose, gesture, expression and walk
 // in skill/CHARACTER_ACTING.md works, and hands stay in front of the suit.
@@ -8,7 +8,7 @@ import { Pen, Outfit, FrontOpts, SideOpts, Expr, INK, LOOK, bodyFront, bodySide,
 import { rimLine } from "../actor/rig/rim";
 
 export type P2 = [number, number];
-export type View = { kind: "front" | "side" | "back"; /** body turn, head turn (the rig's units: 1 = three-quarter) */ t: number; q: number; light: number };
+export type View = { kind: "front" | "side" | "back"; /** body turn, head turn (the rig's units: 1 = three-quarter) */ t: number; q: number; light: number; /** false = empty hands */ hold?: boolean };
 /** head or chest frame: centre, half width, half height, unit u (1 % of the head's width) */
 export type Frame = { cx: number; cy: number; a: number; b: number; u: number; pts: P2[]; /** degrees the front is turned from the lens */ psi: number; view: View };
 type Part = (p: Pen, f: Frame) => void;
@@ -18,6 +18,8 @@ export type CastChar = {
   rest: Expr;
   /** head contour: crown and jaw roundness (2 = round, 3 = square), egg (- = narrower chin), then any change in head units (x, y in -1..1, y down) */
   head: { top?: number; jaw?: number; egg?: number; /** 0 = both sides equal when he turns */ bulge?: number; map?: (x: number, y: number) => P2 };
+  /** where he looks when a short gives no `look` (-1..1) */
+  look?: number;
   /** size of the eyes, 1 = the rig's */
   eyes?: number;
   /** the hair hides nose and cheek from behind */
@@ -30,7 +32,14 @@ export type CastChar = {
   behind?: Part;                    // behind the head, over the shoulders
   hair: Part;                       // on the head, under the face
   glass?: Part;                     // over the eyes
-  brow: { col: string; w: number; len?: number; lift?: number };
+  brow: { col: string; w: number; len?: number; lift?: number; /** how far the middle of the brow is raised */ arch?: number };
+  /** what he carries: drawn at the hand on his left side (screen-right from the front; the near hand from the side), under the fist. `up` = the hand is
+   *  above the shoulder. Left out with { hold: false } */
+  held?: (p: Pen, x: number, y: number, u: number, up: boolean, view: View) => void;
+  /** shoes of his own in place of the rig's: ankle and toe in canvas units */
+  foot?: (p: Pen, ank: P2, toe: P2, u: number, view: View) => void;
+  /** on the skirt of a robe / long coat, before its outline: [top right, hem right .. hem left (11 points), top left] */
+  hem?: (p: Pen, pts: P2[], u: number, view: View) => void;
   /** replaces the rig's closed mouths: `dash` (neutral, doubt, lips shut while talking) and `smirk` (smile, smug) */
   mouth?: { dash?: (p: Pen, x: number, y: number, u: number, k: number) => void; smirk?: (p: Pen, x: number, y: number, u: number, k: number) => void };
 };
@@ -161,7 +170,10 @@ export const eyesOf = (f: Frame): { x: number; y: number; k: number; s: number }
 /** draw(): any rig drawing of c.outfit on this pen, in this view */
 export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
   const own = p as unknown as Record<string, unknown>, g = p.g, u = HEAD_A / 50, skin = c.outfit.skin!, near = (a: number, b: number, e = 0.06) => Math.abs(a - b) < e * u;
-  const O = { shadedFill: p.shadedFill, gradFill: p.gradFill, inkRing: p.inkRing, poly: p.poly, dot: p.dot, stroke: p.stroke, arc: p.arc };
+  const boots = c.outfit.boots, hands: { x: number; y: number; m: DOMMatrix; rot: number[] | null }[] = [];
+  /** the item in his hand, then the fist again on top of it */
+  const carry = (h: { x: number; y: number; m: DOMMatrix; rot: number[] | null }) => { if (!c.held) return; const keep = p.rot; g.save(); g.setTransform(h.m); p.rot = h.rot; hands.length = 0; c.held(p, h.x, h.y, u, !!T && h.y < T.cy + 0.05 * T.b, view); O.dot.call(p, h.x, h.y, 5.5 * u); p.rot = keep; g.restore(); };
+  const O = { shadedFill: p.shadedFill, gradFill: p.gradFill, inkRing: p.inkRing, poly: p.poly, dot: p.dot, stroke: p.stroke, arc: p.arc, ell: p.ell };
   let T: Frame | null = null, H: Frame | null = null, face = false, brows = 0, skip = 0, rear = -1, M: DOMMatrix | null = null;
   const side = view.kind === "side", back = view.kind === "back";
   const centre = (q: P2[]): P2 => [(q[18][0] + q[54][0]) / 2, (q[18][1] + q[54][1]) / 2];
@@ -196,6 +208,7 @@ export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
     (O.shadedFill as any).call(p, pts, base, ...r);
   };
   own.inkRing = (pts: P2[], ...r: any[]) => {
+    if (!T && pts.length === 13 && c.hem) p.clip(pts, () => c.hem!(p, pts, u, view));
     if (T && pts === T.pts) { p.clip(pts, () => c.suit(p, T!)); (O.inkRing as any).call(p, pts, ...r); if (c.overTorso) c.overTorso(p, T); return; }
     (O.inkRing as any).call(p, pts, ...r);
     if (H && pts === H.pts) { c.hair(p, H); face = !back; if (back && Math.abs(view.q) > 0.3) rear = 0; }
@@ -205,14 +218,18 @@ export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
   const hidden = () => { if (rear < 0) return false; const i = rear++; if (i >= 2) rear = -1; return i === 2 || !!c.rearHair; };
   own.poly = (pts: P2[], fill: string | null, ol?: number) => {
     if (rear === 0 && hidden()) return;
+    if (c.foot && !T && pts.length === 24 && (fill === boots || fill === shade(boots, 0.82))) { const m: P2 = [(pts[0][0] + pts[12][0]) / 2, (pts[0][1] + pts[12][1]) / 2]; c.foot(p, [2 * m[0] - pts[0][0], 2 * m[1] - pts[0][1] - 1.5 * u], [pts[0][0], pts[0][1] - 1.5 * u], u, view); return; }
     if (!face || pts.length !== 4 || fill !== INK || ol !== 0) return O.poly.call(p, pts, fill, ol);
     const a: P2 = [(pts[0][0] + pts[3][0]) / 2, (pts[0][1] + pts[3][1]) / 2], b: P2 = [(pts[1][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2], B = c.brow, dl = ((B.len ?? 1) - 1) / 2, ly = -(B.lift ?? 0) * u;
     const A2: P2 = [a[0] - (b[0] - a[0]) * dl, a[1] - (b[1] - a[1]) * dl + ly], B2: P2 = [b[0] + (b[0] - a[0]) * dl, b[1] + (b[1] - a[1]) * dl + ly], dx = B2[0] - A2[0], dy = B2[1] - A2[1], l = Math.hypot(dx, dy) || 1, nx = (-dy / l) * u, ny = (dx / l) * u;
-    const e = (t: number, w: number, s: number): P2 => [A2[0] + dx * t + s * nx * w, A2[1] + dy * t + s * ny * w], w = B.w;
+    const e = (t: number, w: number, s: number): P2 => [A2[0] + dx * t + s * nx * w, A2[1] + dy * t + s * ny * w - (t === 0.5 ? (B.arch ?? 0) * u : 0)], w = B.w;
     const q = spline([e(0, w * 0.42, 1), e(0.5, w * 0.5, 1), e(1, w * 0.2, 1), e(1, w * 0.2, -1), e(0.5, w * 0.5, -1), e(0, w * 0.42, -1)], true, 5);
     face = false; O.poly.call(p, q, B.col, B.col === INK ? 0 : 1.6 * u); face = true; skip = 2; afterBrow();
   };
-  own.dot = (x: number, y: number, r: number, fill?: string) => { if (skip > 0) { skip--; return; } O.dot.call(p, x, y, r, fill); };
+  own.dot = (x: number, y: number, r: number, fill?: string) => { if (skip > 0) { skip--; return; } O.dot.call(p, x, y, r, fill);
+    if (c.held && view.hold !== false && !H && near(r, 5.5 * u) && (!fill || fill === INK) && (side ? !!T : back ? x < 300 : x > 300)) { const h = { x, y, m: g.getTransform(), rot: p.rot ? [...p.rot] : null }; if (back) carry(h); else hands.splice(0, 9, h); }
+  };
+  own.ell = (cx: number, cy: number, rx: number, ry: number, ...r: any[]) => { (O.ell as any).call(p, cx, cy, rx, ry, ...r); if (c.held && view.hold !== false && !H && near(rx, 7.5 * u) && near(ry, 5.5 * u) && (side ? !!T : back ? cx < 300 : cx > 300)) { const h = { x: cx, y: cy, m: g.getTransform(), rot: p.rot ? [...p.rot] : null }; if (back) carry(h); else hands.splice(0, 9, h); } }; // an open palm
   own.arc = (cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, w: number, fill?: string) => {
     if (face && a0 === 200 && near(rx, 9 * u) && near(ry, 3 * u)) { // the raised brows of a shocked face
       O.arc.call(p, cx, cy, rx * (c.brow.len ?? 1), ry, a0, a1, (c.brow.w * 0.9 + 1.8) * u, INK); if (c.brow.col !== INK) O.arc.call(p, cx, cy, rx * (c.brow.len ?? 1), ry, a0, a1, c.brow.w * 0.8 * u, c.brow.col); afterBrow(); return;
@@ -222,17 +239,18 @@ export const dressed = (p: Pen, c: CastChar, view: View, draw: () => void) => {
   };
   own.stroke = (pts: P2[], w: number, fill?: string) => {
     if (rear > 0 && hidden()) return;
+    if (c.foot && !T && pts.length === 2 && w < 12 * u) { if (fill === boots || fill === shade(boots, 0.82)) { c.foot(p, pts[0], pts[1], u, view); return; } if (near(w, 7.5 * u + 3, 0.02)) return; }
     if (face && c.mouth?.dash && pts.length === 2 && near(w, 4 * u) && near(pts[1][1] - pts[0][1], -0.8 * u)) { const k = (pts[1][0] - pts[0][0]) / (11 * u); face = false; c.mouth.dash(p, (pts[0][0] + pts[1][0]) / 2, pts[0][1], u, k); face = true; return; }
     O.stroke.call(p, pts, w, fill);
   };
-  try { draw(); } finally { for (const k of [...Object.keys(O), "P"]) delete own[k]; }
+  try { draw(); if (hands[0]) { p.rot = null; carry(hands[0]); } } finally { for (const k of [...Object.keys(O), "P"]) delete own[k]; }
 };
 
 // ---------------------------------------------------------------- drawing calls (the same options as the rig's)
-export const castFront = (p: Pen, c: CastChar, o: FrontOpts = {}) => {
+export const castFront = (p: Pen, c: CastChar, o: FrontOpts & { hold?: boolean } = {}) => {
   const t = clamp(o.turn ?? 0, -1.5, 1.5), light = o.light ?? LIGHT;
-  dressed(p, c, { kind: o.back ? "back" : "front", t, q: clamp(o.headTurn ?? t, -1.5, 1.5), light }, () => bodyFront(p, c.outfit, { mode: "stand", expr: c.rest, ...o, seed: c.seed }));
+  dressed(p, c, { kind: o.back ? "back" : "front", t, q: clamp(o.headTurn ?? t, -1.5, 1.5), light, hold: o.hold }, () => bodyFront(p, c.outfit, { mode: "stand", expr: c.rest, look: c.look, ...o, seed: c.seed }));
 };
-export const castSide = (p: Pen, c: CastChar, o: SideOpts = {}) =>
-  dressed(p, c, { kind: "side", t: 0, q: 0, light: o.light ?? LIGHT }, () => bodySide(p, c.outfit, { mode: "stand", stance: 24, expr: c.rest, ...o, seed: c.seed }));
+export const castSide = (p: Pen, c: CastChar, o: SideOpts & { hold?: boolean } = {}) =>
+  dressed(p, c, { kind: "side", t: 0, q: 0, light: o.light ?? LIGHT, hold: o.hold }, () => bodySide(p, c.outfit, { mode: "stand", stance: 24, expr: c.rest, ...o, seed: c.seed }));
 export { rimLine, mix, shade, INK };

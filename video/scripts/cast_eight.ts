@@ -15,17 +15,17 @@ const place = (g: G, draw: F, x0: number, y0: number, w: number, dx: number, dy:
 const fr = (c: CastChar, o: FrontOpts = {}): F => (p) => castFront(p, c, o), sd = (c: CastChar, o: SideOpts = {}): F => (p) => castSide(p, c, o);
 const text = (g: G, t: string, x: number, y: number, size: number, w = 600, col = "#6a5a62", al = "center") => { g.fillStyle = col; g.font = `${w} ${size}px M`; g.textAlign = al; g.fillText(t, x, y); };
 const clipBox = (g: G, x: number, y: number, w: number, h: number, fn: () => void) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); fn(); g.restore(); };
-const TRADE: Record<string, string> = { Modi: "big white beard, rimless glasses", Trump: "swept-back golden hair, very long red tie", Putin: "receding hairline, tall forehead", Kim: "high flat-top, faded sides", Xi: "round cheeks, neat side part", Netanyahu: "big forehead, thick sharp brows", Macron: "angular jaw, styled dark hair", Meloni: "long full blonde hair, broad smile" };
+const TRADE: Record<string, string> = { King: "tiny crooked crown, robe without pockets", Chancellor: "round glasses, collar up to the ears", General: "level cap, very small medals", "Prime Minister": "ginger curls, banana phone", Queen: "enormous hat, sleeps standing up", Emperor: "sleek long coat, bunny slippers", Duchess: "dramatic eyebrows, purse of old coupons", President: "suit too big, giant calculator" };
 
 {
   const W = 3200, H = 1960, cv = createCanvas(W, H), g = cv.getContext("2d") as G;
   g.fillStyle = "#f3ecdd"; g.fillRect(0, 0, W, H);
-  text(g, "THE CAST", 70, 120, 72, 900, INK, "left"); text(g, "eight recurring characters, same rig and proportions as Roshan", 72, 168, 30, 600, "#6a5a62", "left");
+  text(g, "THE LEADERS", 70, 120, 72, 900, INK, "left"); text(g, "eight invented recurring characters, same rig and proportions as Roshan", 72, 168, 30, 600, "#6a5a62", "left");
   g.fillStyle = "#d8cdb8"; g.fillRect(60, 1010, W - 120, 5);
   CAST.forEach((c, i) => {
     const x = 60 + i * 385; place(g, fr(c), 72, 90, 456, x, 180, 385); const [a, b] = TRADE[c.name].split(", ");
     text(g, c.name, x + 192, 1076, 40, 800, INK); text(g, a, x + 192, 1114, 21); text(g, b, x + 192, 1142, 21);
-    clipBox(g, x, 1190, 385, 470, () => place(g, fr(c, { turn: i % 2 ? -1 : 1 }), 80, 110, 440, x + 4, 1200, 377)); place(g, fr(c), 60, 60, 480, x + 142, 1740, 100);
+    clipBox(g, x, 1190, 385, 470, () => place(g, fr(c, { turn: i % 2 ? -1 : 1 }), 30, 60, 540, x + 4, 1200, 377)); place(g, fr(c), 60, 60, 480, x + 142, 1740, 100);
   });
   text(g, "phone size", 72, 1720, 26, 700, "#6a5a62", "left");
   writeFileSync(`${OUT}/cast_sheet.png`, cv.toBuffer("image/png"));
@@ -41,6 +41,6 @@ for (const c of CAST) {
   (["neutral", "laugh", "doubt", "wow", "pained", "nervous"] as const).forEach((e, i) => { const x = 40 + i * 232; clipBox(g, x, 1366, 226, 236, () => place(g, i % 2 ? sd(c, { expr: e }) : fr(c, { expr: e, turn: i === 2 ? -1 : 1 }), 70, 70, 460, x, 1366, 226)); text(g, e, x + 113, 1630, 22); });
   const act: [string, F][] = [["point", fr(c, { gesture: { name: "point", k: 1 }, turn: 0.6 })], ["cross", fr(c, { gesture: { name: "cross", k: 1 } })], ["walk", sd(c, { mode: "walk", phase: 0.1, stride: 0.72 })], ["shrug, tilted", fr(c, { gesture: { name: "shrug", k: 1 }, tilt: 5, headTilt: 7 })]];
   act.forEach(([n, d], i) => { const x = 1440 + i * 232; place(g, d, 20, 20, 560, x - 6, 1080, 244); text(g, n, x + 113, 1530, 22); });
-  writeFileSync(`${OUT}/${c.name.toLowerCase()}.png`, cv.toBuffer("image/png"));
+  writeFileSync(`${OUT}/${c.name.toLowerCase().replace(" ", "_")}.png`, cv.toBuffer("image/png"));
 }
 console.log("sheets in skill/cast");
