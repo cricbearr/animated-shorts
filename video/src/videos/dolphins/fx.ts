@@ -47,9 +47,11 @@ export class Sea { top: THREE.Mesh; under: THREE.Mesh; private g: THREE.BufferGe
     for (const k of ["position", "normal", "color"]) this.g.attributes[k].needsUpdate = true; }
 }
 const puffTex = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d")!, g = c.createRadialGradient(64, 62, 8, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,0.95)"); g.addColorStop(0.5, "rgba(255,255,255,0.6)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
+/** the same without any edge: for fog that hangs far away, where a puff on its own looked like a flying saucer (draft 3) */
+const hazeTex = () => { const cv = document.createElement("canvas"); cv.width = cv.height = 128; const c = cv.getContext("2d")!, g = c.createRadialGradient(64, 64, 0, 64, 64, 64); for (let i = 0; i <= 16; i++) { const u = i / 16; g.addColorStop(u, `rgba(255,255,255,${(Math.exp(-4 * u * u) * (1 - u ** 4)).toFixed(3)})`); } c.fillStyle = g; c.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
 /** soft balls of fog or spray that face the lens */
 export class Puffs { private m: THREE.InstancedMesh; private n = 0; private o = new THREE.Object3D();
-  constructor(root: THREE.Object3D, name: string, col: string, opacity: number, private max: number, order: number, fog = false) { this.m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: puffTex(), color: col, transparent: true, opacity, depthWrite: false, fog }), max); this.m.name = name; this.m.layers.set(OVERLAY); this.m.renderOrder = order; this.m.frustumCulled = false; root.add(this.m); }
+  constructor(root: THREE.Object3D, name: string, col: string, opacity: number, private max: number, order: number, fog = false, soft = false) { this.m = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: soft ? hazeTex() : puffTex(), color: col, transparent: true, opacity, depthWrite: false, fog }), max); this.m.name = name; this.m.layers.set(OVERLAY); this.m.renderOrder = order; this.m.frustumCulled = false; root.add(this.m); }
   begin() { this.n = 0; }
   tint(c: string) { (this.m.material as THREE.MeshBasicMaterial).color.set(c); }
   private col = new THREE.Color(); private many = false;

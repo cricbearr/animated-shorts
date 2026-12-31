@@ -1,4 +1,4 @@
-# "How to Find Your Way Home in Fog" (Roshan Tales, short 3): script approved (he sent the take, 2026-12-30), draft 3 ready to render
+# "How to Find Your Way Home in Fog" (Roshan Tales, short 3): script approved (he sent the take, 2026-12-30), final approved with six small fixes, ready to render
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Story:** the owner's own idea (2026-12-30), written out by Claude. The narrator says "you"; the picture shows the lead, never named.
@@ -97,3 +97,15 @@ Render of draft 2: `motion_check` passes (3 % near-static, 11 cuts); `look_check
   The glow stays behind him on the pole. The two dolphins behind him read the book along with him.
 - Checks, no rendering: `tsc` clean; `framing_check` 0 FAIL, 31 WARN; every frame builds; 0 shader errors; sketches 6 % near-static, median 21, 19 hard cuts (the render of draft 2 had 11).
   The sound did not change.
+
+## Draft 3 review and the final (2026-12-31)
+Render of draft 3: `motion_check` passes (3 % near-static, 11 cuts); `look_check --night 0-53.6` gives 128 (gate 130) because of the evening harbour, left as it is. The owner approved the
+final render with these six fixes, which are not in any draft he has seen:
+- Foam at the bow and in the wake: more and rounder puffs that lie the same way, so it is one band and not loose petals.
+- The near column of the race rides on the water as it is drawn (its waves are 1.5 times higher while they race) and on the highest wave between it and the lens.
+- Far fog uses a texture without an edge (`haze`) and follows the lens; before, it ended at x 7 in the race.
+- In the last shot the captions stand at 84 % of the height, so BEST MAN can be read.
+- Last frames: the fog near the lens was dropped because the `veil` pool was full (420, now 640). It covers the flag, the planks and the dolphins, and stays off his hair.
+- A board under the floor of the boat closes the gap where the sea showed.
+- Checks, no rendering: `tsc` clean; `framing_check` 0 FAIL, 31 WARN; every frame builds; 0 shader errors; the sound did not change.
+- If one scene of the final is wrong, only that scene is rendered again (SKILL.md step 9).
