@@ -3,6 +3,7 @@
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Story:** the owner's own idea (2026-12-30), written out by Claude. The narrator says "you"; the picture shows the lead, never named.
 - **Title:** How to Find Your Way Home in Fog
+- **Description:** He's lost at sea, he can't see his own hands, and he just shouted at the worst possible moment. Somebody down there heard him. #shorts #story #animation
 - **Owner's direction:** the actions speak more than the narrator; everything is shown, not told.
 - **Frame 1 (draft 2):** only his head is left on a sea of fog, lit from below, and two arms come out of the fog from the wrong sides and grab his face. **Loop:** he breathes in for his speech and sucks the fog back in, until only his head is left.
 
