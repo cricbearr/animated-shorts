@@ -60,11 +60,12 @@ day = lambda a, b, s: 0.4 * breeze(D(a, b), rng(s), 0.6, 0.2, 1000) + 0.5 * st(b
 def grains(dur, r, per_s, lo, hi, amp=1.0):  # a great many tiny ticks: fire, sand, grit
     n = ns(dur); x = np.zeros(n); k = int(per_s * dur); x[r.integers(0, n, k)] = r.standard_normal(k); return bp(x, lo, hi) * 6 * amp
 sh = lambda i: SHOT[i][0]
+X = CJ
 def simmer(a, b, s, g=-19, name=None): bed(st(bubbles(D(a, b), rng(s), 15, 220, 1100)) + 0.35 * st(grains(D(a, b), rng(s + 1), 14, 900, 5000)), a, b, g, 0.05, 0.05, name)
 def wind(a, b, s, g=-23, k=1.0): bed(k * breeze(D(a, b), rng(s), 0.9, 0.4, 700), a, b, g, 0.05, 0.05)
 def den(a, b, s, g=-27): bed(st(lp(rng(s).standard_normal(ns(D(a, b))), 220)) + 0.5 * st(grains(D(a, b), rng(s + 1), 10, 900, 5000)), a, b, g, 0.05, 0.05)
-simmer(0, sh("sill"), 3, -15, "the soup simmers"); wind(sh("sill"), sh("run"), 5, -23); wind(sh("run"), sh("pull"), 7, -17); den(sh("pull"), sh("donkeys"), 9); wind(sh("donkeys"), sh("cliff"), 11, -23); wind(sh("cliff"), sh("back"), 13, -18)
-wind(sh("back"), sh("soup"), 15, -26); simmer(sh("soup"), sh("copy"), 17, -17); simmer(sh("copy"), sh("stuck"), 19, -17); den(sh("stuck"), sh("jar"), 21); bed(0.5 * st(bird_chirps(D(sh("jar"), sh("own")), rng(23), 0.4)), sh("jar"), sh("own"), -22, 0.05, 0.05); simmer(sh("own"), sh("home"), 25, -20); wind(sh("home"), sh("loop"), 27, -18); simmer(sh("loop"), TOTAL, 29, -15)
+simmer(0, X["carry"]["a"] + 24, 3, -15, "the soup simmers"); wind(X["carry"]["a"] + 10, sh("run"), 5, -23); wind(sh("run"), sh("pull"), 7, -17); den(sh("pull"), sh("donkeys"), 9); wind(sh("donkeys"), sh("cliff"), 11, -23); wind(sh("cliff"), sh("back"), 13, -18)
+wind(sh("back"), sh("soup") + 15, 15, -26); simmer(sh("soup") + 5, sh("copy"), 17, -17); simmer(sh("copy"), sh("stuck"), 19, -17); den(sh("stuck"), sh("jar"), 21); bed(0.5 * st(bird_chirps(D(sh("jar"), sh("own")), rng(23), 0.4)), sh("jar"), sh("own"), -22, 0.05, 0.05); simmer(sh("own"), sh("home"), 25, -20); wind(sh("home"), sh("loop"), 27, -18); simmer(sh("loop"), TOTAL, 29, -15)
 for c in CUTS: put(whoosh(0.26, rng(c), 0.2, 400, 1800), fr(c) - 0.13, -31, 0.25 * ((c % 3) - 1))
 # ---- the sounds of this story
 def iron(r, k=1.0, f=640, dur=0.5):  # the ring: five partials that don't fit together, short when it lies on stone
@@ -82,13 +83,16 @@ def hoof(r, k=1.0):
 def coin(r, k=1.0): return clink(r, 2300 + 500 * r.random(), 0.3, 1.0) * k
 strain = lambda a, b, s, g, name=None: [put(creak(fr(b - a) * 0.95, rng(s), 60, 170), fr(a), g, 0.0, name), put(creak(fr(b - a) * 0.8, rng(s + 1), 90, 240), fr(a) + 0.05, g - 5, 0.15)]
 def ting(t, g=-14, n=(98, 105)): [put(glock(m2f(x), 0.5, rng(int(t * 977) + x), 1.1), t + 0.05 * i, g - 3 * i, 0.15 * i) for i, x in enumerate(n)]
-X = CJ
-# 1 the soup: the ring dances in it
-loose(3, sh("sill") - 2, 30, -13, 4.2, "the ring rattles in the steam (the clue)"); put(hiss(0.9, rng(31)), fr(sh("hook~pot")), -22, 0.1); [put(plop(rng(32 + i), 0.6, 150 + 30 * i), fr(f), -15, 0.2 * (-1) ** i) for i, f in enumerate((18, 44, 71))]
-# 2 shut
-put(coin(rng(40)), fr(X["shut"]["coin"]) + 0.12, -11, 0.2, "a coin"); put(coin(rng(41), 0.8), fr(X["shut"]["coin"]) + 0.24, -14, 0.2); put(knock(rng(42), 0.9, 330), fr(X["shut"]["cap"] + 12), -13, 0.1, "the stone cap"); put(knock(rng(43), 1.0, 200), fr(X["shut"]["snap"]), -11, 0.1); put(iron(rng(44), 1.0, 440, 0.15), fr(X["shut"]["snap"]), -10, 0.1, "the ring goes on"); put(hiss(0.8, rng(45), 1.2), fr(X["shut"]["cold"]), -15, 0.1, "it goes cold in the snow"); tight(X["shut"]["cold"] + 14, -12, "tight: one clean ting"); put(whoosh(1.4, rng(46), 0.5, 200, 1400), fr(sh("sill~round")), -20)
+# 1 gold into the soup: a coin lands every few frames
+q = rng(29); f = 0.0; k = 0
+while f < X["dip"] - 6: put(coin(q, 0.55 + 0.45 * q.random()), fr(f), -10 - 3 * (k % 2), 0.12 * (-1) ** k, "gold rains into the pot" if k == 0 else None); f += 2.2 + 2.0 * q.random(); k += 1
+put(boom(rng(30), 58, 0.5, 0.6), 0.0, -12); put(hiss(0.9, rng(31)), fr(sh("hook~pot")), -22, 0.1); put(plop(rng(32), 1.1, 130), fr(X["dip"] + 2), -7, 0.0, "she dips it in the soup"); put(plop(rng(33), 0.6, 170), fr(X["dip"] + 15), -15)
+# 2 shut, still in the soup; then out into the snow
+put(knock(rng(42), 1.0, 330), fr(X["shut"]["cap"] + 11), -10, 0.0, "the stone cap"); put(whoosh(0.3, rng(41), 0.4, 300, 1500), fr(X["shut"]["ring"] - 8), -19, 0.2); put(knock(rng(43), 1.0, 200), fr(X["shut"]["snap"]), -11, 0.1); put(iron(rng(44), 1.0, 440, 0.15), fr(X["shut"]["snap"]), -9, 0.1, "the ring goes on"); loose(X["shut"]["snap"] + 5, X["carry"]["b"], 30, -13, 4.6, "and rattles (the clue)")
+put(plop(rng(34), 0.8, 210), fr(X["carry"]["a"] + 5), -10, 0.0, "out of the soup"); put(whoosh(1.3, rng(46), 0.5, 200, 1400), fr(X["carry"]["a"] + 8), -17, 0.1, "across the kitchen"); put(knock(rng(47), 0.9, 190), fr(X["carry"]["b"]), -12); put(crunch(rng(48), 0.8), fr(X["carry"]["b"]), -13); put(hiss(0.9, rng(45), 1.3), fr(X["cold"]), -13, 0.1, "it hisses in the snow"); tight(X["cold"] + 20, -12, "tight: one clean ting")
 # 3 the thief
 put(whoosh(0.35, rng(50), 0.4, 300, 1700), fr(X["peek"]), -15, 0.2, "up he pops"); put(pop(0.8), fr(X["peek"]) + 0.12, -16, 0.2)
+put(iron(rng(51), 0.5, 900, 0.2), fr(X["grab"]["a"] + 3), -15, 0.0, "off the sill"); put(whoosh(0.55, rng(52), 0.55, 250, 3200), fr(sh("run")) - 0.28, -10, 0.3, "gone: the lens is thrown after him")
 # 4 he runs
 put(rustle(0.2, rng(60), 1.2), fr(at(4, 2)), -13); f, i = X["run"]["a"], 0
 while f < sh("pull") - 2: put(crunch(rng(61 + i), 0.9), fr(f), -11, 0.25 * (-1) ** i, "feet in the snow" if i == 0 else None); (put(coin(rng(161 + i), 0.5), fr(f) + 0.05, -20) if i % 2 else None); f += 6; i += 1
@@ -102,20 +106,25 @@ put(wood_crack(rng(86)), fr(X["blow"][1]) + 0.02, -8, 0.1); put(whoosh(0.6, rng(
 a, b = X["saw"]["a"], X["saw"]["b"]; per = 2 * np.pi / 0.62 / 2; f, i = a, 0
 while f < b: n = tt(fr(per) * 0.85); q = rng(90 + i); put(fades(bp(q.standard_normal(len(n)), 2200 - 500 * (i % 2), 7500) * (0.5 + 0.5 * signal.sawtooth(2 * np.pi * (95 + 20 * (i % 2)) * n)) * np.sin(np.pi * n / n[-1]) ** 0.7 * 0.8, 0.005, 0.02), fr(f), -13, 0.2 * (-1) ** i, "the saw, all night" if i == 0 else None); f += per; i += 1
 for i, f in enumerate(X["teeth"] + [X["saw"]["last"]]): put(clink(rng(110 + i), 3100 - 90 * i, 0.16, 1.0), fr(f), -11, 0.6 * (-1) ** i, "a tooth" if i == 0 else None)
-put(whoosh(1.2, rng(125), 0.5, 200, 900), fr(sh("saw~dawn")), -19, 0.0, "the night goes by"); tight(X["saw"]["last"] - 6, -14)
+put(whoosh(0.35, rng(126), 0.4, 300, 1600), fr(sh("hammer")), -18, 0.0, "back out: a hammer"); put(whoosh(0.35, rng(127), 0.4, 300, 1600), fr(sh("saw")), -18, 0.0, "back out: a saw"); put(whoosh(1.2, rng(125), 0.5, 200, 900), fr(sh("saw~dawn")), -19, 0.0, "the night goes by"); tight(X["saw"]["last"] - 6, -14)
 # 8 the donkeys
 q = rng(130); f = sh("donkeys") + 1
 while f < X["snap"] - 2: put(hoof(q, 0.5 + 0.5 * q.random()), fr(f), -10, 0.2 + 0.5 * q.random(), "eight hooves" if f == sh("donkeys") + 1 else None); f += 2.6 + 1.6 * q.random()
 strain(sh("donkeys") + 14, X["snap"] - 1, 131, -10, "the rope"); put(whoosh(0.22, rng(133), 0.2, 900, 5200), fr(X["snap"]), -7, 0.0, "it snaps"); t = tt(0.4); put(fades(np.sin(phase(np.geomspace(190, 90, len(t)) * (1 + 0.05 * np.sin(2 * np.pi * 22 * t)))) * np.exp(-t / 0.12), 0.001, 0.05), fr(X["snap"]), -8, 0.0, "twang"); put(thump(rng(134), 60, 0.3, 1.0), fr(X["snap"]) + 0.18, -10, 0.5); f = X["snap"] + 3
-while f < sh("cliff") + 8: put(hoof(q, 0.9), fr(f), -10 - 0.35 * (f - X["snap"]), 0.8); f += 1.9
+while f < sh("cliff") + 12: put(hoof(q, 0.9), fr(f), -10 - 0.35 * (f - X["snap"]), 0.8); f += 1.9
 # 9 the cliff
+put(whoosh(0.4, rng(135), 0.4, 300, 2200), fr(sh("donkeys~snap")), -14, -0.3, "back with the rope"); f, i = X["go"]["a"], 0
+while f < X["go"]["b"]: put(crunch(rng(136 + i), 1.0), fr(f), -11, 0.2 * (-1) ** i, "he runs to the edge" if i == 0 else None); f += 4; i += 1
 th, la = X["throw"], X["land"]; put(whoosh(0.4, rng(140), 0.4, 200, 1500), fr(th) - 0.12, -12, 0.0, "over it goes"); t = tt(fr(la - th) - 0.05); put(fades(np.sin(phase(np.geomspace(1500, 420, len(t)) * (1 + 0.012 * np.sin(2 * np.pi * 6 * t)))) * 0.4, 0.05, 0.04), fr(th) + 0.05, -13, 0.0, "falling, whistling")
 put(boom(rng(141), 42, 1.0, 1.1), fr(la), -5, 0.0, "it lands", wet=True); put(knock(rng(142), 1.2, 160), fr(la), -7); put(iron(rng(143), 1.0, 900, 1.1), fr(la), -9, 0.0, None, wet=True); put(st(grains(0.7, rng(144), 160, 400, 3600)), fr(la) + 0.05, -15, 0.0, "crumbs of the boulder"); tight(at(9, 9), -11, "not a scratch")
 # 10 how
 put(thump(rng(150), 90, 0.18, 0.9), fr(at(10)), -14, 0.0, "he stamps"); put(crunch(rng(151), 1.0), fr(at(10)), -13); put(crunch(rng(152), 1.0), fr(at(10, 3)), -13)
+f = at(10, 1)
+while f < end(10): put(iron(rng(int(153 + f)), 0.7, 900, 0.12), fr(f), -14, 0.15 * (-1) ** int(f), "he shakes it" if f == at(10, 1) else None); put(knock(rng(int(154 + f)), 0.7, 170), fr(f), -15); f += 6.5
 # 11 back, and into the sacks
 put(knock(rng(160), 0.9, 220), fr(X["back"]["put"]), -12, 0.0, "back on the sill"); put(whoosh(0.35, rng(161), 0.4, 250, 1300), fr(X["back"]["duck"]), -15); put(rustle(0.4, rng(162), 1.3, 300, 2600), fr(at(11, 5)) + 0.05, -12, 0.3, "into the sacks"); [put(thump(rng(163 + i), 95, 0.16, 0.8), fr(at(11, 5)) + 0.16 + 0.14 * i, -14, 0.3) for i in range(2)]
 # 12 into the soup, and the wait
+put(knock(rng(168), 0.5, 220), fr(X["fetch"]["a"] + 2), -16, -0.2, "she takes it off the sill"); put(whoosh(0.8, rng(169), 0.5, 200, 1300), fr(X["fetch"]["a"] + 6), -18, -0.1)
 put(plop(rng(170), 1.2, 120), fr(X["drop"]), -6, 0.0, "plop"); put(st(splash_big(rng(171)))[:, : ns(0.6)] * 0.4, fr(X["drop"]), -16); f = at(12, 6); [put(fades(iron(rng(172 + i), 0.35, 260, 0.1), 0.001, 0.02), fr(f + 9 * i), -18, 0.2 * (-1) ** i, "she stirs" if i == 0 else None) for i in range(3)]
 loose(X["rattle"], X["lift"]["a"], 175, -12, 6, "the ring starts to rattle")
 # 13 up it goes
@@ -124,16 +133,19 @@ while d < 1.25 and f0 + d < fr(sh("key")): put(iron(rng(178 + k), 0.6 * 0.94 ** 
 # 14 the sacks explode
 put(boom(rng(190), 60, 0.6, 0.9), fr(X["jump"]), -9, 0.3, "out of the sacks"); put(rustle(0.45, rng(191), 1.6, 400, 4500), fr(X["jump"]), -9, 0.3); put(st(grains(0.8, rng(192), 220, 1200, 6000)), fr(X["jump"]) + 0.08, -18); ting(fr(at(14, 7)), -11, (91, 98)); cue(fr(at(14, 7)), "he has it (he thinks)")
 # 15 the same soup
+put(plop(rng(198), 1.2, 110), fr(sh("copy")) - 0.05, -8, 0.0, "into her soup, out of his"); put(st(bubbles(0.6, rng(199), 60, 300, 1800)), fr(sh("copy")) - 0.3, -13)
 [put(fades(iron(rng(200 + i), 0.4, 250, 0.1), 0.001, 0.02), fr(sh("copy") + 6 + 11 * i), -16, 0.2 * (-1) ** i, "he stirs" if i == 0 else None) for i in range(5)]; [put(plop(rng(206 + i), 1.0, 190 + 45 * i), fr(f + 8), -8, -0.2, f"carrot {i + 1}") for i, f in enumerate(X["carrot"])]; loose(at(15, 9), X["pop"] - 4, 210, -13, 4.5, "his ring dances too")
 # 16-17 pop, in goes the arm
 t = tt(0.16); put(fades(np.sin(phase(np.geomspace(240, 1100, len(t)))) * np.exp(-t / 0.05) * 1.2, 0.001, 0.03), fr(X["pop"]), -4, 0.0, "pop!"); put(iron(rng(220), 0.9, 700, 0.5), fr(X["pop"]) + 0.03, -10); put(whoosh(0.5, rng(221), 0.4, 400, 2200), fr(X["pop"]) + 0.02, -14)
 put(rustle(fr(X["shove"]["b"] - X["shove"]["a"]), rng(222), 1.4, 300, 2400), fr(X["shove"]["a"]), -12, 0.0, "his arm goes in"); [put(coin(rng(223 + i), 0.9), fr(at(16, 8)) + 0.09 * i, -11 - (i % 3), 0.2 * (-1) ** i, "gold" if i == 0 else None) for i in range(8)]
 sa, sb = X["slide"]["a"], X["slide"]["b"]; n = tt(fr(sb - sa)); put(fades(np.sin(phase(np.geomspace(1000, 330, len(n)))) * 0.35 + 0.25 * bp(rng(232).standard_normal(len(n)), 900, 3000), 0.03, 0.03), fr(sa), -15, 0.0, "the ring slides down his sleeve"); put(iron(rng(233), 1.0, 440, 0.2), fr(sb), -8, 0.0, "clink"); put(knock(rng(234), 0.9, 240), fr(sb), -11); put(hiss(0.7, rng(235), 1.0), fr(sb) + 0.1, -17, 0.0, "and it goes cold"); tight(sb + 9, -9, "tight")
 # 18 the first try once more
+put(plop(rng(236), 1.0, 160), fr(X["yank"]["a"] + 2), -9, 0.2, "out of the soup with it"); put(whoosh(0.5, rng(237), 0.5, 250, 1800), fr(X["yank"]["a"] + 3), -13, 0.0, "to the block"); put(knock(rng(238), 1.1, 180), fr(X["yank"]["b"]), -9); [put(boot(rng(239 + i)), fr(X["yank"]["a"] + 3 + 4 * i), -15) for i in range(3)]
 strain(X["tug"]["a"], X["tug"]["b"] - 4, 240, -13, "he pulls"); strain(sh("stuck~feet") + 8, at(18, 7) - 2, 242, -11, "with his feet"); tight(at(18, 7), -12, "the ring doesn't care")
 # 19 the reason
 t = tt(fr(at(19, 9) - at(19, 7)) + 0.5); put(hiss(1.0, rng(250), 0.9), fr(at(19, 7)), -16, 0.0, "hot"); put(creak(0.5, rng(251), 60, 90), fr(at(19, 9)), -12, 0.0, "it grows"); loose(at(19, 9) + 4, at(19, 10) - 1, 252, -11, 3.5); put(creak(0.45, rng(253), 170, 90), fr(at(19, 12)) - 0.1, -11, 0.0, "it shrinks"); tight(at(19, 12) + 9, -8, "tight")
 # 20 the jam jar
+put(whoosh(0.5, rng(258), 0.5, 300, 2600), fr(sh("jar")) - 0.3, -14, 0.0, "his ring becomes her lid"); put(glock(m2f(91), 0.6, rng(259), 1.2), fr(sh("jar")), -12)
 [put(creak(0.22, rng(260 + i), 200, 300), fr(at(20, 1) + 6 * i), -15, 0.1, "stuck" if i == 0 else None) for i in range(2)]; bed(st(water_bed(D(at(20, 4), sh("own")), rng(262), 1.0, 1.4)) + 0.25 * st(hp(rng(263).standard_normal(ns(D(at(20, 4), sh("own")))), 2500)), at(20, 4), sh("own"), -14, 0.1, 0.05, "the hot tap"); put(pop(1.2), fr(X["lid"]), -7, 0.1, "pop goes the lid"); [put(creak(0.1, rng(264 + i), 260, 360), fr(X["lid"] - 9 + 4 * i), -16, 0.1) for i in range(2)]
 # 21 his arm
 put(creak(0.4, rng(270), 70, 60), fr(at(21, 5)), -17); put(iron(rng(271), 0.6, 440, 0.12), fr(at(21, 11)), -13, -0.2, "the pot dangles")
@@ -142,7 +154,7 @@ f, i = sh("home") + 2, 0
 while f < X["home"]["b"]: put(crunch(rng(280 + i), 1.1, 0.24), fr(f), -10, 0.2 * (-1) ** i, "slow feet" if i == 0 else None); (put(iron(rng(290 + i), 0.3, 440, 0.08), fr(f) + 0.12, -19) if i % 2 else None); f += 9; i += 1
 for i, f in enumerate(X["knock"]): put(knock(rng(300 + i), 1.3, 150), fr(f), -5, 0.1, f"knock {i + 1}"); put(iron(rng(303 + i), 0.5, 900, 0.2), fr(f), -13, 0.1)
 # 23 soup?
-put(creak(0.5, rng(310), 60, 110), fr(sh("loop")) - 0.05, -14, -0.4, "her door"); put(plop(rng(311), 0.7, 160), fr(at(23, 2)), -13); loose(sh("loop~first") + 6, TOTAL - 2, 312, -19, 6)
+put(whoosh(0.5, rng(309), 0.5, 160, 1100), fr(sh("loop")) - 0.28, -12, 0.0, "through the door with the knock"); put(creak(0.5, rng(310), 60, 110), fr(sh("loop") + 4), -13, -0.4, "her door"); [put(boot(rng(313 + i)), fr(X["come"]["a"] + 6 + 8 * i), -15, -0.3 + 0.1 * i) for i in range(4)]; pl = X["plunge"]; put(whoosh(0.3, rng(318), 0.5, 200, 1500), fr(pl) - 0.25, -14); put(plop(rng(311), 1.4, 110), fr(pl), -4, 0.0, "the pot goes back into the soup"); put(st(splash_big(rng(319)))[:, : ns(0.45)] * 0.5, fr(pl), -13); loose(pl + 5, TOTAL - 1, 312, -10, 3.0, "and the ring rattles")
 sfx += 0.75 * room + 0.5 * convolve_st(room, hall)[:, :N]
 # the big hits would eat the whole loudness budget: everything over a reference level is pulled down by ratio, so the small sounds stay audible
 env = np.sqrt(uniform_filter1d((sfx ** 2).max(0), ns(0.03)) + 1e-12); ref = np.percentile(env[env > 1e-4], 55); sfx *= uniform_filter1d(np.minimum(1, (env / ref) ** -0.6), ns(0.012))[None, :]
@@ -192,7 +204,7 @@ def nothing(f, g=0.6): mput(pluck(m2f(43), g, MR, 0.7, 0.3), fr(f) + 0.12, 1.0);
 stops = []
 def stop(a, b): stops.append((fr(a), fr(b)))
 # 1-2 her waltz
-hers(0.0, fr(at(2, 10)), (("box", 1.0), ("pluck", 0.8)), 1.05); cue(0.0, "music: her soup waltz"); stop(at(2, 10) + 1, at(2, 11) - 1); [mput(pluck(m2f(n), 0.5, MR, 0.5, 0.3), fr(at(2, x)), 1.0, 0.2 * (-1) ** i) for i, (n, x) in enumerate(((55, 11), (54, 12), (52, 13), (51, 14)))]; cue(fr(at(2, 11)), "no lock, no keyhole: four steps down")
+hers(0.0, fr(at(2, 10)), (("box", 1.0), ("pluck", 0.8)), 1.05); cue(0.0, "music: her soup waltz"); [mput(snd("vibes", 43, 0.3, 0.7), fr(x), 1.0) for x in (8, 32)]; stop(at(2, 10) + 1, at(2, 11) - 1); [mput(pluck(m2f(n), 0.5, MR, 0.5, 0.3), fr(at(2, x)), 1.0, 0.2 * (-1) ** i) for i, (n, x) in enumerate(((55, 11), (54, 12), (52, 13), (51, 14)))]; cue(fr(at(2, 11)), "no lock, no keyhole: four steps down")
 # 3-4 the thief
 P = fr(L[3] - 3); his(P, fr(at(3, 9)) - 0.03, 0.165, 0.85, 0); cue(P, "the thief's tuba"); fan(fr(at(3, 10)) + 0.05, (55, 58, 62), 0.6, 0.12)
 R = fr(sh("run") - 1); his(R, fr(L[5] - 2), 0.112, 0.95, 2); cue(R, "he runs")

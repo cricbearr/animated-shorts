@@ -1,36 +1,45 @@
 # Why She Boiled Her Money Every Night - sound cues
 
-Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
 
+-   0.00 s (f0): gold rains into the pot
 -   0.00 s (f0): music: her soup waltz
 -   0.00 s (f0): the soup simmers
--   0.10 s (f3): the ring rattles in the steam (the clue)
--   3.39 s (f102): a coin
+-   2.63 s (f79): she dips it in the soup
 -   4.17 s (f125): the stone cap
--   4.87 s (f146): the ring goes on
--   5.23 s (f157): it goes cold in the snow
--   5.70 s (f171): tight: one clean ting
+-   5.23 s (f157): the ring goes on
+-   5.40 s (f162): and rattles (the clue)
+-   5.63 s (f169): out of the soup
+-   5.73 s (f172): across the kitchen
 -   5.83 s (f175): no lock, no keyhole: four steps down
--   6.40 s (f192): up he pops
+-   6.80 s (f204): it hisses in the snow
+-   7.10 s (f213): up he pops
 -   7.23 s (f217): the thief's tuba
+-   7.47 s (f224): tight: one clean ting
 -  10.70 s (f321): feet in the snow
--  10.93 s (f328): he runs
+-  11.17 s (f335): off the sill
+-  11.45 s (f344): gone: the lens is thrown after him
+-  11.70 s (f351): he runs
 -  12.93 s (f388): he pulls
 -  13.87 s (f416): with his feet
 -  14.83 s (f445): nothing: two dry plucks
 -  14.83 s (f445): the ring doesn't care
 -  15.23 s (f457): down he sits
+-  15.30 s (f459): back out: a hammer
 -  15.77 s (f473): the hammer
 -  16.43 s (f493): the hammer breaks
--  17.00 s (f510): the saw, all night
+-  17.13 s (f514): back out: a saw
+-  17.13 s (f514): the saw, all night
 -  17.18 s (f516): its head lands somewhere
--  17.57 s (f527): the night goes by
+-  17.80 s (f534): the night goes by
 -  17.95 s (f538): a tooth
 -  19.60 s (f588): the whole band pulls
 -  19.63 s (f589): eight hooves
 -  20.07 s (f602): the rope
 -  21.43 s (f643): it snaps
 -  21.43 s (f643): twang
+-  21.50 s (f645): back with the rope
+-  21.80 s (f654): he runs to the edge
 -  22.28 s (f668): over it goes
 -  22.40 s (f672): all the way down
 -  22.45 s (f674): falling, whistling
@@ -39,10 +48,12 @@ Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  23.83 s (f715): not a scratch
 -  23.83 s (f715): two notes of her waltz
 -  24.63 s (f739): he stamps
+-  24.80 s (f744): he shakes it
 -  25.87 s (f776): tiptoe
 -  26.53 s (f796): back on the sill
 -  27.25 s (f818): into the sacks
--  29.17 s (f875): plop
+-  28.33 s (f850): she takes it off the sill
+-  29.20 s (f876): plop
 -  30.03 s (f901): she stirs
 -  30.73 s (f922): she waits
 -  30.77 s (f923): the ring starts to rattle
@@ -51,6 +62,7 @@ Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  33.27 s (f998): off it comes: the first big major chord
 -  34.80 s (f1044): out of the sacks
 -  36.33 s (f1090): he has it (he thinks)
+-  36.82 s (f1104): into her soup, out of his
 -  36.87 s (f1106): her waltz, on his tuba
 -  37.07 s (f1112): he stirs
 -  38.70 s (f1161): his ring dances too
@@ -65,9 +77,11 @@ Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  45.17 s (f1355): clink
 -  45.17 s (f1355): clink, and silence
 -  45.27 s (f1358): and it goes cold
+-  45.33 s (f1360): out of the soup with it
+-  45.37 s (f1361): to the block
 -  45.47 s (f1364): tight
 -  45.60 s (f1368): the first try, note for note
--  45.70 s (f1371): he pulls
+-  45.80 s (f1374): he pulls
 -  46.63 s (f1399): with his feet
 -  47.63 s (f1429): nothing: two dry plucks
 -  47.63 s (f1429): the ring doesn't care
@@ -77,6 +91,7 @@ Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  51.13 s (f1534): and closes on three notes side by side
 -  51.47 s (f1544): it shrinks
 -  51.87 s (f1556): tight
+-  51.97 s (f1559): his ring becomes her lid
 -  52.30 s (f1569): her waltz, by daylight
 -  52.43 s (f1573): stuck
 -  52.87 s (f1586): the hot tap
@@ -87,5 +102,8 @@ Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBT
 -  58.33 s (f1750): knock 1
 -  58.63 s (f1759): knock 2
 -  58.90 s (f1767): knock 3
--  59.18 s (f1776): her door
+-  58.95 s (f1769): through the door with the knock
 -  59.26 s (f1778): her waltz, straight into frame 0
+-  59.37 s (f1781): her door
+-  60.63 s (f1819): the pot goes back into the soup
+-  60.80 s (f1824): and the ring rattles
