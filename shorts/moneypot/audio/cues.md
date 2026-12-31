@@ -1,0 +1,91 @@
+# Why She Boiled Her Money Every Night - sound cues
+
+Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.2 dBTP.
+
+-   0.00 s (f0): music: her soup waltz
+-   0.00 s (f0): the soup simmers
+-   0.10 s (f3): the ring rattles in the steam (the clue)
+-   3.39 s (f102): a coin
+-   4.17 s (f125): the stone cap
+-   4.87 s (f146): the ring goes on
+-   5.23 s (f157): it goes cold in the snow
+-   5.70 s (f171): tight: one clean ting
+-   5.83 s (f175): no lock, no keyhole: four steps down
+-   6.40 s (f192): up he pops
+-   7.23 s (f217): the thief's tuba
+-  10.70 s (f321): feet in the snow
+-  10.93 s (f328): he runs
+-  12.93 s (f388): he pulls
+-  13.87 s (f416): with his feet
+-  14.83 s (f445): nothing: two dry plucks
+-  14.83 s (f445): the ring doesn't care
+-  15.23 s (f457): down he sits
+-  15.77 s (f473): the hammer
+-  16.43 s (f493): the hammer breaks
+-  17.00 s (f510): the saw, all night
+-  17.18 s (f516): its head lands somewhere
+-  17.57 s (f527): the night goes by
+-  17.95 s (f538): a tooth
+-  19.60 s (f588): the whole band pulls
+-  19.63 s (f589): eight hooves
+-  20.07 s (f602): the rope
+-  21.43 s (f643): it snaps
+-  21.43 s (f643): twang
+-  22.28 s (f668): over it goes
+-  22.40 s (f672): all the way down
+-  22.45 s (f674): falling, whistling
+-  23.37 s (f701): it lands
+-  23.42 s (f702): crumbs of the boulder
+-  23.83 s (f715): not a scratch
+-  23.83 s (f715): two notes of her waltz
+-  24.63 s (f739): he stamps
+-  25.87 s (f776): tiptoe
+-  26.53 s (f796): back on the sill
+-  27.25 s (f818): into the sacks
+-  29.17 s (f875): plop
+-  30.03 s (f901): she stirs
+-  30.73 s (f922): she waits
+-  30.77 s (f923): the ring starts to rattle
+-  32.30 s (f969): off, like nothing
+-  33.23 s (f997): it spins round her spoon
+-  33.27 s (f998): off it comes: the first big major chord
+-  34.80 s (f1044): out of the sacks
+-  36.33 s (f1090): he has it (he thinks)
+-  36.87 s (f1106): her waltz, on his tuba
+-  37.07 s (f1112): he stirs
+-  38.70 s (f1161): his ring dances too
+-  39.57 s (f1187): carrot 1
+-  39.80 s (f1194): carrot 2
+-  39.93 s (f1198): carrot 3
+-  40.13 s (f1204): pop!
+-  40.60 s (f1218): his victory march
+-  40.67 s (f1220): his arm goes in
+-  41.93 s (f1258): gold
+-  43.60 s (f1308): the ring slides down his sleeve
+-  45.17 s (f1355): clink
+-  45.17 s (f1355): clink, and silence
+-  45.27 s (f1358): and it goes cold
+-  45.47 s (f1364): tight
+-  45.60 s (f1368): the first try, note for note
+-  45.70 s (f1371): he pulls
+-  46.63 s (f1399): with his feet
+-  47.63 s (f1429): nothing: two dry plucks
+-  47.63 s (f1429): the ring doesn't care
+-  49.97 s (f1499): hot
+-  49.97 s (f1499): the chord opens wide
+-  50.40 s (f1512): it grows
+-  51.13 s (f1534): and closes on three notes side by side
+-  51.47 s (f1544): it shrinks
+-  51.87 s (f1556): tight
+-  52.30 s (f1569): her waltz, by daylight
+-  52.43 s (f1573): stuck
+-  52.87 s (f1586): the hot tap
+-  53.70 s (f1611): pop goes the lid
+-  55.90 s (f1677): a long sigh on the tuba
+-  56.90 s (f1707): the pot dangles
+-  57.40 s (f1722): slow feet
+-  58.33 s (f1750): knock 1
+-  58.63 s (f1759): knock 2
+-  58.90 s (f1767): knock 3
+-  59.18 s (f1776): her door
+-  59.26 s (f1778): her waltz, straight into frame 0

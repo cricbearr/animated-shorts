@@ -30,6 +30,7 @@ import { DONKEY_FRAMES, DonkeyShort } from "./videos/donkey/Donkey";
 import { PENGUINS_FRAMES, PenguinsShort } from "./videos/penguins/Penguins";
 import { SHEEPDAM_FRAMES, SheepdamShort } from "./videos/sheepdam/SheepDam";
 import { SHEEPDAM2_FRAMES, Sheepdam2Short } from "./videos/sheepdam2/SheepDam2";
+import { MONEYPOT_FRAMES, MoneypotShort } from "./videos/moneypot/Moneypot";
 import { TOAST_FRAMES, ToastShort } from "./videos/toast/Toast";
 import { UMBRELLA_FRAMES, UmbrellaShort } from "./videos/umbrella/Umbrella";
 import { DOLPHINS_FRAMES, DolphinsShort } from "./videos/dolphins/Dolphins";
@@ -89,6 +90,7 @@ export const Root: React.FC = () => (
     <Composition id="PenguinsShort" component={PenguinsShort} durationInFrames={PENGUINS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SheepdamShort" component={SheepdamShort} durationInFrames={SHEEPDAM_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Sheepdam2Short" component={Sheepdam2Short} durationInFrames={SHEEPDAM2_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="MoneypotShort" component={MoneypotShort} durationInFrames={MONEYPOT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="UmbrellaShort" component={UmbrellaShort} durationInFrames={UMBRELLA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DolphinsShort" component={DolphinsShort} durationInFrames={DOLPHINS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ToastShort" component={ToastShort} durationInFrames={TOAST_FRAMES} fps={30} width={1080} height={1920} />
