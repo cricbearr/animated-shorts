@@ -171,8 +171,19 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
 - **The first viewers are in India.** Views from India / share of the video they watched: snow cave 91 % / 70 %, rice 86 % / 64 %, donkey 78 % / 66 %, sheep dam 77 % / 62 %, whisper 76 % / 58 %, boulder 69 % / 71 %.
   Hits: graves 43 % / 81 %, soup 41 % / 83 %, penguins 26 % / 84 %, cow eyes 14 % / 73 %, coin 13 % / 79 %. It looks as if India sees a short first and it goes abroad only when it holds there (the share alone doesn't prove the order).
   US viewers watched more of donkey (85 %) and sheep dam (79 %), but only 92 and 121 views. So: very plain words, and a story that can be followed from the pictures alone.
-- **Setting:** no short has its video language set in Studio (Languages page empty, no dubs). Set English as the channel default.
+- **Setting:** no short had its video language set in Studio. On 2026-12-31 penguins was set to English with "Make this the default for my channel" ticked. Older shorts still show 0 languages; check that the next upload gets English by itself.
 - **Plan:** three shorts in a row of the first kind, each with one lead, a bigger question halfway, the clue shown early, an answer the viewer knows by hand. Judge all three by stayed (74 %), not by views alone.
+- **Ideas of the first kind, scored 2026-12-31 (§1d; the score alone doesn't predict a hit):**
+  - **She boils her money every night, 5/5.** Stone pot, iron lid, no lock; a thief tries everything. Halfway: how does she open it? He hides and watches her cook it. He copies her, the lid cools and shrinks onto his sleeve.
+    Real: a metal lid grows when heated and loosens (HyperPhysics, "How to Loosen a Jar Lid"); iron tyres were fitted hot and gripped as they cooled. The pot must be stone, not iron: heating both alike barely loosens it. The size of the effect is exaggerated.
+    YouTube: three searches found nothing like it, but two came back empty and one had only loaded partly.
+  - **They hang every lamp in the trees, 4.5/5.** Pirates fire at night and overshoot the dark village. Halfway: the sun is coming up and will show the real houses.
+    Based on the St. Michaels legend (1813), which historians doubt: never "true story". YouTube: four small shorts on the legend, 43 to 748 views.
+  - **He dances with a broom every night, 4/5.** An old man alone makes a crowd of shadows for the robbers outside. Halfway: one robber walks up to the window; he steps closer to the candle and his shadow turns giant.
+    Real: closer to the light = bigger shadow (Science Buddies). Keep clear of the film with dummies at the window: no cut-outs, strings or trains. YouTube: one short with thieves and a shadow (1.2K in 16 h), one shadow-against-army short (13K in 2 days).
+  - Spare: the town clock pushed an hour ahead to spoil a midnight attack (Basel legend), 4/5; one similar short, 1.6K in 4 days.
+  - Dropped: last bread thrown at the enemy (a dozen shorts, best 27K, most about 1.2K); beans that swell and burst a pirate ship (two shorts within the last day).
+  - Known history tricks are crowded. Soup, graves and penguins were our own stories around a real mechanism, so start there.
 
 ## Roshan Tales (its own channel; not part of the table above)
 
