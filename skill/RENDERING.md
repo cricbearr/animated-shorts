@@ -234,6 +234,7 @@ The owner's comparison with other channels: our trees looked like clay and our p
 - **Crowds:** `videos/penguins/crowd.ts` repeats a few drawn people as instances. Keep the nearest ranks as real cards, because the instances do not act.
 - **Striped or loose suits:** `print: { kind: "stripes" }` and `trousers` in the outfit (`actor/rig/toon.ts`).
 - **Light without a render:** `scripts/penguins_light.mjs` prints average colours and brightness for chosen frames. It finds black or burnt-out shots, not taste.
+- **`sway()` materials only near y = 0 or on instanced trees:** the push grows with height, so a merged stump on an 11 m cliff is torn apart. The flat sketches do not show it. Cut wood gets a copy of the material without sway.
 
 ## 4. Render cost
 Renders run on the owner's Mac (commands: SKILL.md step 9). On its GPU a frame takes about 0.1 s at 1080p, so a half-res draft

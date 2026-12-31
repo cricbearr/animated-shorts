@@ -26,7 +26,7 @@ export const BLOCK: V3 = [D[0] - 0.45, 0.54, 0], STUMP: V3 = [C[0] - 0.75, 0.42,
 export const TOP = 11, EDGE = -0.95, ROCK: V3 = [C[0], 0.62, 0.75];
 
 // ---------------- the people ----------------
-export const GRAN: V3 = [0, 0, -0.72], GRAN_WIN: V3 = [0.44, 0.17, -1.76], THIEF_WIN: V3 = [1.0, -0.06, -2.72], SACKS: V3 = [1.42, 0, -1.02], HIDE: V3 = [1.42, -0.7, -1.5];
+export const GRAN: V3 = [0, 0, -0.72], GRAN_WIN: V3 = [0.5, 0.13, -1.7], THIEF_WIN: V3 = [1.0, -0.06, -2.72], SACKS: V3 = [1.42, 0, -1.02], HIDE: V3 = [1.42, -0.7, -1.5];
 export const SILL: V3 = [0.92, WIN.y0 + 0.03, -2.16], COOK: V3 = [DS[0], 0, DS[2] - 0.72], TUG: V3 = [BLOCK[0] - 0.46, 0, BLOCK[2]], BEHIND: V3 = [BLOCK[0], 0, BLOCK[2] - 0.5];
 export const DOOR_IN: V3 = [-1.22, 0, -2.22], RAGE: V3 = [ROCK[0] - 0.06, 0, ROCK[2] - 0.5], KC: V3 = [ROCK[0] + 0.6, 0, ROCK[2] - 0.42], FARM: V3 = [STUMP[0] - 0.12, TOP - 0.02, STUMP[2] - 0.55], HOT: V3 = [D[0] + 0.36, 0, 0.1], TOPMAN: V3 = [C[0] - 0.05, TOP - 0.02, EDGE - 0.5];
 
@@ -34,10 +34,10 @@ export const DOOR_IN: V3 = [-1.22, 0, -2.22], RAGE: V3 = [ROCK[0] - 0.06, 0, ROC
 /** the pot floating in the soup (its foot) */
 export const HER_POT: V3 = [0, HER_RIM - 0.065 - 0.165, 0];
 /** line 1: money rains into the open pot, she dips it in the soup. line 2: the cap, the ring, and out into the snow */
-export const DIP = at(1, 10), SHUT = { cap: at(2, 4) + 3, ring: at(2, 6) + 3, snap: at(2, 10) }, CARRY = { a: at(2, 10) + 7, b: at(2, 14) + 2 }, COLD = CARRY.b + 2, PEEK = at(3) - 7;
+export const DIP = at(1, 10), SHUT = { cap: at(2, 4) + 3, ring: at(2, 6) + 3, snap: at(2, 10) }, CARRY = { a: at(2, 10) + 7, b: at(2, 13) + 1 }, COLD = CARRY.b + 2, PEEK = at(3) - 7;
 /** a pot carried from one place to the other: first straight up, then across, then down */
 export const carried = (A: V3, B: V3, a: number, b: number, hi: number) => (f: number): V3 => { const k = sm((f - a - 6) / (b - a - 9)), y = lp(lp(A[1], hi, sm((f - a) / 9)), B[1], sm((f - b + 9) / 9)); return [lp(A[0], B[0], k), y, lp(A[2], B[2], k)]; };
-export const toSill = carried(HER_POT, SILL, CARRY.a, CARRY.b, 0.9);
+export const toSill = carried(HER_POT, SILL, CARRY.a, CARRY.b, 0.85);
 /** line 4: he takes it off the sill and is gone to the right */
 export const GRAB = { a: at(4, 2) - 5, go: at(4, 4) - 8 }, dash = (f: number) => 2.6 * Math.max(0, (f - GRAB.go) / 14) ** 2;
 /** line 4: he runs with it */
@@ -51,7 +51,7 @@ export const GO = { a: SNAP + 11, b: at(9, 2) - 4 };
 export const THROW = at(9, 2) + 2, LAND = at(9, 6) + 11, fallK = (f: number) => c01((f - THROW) / (LAND - THROW));
 export const potFall = (f: number): V3 => { const k = fallK(f), a: V3 = [C[0] - 0.05, TOP + 1.12, EDGE + 0.1]; return [lp(a[0], ROCK[0], k), lp(a[1], ROCK[1], 0.16 * k + 0.84 * k * k) + 0.5 * Math.sin(Math.PI * Math.min(1, k * 2.4)) * (k < 0.42 ? 1 : 0), lp(a[2], ROCK[2], 1 - (1 - k) ** 1.7)]; };
 /** line 11: back on the sill; line 12: into the soup; line 13: up on the spoon */
-export const BACK = { put: at(11, 2) + 4, duck: at(11, 4) + 5 }, DROP = at(12, 1) + 6, FETCH = { a: at(12) - 18, b: at(12, 1) - 1 }, toSoup = carried(SILL, [0, 0.95, -0.16], FETCH.a, FETCH.b, 0.95), RATTLE = at(12, 8) - 2, LIFT = { a: at(13, 3), b: at(13, 7) + 3 };
+export const BACK = { put: at(11, 2) + 4, duck: at(11, 4) + 5 }, DROP = at(12, 1) + 6, FETCH = { a: at(12) - 18, b: at(12, 1) - 1 }, toSoup = carried(SILL, [0, 0.86, -0.12], FETCH.a, FETCH.b, 0.9), RATTLE = at(12, 8) - 2, LIFT = { a: at(13, 3), b: at(13, 7) + 3 };
 /** line 14: he jumps out of the sacks. line 15: three carrots. line 16-17: pop, through the ring, and it slides down his sleeve */
 export const JUMP = at(14) - 1, CARROT = [at(15, 10), at(15, 10) + 7, at(15, 12) - 2], POP = at(16), SHOVE = { a: at(16, 2), b: at(16, 6) + 2 }, SLIDE = { a: at(17, 3), b: at(17, 8) };
 export const YANK = { a: at(17, 8) + 3, b: at(18, 1) + 1 }, TUG2 = { a: at(18, 1) + 3, b: at(18, 3) + 4 }, UP = at(18, 7) + 9, HOTK = (f: number) => sm((f - at(19, 7) + 3) / 14) * (1 - sm((f - at(19, 10) + 2) / 16)), LID = at(20, 8) - 6;
@@ -69,8 +69,8 @@ export const SCENE: Scene = { a: 0, b: TOTAL, soft: true, hits: HITS, jolts: JOL
   { id: "hook", who: "gold raining into a pot that floats in soup, her calm face, two eyes in the window behind her", why: "Money going into soup, and somebody watching her do it: the question and the danger in the first frame.", ...FIRST },
   { id: "hook~pot", who: "the pot of gold in the soup", why: "Down into the steam with the last coins.", join: { f: at(1, 7) - 2, n: 32 }, on: [0.0, 0.76, 0.0], size: 1.18, az: 6, el: 29, at: [0, 0.08], lens: N },
   { id: "shut", who: "her hands closing the pot", why: "Up a little so that both hands fit: cap, then ring.", join: { f: at(2, 3), n: 26 }, on: [0.02, 0.87, -0.05], size: 1.34, az: 3, el: 17, at: [0, 0.06], lens: N },
-  { id: "carry", who: "the pot in her hands", why: "The lens goes where the money goes: out of the soup, across the kitchen, into the snow on the sill.", join: { f: CARRY.a - 2, n: 30 }, on: (f) => add(toSill(f), [-0.12, 0.24, 0]), size: 1.5, az: -9, el: 9, at: [0, 0.06], lens: N },
-  { id: "carry~round", who: "the ring, all the way round", why: "No lock, no keyhole: the pot has turned once in front of us, now closer.", join: { f: at(2, 12), n: 30 }, on: up(SILL, 0.24), size: 0.98, az: 8, el: 8, at: [0, 0.1], lens: N },
+  { id: "carry", who: "the pot in her hands", why: "The lens goes where the money goes: out of the soup, across the kitchen, into the snow on the sill.", join: { f: CARRY.a - 2, n: 30 }, on: (f) => add(toSill(f), [-0.1, 0.24, 0]), size: 1.5, az: 7, el: 9, at: [0, 0.06], lens: N },
+  { id: "carry~round", who: "the ring, all the way round", why: "No lock, no keyhole: the pot has turned once in front of us, now closer.", join: { f: at(2, 13) - 2, n: 24 }, on: up(SILL, 0.24), size: 1.02, az: 15, el: 9, at: [0, 0.1], lens: N },
   { id: "laugh", who: "the thief outside the window", why: "Up from the pot to the face that comes up behind it.", join: { f: PEEK - 2, n: 28 }, on: [1.0, 1.36, -2.6], size: 1.52, az: 5, el: 3, at: [0, 0.12], lens: N, creep: 0.12 },
   { id: "laugh~grab", who: "the thief lifting the pot off the sill", why: "A little back, so that we see it go.", join: { f: GRAB.a - 4, n: 14 }, on: (f) => [1.02 + 0.5 * dash(f), 1.3, -2.5], size: 1.72, az: 0, el: 3, at: [0, 0.08], lens: N },
   // ---- one take: he runs ----

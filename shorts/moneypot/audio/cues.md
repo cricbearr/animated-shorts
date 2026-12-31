@@ -12,10 +12,10 @@ Length 61.133 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -   5.63 s (f169): out of the soup
 -   5.73 s (f172): across the kitchen
 -   5.83 s (f175): no lock, no keyhole: four steps down
--   6.80 s (f204): it hisses in the snow
+-   6.63 s (f199): it hisses in the snow
 -   7.10 s (f213): up he pops
 -   7.23 s (f217): the thief's tuba
--   7.47 s (f224): tight: one clean ting
+-   7.30 s (f219): tight: one clean ting
 -  10.70 s (f321): feet in the snow
 -  11.17 s (f335): off the sill
 -  11.45 s (f344): gone: the lens is thrown after him

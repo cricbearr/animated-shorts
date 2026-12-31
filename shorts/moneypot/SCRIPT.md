@@ -1,4 +1,4 @@
-# "Why She Boiled Her Money Every Night": draft 2 built after the owner's notes, waiting for his draft render (2026-12-31)
+# "Why She Boiled Her Money Every Night": draft 3 built after a review of the draft 2 render, waiting for the owner's look (2026-12-31)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Somebody weak fools a thief. First of the three planned in ANALYTICS.md (2026-12-31).
 - **Scorecard (§1d):** 5/5. A web search on 2026-12-31 found no short like it; YouTube itself was searched earlier (ANALYTICS.md).
@@ -69,6 +69,11 @@ Words that are not used before line 19: hot, heat, warm, cold, cool, grow, shrin
 - **Found in the self-review of draft 1:** gold light turned the ring yellow and the soup pink; the hot ring bleached the pot; the sink and cliff were washed out; flour and steam hid faces; his moustache looked like spectacles; his hat was cut off in the shouting shot; the hammer head was pure white. All changed.
 - Lines 5 and 18 use the same camera on purpose. In line 19 the gap opens far wider than in life.
 - Checks: pace PASS, framing 0 FAIL, every move has a reason (5 moves, guideline 3), types clean, shaders 0 errors, every frame builds, mix -14.1 LUFS / -1.3 dBTP. Not rendered here.
+
+## Draft 3 (from the review of the draft 2 render)
+- The stump on the cliff was torn into dark shards: its bark material sways in the wind, and `sway()` grows with height. Cut wood now has its own still material (`log`).
+- The old lady's arm was cut off square at the window; she stands nearer the pot and leaves sooner, so the ring is clear on "No lock, no keyhole".
+- Less gold light (stone stays stone), no white cloud over the last frames or over KC, darker jam, no gaps between the door planks.
 
 ## ElevenLabs v3 paste (model Eleven v3, voice Alex, stability 50 / similarity 75, speed 1.15; one block)
 ```
