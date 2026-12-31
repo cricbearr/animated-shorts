@@ -6,13 +6,15 @@ import { Captions } from "../../shared/Captions";
 import { WORDS } from "./captions";
 import { DOLPHINS_FRAMES, dolphinsWorld } from "./world";
 export { DOLPHINS_FRAMES };
+/** the last word leaves before the fog has closed, so that the loop starts on a clean picture */
+const SHOWN = WORDS.map((w, i) => (i === WORDS.length - 1 ? ([w[0], w[1], 63.12] as (typeof WORDS)[number]) : w));
 
 export const DolphinsShort: React.FC = () => {
   const w = useOnce(() => dolphinsWorld(), "dolphins (shared renderer)");
   return (
     <AbsoluteFill>
       {w ? <Stage world={w} /> : null}
-      <Captions words={WORDS} />
+      <Captions words={SHOWN} />
     </AbsoluteFill>
   );
 };

@@ -1,4 +1,4 @@
-# "How to Find Your Way Home in Fog" (Roshan Tales, short 3): script approved (he sent the take, 2026-12-30), draft 2 ready to render
+# "How to Find Your Way Home in Fog" (Roshan Tales, short 3): script approved (he sent the take, 2026-12-30), draft 3 ready to render
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Story:** the owner's own idea (2026-12-30), written out by Claude. The narrator says "you"; the picture shows the lead, never named.
@@ -85,3 +85,15 @@
   (gate 21); mix -14.1 LUFS, -1.3 dBTP. Light before the post chain: fog 58-89 (draft 1: 168-205 in the render), party 85-109, harbour 103-136.
 - The dark is planned: `look_check.py <draft> --night 0-53.6`.
 - Needs the owner's render: the portrait light, the water, the closing fog, the surface as he goes through it.
+
+## Draft 3 (2026-12-31): the faults Claude found in the owner's render of draft 2 (he said yes to fixing all of them)
+Render of draft 2: `motion_check` passes (3 % near-static, 11 cuts); `look_check --night 0-53.6` passes (133). Seen on stills, the sound was only measured.
+- His colours: the blue of the place is taken out of his card before the lantern lights it, and thin things (legs, shoes) get no rim.
+- Ending: no light line on the set while the fog closes; dark fog behind and beside him, the two dolphins slide out, the last word leaves early. Frame 1910 now matches frame 0 in light.
+- The boat sits in the water without a gap; the foam line follows the real water line. The white ovals are gone (draft 2 said so and it was not true).
+- The fog bank at the harbour is soft puffs, not solid lumps. The harbour water reflects less of the warm sky (it looked muddy).
+- Race: one column along the surface, one leaping in a wave, so nobody lies on top of anybody; the front dolphin is at x 8 (`LEAD_X`).
+- The best man's flippers spread over the hull. Cheeks pop up at a good size. The air bubble starts round his whole head. He comes out of the water nearer the middle. Smaller, lighter drops.
+  The glow stays behind him on the pole. The two dolphins behind him read the book along with him.
+- Checks, no rendering: `tsc` clean; `framing_check` 0 FAIL, 31 WARN; every frame builds; 0 shader errors; sketches 6 % near-static, median 21, 19 hard cuts (the render of draft 2 had 11).
+  The sound did not change.
