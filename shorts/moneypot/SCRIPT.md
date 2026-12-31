@@ -1,4 +1,4 @@
-# "Why She Boiled Her Money Every Night": draft 3 built after a review of the draft 2 render, waiting for the owner's look (2026-12-31)
+# "Why She Boiled Her Money Every Night": draft 3 rendered and reviewed clean, two small touches after it; waiting for the owner's OK for the final (2026-12-31)
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Somebody weak fools a thief. First of the three planned in ANALYTICS.md (2026-12-31).
 - **Scorecard (§1d):** 5/5. A web search on 2026-12-31 found no short like it; YouTube itself was searched earlier (ANALYTICS.md).
@@ -74,6 +74,8 @@ Words that are not used before line 19: hot, heat, warm, cold, cool, grow, shrin
 - The stump on the cliff was torn into dark shards: its bark material sways in the wind, and `sway()` grows with height. Cut wood now has its own still material (`log`).
 - The old lady's arm was cut off square at the window; she stands nearer the pot and leaves sooner, so the ring is clear on "No lock, no keyhole".
 - Less gold light (stone stays stone), no white cloud over the last frames or over KC, darker jam, no gaps between the door planks.
+
+- **After the draft 3 render:** jam in its own red material (it was bleached), cupboard doors under the sink closed behind.
 
 ## ElevenLabs v3 paste (model Eleven v3, voice Alex, stability 50 / similarity 75, speed 1.15; one block)
 ```
