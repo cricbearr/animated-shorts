@@ -56,7 +56,7 @@ def bed(x, a, b, g_db, fin=0.15, fout=0.15, name=None):
 D = lambda a, b: fr(b - a) + 0.5
 F = lambda f: fr(f)
 
-C = CJ; X = {k: C[k] for k in C if k.isupper()}; SH, HC, EC = X["SHOUT"], X["HITS_CLIFF"], X["ECHO"]; UND = SHOT["dive"][0] + 24; OUT_ = X["BURST_UP"]
+C = CJ; X = {k: C[k] for k in C if k.isupper()}; SH, HC, EC = X["SHOUT"], X["HITS_CLIFF"], X["ECHO"]; UND = SHOT["dive"][0] + 24; OUT_ = X["BURST_UP"]; DN, UPP = X["DIP"], X["BACK"] - 3  # his own visit to the party
 def cloth(dur, r, rate=17, k=1.0):  # wet cloth that shivers on the wind
     t = tt(dur); n = len(t); g = (0.5 + 0.5 * np.sin(phase(rate * (1 + 0.25 * smooth_noise(n, r, 3))))) ** 3; return fades(bp(r.standard_normal(n), 250, 2600) * g * k, 0.02, 0.06)
 def inhale(dur, r, k=1.0): t = tt(dur); return fades(bp(r.standard_normal(len(t)), 700, 4200) * (t / dur) ** 1.6 * k, 0.02, 0.03)
@@ -71,12 +71,14 @@ def honk(d, k=1.0): # his shout: a horn, never a voice
 def ring_(r, k=1.0, dur=1.4): t = tt(dur); return fades((np.sin(2 * np.pi * 2350 * t) + 0.7 * np.sin(2 * np.pi * 3120 * t)) * (0.5 + 0.5 * signal.square(2 * np.pi * 21 * t)) * k * 0.6, 0.002, 0.1)
 # ---- the sea, above and below
 wb = water_bed(DUR + 0.5, rng(401), 1.0); wb = st(wb)[:, :N] if np.asarray(wb).ndim > 1 or len(wb) >= N else st(np.pad(wb, (0, N - len(wb))))
-g_ = np.ones(N) * 0.6; g_[ns(F(UND)):ns(F(OUT_))] = 0; race = np.zeros(N); race[ns(F(X["GO"])):ns(F(X["HARBOUR"] + 40))] = 1; race = uniform_filter1d(race, ns(0.3)); g_ = uniform_filter1d(g_, ns(0.12)); lvl = np.sqrt(np.mean(wb ** 2)) + 1e-9
+g_ = np.ones(N) * 0.6; g_[ns(F(UND)):ns(F(OUT_))] = 0; g_[ns(F(DN)):ns(F(UPP))] = 0; race = np.zeros(N); race[ns(F(X["GO"])):ns(F(X["HARBOUR"] + 40))] = 1; race = uniform_filter1d(race, ns(0.3)); g_ = uniform_filter1d(g_, ns(0.12)); lvl = np.sqrt(np.mean(wb ** 2)) + 1e-9
 place(sfx, wb / lvl * 0.05 * (g_ + 0.5 * race), 0, dbg(-2)); cue(0, "small waves on the hull")
 wind = np.array([bp(rng(405 + c).standard_normal(N), 300, 2600) for c in (0, 1)]) * race; place(sfx, wind, 0, dbg(-13)); cue(F(X["GO"]), "the boat takes off: wind and spray")
 bed(np.array([lp(rng(407 + c).standard_normal(ns(D(UND, OUT_))), 240) for c in (0, 1)]), UND, OUT_, -9, 0.1, 0.03, "under water"); b_ = bubbles(D(UND, OUT_), rng(409), 13); bed(b_, UND, OUT_, -13, 0.1, 0.03)
+bed(np.array([lp(rng(807 + c).standard_normal(ns(D(DN, UPP))), 240) for c in (0, 1)]), DN, UPP, -11, 0.1, 0.05, "he is under water too"); bed(bubbles(D(DN, UPP), rng(809), 9), DN, UPP, -17, 0.1, 0.05)
 for c in CUTS: put(whoosh(0.26, rng(c), 0.2, 400, 1800), F(c) - 0.13, -29, 0.25 * ((c % 3) - 1))
 # 1-2 hands in the fog
+[put(creak(0.12, rng(820 + i), 520 + 60 * i, 380), F(3 + 7 * i), -15, 0.4 * (-1) ** i, "somebody's hands on his face" if i == 0 else None) for i in range(3)]; put(whoosh(0.35, rng(825), 0.35, 300, 2600), F(25), -9, 0.2, "and gone"); put(boing(0.8, 260, 170), F(26), -15)
 for i, f in enumerate((6, at(1, 10) + 6, at(1, 13), at(1, 16) - 2, at(1, 18) + 4)): put(whoosh(0.3, rng(20 + i), 0.5, 250, 1100), F(f), -17, 0.4 * (-1) ** i, "hands in and out of the fog" if i == 0 else None)
 put(inhale(0.5, rng(30), 1.3), F(at(1, 19)) - 0.1, -8, 0, "a very deep breath"); put(creak(0.25, rng(31), 300, 420), F(L[2]) + 0.05, -20, 0, "cheeks under pressure"); put(whoosh(0.18, rng(32), 0.4, 900, 3500), F(at(2, 1)) + 0.15, -18)
 # 3 the shout and the echo: one horn call, there and back
@@ -99,8 +101,8 @@ put(flag_flutter(0.6, rng(135)), F(X["YANK"]) - 0.45, -14, -0.4); put(rip(0.24, 
 # 9 judged
 put(creak(0.3, rng(145), 180, 120), F(at(9, 5)), -17, 0.3, "one eyebrow"); put(pop(1.1), F(X["HATTED"]), -9, 0, "a hat"); put(boing(0.7, 220, 330), F(X["HATTED"]) + 0.02, -18)
 # 10-13 the present
-put(splash_(rng(150), 1.0, 0.7), F(X["RISE"]), -9, 0.3, "the groom"); [put(clink(rng(151 + i), 2100 + 420 * i, 0.4, 0.8), F(at(10, 6)) + 0.06 * i, -19, 0.3) for i in range(4)]
-for i in range(5): f0 = L[11] - 4 + 4.5 * i; put(whoosh(0.22, rng(160 + i), 0.3, 400, 2200), F(f0), -13, 0.4 * (-1) ** i, "everything overboard" if i == 0 else None); put(splash_(rng(165 + i), 0.7, 0.4), F(f0 + 27), -12, 0.5 * (-1) ** i)
+put(whoosh(0.4, rng(150), 0.6, 250, 1500), F(X["RISE"]), -9, 0.5, "the groom swims in"); put(bubbles(0.5, rng(149), 45), F(X["RISE"]) + 0.1, -13, 0.3); [put(clink(rng(151 + i), 2100 + 420 * i, 0.4, 0.8), F(at(10, 6)) + 0.06 * i, -19, 0.3) for i in range(4)]
+for i in range(5): f0 = L[11] - 4 + 4.5 * i; put(whoosh(0.22, rng(160 + i), 0.3, 400, 2200), F(f0), -13, 0.4 * (-1) ** i, "everything floats away" if i == 0 else None); put(pop(0.8), F(f0 + 3), -12, 0.5 * (-1) ** i); put(bubbles(0.5, rng(165 + i), 40), F(f0 + 4), -15, 0.5 * (-1) ** i)
 def quack(k=1.0): t = tt(0.16); return fades(signal.sawtooth(phase(np.interp(t, [0, 0.05, 0.16], [620, 820, 560]))) * np.exp(-t / 0.07) * 0.5 * k, 0.003, 0.03)
 put(bp(quack(), 700, 3800), F(L[11]) + 0.02, -9, 0.4, "a rubber duck"); put(clink(rng(171), 640, 0.5, 1.0), F(L[11] + 32), -13, 0.4)
 [put(tick_(rng(172 + i), 0.8, 3400), F(at(11, 4)) + 0.055 * i * (1 + 0.12 * i), -15, 0) for i in range(6)]; put(clink(rng(180), 2900, 0.9, 0.9), F(at(11, 5)) + 0.1, -11, 0, "it points home", wet=True)
@@ -113,7 +115,7 @@ for i, f in enumerate(np.arange(X["WORSE1"], X["WORSE2"], 6.6)): put(creak(0.13,
 for i, f in enumerate(np.arange(X["WORSE2"], X["TENS"], 3.3)): put(whoosh(0.16, rng(230 + i), 0.4, 500, 2600), F(f), -12, 0.4 * (-1) ** i, "all arms" if i == 0 else None); put(boot(rng(240 + i), 0.8), F(f), -13)
 [put(knock(rng(250 + i), 1.0, 380 + 60 * i), F(X["TENS"] + 4 * i), -8, 0.4 * (2 * i - 1), "10. 10." if i == 0 else None) for i in range(2)]; [put(pop(1.0), F(X["TENS"]) + 0.05 * i, -12, 0.3 * (-1) ** i) for i in range(4)]
 bed(applause(2.4, rng(255), 26), X["TENS"], L[17], -13, 0.1, 0.4, "flippers clap")
-for i in range(6): f0 = X["LEAPS"] - 4 + 5 * i; put(splash_(rng(260 + i), 0.9, 0.5), F(f0), -12, 0.5 * (-1) ** i, "over the top" if i == 0 else None); put(whoosh(0.5, rng(266 + i), 0.5, 250, 1500), F(f0 + 6), -16, 0.3 * (-1) ** i); put(splash_(rng(272 + i), 0.9, 0.5), F(f0 + 26), -11, -0.5 * (-1) ** i)
+for i in range(6): f0 = X["LEAPS"] - 4 + 5 * i; put(bubbles(0.6, rng(260 + i), 50), F(f0), -13, 0.5 * (-1) ** i, "round and round him" if i == 0 else None); put(whoosh(0.5, rng(266 + i), 0.5, 250, 1500), F(f0 + 6), -16, 0.3 * (-1) ** i);
 # 17 tears, a hug, a watch
 for i in range(8): put(pop(0.5), F(at(17, 1) + 5 * i), -19, -0.4 + 0.1 * i, "tears" if i == 0 else None)
 put(creak(0.7, rng(280), 70, 150), F(at(17, 6)) + 0.1, -9, 0.4, "the poor boat"); T17 = F(SHOT["cry~time"][0] + 8); tk = np.arange(T17, F(X["ALARM"]) - 0.05, 0.25); [put(tick_(rng(290 + i), 1.0, 2900 if i % 2 else 2300), t_, -15 + 9 * i / max(1, len(tk) - 1), 0.2, "tick, tock" if i == 0 else None) for i, t_ in enumerate(tk)]
@@ -138,6 +140,10 @@ put(whoosh(0.4, rng(440), 0.4, 300, 1500), F(X["HOP"]), -14); put(boot(rng(441),
 [put(rustle(0.09, rng(455 + i), 1.1, 1200, 6000), F(X["FIX"] + 4 * i), -13, 0.2 * (-1) ** i, "brush, brush" if i == 0 else None) for i in range(5)]; put(whoosh(0.14, rng(462), 0.6, 700, 3200), F(X["FIX"] + 18), -13, 0, "zip"); [put(boot(rng(463 + i), 0.6), F(at(25, 4) + 6 * i), -15) for i in range(4)]
 put(whoosh(0.2, rng(470), 0.5, 500, 2600), F(X["SASH"]) - 0.08, -10); put(thump(rng(471), 160, 0.15), F(X["SASH"] + 7), -8, 0, "best man")
 put(creak(0.14, rng(480), 240, 200), F(at(26, 11)), -21, 0.5, "somebody coughs, nearly"); put(pop(0.5), F(at(26, 13)) + 0.1, -21, -0.4, "one bubble")
+# his way down and his way up
+put(inhale(0.22, rng(830), 1.2), F(X["PLUNGE"]) - 0.1, -12); put(whoosh(0.32, rng(831), 0.6, 300, 2200), F(X["PLUNGE"]), -11, 0, "off the boat"); put(splash_(rng(832), 1.4, 0.8), F(DN) - 0.03, -4, 0, "in he goes"); put(bubbles(1.1, rng(833), 90), F(DN) + 0.05, -8, 0, "all the way down"); put(pop(1.2), F(X["AIR"] + 2), -10, 0, "a bubble of air")
+put(splash_(rng(835), 1.4, 0.8), F(X["BACK"]) - 0.02, -5, -0.2, "back up"); put(whoosh(0.4, rng(836), 0.5, 300, 2400), F(X["BACK"]), -10, -0.1); put(boot(rng(837), 1.0), F(X["INBOAT"]), -8, 0, "into the boat")
+put(whoosh(0.7, rng(838), 0.75, 150, 1200), F(X["SPEECH"] + 6), -9, 0, "the fog comes back in")
 put(gulp_(rng(481), 0.8), F(X["SPEECH"] + 4), -9, 0, "he swallows"); put(inhale(F(TOTAL) - F(X["SPEECH"] + 9), rng(482), 1.5), F(X["SPEECH"] + 9), -5, 0, "the deep breath again, into frame 0")
 sfx += 0.7 * room + 0.45 * convolve_st(room, hall)[:, :N]
 env = np.sqrt(uniform_filter1d((sfx ** 2).max(0), ns(0.03)) + 1e-12); ref = np.percentile(env[env > 1e-4], 55); sfx *= uniform_filter1d(np.minimum(1, (env / ref) ** -0.55), ns(0.012))[None, :]

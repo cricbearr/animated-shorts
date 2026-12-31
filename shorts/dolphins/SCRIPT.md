@@ -1,10 +1,10 @@
-# "How to Find Your Way Home in Fog" (Roshan Tales, short 3): script approved (he sent the take, 2026-12-30), draft 1 ready to render
+# "How to Find Your Way Home in Fog" (Roshan Tales, short 3): script approved (he sent the take, 2026-12-30), draft 2 ready to render
 
 - **Channel:** Roshan Tales. Its Project instructions win over the story channel's rules (no KC, no target length).
 - **Story:** the owner's own idea (2026-12-30), written out by Claude. The narrator says "you"; the picture shows the lead, never named.
 - **Title:** How to Find Your Way Home in Fog
 - **Owner's direction:** the actions speak more than the narrator; everything is shown, not told.
-- **Frame 1:** his arms end in white nothing, and he is horrified. **Loop:** the last picture is him puffing up his cheeks for the same shout.
+- **Frame 1 (draft 2):** only his head is left on a sea of fog, lit from below, and two arms come out of the fog from the wrong sides and grab his face. **Loop:** he breathes in for his speech and sucks the fog back in, until only his head is left.
 
 ## Facts and sources (checked 2026-12-30, search extracts only)
 - FICTION: the man, the party, the wedding, the harbour, the three steps.
@@ -58,8 +58,8 @@
 - 63.2 s of speech, 3.83 words/s; `pace_check.py dolphins --story` passes.
 
 ## Picture
-- `video/src/videos/dolphins/`: `story.ts` (49 camera setups, 15 cuts, no transition moves), `dolphin.ts` (the dolphins, drawn on cards), `people.ts` (his extras), `crowd.ts` (whale, octopus, crab, gulls), `place.ts` (boat, party, cliffs, harbour, props), `fx.ts` (sea, fog, drops, rings), `world.ts` (light and acting). `DolphinsShort`, 1911 frames, 63.7 s.
-- Four looks: fog, under water, the race, sunshine.
+- `video/src/videos/dolphins/`: `story.ts` (50 camera setups, 15 cuts, no transition moves), `dolphin.ts` (the dolphins, drawn on cards), `people.ts` (his extras), `crowd.ts` (whale, octopus, crab, gulls), `place.ts` (boat, party, cliffs, harbour, props), `fx.ts` (sea, fog, drops, rings), `portrait.ts` (the light on him), `world.ts` (light and acting). `DolphinsShort`, 1911 frames, 63.7 s.
+- Four looks: fog, under water, the race, a low sun.
 
 ## Sound
 - `audio/make_audio.py`: one tune in G major. A broken piece of it on a music box in the fog, the whole of it at the party, wrong while he dances, in the minor and twice as fast in the race, complete in the harbour. His shout is a horn call of two notes and every echo repeats it. No synthesized voices.
@@ -71,3 +71,17 @@
 - Mix -14.1 LUFS, -1.3 dBTP.
 - Needs the owner's render: how thick the fog looks, the hands vanishing in it, the water (from above, and the dive through it), brightness, `motion_check.py`, `look_check.py`.
 - Tools: `scripts/dolphins_board.ts` (flat sketches), `dolphins_cast.ts` (the dolphins), `dolphins_compile.mjs`, `dolphins_light.mjs`.
+
+## Draft 2 (2026-12-31): the owner's four notes on his render of draft 1, and Claude's own review
+- **Darker scenery, portrait light on him, blended:** a ship's lantern hangs in the boat and is the only warm light in dark teal fog. He gets a warm key from the lantern's side, a cool fill
+  and a thin rim; the same lantern lights the wood, the water and the fog behind him. At the party the lamps do it, at home a low evening sun.
+- **He dives to the party:** line 9. He jumps off holding his nose, lands on the squashed cake, gets a bubble of air and a hat. Present, compass, dance and scores all happen down there;
+  the party swims rings round him; the best man hugs the boat from below. At "THE WEDDING!" they throw him back into his boat.
+- **The sea:** pointed waves, ripples, dark troughs and light crests, foam on the crests, a foam line round the hull and rings round everything that stands in it.
+- **Opening:** see frame 1.
+- **Own review of draft 1:** white petals round the hull and white ovals on the water (gone), step cards cut off his hair and sat under the captions (wider and higher), he was missing from the
+  rope shot (now he lands in it), the racing dolphins lay on top of each other (spread out), one jumping dolphin fewer in the harbour.
+- Checks, no rendering: `tsc` clean; `framing_check` 0 FAIL, 31 WARN; `check_transitions` ok; every frame builds; 0 shader errors; movement from sketches 7 % near-static, median 22, 19 hard cuts
+  (gate 21); mix -14.1 LUFS, -1.3 dBTP. Light before the post chain: fog 58-89 (draft 1: 168-205 in the render), party 85-109, harbour 103-136.
+- The dark is planned: `look_check.py <draft> --night 0-53.6`.
+- Needs the owner's render: the portrait light, the water, the closing fog, the surface as he goes through it.

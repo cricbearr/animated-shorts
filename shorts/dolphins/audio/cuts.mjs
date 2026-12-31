@@ -12,5 +12,5 @@ const m = await import(pathToFileURL(out).href);
 const st = (s) => (!s.join ? 0 : "cut" in s.join ? s.join.cut : s.join.f);
 const shots = m.SCENE.shots.map((s, i, l) => [s.id, st(s), i + 1 < l.length ? st(l[i + 1]) : m.TOTAL]);
 const cuts = m.SCENE.shots.filter((s) => s.join && "cut" in s.join).map(st);
-writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, ...Object.fromEntries(["SHOUT", "HITS_CLIFF", "ECHO", "RUIN", "BURST_UP", "POPUP", "YANK", "KNOT", "HATTED", "RISE", "GIVE", "GIVEN", "GULP", "BURP", "DANCE", "WORSE1", "WORSE2", "TENS", "LEAPS", "TICK", "ALARM", "GRAB", "GO", "CLIFF_L", "CLIFF_R", "CLICK", "HEARD", "SWERVE", "HARBOUR", "MOOR", "HOP", "LANDED", "UPAGAIN", "FIX", "SASH", "SPEECH"].map((k) => [k, m[k]])) }));
+writeFileSync(join(here, "cuts.json"), JSON.stringify({ shots, cuts, ...Object.fromEntries(["SHOUT", "HITS_CLIFF", "ECHO", "RUIN", "BURST_UP", "POPUP", "YANK", "KNOT", "HATTED", "RISE", "GIVE", "GIVEN", "GULP", "BURP", "DANCE", "WORSE1", "WORSE2", "TENS", "LEAPS", "TICK", "ALARM", "GRAB", "GO", "CLIFF_L", "CLIFF_R", "CLICK", "HEARD", "SWERVE", "HARBOUR", "MOOR", "HOP", "LANDED", "UPAGAIN", "FIX", "SASH", "SPEECH", "PLUNGE", "DIP", "SUNK", "AIR", "BACK", "INBOAT"].map((k) => [k, m[k]])) }));
 console.log(shots.length, "shots,", cuts.length, "cuts");

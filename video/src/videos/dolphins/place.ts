@@ -6,7 +6,7 @@ import { hash } from "../../shared/props/hash";
 import { OVERLAY } from "../../shared/render/layers";
 import type { M } from "./mats";
 import { Puffs, lin } from "./fx";
-import { CLIFF_X, DECK, FLOOR, FOGBANK, PARTY_Y, PX, V3, c01, lp, sm } from "./story";
+import { CLIFF_X, DECK, FLOOR, FOGBANK, LANTERN, PARTY_Y, PX, V3, c01, lp, sm } from "./story";
 
 const mul = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 type Ctx = CanvasRenderingContext2D;
@@ -34,6 +34,9 @@ export const buildPlace = (mt: M, root: THREE.Object3D) => {
   const group = (fill: (b: Buckets, g: THREE.Group) => void, cast = true) => { const g = new THREE.Group(), b = new Buckets(); fill(b, g); b.meshes(mt, g, { cast: () => cast }); root.add(g); return g; };
   // ---------------- boat ----------------
   const boat = group((b, g) => { boatGeo(b); for (const s of [-1, 1]) { const n = board(0.62, 0.2, (c, W, H) => { c.fillStyle = "#fff0d2"; c.fillRect(0, 0, W, H); c.strokeStyle = "#8f2a22"; c.lineWidth = 16; c.strokeRect(12, 12, W - 24, H - 24); text(c, "LOST II", W / 2, H * 0.54, H * 0.62, "#8f2a22"); }); (n.material as THREE.MeshStandardMaterial).side = THREE.FrontSide; n.position.set(0.3, 0.235, s * 0.615); n.rotation.set(-0.16, s < 0 ? Math.PI - 0.06 : 0.06, 0, "YXZ"); g.add(n); } });
+  // the ship's lantern: the one light he has. It swings on a hook at the flag pole
+  const lantern = group((b) => { const c: V3 = [0, -0.25, 0]; b.add("brass", place(new THREE.TorusGeometry(0.04, 0.008, 6, 18), [0, -0.05, 0]), place(lathe([[0, 0.13], [0.035, 0.12], [0.05, 0.09], [0.1, 0.06], [0.105, 0.045], [0, 0.045]], 22), [0, c[1] + 0.03, 0]), place(lathe([[0, -0.105], [0.1, -0.105], [0.105, -0.085], [0.08, -0.065], [0, -0.065]], 22), [0, c[1], 0])); b.add("lamp", place(new THREE.SphereGeometry(0.066, 18, 14), c, { scale: [1, 1.12, 1] })); for (let k = 0; k < 4; k++) { const a = k * 1.571 + 0.4, x = 0.088 * Math.cos(a), z = 0.088 * Math.sin(a); b.add("brass", rod([x, c[1] - 0.09, z], [x, c[1] + 0.08, z], 0.0065, 6)); } }, false);
+  { const hook = group((b) => b.add("brass", rod([-1.12, 1.6, 0], [LANTERN[0], LANTERN[1] + 0.02, LANTERN[2]], 0.012, 8), rod([LANTERN[0], LANTERN[1] + 0.02, LANTERN[2]], [LANTERN[0], LANTERN[1] - 0.05, LANTERN[2]], 0.008, 6))); boat.add(hook, lantern); lantern.position.set(...LANTERN); }
   // ---------------- cliffs ----------------
   const cliffs = [[3, 3.4, 5.2, 2.6], [11, 4.4, 5.6, 2.2], [19, 4.4, 5.4, 2.2], [29, 3.0, 5.0, 2.2], [37, 2.8, 5.8, 2.4]].map(([s, w, h, d]) => { const m = new THREE.Mesh(stack(s, w, h, d), mt("rock")); m.castShadow = m.receiveShadow = true; m.name = "cliff"; root.add(m); return m; }); cliffs[0].rotation.y = 1.2; cliffs[0].position.set(CLIFF_X + 0.9, 0, -0.5);
 
@@ -101,7 +104,7 @@ export const buildPlace = (mt: M, root: THREE.Object3D) => {
   const flags = group((b) => { for (const [a, e] of [[[PX - 0.7, 3.4, -1.42], [PX + 6, 3.6, -1.42]], [[PX + 6, 3.6, -1.42], [226, 3.4, -1.42]]] as [V3, V3][]) for (let k = 0; k < 18; k++) { const u = (k + 0.5) / 18, t = new THREE.BufferGeometry(); t.setAttribute("position", new THREE.Float32BufferAttribute([-0.13, 0, 0, 0.13, 0, 0, 0, -0.32, 0.03], 3)); b.add("cloth", place(t, [lp(a[0], e[0], u), lp(a[1], e[1], u) - 0.5 * Math.sin(Math.PI * u), a[2]], { tint: lin(["#ff5d6c", "#ffcf3a", "#46c9a0", "#ffffff", "#5fa8e8"][k % 5]) })); } for (const x of [PX - 0.7, PX + 6, 226]) b.add("oak", rod([x, 0, -1.42], [x, 3.5, -1.42], 0.045, 8)); });
   // the fog bank they fly out of: a wall of soft white lumps
   const bank = group((b) => { for (let i = 0; i < 120; i++) { const zz = -46 + 92 * hash(i, 51), y = 11 * hash(i, 52) ** 1.1, r = 2.4 + 2.6 * hash(i, 53); if (Math.abs(zz) < 2.4 && y < 4.2) continue; b.add("cloud", place(new THREE.IcosahedronGeometry(r, 3), [FOGBANK - 4.6 + 1.6 * hash(i, 54) - y * 0.18, y, zz], { tint: 0.94 + 0.06 * hash(i, 55) })); } }, false);
-  return { boat, cliffs, party, cake, tower, glass, stem, lamps, ball, shafts, book, pages, compass, watch: { g: watch.g, hour, minute }, scores: cardsS, junk, harbour, flags, bank, mic };
+  return { boat, lantern, cliffs, party, cake, tower, glass, stem, lamps, ball, shafts, book, pages, compass, watch: { g: watch.g, hour, minute }, scores: cardsS, junk, harbour, flags, bank, mic };
 };
 export type Place = ReturnType<typeof buildPlace>;
 export { Puffs };

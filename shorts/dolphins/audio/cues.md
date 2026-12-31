@@ -4,7 +4,9 @@ Length 63.700 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 
 -   0.00 s (f0): music: a music box that has lost its way
 -   0.00 s (f0): small waves on the hull
+-   0.10 s (f3): somebody's hands on his face
 -   0.20 s (f6): hands in and out of the fog
+-   0.83 s (f25): and gone
 -   4.23 s (f127): a very deep breath
 -   4.33 s (f130): higher, and higher, and it stops
 -   5.75 s (f172): cheeks under pressure
@@ -32,12 +34,17 @@ Length 63.700 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -  20.98 s (f629): step one
 -  21.28 s (f638): he tears down his own flag
 -  21.73 s (f652): zip
+-  21.97 s (f659): off the boat
+-  22.30 s (f669): in he goes
+-  22.33 s (f670): he is under water too
+-  22.38 s (f672): all the way down
 -  22.83 s (f685): one eyebrow
+-  23.13 s (f694): a bubble of air
 -  23.50 s (f705): a hat
 -  24.13 s (f724): a page turns
 -  24.57 s (f737): step two
--  25.00 s (f750): the groom
--  26.07 s (f782): everything overboard
+-  25.00 s (f750): the groom swims in
+-  26.07 s (f782): everything floats away
 -  26.22 s (f787): a rubber duck
 -  26.87 s (f806): it shines
 -  26.97 s (f809): it points home
@@ -56,7 +63,7 @@ Length 63.700 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -  33.30 s (f999): all arms
 -  33.90 s (f1017): 10. 10.
 -  33.90 s (f1017): flippers clap
--  34.60 s (f1038): over the top
+-  34.60 s (f1038): round and round him
 -  34.72 s (f1042): the party is back
 -  36.20 s (f1086): so beautiful
 -  36.27 s (f1088): tears
@@ -64,6 +71,8 @@ Length 63.700 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -  38.73 s (f1162): tick, tock
 -  40.10 s (f1203): THE WEDDING
 -  40.63 s (f1219): three o'clock
+-  41.01 s (f1230): back up
+-  41.50 s (f1245): into the boat
 -  41.62 s (f1248): the rope goes tight
 -  42.03 s (f1261): twang
 -  42.39 s (f1272): GO
@@ -95,5 +104,6 @@ Length 63.700 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBT
 -  61.93 s (f1858): somebody coughs, nearly
 -  62.60 s (f1878): one bubble
 -  63.00 s (f1890): he swallows
+-  63.07 s (f1892): the fog comes back in
 -  63.17 s (f1895): higher, and higher, as at the start
 -  63.17 s (f1895): the deep breath again, into frame 0
