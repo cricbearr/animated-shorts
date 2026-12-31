@@ -1,4 +1,4 @@
-# "Why She Boiled Her Money Every Night": draft 3 rendered and reviewed clean, two small touches after it; waiting for the owner's OK for the final (2026-12-31)
+# "Why She Boiled Her Money Every Night": draft 3 approved by the owner (2026-12-31), final render handed over
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Somebody weak fools a thief. First of the three planned in ANALYTICS.md (2026-12-31).
 - **Scorecard (§1d):** 5/5. A web search on 2026-12-31 found no short like it; YouTube itself was searched earlier (ANALYTICS.md).
