@@ -74,6 +74,9 @@ export type Outfit = {
   /** 2026-12-27 (owner): strength 0..1 of the thin highlight inside the outline on the light side (rim.ts); rimTint = its colour (default warm white; the
    *  scene's own light still colours the card). New shorts take it from LOOK */
   rim?: number; rimTint?: string;
+  /** 2026-12-31 (Roshan's ink-and-shade look, rig/ink.ts): draws the whole figure through this pen instead of the plain one, wherever the outfit is used
+   *  (bodyFront, bodySide, stand, walks). u = 1 % of the head's width */
+  brush?: (p: Pen, view: { u: number; side: boolean; back: boolean; turn: number; headTurn: number }) => Pen;
 };
 /** the look of every new character (owner, 2026-12-27): black arms and hands, a rim highlight. Spread it into each Outfit: { ...LOOK, jacket: ... } */
 export const LOOK = { inkArms: true, rim: 1 } satisfies Partial<Outfit>;
@@ -1177,6 +1180,7 @@ const drawSticks = (p: Pen, kind: "stick" | "fan" | "cut", k: number, hl: P2 | u
 };
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
+  if (o.brush) p = o.brush(p, { u: (2 * BUILD[o.build ?? "adult"].a) / 100, side: false, back: !!opts.back, turn: opts.turn ?? 0, headTurn: opts.headTurn ?? opts.turn ?? 0 });
   if (!o.rim) return bodyFrontIn(p, o, opts);
   withRim(p, { k: o.rim, tint: o.rimTint, skin: o.skin ?? SKIN, u: (2 * headBlob(opts.seed ?? 1, BUILD[o.build ?? "adult"].a, 1).a) / 100, light: opts.light ?? DEF_LIGHT }, () => bodyFrontIn(p, o, opts));
 };
@@ -1690,6 +1694,7 @@ const SWING_HIP = 733;
 /** side view facing screen-right; march footfalls land at phase 0 (near foot) and 0.5 (far foot), like the front view.
  *  The stance foot is planted: it slides back at exactly the walking speed while the hip rises and falls over it. */
 export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
+  if (o.brush) p = o.brush(p, { u: (2 * BUILD[o.build ?? "adult"].a) / 100, side: true, back: false, turn: 0, headTurn: 0 });
   if (!o.rim) return bodySideIn(p, o, opts);
   withRim(p, { k: o.rim, tint: o.rimTint, skin: o.skin ?? SKIN, u: (2 * headBlob(opts.seed ?? 1, BUILD[o.build ?? "adult"].a, 1).a) / 100, light: opts.light ?? DEF_LIGHT }, () => bodySideIn(p, o, opts));
 };
