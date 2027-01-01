@@ -11,8 +11,9 @@ rendered with three.js inside Remotion. Picture, music and SFX are all code; onl
 | start a new short | `skill/SKILL.md` (the steps), `skill/RETENTION.md` (story, voice, picture and QA rules) |
 | pitch topics | `skill/ANALYTICS.md` (results), then RETENTION.md §1–1d |
 | build or change the picture | `skill/RENDERING.md`, `video/src/videos/starter/README.md` |
-| direct the camera (trial: the pilot short only) or use a transition move | `skill/DIRECTING.md` |
-| animate characters | `skill/CHARACTER_ACTING.md`, RETENTION.md §4d |
+| plan the shots: **show the action, don't tell it**; camera; transition moves | `skill/DIRECTING.md` |
+| build or animate characters in 3D (the newest look) | `skill/CHARACTER_3D.md` |
+| animate drawn characters | `skill/CHARACTER_ACTING.md`, RETENTION.md §4d |
 | build a prop the story turns on | `skill/RENDERING.md` §3.9 (hero prop standard, `video/src/shared/props/`) |
 | draw KC | `skill/MASCOT.md` |
 | draw Roshan (the Roshan Tales channel) | `skill/ROSHAN.md` |

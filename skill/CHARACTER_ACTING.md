@@ -5,6 +5,8 @@
 New shorts that need these poses import them from there, never by copying. `videos/actingbench/rig/` stays as the frozen copy that the
 published soup short was made with: don't edit it. To place somebody and let the lens choose the drawing, use `stand` and `facing`.
 
+> **2027-01-01:** new shorts use the 3D puppets, `CHARACTER_3D.md`. This file is for the drawn rig (KC and older shorts).
+
 ## The owner's closing decisions
 1. The supported orientations and the limitations below are the documented scope; design shots within them.
 2. Rear-facing prop interactions are a known future enhancement. Until then, nobody holds a prop with his back to the lens.

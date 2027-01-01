@@ -58,7 +58,7 @@ the freshness check.
 
 ## 1c. Story lane: widen the world, keep the format
 From a study of five small channels (table in HISTORY.md):
-1. **Story first, real mechanism as the twist that wins.** Plain explainers flop, and so does a story with no real mechanism.
+1. **Story first, real mechanism as the twist that wins.** The mechanism can be physical or a real rule or loophole (§1d, question 4). Plain explainers flop, and so does a story with neither.
 2. **Widen the world.** Besides the viewer's own home, the hero can be in a storybook world: a town and its mayor, a
    railway, a mint, a rink, a mountain. The mechanism must still be something the viewer can picture or try.
 3. **A rival or villain with stakes by 10 s:** "whoever builds the worst road gets fired". A clever underdog beating
@@ -78,8 +78,12 @@ yes/no questions and **make the short only at 4 or 5.**
    painted on a cow's backside)?
 3. **Hidden answer:** can a viewer not guess the reason from the title plus line 1? A title with the verdict ("Never Puts
    a Wet Phone in **Rice**") or a line with the answer ("digs in **to stay warm**") fails.
-4. **Physical mechanism you can show:** cold, air, starch, light, metal, eyes. Not psychology, history or social behaviour.
-5. **Not already viral:** it hasn't been a big news story, trend or common tip.
+4. **A trick you can show working, in one sentence:** either a physical cause (cold, air, light, metal) or a rule everyone deals
+   with (a fine, a price tag, small print, a queue) that a small person turns on a big one. It needs an object the viewer can
+   watch: a coin, a chalk mark, a cheque. Not a theory, a lecture or a moral. (Widened 2027-01-01 by the owner; before, only
+   physical causes counted.)
+5. **Not already told:** search YouTube. A true story with a dozen shorts on it fails, however good it is: most copies stop at
+   about 1.2K (ANALYTICS.md, 2027-01-01). Our own story around a real trick passes.
 
 Back-test: socks, coldphone, bread and coin score 5; cow eyes 4.5; AC in winter 3; claps 2.5; rice 2; snow cave, sticks and
 the alien zoo 1. Write the title as "Why He [the wrong-looking act]", with no answer and no verdict word.
@@ -122,6 +126,8 @@ Settings and tags are in CLAUDE.md, the commands in SKILL.md step 3.
   music down 2 dB if the tags keep appearing.
 
 ## 4. Picture: shots
+
+- **Show the action, don't tell it** (owner, 2027-01-01): every line has one visible verb in the picture, and passes the mute test. How: DIRECTING.md, "Show it, don't tell it".
 - **A new picture every 1–1.5 s,** mostly from camera travel, not cuts: a follow move, a push or orbit that ends on a new
   subject, a whip pan or fly-through, or a 6–8 f crossfade at a change of place. Build each place as one continuous space.
 - **At most one hard cut per 3 s,** kept for jumps in place or time. No framing held > 2.5 s, no setup (one place, one

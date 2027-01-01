@@ -201,6 +201,26 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
     YouTube: nothing like it; "Why Grandma Filled Her Safe With Corn" is near (454 views in 3 days).
   - Still open from 2026-12-31: every lamp in the trees, 4.5/5.
   - Dropped: turmeric on the gold, the thief washes with soap and his hands go red, 3.5/5. Dozens of shorts explain it and it is a school lesson in India, so the first viewers would guess it. Also too close to donkey (65.3 %).
+- **TheRealWhy, a channel the owner asked about (2027-01-01):** 20.8K subs, 38 shorts since 2026-11-03, about 53M views. Spoken words read for 16 of them. Study only: none of his stories are to be remade.
+  - **Two shorts are 70 % of his views:** a speed camera that pays good drivers (19.3M), a junk-mail cheque a bank cashed (18.0M). 11 of 38 passed 100K; 23 stopped at 20-90K, where ours stop. Median 40K.
+  - **He isn't repeating it now:** 10 of his 20 November shorts passed 100K, 1 of his 18 December shorts did (1.09M), median there 34.6K. Same style of story, same length, so part of it is timing and luck.
+  - **The steady difference is the floor:** 34 of his 38 passed 20K. Ours: 6 of 30 (socks, coin, soup, graves, penguins, pot). He gets about one breakout per three that pass; we have had six chances.
+  - **Subscribers follow views, not a trick:** about 0.4 per 1,000 views for him, about 0.6 for us in the last 28 days (+150 on 260K).
+  - **His stories:** today's world, one ordinary person, a thing everyone has dealt with (fine, bank, junk mail, price tag, small print), money at stake, and a small man beating a big system. 6 of his 11 breakouts turn on a rule or a loophole with no physical mechanism, both of the biggest among them. The last line is a second twist or a joke about people.
+  - **Our own rule blocks these:** §1d question 4 says "Not psychology, history or social behaviour", so we never pitch them. (Two of his other breakouts are our kind: glass that beats a hammer, 3.8M; a railway painted white, 0.5M.)
+  - **But that kind alone is no guarantee:** his credit-card contract (49K), empty envelope (45K) and spam-call line (44K) are the same kind as the junk mail.
+  - **Same story, both channels:** the Eiffel Tower, his 24.6K in 41 s, ours 1.36K in 49 s (68 % stayed). His tells it straight; ours stops for a fish pun, a waiter comparison and a newsboy.
+  - Picture quality is not it: his are simple stick figures.
+- **Ideas for test 3 of 3, in today's world (2027-01-01),** scored with the widened question 4 of §1d:
+  - **Famous true stories are used up.** Shorts found in one YouTube search each: couple who sent movers to a bank 14 (best 3.2K), man who built his own toll road 15 (one 10M, one 22K, the rest 3K or less), 99 phones in a wagon 15 (one 10M, one 5.9K, the rest 1.4K or less), 11-inch sandwich 15 (best 1.6K), grandma with a hair dryer about 15 (best 24K).
+  - **The "why does he do this odd thing every day" kind is filling up too,** with invented stories: wet-paint bench (two at 30K within a day or so), watering a plastic plant (about 15, best 9.3K). Other channels land on the same ideas, so the twist has to be ours.
+  - **Why She Gift-Wrapped Her Trash, 4.5/5 (pick).** The rubbish boss doubles his fee, she can't pay, so he leaves her bins full. She wraps the rubbish as presents and puts them on the step; every morning they are gone.
+    Halfway: a month with no bin lorry and her house is spotless, so who is taking it? Ending: the boss's own house is packed to the ceiling; he was the thief.
+    An old joke and city legend (Snopes, New York strikes), so never "true story"; the rubbish-boss twist is ours. YouTube: no short found in two searches. Keep the rubbish clean and funny, nothing gross in the first 3 s.
+  - **The Chalk Mark That Beat a City, 4/5.** 14 parking tickets, all from one officer, who chalks her tyre and comes back two hours later. Halfway: how can a chalk line break the highest law in the country? Touching her car to find something out is a search, and she never agreed to one.
+    Ending: five years in court, and the city must pay one dollar a mark. REAL: Taylor v. City of Saginaw, 922 F.3d 328 (6th Cir. 2019); final ruling August 2022 (ABA Journal, clearinghouse.net/case/43441). Sources differ on 14 or 15 tickets and on a dollar a mark or a dollar a person: read the ruling before the script.
+    YouTube: no short found in two searches, only small news clips. Weak spot: chalked tyres are little known in India.
+  - No third idea passed. Spare: the corn and the bandits, 4.5/5 (old-world).
 
 ## Roshan Tales (its own channel; not part of the table above)
 

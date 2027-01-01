@@ -4,33 +4,48 @@ Length 64.833 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 
 -   0.00 s (f0): butter on glass
 -   0.00 s (f0): music: her tiptoe
--   2.15 s (f64): past her, into his face
+-   2.30 s (f69): cut to his face
 -   2.67 s (f80): his fist on the chair
--   3.44 s (f103): the chair clinks (the clue)
+-   2.81 s (f84): the chair clinks (the clue)
 -   3.84 s (f115): the chair clinks (the clue)
 -   4.20 s (f126): her tiptoe goes on
 -   4.23 s (f127): her cloth
 -   5.23 s (f157): clean
--   6.53 s (f196): the lid of the empty chest
--   7.23 s (f217): one coin is all that's left
+-   6.17 s (f185): the chest is turned over
+-   6.47 s (f194): they shake it
+-   6.57 s (f197): a moth
+-   7.17 s (f215): one button
 -   7.43 s (f223): up to the lit window and through it
+-   8.23 s (f247): the king tosses a gold coin
+-   8.73 s (f262): and catches it
 -   9.17 s (f275): her word: one small note; his: the whole tuba
--  11.00 s (f330): along the wall
+-  10.57 s (f317): two halberds cross in front of her
+-  10.63 s (f319): she starts back
+-  11.03 s (f331): along the wall
 -  11.33 s (f340): butter again
--  13.77 s (f413): the kettle (the clue)
--  13.79 s (f414): the padlock snaps shut
--  13.93 s (f418): up goes the cap
--  16.03 s (f481): heels together
+-  13.23 s (f397): the kettle (the clue)
+-  13.53 s (f406): butter, block after block
+-  14.17 s (f425): the iron door slams
+-  14.30 s (f429): the padlock snaps shut
+-  14.40 s (f432): up goes the cap
+-  15.27 s (f458): three guards march in
+-  15.63 s (f469): three halberds on stone
 -  16.03 s (f481): her tune, with butter in the tuba
--  16.17 s (f485): he chews
+-  16.10 s (f483): three hands, three slices
+-  16.67 s (f500): one crunch, all together
+-  16.70 s (f501): and behind them she butters on
+-  16.90 s (f507): they chew
 -  17.63 s (f529): window after window
 -  19.50 s (f585): alone in the snow
 -  20.15 s (f604): every pane is clean
 -  21.10 s (f633): the big doors
+-  21.30 s (f639): and the winter comes in with them
+-  21.53 s (f646): fly open
 -  21.60 s (f648): his march, all of it
 -  21.80 s (f654): cups
 -  23.75 s (f712): the chair clinks (the clue)
--  25.14 s (f754): the chair clinks (the clue)
+-  24.03 s (f721): his keys jingle
+-  25.07 s (f752): he throws them his keys
 -  26.19 s (f786): the lens is thrown after them
 -  26.53 s (f796): faster, higher, room by room
 -  26.67 s (f800): up goes the mattress
@@ -41,7 +56,7 @@ Length 64.833 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 -  29.17 s (f875): and the man
 -  29.17 s (f875): nothing: two dry plucks
 -  29.77 s (f893): the teapot
--  30.88 s (f927): the chair clinks (the clue)
+-  30.87 s (f926): the chair clinks (the clue)
 -  31.80 s (f954): she pours
 -  31.90 s (f957): two hundred cups
 -  33.40 s (f1002): ice on the glass
