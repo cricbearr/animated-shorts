@@ -126,6 +126,8 @@ Settings and tags are in CLAUDE.md, the commands in SKILL.md step 3.
   music down 2 dB if the tags keep appearing.
 
 ## 4. Picture: shots
+
+- **Show the action, don't tell it** (owner, 2027-01-01): every line has one visible verb in the picture, and passes the mute test. How: DIRECTING.md, "Show it, don't tell it".
 - **A new picture every 1–1.5 s,** mostly from camera travel, not cuts: a follow move, a push or orbit that ends on a new
   subject, a whip pan or fly-through, or a 6–8 f crossfade at a change of place. Build each place as one continuous space.
 - **At most one hard cut per 3 s,** kept for jumps in place or time. No framing held > 2.5 s, no setup (one place, one

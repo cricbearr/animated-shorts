@@ -13,6 +13,29 @@ lens gets there, and why. `shared/render/direct.ts` solves the camera from that.
   join: { f: F.but + 8, n: 60 }, on: bakerHead, size: 1.27, az: 60, el: 0, at: [0, 0.24], lens: LENS.normal, blur: 5, creep: 0.28 }
 ```
 
+## Show it, don't tell it (owner, 2027-01-01)
+The narrator says what happens; the picture must **do** it. "We are saying instead of depicting the action" was the owner's note on a draft where the line
+"Lock up the butter!" showed a closed locker. For every line of the script, write the action before the shot:
+
+1. **Who does what to what?** One visible verb per line: throws, slams, bites, crosses, pours, tips over. A thing that only stands there is not a shot.
+2. **Begin inside the action** and show its result: the block flies, lands, the door slams, the lock snaps.
+3. **An order is answered by the people who carry it out**, not by a second picture of the man who shouts. Give him half a second, then cut.
+4. **An idea needs a picture of its own.** "Her word against a king's" = two halberds cross in front of her raised finger. "The gold is missing" = they shake the chest and a button falls out.
+5. **Mute test:** hide the captions and the sound in your head. Does the line still read? If not, stage it again.
+6. **Numbers must be seen:** "guard that window" is three armed men, not one; "the whole village" is a crowd that runs in.
+7. **Somebody reacts** in every shot: the listener, the crowd, the one in the corner.
+8. **The place tells who owns it:** a king's hall is big and full of what a king would keep (`videos/butterwindows/treasure.ts`). Look at the back of every frame: is there something to find?
+
+| Line | Draft 1 (telling) | Draft 2 (showing) |
+|---|---|---|
+| "Lock up the butter!" | a cupboard with a padlock | the guard hurls block after block into the locker, slams it, the lock snaps |
+| "Guard that window!" | one guard eating at the window | three guards with halberds march in and plant them in front of the windows |
+| The guard loves butter. | the same picture | all three at attention, one crunch together, and she butters on between them |
+| No chance. | his grin | two halberds cross in front of her |
+| Go on, search my palace! | his grin | he throws his keys at the lens |
+
+The shot plan in `SCRIPT.md` gets a column "What happens" with that verb. A line without one is not ready to be built.
+
 ## Travel or cut (owner, 2026-12-22)
 - **Travel** (`join: { f, n, ease }`) when the move itself links two moments: a threat and the man it lands on, a question and its answer.
 - **Cut** (`join: { cut: f }`) for a reveal, a punchline, a new place or time, or when a new angle says it better than a move.

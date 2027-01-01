@@ -27,36 +27,36 @@
 - Until line 17 no whole shape is shown: only her finger, the butter, part of a line. No fogged palace window before line 15; one small kitchen pane is fogged by the kettle in line 7.
 - The narrator never says who is talking; every quote opens on the speaker's face.
 
-## Lines and what we see
-| # | Line | What we see |
+## Lines and what happens (draft 2)
+| # | Line | What happens |
 |---|---|---|
-| 1 | She butters the king's window like a slice of toast. | From outside the glass: her calm face, one buttered finger drawing a thick yellow streak; behind her the king on his chair, furious |
-| 2 | "My window! Wipe it off!" | Past her shoulder and into his face; he thumps the chair, it clinks |
-| 3 | So she does, and it shines like new. | From outside: the cloth takes the butter, the pane shines |
-| 4 | But the village gold is missing, and she knows who has it. | Village at dusk: an empty chest, sad faces, the palace with one lit window above them; the lens flies into that window |
-| 5 | Her word against a king's? No chance. | Out of the same window: she looks at him from the corner of her eye, he sits behind her, huge |
-| 6 | Next night, another window. | Along the outer wall to the next window; her finger is already on it |
-| 7 | "Lock up the butter!" More under her cap. | He points; kitchen: a fat padlock, a small pane fogged by the kettle (clue), she lifts her cap: butter |
-| 8 | "Guard that window!" The guard loves butter. | Closer, angrier; the guard at the window, cheeks full, she goes on drawing beside him |
-| 9 | By the first snow, every window in the palace is buttered, wiped, and forgotten. | Along the wall, window after window, while the snow begins; then the whole palace, every pane clean |
-| 10 | Then he invites the whole village to a feast. | The hall in gold light, the crowd streams in, he spreads his arms and stays on his chair |
-| 11 | [laughs] "Want your gold? Go on, search my palace!" | His grin; he bounces on the seat, clink |
-| 12 | They flip the beds, empty the barrels, climb the chimney. Nothing. | One slide through three rooms: a mattress goes up, KC sits in the barrel with his chai, a sooty man drops out of the chimney |
-| 13 | "Tea, anyone?" And why is she smiling? | Her calm face behind the teapot, the king small behind her |
-| 14 | Two hundred hot cups. Freezing cold glass. | Low along the table, cup after cup, steam; up to the frosty window |
-| 15 | One by one, the windows go white. | The whole hall from the front: left, right, top, white |
-| 16 | And in the white, something is drawing itself. | In on the left window: a dark line grows, nobody there |
-| 17 | An arrow. Then another. And every one points at his chair. | The arrow is done; past his frightened face the next one; then the big picture: from the left, from the right, from above, all at the chair |
-| 18 | "Wipe it off!" So she does. It comes right back. | The same shout as in line 2; from outside: the cloth opens a hole in the white, her face looks out; the white closes, the arrow is back |
-| 19 | You see, wiping never gets all the grease, and fog won't sit right on it. | Macro: the cloth takes the yellow, a thin shine stays; fine drops cover everything but the shine |
-| 20 | Two hundred heads turn to the one place nobody searched. | The crowd from the chair's side: every head turns to us; then the chair, one coin edge in the seam |
-| 21 | Because who asks a king to stand up? | Up to his face: sweat |
-| 22 | "Up, please." | She stands in front of him with the teapot, calm |
-| 23 | He gets up, and the gold comes crashing down. | The seat bursts, coins flood down the steps towards the lens (biggest motion) |
-| 24 | Now the king does the windows. | Winter morning, from outside: he wipes, crown crooked, in an apron |
-| 25 | She breathes on one. A smiley. "You missed a spot." | She leans in beside him, her breath whitens the pane, a smiley shows up |
+| 1 | She butters the king's window like a slice of toast. | She draws a fat line of butter on the glass, calm. Behind her the king sits still and glares |
+| 2 | "My window! Wipe it off!" | His fist hits the chair, the crown jumps, it clinks; he points at her |
+| 3 | So she does, and it shines like new. | Her cloth takes the butter off; a glint runs over the pane |
+| 4 | But the village gold is missing, and she knows who has it. | Two men turn the village chest over and shake it: one button falls into a boy's hands. The lens flies into the one lit window; she looks at the king, who tosses a gold coin |
+| 5 | Her word against a king's? No chance. | She lifts a finger to speak; two halberds cross in front of her; he laughs |
+| 6 | Next night, another window. | Along the wall: she butters the next one |
+| 7 | "Lock up the butter!" More under her cap. | The guard hurls block after block into the locker, slams it, the lock snaps. Beside him she lifts her cap: a block of butter |
+| 8 | "Guard that window!" The guard loves butter. | Three guards with halberds march in and plant them in front of the windows. She comes by with toast: all three bite at once, and she butters on between them |
+| 9 | By the first snow, every window in the palace is buttered, wiped, and forgotten. | Window after window she butters and wipes while the snow begins; then the whole palace, every pane clean |
+| 10 | Then he invites the whole village to a feast. | The big doors fly open and the village runs in with the snow |
+| 11 | [laughs] "Want your gold? Go on, search my palace!" | He laughs, jingles his keys and throws them at us |
+| 12 | They flip the beds, empty the barrels, climb the chimney. Nothing. | Two heave a mattress over; KC sits in the barrel with his chai; an old man drops out of the chimney, black, and shrugs |
+| 13 | "Tea, anyone?" And why is she smiling? | She walks up with the teapot; the king behind her gets nervous; she smiles |
+| 14 | Two hundred hot cups. Freezing cold glass. | She pours, people drink, steam rises; ice flowers grow over a window, a boy beside it shivers |
+| 15 | One by one, the windows go white. | Left, right, top: white. His head follows |
+| 16 | And in the white, something is drawing itself. | A dark line grows, nobody there |
+| 17 | An arrow. Then another. And every one points at his chair. | The arrow is done; past his face the next one; then all of them, and he shrinks between them |
+| 18 | "Wipe it off!" So she does. It comes right back. | The same shout, this time sweating; her cloth opens a hole, her face looks out; the white closes, the arrow is back |
+| 19 | You see, wiping never gets all the grease, and fog won't sit right on it. | Very close: the cloth passes, a shine stays; drops settle everywhere but there |
+| 20 | Two hundred heads turn to the one place nobody searched. | The whole crowd turns round to us; then the chair, a coin glints in the seam |
+| 21 | Because who asks a king to stand up? | He squirms on his seat, sweating |
+| 22 | "Up, please." | She stands on the step and holds out her hand to him |
+| 23 | He gets up, and the gold comes crashing down. | The seat bursts, he jumps aside, coins flood down the steps |
+| 24 | Now the king does the windows. | Winter morning: he stands on a stool in a maid's cap and apron, wiping |
+| 25 | She breathes on one. A smiley. "You missed a spot." | She breathes on the pane, a smiley shows up, she points at it |
 | 26 | Your bathroom mirror does it too. | A bathroom today: the mirror whitens, a smiley comes up |
-| 27 | Draw one tonight, and wait. | Into the white mirror and out of the king's window: her finger on the glass, frame 1 |
+| 27 | Draw one tonight, and wait. | Into the white mirror and out of the king's window: frame 1 |
 
 ## Voice
 - The owner's take of 2027-01-01, narrator **Mike** ("2D 3D POV Storytime YT Voice"), stability 45, similarity 75. Words unchanged, speed unchanged.
@@ -66,6 +66,15 @@
 ```
 She butters the king's window like a slice of toast. [shouting] "My window! Wipe it off!" So she does, and it shines like new. But the village gold is missing, and she knows who has it. Her word against a king's? No chance. Next night, another window. [shouting] "Lock up the butter!" More under her cap. [shouting] "Guard that window!" The guard loves butter. By the first snow, every window in the palace is buttered, wiped, and forgotten. Then he invites the whole village to a feast. [laughs] "Want your gold? Go on, search my palace!" They flip the beds, empty the barrels, climb the chimney. Nothing. "Tea, anyone?" And why is she smiling? Two hundred hot cups. Freezing cold glass. One by one, the windows go white. And in the white, something is drawing itself. An arrow. Then another. And every one points at his chair. [shouting] "Wipe it off!" So she does. It comes right back. You see, wiping never gets all the grease, and fog won't sit right on it. Two hundred heads turn to the one place nobody searched. Because who asks a king to stand up? "Up, please." He gets up, and the gold comes crashing down. Now the king does the windows. She breathes on one. A smiley. "You missed a spot." Your bathroom mirror does it too. Draw one tonight, and wait.
 ```
+
+## Draft 2 (2027-01-01), after the owner's notes on draft 1
+- **His notes:** the king dangled like a doll; lines too thick; people must be real 3D (near ones at least) with Roshan's design in colour; show the action instead of saying it (butter into the
+  locker, three armed guards); a bigger hall full of a king's treasures; better direction rules; review everything else. KC stays exactly as he is.
+- **People:** all 3D (`cast.ts`, `shared/actor3d`, guide `skill/CHARACTER_3D.md`), the far crowd too. KC is the approved drawing.
+- **Hall:** 7.2 x 20 x 8.6 m (was 4.8 x 15 x 6.5), treasures in `treasure.ts`; portraits and busts are all of the king.
+- **Found in the review and fixed:** milky glass, trees hiding the arrows, butter like a sausage, a flat cloth in the close-up, the king unseen behind the morning window, caption over the butter line, cold light on her face.
+- **Sound:** same voice and music; new effects for every new action (`audio/cues.md`).
+- **Checks without rendering:** every frame builds (at most 514 draw calls, 2.5 M triangles, so the render takes longer than draft 1), 0 shader errors, `framing_check` 0 FAIL, mix -14.2 LUFS, -1.3 dBTP.
 
 ## Build, draft 1 (2027-01-01)
 - `video/src/videos/butterwindows/`: `story.ts` (38 shots, 19 cuts), `glass.ts` (the panes: butter, fog, grease, frost, drawn on canvases in metres), `people.ts`, `place.ts`, `props.ts`, `world.ts`.
