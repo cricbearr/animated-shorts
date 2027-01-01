@@ -75,7 +75,9 @@ const GUARDLINE = at(8, 5) + 4, guardK = (f: number) => SHAFT * lp(0.06, 0.8, sm
 export type Panes = { side: Pane[]; left: Pane[]; back: Pane[]; round: Pane };
 const nearWin = (z: number) => WZ.reduce((m, w, i) => (Math.abs(w - z) < Math.abs(WZ[m] - z) ? i : m), 0);
 
-export const butterwindowsWorld = async (load?: Parameters<typeof loadTown>[0]): Promise<StageWorld> => {
+/** the cover (shorts/butterwindows/thumbnail/BRIEF.md): the window nearest to the throne through a long lens, so that the king stands big behind her */
+const COVER = (() => { const on: V3 = [GX - 0.42, 1.5, WZ[0] + 0.02], size = 2.72, fov = 24, az = (76 * Math.PI) / 180, d = size / (2 * Math.tan((fov * Math.PI) / 360)), pos: V3 = [on[0] + Math.sin(az) * d, on[1] + 0.05, on[2] + Math.cos(az) * d]; return { pos, look: on, fov, roll: 0, blur: 0, focus: on }; })();
+export const butterwindowsWorld = async (load?: Parameters<typeof loadTown>[0], cover = false): Promise<StageWorld> => {
   const kit = await loadTown(load), root = new THREE.Group(), SE = season(), mt = materials(paintAll(), SE);
   const HL = hall(mt, root), VL = village(mt, root, kit), KN = kitchen(mt, root), RM = rooms(mt, root), BT = bath(mt, root), L = Object.fromEntries(MOODS.map((k) => [k, new StageLight(root, SKY[k], SUN[k], ROOMS[k] ? [ROOMS[k]!] : [])])) as Record<Mood, StageLight>; for (const k of ["hall", "kitchen", "rooms"] as Mood[]) L[k].sunDir = SUN[k];
   const throne = new Throne(HL.g, mt), flood = new Flood(HL.g, mt), cup = cups(HL.feast, mt), pot = teapot(root, mt), plate = dish(root, mt), lock = padlock(KN.door, mt), fl = new Flames(HL.g, HL.flames), fl2 = new Flames(HL.feast, HL.feastFlames); void cup;
@@ -100,6 +102,7 @@ export const butterwindowsWorld = async (load?: Parameters<typeof loadTown>[0]):
     back(HL.back[0], 1, LEFT, FOG.left, DRAW.left, BW.y0, BW.hw, WB); back(HL.back[1], 2, RIGHT, FOG.right, DRAW.right, BW.y0, BW.hw, WB); back(HL.round, 3, ROUND, FOG.round, DRAW.round, RW.y - RW.r, RW.r, WB); HL.left.forEach((p, i) => back(p, 10 + i, SIDE[i], FOG.side(i), DRAW.side, SW.y0, SW.hw, W));
     // her side
     HL.side.forEach((p, i) => { if (lens === "hall" && cold) return back(p, 20 + i, SIDE[i], FOG.side(i), DRAW.side, SW.y0, SW.hw, W);
+      if (base === "cover" && i === 0) return D(p, "cover", (x) => { const q = Array.from({ length: 33 }, (_, k): A2 => { const u = k / 32; return [lp(0.6, -0.2, u), lp(1.2, 1.13, sm(u * 2)) + 0.29 * sm((u - 0.42) / 0.58)]; }); butter(x, [q], 0.17); butter(x, [q], 0.15); });
       if (base === "hook" && i === 1) { const k = q3(hookK(Math.min(f, 74))); return D(p, `h${k}`, (x) => butter(x, part(SIDE[1], k).lines, W)); }
       if (base === "loop" && i === 1) { const k = q3(hookK(f - TOTAL)), m = q3(1 - sm((f - S(27, 1) - 1) / 9)); return D(p, `h${k}|${m}`, (x) => { butter(x, part(SIDE[1], k).lines, W); fog(x, m, 5); }); }
       if (base === "wipe" && i === 1) { const k = q3(c01((f - WIPE1.a - 3) / (WIPE1.b - WIPE1.a - 4))), t = q3(c01((f - WIPE1.b - 2) / 22)); return D(p, `w${k}|${t}`, (x) => { if (k < 1) { butter(x, part(SIDE[1], SHAFT * 0.97).lines, W); x.g.globalCompositeOperation = "destination-out"; x.g.lineCap = "round"; x.g.lineWidth = 0.3 * x.s; x.g.strokeStyle = "#000"; x.g.beginPath(); ragPts(k).forEach(([a, y], n) => (n ? x.g.lineTo(x.X(a), x.Y(y)) : x.g.moveTo(x.X(a), x.Y(y)))); x.g.stroke(); } glint(x, t); }); }
@@ -122,7 +125,7 @@ export const butterwindowsWorld = async (load?: Parameters<typeof loadTown>[0]):
   const SPOT: A2 = [0.04, 1.27], rubPts = (k: number): A2[] => { const n = Math.ceil(k * 30), o: A2[] = []; for (let i = 0; i <= n; i++) { const t = i / 30; o.push([lp(0.2, -0.36, t), 1.47 + 0.18 * Math.sin(t * 13)]); } return k > 0 ? o : []; }, washPts = (k: number): A2[] => { const n = Math.ceil(k * 44), o: A2[] = []; for (let i = 0; i <= n; i++) { const t = i / 44; o.push([0.3 * Math.sin(t * 17 + 2) - 0.06, lp(1.42, 1.02, t)]); } return o; };
 
   const frame = (moment: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): StageFrame => {
-    const f = Math.floor(moment + 1e-6), t = f / 30, c = camOf(moment), id = pictureAt(f), base = id.split("~")[0], is = (...k: string[]) => k.includes(base), S = at, mood = moodAt(id, f), indoor = ["hall", "kitchen", "rooms", "bath"].includes(mood), inHall = ["hall", "out", "frost", "day"].includes(mood), f0 = SETUPS.reduce((m, [, a]) => (f >= a ? a : m), 0);
+    const f = Math.floor(moment + 1e-6), t = f / 30, c = cover ? COVER : camOf(moment), id = cover ? "cover" : pictureAt(f), base = id.split("~")[0], is = (...k: string[]) => k.includes(base), S = at, mood = cover ? "out" as Mood : moodAt(id, f), indoor = ["hall", "kitchen", "rooms", "bath"].includes(mood), inHall = ["hall", "out", "frost", "day"].includes(mood), f0 = SETUPS.reduce((m, [, a]) => (f >= a ? a : m), 0);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll); cam.fov = c.fov; cam.near = 0.03; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     // ---------------- light and weather ----------------
     for (const k of MOODS) L[k].sun.visible = L[k].sky.visible = L[k].bounce.visible = k === mood;
@@ -142,6 +145,8 @@ export const butterwindowsWorld = async (load?: Parameters<typeof loadTown>[0]):
     const atWindow = (i: number, g: number, o: { tip?: V3; rag?: V3; z?: number; dish?: boolean } & Partial<Pose3>): Pose3 => { const p: V3 = add(HER(i), [0, 0, o.z ?? 0]), { tip, rag: rg, z: _z, dish: ds, ...rest2 } = o; void _z; void g; return { p, yaw: 1.4, head: [-0.28, 0, 0], l: ds ? [GX - 0.24, 0.98, p[2] + 0.3] : undefined, r: tip ? [tip[0] - 0.075, tip[1] - 0.05, tip[2] + 0.02] : rg, rTip: tip, ...rest2 }; };
     const holdDish = (i: number, z = 0) => put(plate, [GX - 0.21, 1.02, HER(i)[2] + z + 0.3], [0, 1.2, 0], 0.9), wiping = (p: V3, flat = 1) => rag.set(add(p, [0.035, 0, 0]), [-1, 0, 0], f * 0.5, flat, 0.95);
 
+    // ================= the cover =================
+    if (cover) { const tip: V3 = [GX - 0.02, 1.43, WZ[0] - 0.235]; put(plate, [GX - 0.17, 0.9, WZ[0] + 0.16], [0, 1.2, 0.12], 1.5); act(maid, () => ({ p: [GX - 0.56, 0.3, WZ[0] + 0.2], yaw: 1.42, head: [-0.06, 0.02, 0.09], look: [0.15, 0], r: [tip[0] - 0.05, tip[1] - 0.085, tip[2] - 0.065], rTip: tip, l: [GX - 0.24, 0.85, WZ[0] + 0.2], face: { ...FACES.smug, w: 0.74, c: 1.1 } }), -40); act(king, () => ({ p: KING, yaw: 0.75, sit: 1, seatY: SIT, lean: 0.12, l: [-0.34, 2.2, -6.7], r: [0.42, 2.28, -7.12], head: [0.22, -0.04, -0.05], look: [0.3, 0], face: { ...FACES.snarl, h: 0.75, w: 0.85, t: 0.8 } }), -40); }
     // ================= seen from outside =================
     const glare = (g: number, o: Partial<Pose3> = {}) => sits(g, { lean: 0.16, yaw: 0.18, head: [0.34, 0.06, 0], look: [0.7, 0], face: faceAt(g, [[-999, "angry"]], 9), ...o });
     if (is("hook", "loop") && id !== "hook~king") { const sh = is("loop") ? TOTAL : 0; act(maid, (g0) => { const g = g0 - sh, k = hookK(g); return atWindow(1, g, { tip: tipOf(1, k), dish: true, look: [0.5, -0.15], face: faceAt(g, [[-999, "calm"], [22, "smile"]], 9), head: [-0.3 + 0.1 * sm((g + 20) / 70), 0.05, 0.05 * Math.sin(g * 0.09)], twist: -0.1 + 0.2 * k }); }, is("loop") ? f0 : -40); holdDish(1); act(king, (g) => glare(g - sh), is("loop") ? f0 : -40); }
