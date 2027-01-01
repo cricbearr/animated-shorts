@@ -100,6 +100,7 @@ the alien zoo 1. Write the title as "Why He [the wrong-looking act]", with no an
 - Present tense ("he grabs a hammer") or second person ("you walk in, and he's gone"), in 14–18 short lines.
 - Sentences of 6–20 words joined with "so", "but", "then", "and". No "Here's what happened", "Meet the…", "Imagine…",
   "What if…" or "Fun fact" openers.
+- **No speech tags** (owner, 2027-01-01): never "says the maid" or "screams the king". The picture shows who is talking.
 - Every line moves the story forward. Cut lines that restate or comment. Jokes come from the situation.
 - Numbers make it concrete: 39 feet, 3 a.m., one inch to the left.
 - **One hero and one doubter carry the story.** Anyone else gets one line at most; no third named person.
