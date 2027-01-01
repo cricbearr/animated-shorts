@@ -1,4 +1,4 @@
-# "Why She Buttered the King's Windows": script v1 (2027-01-01), waiting for the owner's approval
+# "Why She Buttered the King's Windows": script v1 and v2 (2027-01-01), the owner picks one
 
 - **Type:** story lane (§1c), FICTION around a real mechanism. Somebody weak fools somebody stronger, test 2 of 3 (ANALYTICS.md). Story brief: `BRIEF.md`.
 - **Scorecard (§1d):** 5/5.
@@ -60,4 +60,15 @@
 ## ElevenLabs v3 paste (model Eleven v3, voice Mike as in moneypot, stability 45 / similarity 75, speed 1.15; one block)
 ```
 This maid is buttering the king's window, and he's screaming. [shouting] "Wipe that off!" So she does. It looks clean. The village gold is gone. She knows who took it, but who believes a maid over a king? Next night, next window. He locks up the butter. She has more under her cap. He posts a guard. The guard eats half of it. By winter, she's done every window in the palace. Then he invites the whole village to a feast. [laughs] "Looking for your gold? Search my palace!" They check the beds, the barrels, even the chimney. Nothing. The maid just smiles, and pours the tea. Two hundred cups of hot tea. One freezing night. And every window turns white. Then a dark line appears. Then another. Arrows. One in every window, all pointing at his chair. Without getting up, he wipes one. It comes right back. You see, butter wipes off, but the grease stays, and fog won't sit right on grease. And his chair is the one place nobody searched. Nobody asks a king to stand up. So she does. He stands, and the gold pours out. Now the king cleans the windows. She breathes on one, and a smiley appears. "You missed a spot." So draw one on your bathroom mirror, and wait for the next shower.
+```
+
+## Version 2 (asked for by the owner, 2027-01-01)
+Same story, told as if she were just a bad maid. 226 words, about 60 s. Facts, safety, hidden clues and the chair rule stay as above. What changes in the picture:
+- The guard licks the glass instead of eating from the dish.
+- "More tea?": her face, dead calm, in the middle of the torn-up hall.
+- She speaks the payoff herself: "you're sitting on it." The maid nobody would believe says it out loud, with every window backing her up.
+- Last line: a bathroom mirror whitens and a smiley looks back; then her buttered finger on the glass (loop).
+
+```
+The worst maid in the palace cleans the windows with butter. [shouting] "Butter?" screams the king. "Wipe it off!" She wipes it till it shines. But the village gold is gone, and she knows who took it. Who believes a maid over a king? Monday, one window. Tuesday, the next. He locks up the butter. She lifts her cap. More butter. He posts a guard. The guard licks the glass. A hundred windows, buttered and wiped, and not one mark. So the king throws a feast for the whole village. [laughs] "Lost your gold? Search my palace!" Under the beds, inside the barrels, up the chimney. Nothing. "More tea?" says the maid. Two hundred hot cups. One icy night. And the glass turns white. Then a line shows up. Then two more. An arrow. One in every window, all aimed at the king's chair. He stretches over and rubs one out. It comes back. You see, wiping leaves a little grease, and fog won't sit right on grease. They searched every room, but nobody asked the king to stand. "Sir," says the maid, "you're sitting on it." Up he gets, and out pours the gold. Now he does the windows. She breathes on one, and a smiley shows up. "You missed a spot." So if your bathroom mirror smiles at you after a shower, somebody got there first.
 ```
