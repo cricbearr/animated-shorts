@@ -190,6 +190,17 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - Against penguins: more likes (502 against 341), fewer watched to the end (about 79 % against 90 %). Shares are the same: 2.
   - Two things changed at once (the kind of story was kept, the voice went from Alex to Mike), so the voice can't be judged from this one.
   - Studio's country table, retention curve (65 % left at 0:30) and the 67 % viewed beside it cover only the first 247 views, 98 % of them from India. Read them again on 2027-01-03.
+- **Ideas for test 2 of 3, scored 2027-01-01** (§1d, plus a bigger second half and an ending worth sending to a friend):
+  - **Why She Buttered the King's Windows, 5/5 (pick).** The king stole the village's gold; only his maid knows where. Every night she draws on his windows with butter, he makes her wipe them, they look clean.
+    Halfway: he invites everyone to a winter feast and dares them to search. They find nothing. Then 200 bowls of hot soup steam up the cold glass and arrows appear in every window, all pointing at his chair.
+    Ending: he wipes windows now; she breathes on one, a smiley appears. Last line hands the viewer his own bathroom mirror.
+    Real: a greasy finger mark keeps fog from settling the same way, so old marks come back when a mirror steams up (Gizmodo, "The Science of Leaving Ominous Messages on Bathroom Mirrors"). Exaggerated: how sharp it stays after wiping. Test it on a mirror first.
+    YouTube: no story like it in three searches; one short explains a smiley in a fogged window (1.2K in 9 days).
+    Keep hidden: no fog, steam or breath on glass before the feast, except one unmentioned clue (a fogged kitchen pane).
+  - **Why She Gave the Bandits All Her Corn, 4.5/5.** They camp on the sacks round a big fire; at midnight it all pops like gunfire and they run, leaving the loot. Real: water in the kernel turns to steam, about 180 C. Weak spot: "corn" in the title lets some viewers guess popcorn.
+    YouTube: nothing like it; "Why Grandma Filled Her Safe With Corn" is near (454 views in 3 days).
+  - Still open from 2026-12-31: every lamp in the trees, 4.5/5.
+  - Dropped: turmeric on the gold, the thief washes with soap and his hands go red, 3.5/5. Dozens of shorts explain it and it is a school lesson in India, so the first viewers would guess it. Also too close to donkey (65.3 %).
 
 ## Roshan Tales (its own channel; not part of the table above)
 
