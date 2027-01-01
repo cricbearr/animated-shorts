@@ -35,6 +35,7 @@ import { BUTTERWINDOWS_FRAMES, ButterwindowsShort } from "./videos/butterwindows
 import { TOAST_FRAMES, ToastShort } from "./videos/toast/Toast";
 import { UMBRELLA_FRAMES, UmbrellaShort } from "./videos/umbrella/Umbrella";
 import { DOLPHINS_FRAMES, DolphinsShort } from "./videos/dolphins/Dolphins";
+import { GOAT_FRAMES, GoatShort } from "./videos/goat/Goat";
 import { SoupbarsShort, SOUPBARS_FRAMES } from "./videos/soupbars/Soupbars";
 import { VisualBenchNew, VisualBenchOld, VISUALBENCH_FRAMES } from "./videos/visualbench/VisualBench";
 import { WetphoneRelit, WETPHONERELIT_FRAMES } from "./videos/wetphonerelit/WetphoneRelit";
@@ -95,6 +96,7 @@ export const Root: React.FC = () => (
     <Composition id="ButterwindowsShort" component={ButterwindowsShort} durationInFrames={BUTTERWINDOWS_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="UmbrellaShort" component={UmbrellaShort} durationInFrames={UMBRELLA_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DolphinsShort" component={DolphinsShort} durationInFrames={DOLPHINS_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="GoatShort" component={GoatShort} durationInFrames={GOAT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ToastShort" component={ToastShort} durationInFrames={TOAST_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SoupbarsShort" component={SoupbarsShort} durationInFrames={SOUPBARS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="WetphoneCover" component={WetphoneCover} width={1080} height={1920} />

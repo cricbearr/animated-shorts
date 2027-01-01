@@ -1,0 +1,91 @@
+# How to Win an Argument You Already Lost - sound cues
+
+Length 70.333 s, 48 kHz stereo 24-bit. Integrated -14.0 LUFS, true peak -1.2 dBTP.
+
+-   0.00 s (f0): a fire in the grate
+-   0.00 s (f0): music: a tango for a dinner table
+-   0.02 s (f1): a thumb in a napkin
+-   0.10 s (f3): the table shakes
+-   3.70 s (f111): gravy
+-   3.90 s (f117): drip
+-   4.87 s (f146): up comes the thumb
+-   6.77 s (f203): he and the thumb play in unison
+-   6.77 s (f203): two blinks at once
+-   8.41 s (f252): the tango joins in
+-   8.53 s (f256): the table shakes
+-  11.43 s (f343): a laugh that isn't one
+-  12.30 s (f369): much too loud
+-  12.90 s (f387): and stops dead
+-  12.97 s (f389): everybody else has stopped
+-  14.03 s (f421): a long sip of nothing
+-  15.03 s (f451): tap, tap on the bottom
+-  15.97 s (f479): his eyes slide over
+-  16.65 s (f499): he has a plan
+-  17.03 s (f511): the glass goes down
+-  19.87 s (f596): left, right
+-  21.40 s (f642): his eyes grow
+-  21.40 s (f642): one high note that does not blink
+-  21.50 s (f645): like balloons
+-  22.53 s (f676): down goes the ship
+-  22.53 s (f676): step by step, under the table
+-  22.60 s (f678): one eye at a time
+-  23.97 s (f719): shut
+-  24.13 s (f724): and shut
+-  24.20 s (f726): slurp
+-  24.37 s (f731): the cloth goes up
+-  24.47 s (f734): everyone noticed
+-  24.53 s (f736): four faces
+-  25.67 s (f770): a very small wave
+-  26.13 s (f784): evening at the farm
+-  26.95 s (f808): the goat has two notes of its own
+-  27.47 s (f824): it chews
+-  27.58 s (f827): any goat
+-  28.47 s (f854): the tango, on a tuba: nobody suspects a thing
+-  28.53 s (f856): hooves on the table
+-  29.57 s (f887): it chews
+-  29.58 s (f887): hood up
+-  30.43 s (f913): and he is gone
+-  32.43 s (f973): one man laughs
+-  32.92 s (f988): the thumb again
+-  33.89 s (f1017): two notes
+-  36.10 s (f1083): ha
+-  36.77 s (f1103): chomp
+-  37.70 s (f1131): ha.
+-  38.53 s (f1156): the tango belongs to the goat
+-  39.37 s (f1181): it chews
+-  39.80 s (f1194): sweat
+-  40.71 s (f1221): tucked in
+-  41.90 s (f1257): the same tune as a lullaby
+-  42.73 s (f1282): he turns over
+-  43.13 s (f1294): tick, tock
+-  44.97 s (f1349): a whole night
+-  46.10 s (f1383): three o'clock
+-  46.60 s (f1398): asleep
+-  46.60 s (f1398): calm
+-  49.87 s (f1496): A major, with everything
+-  49.87 s (f1496): his eyes snap open
+-  49.89 s (f1497): golden light
+-  50.73 s (f1522): bolt upright
+-  52.90 s (f1587): one shoe, one sock
+-  53.00 s (f1590): rain
+-  53.00 s (f1590): the tango as an action film
+-  53.03 s (f1591): thunder
+-  53.19 s (f1596): nine signs go by
+-  56.57 s (f1697): rain through the open door
+-  56.57 s (f1697): the door
+-  56.73 s (f1702): and the wall behind it
+-  57.57 s (f1727): it chews
+-  57.67 s (f1730): two notes, and a very sorry fife
+-  58.77 s (f1763): tears
+-  62.40 s (f1872): lightning behind him
+-  63.47 s (f1904): YOU
+-  63.63 s (f1909): the fanfare
+-  64.97 s (f1949): nothing at all
+-  65.90 s (f1977): one fork
+-  66.70 s (f2001): the chair turns
+-  68.00 s (f2040): it tips its head
+-  68.23 s (f2047): he feels his hood
+-  68.80 s (f2064): the goat laughs
+-  69.45 s (f2083): the tango again, straight into frame 0
+-  69.49 s (f2085): the thumb is back
+-  69.50 s (f2085): the table shakes

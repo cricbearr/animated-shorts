@@ -1,0 +1,15 @@
+// The cast of "How to Win an Argument You Already Lost" on one flat sheet (a drawing, not a render). From video/:
+//   npx esbuild scripts/goat_cast.ts --bundle --platform=node --format=cjs --external:@napi-rs/canvas --outfile=out/goat_cast.cjs && node -r ./scripts/canvas_shim.cjs out/goat_cast.cjs
+import { createCanvas } from "@napi-rs/canvas";
+import { writeFileSync } from "node:fs";
+import { FrontOpts, Pen, bodyFront, bodySide } from "../src/shared/actor/rig/toon";
+import { GRAN, HE, HE1, LAD, LADY, MAN, UNCLE, Who, all, cry, fakeLaugh, glow, noEyes, sip, soaked, spark, stare, sweat, thumb, tie } from "../src/videos/goat/people";
+const C: [string, (p: Pen) => void][] = [], F = (n: string, w: Who, o: FrontOpts) => C.push([n, (p) => bodyFront(p, w.o, { mode: "stand", seed: w.seed, ...o })]);
+F("man laugh", MAN, { expr: "laugh", over: tie(4, 0.3) }); F("man sweat", MAN, { expr: "worry", over: all(tie(0, 1), sweat(1, 20)) }); F("man cry", MAN, { mode: "sit", expr: "pained", over: all(tie(), cry(1, 10)) }); F("lady", LADY, { expr: "laugh" }); F("lad", LAD, { expr: "laugh" }); F("gran", GRAN, { expr: "joy" }); F("uncle", UNCLE, { expr: "shock" });
+for (const [n, m] of [["thumb", "flat"], ["thumb laugh", "laugh"], ["thumb sad", "sad"]] as const) C.push([n, (p) => thumb(p, 300, 420, 5, 4, m, { sleeve: [560, 980] })]);
+F("fake laugh", HE, { expr: "worry", over: fakeLaugh(1, 3) }); F("sip", HE, { expr: "wow", over: sip }); F("stare 0.4", HE, { expr: "neutral", over: all(noEyes, stare({ k: 0.4, up: 0, look: [0.4, 0], f: 3 })) }); F("stare 1", HE, { expr: "neutral", over: all(noEyes, stare({ k: 1, up: 0, look: [0.5, 0], f: 3, veins: 1 })) }); F("stalks", HE, { expr: "neutral", over: all(noEyes, stare({ k: 1, up: 260, look: [0.6, 0.1], f: 10, veins: 1, close: [0.5, 0] })) });
+F("idea", HE, { expr: "wow", over: all(glow(1), spark(1, 3)) }); F("wet", HE1, { expr: "angry", over: soaked(8) }); C.push(["run", (p) => bodySide(p, HE1.o, { mode: "run", phase: 0.1, stride: 0.72, seed: 3, expr: "angry" })]);
+const W = 300, H = 520, n = 9, s = createCanvas(W * n, H * Math.ceil(C.length / n)), g = s.getContext("2d") as any; g.fillStyle = "#6f9a94"; g.fillRect(0, 0, s.width, s.height);
+C.forEach(([t, d], i) => { const c = createCanvas(W, 500), q = c.getContext("2d") as any; q.scale(0.5, 0.5); d(new Pen(q)); g.drawImage(c, (i % n) * W, Math.floor(i / n) * H + 20); g.fillStyle = "#fff"; g.font = "18px sans-serif"; g.fillText(t, (i % n) * W + 10, Math.floor(i / n) * H + 20); });
+writeFileSync("out/goat_cast.png", s.toBuffer("image/png"));
+for (const [n, w] of Object.entries({ HE, MAN, LADY, LAD, GRAN, UNCLE })) bodyFront(new Pen(createCanvas(600, 1000).getContext("2d") as any), w.o, { mode: "stand", seed: w.seed, over: (_p, i, l) => { if (l === "head") console.log(n, "head middle", ((975 - i.hc) * 0.00216 * (w.sc ?? 1)).toFixed(2), "chin", ((975 - i.chin) * 0.00216 * (w.sc ?? 1)).toFixed(2), "hip", ((975 - i.hip) * 0.00216 * (w.sc ?? 1)).toFixed(2), "shoulder", ((975 - i.sh[1][1]) * 0.00216 * (w.sc ?? 1)).toFixed(2), "u", i.u.toFixed(2)); } });

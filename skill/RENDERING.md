@@ -219,6 +219,7 @@ Try another strength without changing code: `--props '{"stage":{"edge":0.5}}'`. 
 - Small or simple animals: draw them with the people's pen on a card (whisper's parrot and dog). They match by themselves.
 - Animals that need head turns or many angles: model them on `shared/actor/animal.ts` (`animalSkin`, `Tube`, `part`, `Eye`): flat colour, one soft shadow, rim, an outline as thick as the
   people's that also runs inside the shape, drawn eyes with a level lid. Example: `videos/donkey/beast.ts`. Never a normal material on an animal.
+- **Exception, Roshan Tales (owner, 2027-01-01):** the goat in `videos/goat/animal.ts` is lifelike on purpose: real hair strands lit by the scene's lamps. Waiting for his render.
 - **Colour:** a clear coat (25 % saturation or more), white only in small places, one loud accent (a halter, a bow) that isn't the colour of the set behind it.
 - **Check:** copy `scripts/donkey_look.ts`; look at front, side and rear, eyes half shut and shut, and that ears and tail touch nothing.
 

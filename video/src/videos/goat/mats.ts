@@ -1,0 +1,21 @@
+// Materials of "How to Win an Argument You Already Lost": painted sets from the shared renderer, one Spec per bucket key.
+import * as THREE from "three";
+import { Spec, fabric, mud, paintedMetal, pbr, planks, plaster, rug, wood, calmStone } from "../../shared/render/material";
+
+export const paintAll = () => ({
+  wall: plaster("gtWall", "#3c968e", 2.5, 0), wall2: plaster("gtWall2", "#5a6fa3", 2.5, 0), ceil: plaster("gtCeil", "#f0e8d8", 2.5, 0), oak: wood("gtOak", ["#6a4026", "#854f2e", "#a1653b", "#b87a4a"], 1.0, 0.3), panel: wood("gtPanel", ["#5a3420", "#6d4128", "#834f31", "#95603d"], 1.3, 0.25),
+  floor: planks("gtFloor", ["#8a5a36", "#9c6840", "#b07a4e", "#a26d44"], 2.0, 8), cloth: fabric("gtCloth", "#f1ece0", 0.3), hoodie: fabric("gtHoodie", "#4a4c58", 0.16), rug: rug(), ground: mud(), iron: paintedMetal("gtIron", "#33343a", 0.5), stone: calmStone("gtStone", ["#6f7480", "#868b96", "#9a9ea8", "#7b808b"], 1.6), blanket: fabric("gtBlanket", "#c8553d", 0.3, "#f0c987"),
+});
+export type Tex = ReturnType<typeof paintAll>;
+export const specs = (T: Tex): Record<string, Spec> => ({
+  wall: { key: "gt.wall", set: T.wall, vcol: true, normal: 0.6 }, wall2: { key: "gt.wall2", set: T.wall2, vcol: true, normal: 0.6 }, ceil: { key: "gt.ceil", set: T.ceil, vcol: true }, oak: { key: "gt.oak", set: T.oak, vcol: true, clear: 0.15 }, panel: { key: "gt.panel", set: T.panel, vcol: true, clear: 0.15 }, floor: { key: "gt.floor", set: T.floor, vcol: true, clear: 0.1 },
+  cloth: { key: "gt.cloth", set: T.cloth, vcol: true, normal: 0.7, sheen: ["#ffffff", 0.3], side: THREE.DoubleSide }, rug: { key: "gt.rug", set: T.rug, vcol: true }, ground: { key: "gt.ground", set: T.ground, vcol: true, normal: 1.1, vary: "blend" }, iron: { key: "gt.iron", set: T.iron, vcol: true, metal: 1 }, stone: { key: "gt.stone", set: T.stone, vcol: true, normal: 0.9 }, blanket: { key: "gt.blanket", set: T.blanket, vcol: true, side: THREE.DoubleSide, sheen: ["#ffd8c0", 0.4] },
+  hoodie: { key: "gt.hoodie", set: T.hoodie, vcol: true, normal: 1.1, sheen: ["#9aa0b8", 0.55] }, hoodie2: { key: "gt.hoodie2", set: T.hoodie, vcol: true, normal: 1.1, sheen: ["#9aa0b8", 0.55], side: THREE.DoubleSide }, hoodieRib: { key: "gt.hoodieRib", set: T.hoodie, vcol: true, normal: 1.4 }, cord: { key: "gt.cord", vcol: true, rough: 0.9 },
+  goatWet: { key: "gt.goatWet", vcol: true, rough: 0.34, clear: 0.55, side: THREE.DoubleSide }, goatHorn: { key: "gt.goatHorn", vcol: true, rough: 0.5, clear: 0.12 }, goatEye: { key: "gt.goatEye", vcol: true, rough: 0.05, clear: 1, envK: 1.8 }, leaf: { key: "gt.leaf", vcol: true, rough: 0.5, side: THREE.DoubleSide },
+  paint: { key: "gt.paint", vcol: true, rough: 0.5, clear: 0.3 }, matte: { key: "gt.matte", vcol: true, rough: 0.92, side: THREE.DoubleSide }, china: { key: "gt.china", vcol: true, rough: 0.18, clear: 0.9, envK: 1.2 }, steel: { key: "gt.steel", vcol: true, color: "#d9dee4", rough: 0.25, metal: 0.9, envK: 1.4 }, brass: { key: "gt.brass", vcol: true, color: "#e6b04a", rough: 0.3, metal: 0.85, envK: 1.3 }, gravy: { key: "gt.gravy", vcol: true, rough: 0.12, clear: 1 }, roast: { key: "gt.roast", vcol: true, rough: 0.35, clear: 0.6 },
+  glow: { key: "gt.glow", vcol: true, color: "#ffdda6", rough: 0.6, emissive: "#ffb650", emissiveI: 2.2 }, lit: { key: "gt.lit", vcol: true, color: "#ffe2ad", rough: 0.7, emissive: "#ffb04a", emissiveI: 1.15 }, sky: { key: "gt.sky", vcol: true, color: "#2b3f74", rough: 1, emissive: "#2f4a8c", emissiveI: 0.75 }, moon: { key: "gt.moon", vcol: true, color: "#fdf6df", rough: 1, emissive: "#fff2cc", emissiveI: 1.5 }, face: { key: "gt.face", vcol: true, rough: 0.55, emissive: "#fff3d6", emissiveI: 0.22 },
+  glass: { key: "gt.glass", color: "#e4f0f4", rough: 0.04, metal: 0, opacity: 0.24, envK: 1.8 }, wet: { key: "gt.wet", set: T.stone, vcol: true, normal: 0.5, rough: 0.2, clear: 1, envK: 1.5 }, leaves: { key: "gt.leaves", vcol: true, rough: 0.75, side: THREE.DoubleSide }, wood: { key: "gt.wood", vcol: true, rough: 0.9 }, hill: { key: "gt.hill", vcol: true, rough: 1 },
+});
+/** materials by bucket key */
+export const materials = (T: Tex) => { const X = specs(T); return (k: string) => { if (!X[k]) throw new Error(`no material spec for "${k}"`); return pbr(X[k]) as THREE.MeshPhysicalMaterial; }; };
+export type M = ReturnType<typeof materials>;
