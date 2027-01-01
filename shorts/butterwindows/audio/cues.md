@@ -4,7 +4,7 @@ Length 64.833 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBT
 
 -   0.00 s (f0): butter on glass
 -   0.00 s (f0): music: her tiptoe
--   2.15 s (f64): past her, into his face
+-   2.30 s (f69): cut to his face
 -   2.67 s (f80): his fist on the chair
 -   2.81 s (f84): the chair clinks (the clue)
 -   3.84 s (f115): the chair clinks (the clue)

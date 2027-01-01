@@ -1,9 +1,9 @@
 // The people of "Why She Buttered the King's Windows" in 3D: a calm maid in teal, a round king with a ginger beard, three guards, the villagers. KC is not here: he stays the approved drawing (shared/mascot).
 import type { Build3 } from "../../shared/actor3d/puppet";
 import { SC } from "./story";
-const GINGER = "#d8702a";
+const GINGER = "#b9501b";
 export const MAID: Build3 = { skin: "#f4c5a0", hair: "#6b3d22", top: "#1f8a8c", skirt: "#1f8a8c", apron: true, collar: "#ffffff", hat: "cap", hairLong: true, lash: true, shoes: "#c8394a", butter: true, sc: SC.maid, seed: 3 };
-export const KINGMAN: Build3 = { skin: "#f2b48c", hair: GINGER, top: "#6d2fa3", skirt: "#6d2fa3", robe: true, girth: 1.3, belly: 1, hat: "crown", beard: GINGER, shoes: "#f0b429", sc: SC.king, seed: 5 };
+export const KINGMAN: Build3 = { skin: "#f8cdb4", hair: "#9c3f14", top: "#6d2fa3", skirt: "#6d2fa3", robe: true, girth: 1.3, belly: 1, hat: "crown", beard: GINGER, moustache: "#963c12", shoes: "#f0b429", sc: SC.king, seed: 5 };
 /** his new job: a maid's cap and apron over his purple shirt */
 export const CLEANER: Build3 = { ...KINGMAN, robe: false, apron: true, hat: "cap", hem: 0.1 };
 const guard = (o: Partial<Build3>): Build3 => ({ skin: "#dba27a", hair: "#3a2a22", top: "#27457f", belt: "#4a3328", collar: "#b9c0cc", shoes: "#33272c", hat: "helmet", girth: 1.1, sc: SC.guard, ...o });

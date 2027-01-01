@@ -76,6 +76,10 @@ She butters the king's window like a slice of toast. [shouting] "My window! Wipe
 - **Sound:** same voice and music; new effects for every new action (`audio/cues.md`).
 - **Checks without rendering:** every frame builds (at most 514 draw calls, 2.5 M triangles, so the render takes longer than draft 1), 0 shader errors, `framing_check` 0 FAIL, mix -14.2 LUFS, -1.3 dBTP.
 
+## Final (2027-01-01), after the review of the rendered draft 2 (owner: "turned out better than I expected")
+- **Fixed:** one black frame at 2.4 s (the lens flew through her head: now a cut), two empty blue frames at 26.4 s in the whip, washed-out robes and hair (white sheen), the king's beard and
+  face in one orange, grey faces on the winter morning, the lit window lost in a bright sky (now dusk), the grease in the close-up hard to see, the boy popping away at 34.7 s, captions over the boy's face.
+
 ## Build, draft 1 (2027-01-01)
 - `video/src/videos/butterwindows/`: `story.ts` (38 shots, 19 cuts), `glass.ts` (the panes: butter, fog, grease, frost, drawn on canvases in metres), `people.ts`, `place.ts`, `props.ts`, `world.ts`.
 - **We watch her from outside, through the glass.** So her face is always towards us while she works, and the king is always in the picture behind her.

@@ -1,4 +1,4 @@
-# 3D characters (first used in butterwindows draft 2, 2027-01-01; waiting for the owner's look at the render)
+# 3D characters (first used in butterwindows draft 2, 2027-01-01; the owner liked the render: "pretty well, better than I expected")
 
 The owner's order: real 3D people with volume, movement and physics, thinner lines, and the design of Roshan in colour. **KC is the exception: he keeps
 his approved drawing (`MASCOT.md`), never as a puppet.** Sheet: `skill/puppets.png`, made by `video/scripts/puppet_sheet.ts` (a sketch, no render).
@@ -33,3 +33,11 @@ up to 8 in one picture.
 
 ## Light
 They are lit by the real lights of the scene. A face behind glass at night needs its own warm lamp next to the lens (`pane` in the butterwindows world).
+
+## Learned from the first render
+- **The lens must never pass through somebody.** A travel from her to the man behind her went through her head: one black frame. Cut instead, or go round. Check every move with
+  `<short>_board.cjs near 0 <total> 1` and look for single dark frames in the render.
+- A whip needs something to see on the way in and on the way out: no empty sky beside a set.
+- Sheen on cloth and hair is the cloth's own colour. White sheen made every robe pale.
+- Skin, hair and beard must differ in brightness, not only in hue: warm light turns them all orange.
+- Somebody who belongs to a shot stays until the lens has left him.

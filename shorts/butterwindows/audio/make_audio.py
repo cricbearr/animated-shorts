@@ -86,7 +86,7 @@ def frosty(f0, dur, s, g, name=None): put(fades(st(hp(grains(dur, rng(s), 120, 3
 def white(f0, s, p, note, name=None):  # a pane goes white: a breath and a glass note
     t = tt(0.9); put(fades(bp(rng(s).standard_normal(len(t)), 700, 5200) * np.sin(np.pi * np.minimum(1, t / 0.9)) ** 1.3 * 0.5, 0.05, 0.2), fr(f0), -11, p, name); put(fades(np.sin(2 * np.pi * m2f(note) * t) * (1 - np.exp(-t / 0.12)) * np.exp(-t / 0.5) * 0.6, 0.02, 0.1), fr(f0) + 0.05, -14, p, None, wet=True)
 # 1-3 butter on the window, and off again
-put(smear(2.1, rng(50), 1.2), 0.0, -9, 0.1, "butter on glass"); put(squeak(0.5, rng(51), 700, 980, 0.7), 0.35, -18, 0.1); put(squeak(0.45, rng(52), 760, 1100, 0.7), 1.35, -18, 0.2); put(whoosh(0.5, rng(53), 0.5, 250, 2200), fr(sh("hook~king")) - 0.02, -12, 0.0, "past her, into his face")
+put(smear(2.1, rng(50), 1.2), 0.0, -9, 0.1, "butter on glass"); put(squeak(0.5, rng(51), 700, 980, 0.7), 0.35, -18, 0.1); put(squeak(0.45, rng(52), 760, 1100, 0.7), 1.35, -18, 0.2); put(whoosh(0.5, rng(53), 0.5, 250, 2200), fr(sh("hook~king")) - 0.1, -18, 0.0, "cut to his face")
 put(thump(rng(54), 80, 0.3, 1.2), fr(X["pound"]), -7, 0.1, "his fist on the chair")
 for i, f in enumerate(X["clink"]): purse(f + 4, 60 + 10 * i, -12 if i != 3 else -15, 6, "the chair clinks (the clue)")
 wipe(X["wipe1"]["a"] + 3, X["wipe1"]["b"] - 2, 110, -11, "her cloth"); ting(fr(X["wipe1"]["b"] + 4), -10); cue(fr(X["wipe1"]["b"] + 4), "clean")

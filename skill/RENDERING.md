@@ -236,7 +236,7 @@ The owner's comparison with other channels: our trees looked like clay and our p
 - **Light without a render:** `scripts/penguins_light.mjs` prints average colours and brightness for chosen frames. It finds black or burnt-out shots, not taste.
 - **`sway()` materials only near y = 0 or on instanced trees:** the push grows with height, so a merged stump on an 11 m cliff is torn apart. The flat sketches do not show it. Cut wood gets a copy of the material without sway.
 
-### 3.14 Rich interiors (butterwindows draft 2, 2027-01-01, waiting for the owner's look)
+### 3.14 Rich interiors (butterwindows, 2027-01-01)
 - A room shows who lives in it. `videos/butterwindows/treasure.ts` has columns, suits of armour, portraits, busts, vases, a globe, a clock, a cabinet, shields, chandeliers, banners and
   rugs; copy what fits into the new short. Repeat a joke in the props (all portraits and busts are of the king himself).
 - Big halls: about 7 x 20 x 8.6 m reads as a palace in a vertical frame; 5 m wide read as a room. Columns in rows give the depth.
