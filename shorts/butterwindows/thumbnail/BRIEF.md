@@ -20,7 +20,7 @@ Two web searches gave general advice only, no covers to look at. Judged against 
 | A Wipe it off (through the glass, maid calm, king shouting) | 5 | 5 | 5 | 4 | 5 | 4 | 5 | 35.0 |
 | B Under the cap (she lifts it, a block of butter on her hair) | 4 | 4 | 4 | 5 | 5 | 4 | 3 | 30.8 |
 | C Fogged glass (white window, her eyes in a wiped hole, no text) | 4 | 3 | 5 | 4 | 4 | 5 | 3 | 30.3 |
-| D Toast window (the palace window as a slice of toast) | 5 | 3 | 4 | 4 | 3 | 5 | 4 | 31.0 |
+| D Toast window (the palace window as a slice of toast) | 5 | 3 | 4 | 4 | 3 | 5 | 4 | 30.8 |
 B shows no window; C hints at the fog twist (accuracy gate); D never happens in the film (accuracy gate). **A chosen**, B is the backup.
 Psychology: deadpan incongruity (her face against his), unresolved moment (the order is not obeyed yet).
 
