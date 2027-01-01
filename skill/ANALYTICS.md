@@ -191,7 +191,7 @@ Add a row 48 h after each upload, from the owner's Studio screenshots. Re-read t
   - Two things changed at once (the kind of story was kept, the voice went from Alex to Mike), so the voice can't be judged from this one.
   - Studio's country table, retention curve (65 % left at 0:30) and the 67 % viewed beside it cover only the first 247 views, 98 % of them from India. Read them again on 2027-01-03.
 - **Ideas for test 2 of 3, scored 2027-01-01** (§1d, plus a bigger second half and an ending worth sending to a friend):
-  - **Why She Buttered the King's Windows, 5/5 (pick).** The king stole the village's gold; only his maid knows where. Every night she draws on his windows with butter, he makes her wipe them, they look clean.
+  - **Why She Buttered the King's Windows, 5/5 (chosen by the owner; `shorts/butterwindows/BRIEF.md`, where the soup became tea).** The king stole the village's gold; only his maid knows where. Every night she draws on his windows with butter, he makes her wipe them, they look clean.
     Halfway: he invites everyone to a winter feast and dares them to search. They find nothing. Then 200 bowls of hot soup steam up the cold glass and arrows appear in every window, all pointing at his chair.
     Ending: he wipes windows now; she breathes on one, a smiley appears. Last line hands the viewer his own bathroom mirror.
     Real: a greasy finger mark keeps fog from settling the same way, so old marks come back when a mirror steams up (Gizmodo, "The Science of Leaving Ominous Messages on Bathroom Mirrors"). Exaggerated: how sharp it stays after wiping. Test it on a mirror first.
