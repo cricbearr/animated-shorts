@@ -1,0 +1,84 @@
+# Why She Buttered the King's Windows - sound cues
+
+Length 64.833 s, 48 kHz stereo 24-bit. Integrated -14.2 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): butter on glass
+-   0.00 s (f0): music: her tiptoe
+-   2.15 s (f64): past her, into his face
+-   2.67 s (f80): his fist on the chair
+-   3.44 s (f103): the chair clinks (the clue)
+-   3.84 s (f115): the chair clinks (the clue)
+-   4.20 s (f126): her tiptoe goes on
+-   4.23 s (f127): her cloth
+-   5.23 s (f157): clean
+-   6.53 s (f196): the lid of the empty chest
+-   7.23 s (f217): one coin is all that's left
+-   7.43 s (f223): up to the lit window and through it
+-   9.17 s (f275): her word: one small note; his: the whole tuba
+-  11.00 s (f330): along the wall
+-  11.33 s (f340): butter again
+-  13.77 s (f413): the kettle (the clue)
+-  13.79 s (f414): the padlock snaps shut
+-  13.93 s (f418): up goes the cap
+-  16.03 s (f481): heels together
+-  16.03 s (f481): her tune, with butter in the tuba
+-  16.17 s (f485): he chews
+-  17.63 s (f529): window after window
+-  19.50 s (f585): alone in the snow
+-  20.15 s (f604): every pane is clean
+-  21.10 s (f633): the big doors
+-  21.60 s (f648): his march, all of it
+-  21.80 s (f654): cups
+-  23.75 s (f712): the chair clinks (the clue)
+-  25.14 s (f754): the chair clinks (the clue)
+-  26.19 s (f786): the lens is thrown after them
+-  26.53 s (f796): faster, higher, room by room
+-  26.67 s (f800): up goes the mattress
+-  27.40 s (f822): the lid
+-  27.83 s (f835): somebody sips his chai
+-  28.23 s (f847): feet in the chimney
+-  28.80 s (f864): soot
+-  29.17 s (f875): and the man
+-  29.17 s (f875): nothing: two dry plucks
+-  29.77 s (f893): the teapot
+-  30.88 s (f927): the chair clinks (the clue)
+-  31.80 s (f954): she pours
+-  31.90 s (f957): two hundred cups
+-  33.40 s (f1002): ice on the glass
+-  34.83 s (f1045): the left window goes white
+-  34.90 s (f1047): one note for each window
+-  35.07 s (f1052): the right one
+-  35.73 s (f1072): the round one
+-  37.53 s (f1126): a finger on glass, and nobody there
+-  37.53 s (f1126): her tune, one note at a time: she did this
+-  39.80 s (f1194): another
+-  40.00 s (f1200): every pane in the hall
+-  40.63 s (f1219): back: all of them
+-  41.20 s (f1236): all at his chair
+-  41.20 s (f1236): every arrow: her tune with the whole band
+-  43.77 s (f1313): the cloth opens a hole in the white
+-  44.60 s (f1338): and it's back
+-  44.60 s (f1338): the white closes
+-  44.67 s (f1340): and the arrow is back
+-  46.10 s (f1383): the cloth, very close
+-  47.73 s (f1432): fine drops, everywhere but there
+-  49.57 s (f1487): two hundred heads turn
+-  50.47 s (f1514): a slow heartbeat
+-  51.07 s (f1532): a coin in the seam
+-  52.40 s (f1572): he shifts on his seat
+-  54.10 s (f1623): she steps up
+-  55.43 s (f1663): the seat gives way
+-  55.77 s (f1673): crack
+-  55.77 s (f1673): gold: her tune, as big as it gets
+-  55.80 s (f1674): gold, gold, gold
+-  56.52 s (f1696): the cushion lands
+-  57.50 s (f1725): his cloth
+-  57.53 s (f1726): his march has got small
+-  59.22 s (f1776): she breathes on the pane
+-  60.10 s (f1803): a smiley
+-  61.53 s (f1846): a mirror goes white
+-  61.60 s (f1848): the shower
+-  61.65 s (f1849): her tiptoe, straight into frame 0
+-  62.30 s (f1869): the same smile
+-  62.83 s (f1885): into the white and out of the king's window
+-  63.48 s (f1904): butter on glass

@@ -1,20 +1,20 @@
-# "Why She Buttered the King's Windows": script v1, v2 and v3 (2027-01-01), the owner picks one
+# "Why She Buttered the King's Windows": version 3, recorded by the owner (2027-01-01)
 
-- **Type:** story lane (§1c), FICTION around a real mechanism. Somebody weak fools somebody stronger, test 2 of 3 (ANALYTICS.md). Story brief: `BRIEF.md`.
+- **Type:** story lane (§1c), FICTION around a real mechanism. Somebody weak fools somebody stronger, test 2 of 3 (ANALYTICS.md). Story brief: `BRIEF.md`. Versions 1 and 2 are in the git history.
 - **Scorecard (§1d):** 5/5.
 - **Title:** Why She Buttered the King's Windows
 - **Description:** He made her wipe every window clean. That was her plan. #shorts #story #animation
-- **Frame 1:** the maid's calm face close to a tall blue night window, one buttered finger already moving on the glass; behind her, small and gold-lit, the king screams on his chair.
-- **KC cameo:** sits in the barrel the villagers open, sipping chai; the lid goes back on (line 10, about 1 s).
-- **Loop:** the last line sends the viewer to draw on his own mirror; the last picture is her buttered finger touching the glass, as in frame 1.
-- **Composition:** `ButterwindowsShort` (`video/src/videos/butterwindows/`, from `starter/`).
+- **Composition:** `ButterwindowsShort` (`video/src/videos/butterwindows/`).
+- **Frame 1:** from outside the glass: her calm face, a buttered finger on the window, the king furious on his chair behind her.
+- **KC cameo:** sits in the barrel the villagers open, sipping chai (line 12, about 27.5-28.4 s).
+- **Loop:** through the white bathroom mirror and out of the king's window, back to frame 1.
 
 ## Facts and sources
 - FICTION: the king, the maid, the village, the gold.
 - REAL: a greasy finger mark changes how water settles on glass, so an old drawing shows up again when the glass fogs.
   (Gizmodo, "The Science of Leaving Ominous Messages on Bathroom Mirrors"; The Naked Scientists, "Why does soap stop mirrors from fogging?")
 - **Not settled:** which way it looks. Those two say the greasy line stays clear. Leach et al., Langmuir 2006 (PMC2631394) say contaminated glass
-  fogs and very clean glass stays clear. So line 16 only says that fog "won't sit right on grease", which is true either way.
+  fogs and very clean glass stays clear. Line 19 ("fog won't sit right on it") is true either way; the picture shows dark lines in white.
 - EXAGGERATED: how sharp the lines stay after wiping.
 - TO TEST by the owner: butter on a bathroom mirror, wiped with a dry cloth, then a hot shower. Dark lines in white fog, or the other way round?
 
@@ -23,64 +23,58 @@
 - [x] Never "a true story". The mirror prank is harmless and works with an ordinary finger.
 
 ## Rules for this short
-- He never gets off the chair before line 19, and no line says so before line 15. It clinks (sound and a small bounce) in lines 2, 8 and 11.
-- **Line 15: he wipes the window from the chair.** The brief had him run to it, but then the chair is empty and the gold is found too early. He hooks a foot round the chair leg and stretches.
-- Until line 13 we never see a whole shape: only her finger, the butter, part of a line. No fogged palace window. One small kitchen pane is fogged by the kettle in line 5, unmentioned.
-- Words not used before line 13: fog, steam, breath, grease, mirror, arrow.
-- She draws on the inside of the glass. Blue night outside, warm gold inside; nothing that looks like moneypot.
+- He never gets off the chair before line 23. It clinks in lines 2 and 11 (sound and a small bounce), never mentioned.
+- Until line 17 no whole shape is shown: only her finger, the butter, part of a line. No fogged palace window before line 15; one small kitchen pane is fogged by the kettle in line 7.
+- The narrator never says who is talking; every quote opens on the speaker's face.
 
-## Lines (v1) and what we see
+## Lines and what we see
 | # | Line | What we see |
 |---|---|---|
-| 1 | This maid is buttering the king's window, and he's screaming. | Frame 1; then close-up: buttered finger on cold blue glass |
-| 2 | [shouting] "Wipe that off!" So she does. It looks clean. | He thumps the arm of the chair, it clinks; cloth across the glass, clear view of the snow |
-| 3 | The village gold is gone. She knows who took it, but who believes a maid over a king? | Through that window: villagers round an empty chest in the snow; her face reflected, the king small behind her |
-| 4 | Next night, next window. | The lens slides along the wall to the next tall window, the finger is already on it |
-| 5 | He locks up the butter. She has more under her cap. | Kitchen: big padlock on the butter dish, the small fogged pane behind the kettle; she lifts her cap, a pat of butter on her hair |
-| 6 | He posts a guard. The guard eats half of it. | A stiff guard by the window, cheeks full, butter on his moustache |
-| 7 | By winter, she's done every window in the palace. | Long move past window after window, all shining clean, snow rising outside |
-| 8 | Then he invites the whole village to a feast. | Doors open, lanterns and crowd pour in; he settles deeper in the chair, clink |
-| 9 | [laughs] "Looking for your gold? Search my palace!" | His grin, arms wide, seat firmly down |
-| 10 | They check the beds, the barrels, even the chimney. Nothing. | Mattress up; barrel lid up (KC); a sooty face upside down in the fireplace |
-| 11 | The maid just smiles, and pours the tea. | Her calm face behind the spout; he wriggles, clink |
-| 12 | Two hundred cups of hot tea. One freezing night. | Low run along the long table, cup after cup; ice on the outside of the glass |
-| 13 | And every window turns white. | White creeps up the tall panes, the blue night disappears |
-| 14 | Then a dark line appears. Then another. Arrows. One in every window, all pointing at his chair. | Macro: one line, then the second; pull back to one arrow; then the whole hall, every arrow aimed at him |
-| 15 | Without getting up, he wipes one. It comes right back. | Foot hooked on the chair, body stretched out flat, sleeve on the glass; it whitens, the arrow returns |
-| 16 | You see, butter wipes off, but the grease stays, and fog won't sit right on grease. | Macro: cloth takes the yellow, a thin shine stays; droplets gather round it |
-| 17 | And his chair is the one place nobody searched. | Two hundred heads turn; slow push on the chair, one coin edge in the seam |
-| 18 | Nobody asks a king to stand up. So she does. | She stands in front of him, offers a hand, calm |
-| 19 | He stands, and the gold pours out. | The seat bursts open, coins flood down the steps towards the lens (biggest motion) |
-| 20 | Now the king cleans the windows. | Daylight; he is on a ladder in an apron, bucket, crown crooked |
-| 21 | She breathes on one, and a smiley appears. "You missed a spot." | Her breath, two dots and a curve; his face behind the glass |
-| 22 | So draw one on your bathroom mirror, and wait for the next shower. | An ordinary bathroom mirror whitens, a smiley comes up; her buttered finger touches the glass (loop) |
+| 1 | She butters the king's window like a slice of toast. | From outside the glass: her calm face, one buttered finger drawing a thick yellow streak; behind her the king on his chair, furious |
+| 2 | "My window! Wipe it off!" | Past her shoulder and into his face; he thumps the chair, it clinks |
+| 3 | So she does, and it shines like new. | From outside: the cloth takes the butter, the pane shines |
+| 4 | But the village gold is missing, and she knows who has it. | Village at dusk: an empty chest, sad faces, the palace with one lit window above them; the lens flies into that window |
+| 5 | Her word against a king's? No chance. | Out of the same window: she looks at him from the corner of her eye, he sits behind her, huge |
+| 6 | Next night, another window. | Along the outer wall to the next window; her finger is already on it |
+| 7 | "Lock up the butter!" More under her cap. | He points; kitchen: a fat padlock, a small pane fogged by the kettle (clue), she lifts her cap: butter |
+| 8 | "Guard that window!" The guard loves butter. | Closer, angrier; the guard at the window, cheeks full, she goes on drawing beside him |
+| 9 | By the first snow, every window in the palace is buttered, wiped, and forgotten. | Along the wall, window after window, while the snow begins; then the whole palace, every pane clean |
+| 10 | Then he invites the whole village to a feast. | The hall in gold light, the crowd streams in, he spreads his arms and stays on his chair |
+| 11 | [laughs] "Want your gold? Go on, search my palace!" | His grin; he bounces on the seat, clink |
+| 12 | They flip the beds, empty the barrels, climb the chimney. Nothing. | One slide through three rooms: a mattress goes up, KC sits in the barrel with his chai, a sooty man drops out of the chimney |
+| 13 | "Tea, anyone?" And why is she smiling? | Her calm face behind the teapot, the king small behind her |
+| 14 | Two hundred hot cups. Freezing cold glass. | Low along the table, cup after cup, steam; up to the frosty window |
+| 15 | One by one, the windows go white. | The whole hall from the front: left, right, top, white |
+| 16 | And in the white, something is drawing itself. | In on the left window: a dark line grows, nobody there |
+| 17 | An arrow. Then another. And every one points at his chair. | The arrow is done; past his frightened face the next one; then the big picture: from the left, from the right, from above, all at the chair |
+| 18 | "Wipe it off!" So she does. It comes right back. | The same shout as in line 2; from outside: the cloth opens a hole in the white, her face looks out; the white closes, the arrow is back |
+| 19 | You see, wiping never gets all the grease, and fog won't sit right on it. | Macro: the cloth takes the yellow, a thin shine stays; fine drops cover everything but the shine |
+| 20 | Two hundred heads turn to the one place nobody searched. | The crowd from the chair's side: every head turns to us; then the chair, one coin edge in the seam |
+| 21 | Because who asks a king to stand up? | Up to his face: sweat |
+| 22 | "Up, please." | She stands in front of him with the teapot, calm |
+| 23 | He gets up, and the gold comes crashing down. | The seat bursts, coins flood down the steps towards the lens (biggest motion) |
+| 24 | Now the king does the windows. | Winter morning, from outside: he wipes, crown crooked, in an apron |
+| 25 | She breathes on one. A smiley. "You missed a spot." | She leans in beside him, her breath whitens the pane, a smiley shows up |
+| 26 | Your bathroom mirror does it too. | A bathroom today: the mirror whitens, a smiley comes up |
+| 27 | Draw one tonight, and wait. | Into the white mirror and out of the king's window: her finger on the glass, frame 1 |
 
-219 words, about 58 s at 3.75 words/s. "Search my palace!" to "Nothing." runs from about 22 to 26 s; everything big (white windows, arrows, gold) comes after 30 s.
+## Voice
+- The owner's take of 2027-01-01, narrator **Mike** ("2D 3D POV Storytime YT Voice"), stability 45, similarity 75. Words unchanged, speed unchanged.
+- Only the pauses are shortened (`tighten_gaps.py --max 0.2`): 64.4 s, 3.49 words/s, no gap over 0.2 s. Whisper skipped the first 30 s: transcribed in pieces, put together by `voice/fix_words.py`. The laugh is captioned "Ha!".
 
-## ElevenLabs v3 paste (model Eleven v3, voice Mike as in moneypot, stability 45 / similarity 75, speed 1.15; one block)
-```
-This maid is buttering the king's window, and he's screaming. [shouting] "Wipe that off!" So she does. It looks clean. The village gold is gone. She knows who took it, but who believes a maid over a king? Next night, next window. He locks up the butter. She has more under her cap. He posts a guard. The guard eats half of it. By winter, she's done every window in the palace. Then he invites the whole village to a feast. [laughs] "Looking for your gold? Search my palace!" They check the beds, the barrels, even the chimney. Nothing. The maid just smiles, and pours the tea. Two hundred cups of hot tea. One freezing night. And every window turns white. Then a dark line appears. Then another. Arrows. One in every window, all pointing at his chair. Without getting up, he wipes one. It comes right back. You see, butter wipes off, but the grease stays, and fog won't sit right on grease. And his chair is the one place nobody searched. Nobody asks a king to stand up. So she does. He stands, and the gold pours out. Now the king cleans the windows. She breathes on one, and a smiley appears. "You missed a spot." So draw one on your bathroom mirror, and wait for the next shower.
-```
-
-## Version 2 (asked for by the owner, 2027-01-01)
-Same story, told as if she were just a bad maid. 217 words, about 58 s. Facts, safety, hidden clues and the chair rule stay as above. What changes in the picture:
-- The guard licks the glass instead of eating from the dish.
-- "More tea?": her face, dead calm, in the middle of the torn-up hall.
-- She speaks the payoff herself: "you're sitting on it." The maid nobody would believe says it out loud, with every window backing her up.
-- Last line: a bathroom mirror whitens and a smiley looks back; then her buttered finger on the glass (loop).
-
-```
-The worst maid in the palace cleans the windows with butter. [shouting] "Butter? Wipe it off!" She wipes it till it shines. But the village gold is gone, and she knows who took it. Who believes a maid over a king? Monday, one window. Tuesday, the next. He locks up the butter. She lifts her cap. More butter. He posts a guard. The guard licks the glass. A hundred windows, buttered and wiped, and not one mark. So the king throws a feast for the whole village. [laughs] "Lost your gold? Search my palace!" Under the beds, inside the barrels, up the chimney. Nothing. "More tea?" Two hundred hot cups. One icy night. And the glass turns white. Then a line shows up. Then two more. An arrow. One in every window, all aimed at the king's chair. He stretches over and rubs one out. It comes back. You see, wiping leaves a little grease, and fog won't sit right on grease. They searched every room, but nobody asked the king to stand. "Sir, you're sitting on it." Up he gets, and out pours the gold. Now he does the windows. She breathes on one, and a smiley shows up. "You missed a spot." So if your bathroom mirror smiles at you after a shower, somebody got there first.
-```
-
-## Version 3 (asked for by the owner, 2027-01-01)
-Told mostly in quotes, and the narrator never says who is talking. 224 words, about 60 s. Facts, safety and hidden clues stay as above. What changes in the picture:
-- Every quote opens on the speaker's face, mouth already moving, so it is clear without a narrator.
-- "The guard loves butter": his cheeks are full, the dish is half empty.
-- **The king does not wipe the arrow himself.** He shouts the same order as in line 2 and she obeys as always; this time it comes back. He never has to leave the chair.
-- "Up, please.": she stands in front of the chair with the teapot, dead calm.
-- Last picture: a smiley on a bathroom mirror, then her buttered finger on the glass (loop).
-
+## ElevenLabs v3 paste (version 3)
 ```
 She butters the king's window like a slice of toast. [shouting] "My window! Wipe it off!" So she does, and it shines like new. But the village gold is missing, and she knows who has it. Her word against a king's? No chance. Next night, another window. [shouting] "Lock up the butter!" More under her cap. [shouting] "Guard that window!" The guard loves butter. By the first snow, every window in the palace is buttered, wiped, and forgotten. Then he invites the whole village to a feast. [laughs] "Want your gold? Go on, search my palace!" They flip the beds, empty the barrels, climb the chimney. Nothing. "Tea, anyone?" And why is she smiling? Two hundred hot cups. Freezing cold glass. One by one, the windows go white. And in the white, something is drawing itself. An arrow. Then another. And every one points at his chair. [shouting] "Wipe it off!" So she does. It comes right back. You see, wiping never gets all the grease, and fog won't sit right on it. Two hundred heads turn to the one place nobody searched. Because who asks a king to stand up? "Up, please." He gets up, and the gold comes crashing down. Now the king does the windows. She breathes on one. A smiley. "You missed a spot." Your bathroom mirror does it too. Draw one tonight, and wait.
 ```
+
+## Build, draft 1 (2027-01-01)
+- `video/src/videos/butterwindows/`: `story.ts` (38 shots, 19 cuts), `glass.ts` (the panes: butter, fog, grease, frost, drawn on canvases in metres), `people.ts`, `place.ts`, `props.ts`, `world.ts`.
+- **We watch her from outside, through the glass.** So her face is always towards us while she works, and the king is always in the picture behind her.
+- **The key picture (41-42.6 s):** two tall windows beside the throne and a round one above it, seen from the front: one arrow from the left, one from the right, one from above.
+- **Changed from the brief:** he never wipes an arrow himself. He shouts line 2 again and she obeys; he only leaves the chair in line 23.
+- **Hand:** her round black palm gets one short pointing finger with butter on it, only where she draws, because the story is about a finger.
+- **Transitions:** 5 (guideline 3), reasons in `story.ts`: into the lit palace window, along the wall to the next window, a whole autumn along the wall, his wave to the search, through the bathroom mirror back to frame 1.
+- **Sound:** her tiptoe in D (music box), his fat march in D minor on the same grid; at the gold her tune gets his whole band. An arrow is a finger squeaking on glass. No made voices (`audio/cues.md`).
+- **Checks without rendering:** pace PASS (64.4 s, 3.49 words/s), `tsc` clean, every frame builds (at most 103 draw calls, 0.63 M triangles), 0 shader errors, `framing_check` 0 FAIL / 23 WARN (mostly the lens close to the king on purpose), mix -14.2 LUFS, -1.3 dBTP.
+- **Only a render can show:** how the fog and the dark lines look against the night, the candle light in the hall, faces through the glass, `motion_check`, `look_check` (night and candlelight are planned everywhere except 6.3-7.9 s and 57.5-63.2 s).
+- New check scripts: `scripts/butterwindows_board.ts` (flat sketches, panes included), `_compile.mjs`, `_light.mjs`.
