@@ -46,3 +46,10 @@ They are lit by the real lights of the scene. A face behind glass at night needs
 - Sheen on cloth and hair is the cloth's own colour. White sheen made every robe pale.
 - Skin, hair and beard must differ in brightness, not only in hue: warm light turns them all orange.
 - Somebody who belongs to a shot stays until the lens has left him.
+
+## An open mouth needs a cause (carried, draft 1)
+The owner saw "a weird laughing face without any reason": `joy`, `laugh` and `grin` held for 1-2 s while nobody spoke.
+- Open mouth only for the one who speaks, a laugh the voice names, a shock, or a leap (12 frames or so). Otherwise `smile`, `smug`, `calm`, `neutral`, `strain` (carrying something).
+- A laugh moves: modulate `h`, or swap a frozen crowd between `laugh` and `chuckle`, each person in his own time. It stops when the line stops.
+- Sleeping is `sleep`. `happy` and `laugh` shut the eyes upward and read as laughing.
+- Drive `talking()` with the loudness of the real voice per frame (`VOICE` in `carried/beats.ts`), not with a sine.

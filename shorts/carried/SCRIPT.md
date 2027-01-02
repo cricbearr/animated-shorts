@@ -74,6 +74,15 @@ A man arrives at the police test lying on a door. [shouting] "Get up!" "Is it my
 - **Only a render can show:** the light through the windows, the night and the bed, the window into his back, motion blur in the two turns, `motion_check`, `look_check` (planned dark: 15.6-17.0 s and 27.5-30.4 s).
 - Check scripts: `scripts/carried_board.ts` (flat sketches), `_compile.mjs`, `_light.mjs`.
 
+## Build, draft 2 (2027-01-02)
+Owner on draft 1: "can be improved. I see people having a weird laughing face for without any reason sometimes."
+- **Faces.** Cause: open-mouth faces (`joy`, `laugh`, `grin`) were held for 1-2 s with nobody speaking, the sleeping man had laughing eyes, toothy `pained` read as a grin. Now an open mouth needs a cause: the speaker's own line, "Everybody laughed" (the only laugh, mouths going ha-ha, each person in his own time), a shock, and 12 frames of the leap. The queue stares instead of laughing at him; the carriers look strained, mouth shut; he himself is calm.
+- **Lips** follow the real loudness of the voice (`VOICE` in `beats.ts`), so they close between words.
+- **The bed.** The police hall hung sideways behind him; now he lies in his own bedroom: night-blue wall, window, moon, boards (`bedroom` in `props.ts`).
+- **Camera.** Slower moves, and round or over people instead of through their heads (up the steps, "Next!", "Impossible!"); the officer and the new policeman are both whole in "Now you, sir". 31 set-ups, 0 cuts, the same 4 transitions.
+- **Small:** the hat no longer hides the new policeman's eyes, the baton no longer crosses the officer's face, yesterday's light is cooler and greyer.
+- **Draft 1, measured on the render:** near-static 12 %, median 28, 16 fast moves that measure like cuts (fail), brightness 160. **Draft 2 on the flat sketches** (draft 1 there: 12 fast moves): near-static 10 %, median 27, 8 fast moves; `framing_check` 0 FAIL / 9 WARN, 0 shader errors, nothing close to the lens.
+
 ## Version 2, in case the owner prefers it
 Its line table is in the git history (9917fc8).
 ```

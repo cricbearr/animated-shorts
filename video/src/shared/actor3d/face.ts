@@ -10,6 +10,8 @@ export const FACES = {
   doubt: F({ lid: 0.34, c: -0.25, s: 0.5, bs: 1.1, w: 0.42 }), worry: F({ c: -0.7, ba: -0.9, by: 0.5, w: 0.46, wob: 0.5 }), nervous: F({ c: -0.1, ba: -0.8, by: 0.6, w: 0.7, h: 0.16, t: 1, wob: 1, px: 0.72 }), sad: F({ lid: 0.3, c: -0.9, ba: -1, by: 0.3, w: 0.44 }),
   angry: F({ lid: 0.26, low: 0.16, c: -0.8, ba: 1.15, by: -0.35, w: 0.6 }), snarl: F({ lid: 0.26, low: 0.25, c: -0.7, ba: 1.2, by: -0.35, w: 0.8, h: 0.3, t: 1 }), stern: F({ lid: 0.3, c: -0.45, ba: 0.7, by: -0.2, w: 0.5 }), grump: F({ lid: 0.42, c: -0.8, ba: 0.5, by: -0.25, w: 0.48 }),
   pained: F({ lid: 0.9, low: 0.5, c: -0.6, ba: -0.4, by: -0.1, w: 0.75, h: 0.22, t: 1 }), dazed: F({ lid: 0.5, c: -0.1, w: 0.4, wob: 1, by: 0.4, bs: 0.5, px: 0.7 }), blow: F({ lid: 0.2, c: 0, w: 0.17, h: 0.2, by: 0.3 }), chew: F({ low: 0.8, c: 0.4, w: 0.4, by: 0.4 }),
+  /** asleep (happy and laugh shut the eyes upward, which reads as laughing); the small half of a laugh, to go to and fro with laugh; carrying something heavy, mouth shut */
+  sleep: F({ lid: 1, c: 0.35, w: 0.4 }), chuckle: F({ low: 0.95, c: 1.15, w: 0.8, h: 0.3, t: 1, by: 0.45 }), strain: F({ lid: 0.3, low: 0.22, c: -0.35, ba: 0.55, by: -0.15, w: 0.44 }),
 } satisfies Record<string, Face>;
 export type Look = keyof typeof FACES;
 const mixF = (a: Face, b: Face, k: number): Face => { const o = {} as Face; for (const q of Object.keys(a) as (keyof Face)[]) o[q] = lp(a[q], b[q], k); return o; };
