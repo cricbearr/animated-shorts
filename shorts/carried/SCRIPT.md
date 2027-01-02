@@ -83,6 +83,13 @@ Owner on draft 1: "can be improved. I see people having a weird laughing face fo
 - **Small:** the hat no longer hides the new policeman's eyes, the baton no longer crosses the officer's face, yesterday's light is cooler and greyer.
 - **Draft 1, measured on the render:** near-static 12 %, median 28, 16 fast moves that measure like cuts (fail), brightness 160. **Draft 2 on the flat sketches** (draft 1 there: 12 fast moves): near-static 10 %, median 27, 8 fast moves; `framing_check` 0 FAIL / 9 WARN, 0 shader errors, nothing close to the lens.
 
+## After draft 2 (2027-01-02): owner "looks fine"; fixed from the self review, final next
+- Draft 2 measured on the render: all four motion gates pass (near-static 10 %, median 30, 11 fast moves, no frozen run).
+- A purple oval floated in the doorway at 7.1-8.3 s: the window into his back was only hidden after he had been on screen. It is off by default now. The flat sketches do not draw that plate, so only a render shows it.
+- A carrier's hat hid him just before the leap: the camera now goes up and over them (`stand~over`), and the door comes in from the side.
+- The hall's wall panels poked through the bedroom floor for a few frames: the boards no longer fold, only the wall does; it is gone before the light comes on.
+- His eyes were cut in half in the leap (`joy` lifts the lower lids): open now. The night over the red line is blue instead of brown.
+
 ## Version 2, in case the owner prefers it
 Its line table is in the git history (9917fc8).
 ```
