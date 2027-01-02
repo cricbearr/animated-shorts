@@ -3,8 +3,8 @@
 - **Type:** story lane (§1c), FICTION around a real mechanism. Somebody weak fools somebody stronger, test 3 of 3 (ANALYTICS.md). Story brief: `BRIEF.md`.
 - **What is tested:** length. 157 words, 44.7 s of speech, 45.4 s in all (1363 frames). The brief wanted Mike, the owner recorded Alex: so against butterwindows two things change, length and voice.
 - **Scorecard (§1d):** 4.5/5.
-- **Title:** Why His Friends Carried Him to the Test
-- **Description:** He won't put a foot down until they call his name. #shorts #story #animation
+- **Title:** Why His Friends Had to Carry Him
+- **Description:** He refuses to stand up until it's his turn. #shorts #story #animation
 - **Composition:** `CarriedShort` (`video/src/videos/carried/`).
 - **Frame 1:** his happy, wide-awake face and his socks in the air, lying on a door on four friends' shoulders, already marching down a busy street at us.
 - **KC cameo:** in the queue at the open door, sipping chai, when the officer measures again (line 10, about 23.9-25.3 s).
