@@ -41,7 +41,7 @@ def main():
     while i < len(joined):
         t = list(joined[i])
         bare = t[0].strip(".,!?;:\"")
-        if len(bare) <= 2 and i + 1 < len(joined) and joined[i + 1][1] - t[2] < 0.25 and not t[0][-1:] in ".,!?":
+        if len(bare) <= 2 and i + 1 < len(joined) and joined[i + 1][1] - t[2] < 0.25 and not t[0].rstrip('"')[-1:] in ".,!?":  # never across the end of a sentence, quoted or not
             n = joined[i + 1]
             t = [t[0] + " " + n[0], t[1], n[2]]
             i += 1

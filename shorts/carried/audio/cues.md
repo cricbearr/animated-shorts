@@ -1,0 +1,77 @@
+# Why His Friends Carried Him to the Test - sound cues
+
+Length 45.433 s, 48 kHz stereo 24-bit. Integrated -14.1 LUFS, true peak -1.3 dBTP.
+
+-   0.00 s (f0): music: the parade, on their feet
+-   0.03 s (f1): four friends in step, a door that creaks
+-   0.10 s (f3): somebody jumps aside
+-   0.17 s (f5): he waves
+-   2.73 s (f82): his arm shoots out: stop
+-   2.73 s (f82): the door rocks
+-   4.57 s (f137): one finger
+-   4.60 s (f138): the queue: feet and clapping hands, no voices
+-   5.23 s (f157): up the steps
+-   7.77 s (f233): a fanfare for one
+-   7.83 s (f235): a royal wave
+-   8.75 s (f262): the lens turns round: yesterday
+-   8.93 s (f268): rain on the windows: yesterday
+-   9.10 s (f273): the tune on a music box, in minor
+-   9.67 s (f290): the bar comes down
+-  10.40 s (f312): on his hair
+-  11.73 s (f352): one finger too low
+-  12.63 s (f379): off comes the hat
+-  12.87 s (f386): it spins on his finger
+-  14.57 s (f437): the whole hall
+-  15.60 s (f468): a clock
+-  15.60 s (f468): one night goes over the line
+-  15.70 s (f471): the light goes
+-  15.73 s (f472): one night, on a music box
+-  16.63 s (f499): birds: morning
+-  17.27 s (f518): next!
+-  17.93 s (f538): he slides off the door
+-  18.60 s (f558): two feet on the floor
+-  18.87 s (f566): a drum roll
+-  18.87 s (f566): the bar comes down
+-  20.23 s (f607): and stops
+-  20.70 s (f621): on the line
+-  20.70 s (f621): on the line
+-  22.10 s (f663): down on his knees
+-  22.17 s (f665): his stomp on tiptoe
+-  22.30 s (f669): knocks on the sole
+-  22.67 s (f680): both hands in his hair
+-  23.00 s (f690): he shakes the ruler
+-  23.50 s (f705): bar up
+-  23.90 s (f717): bar down
+-  24.30 s (f729): same place
+-  24.43 s (f733): somebody in the queue sips his chai
+-  26.13 s (f784): he points at us
+-  27.17 s (f815): the room tips over and is a bed
+-  27.63 s (f829): the quilt
+-  28.47 s (f854): five cushions fill up
+-  28.53 s (f856): one note up for every cushion
+-  29.90 s (f897): and up again
+-  30.53 s (f916): and one note down
+-  30.53 s (f916): the clock runs
+-  30.67 s (f920): and they go flat
+-  31.83 s (f955): the friends run in
+-  32.33 s (f970): he leaps
+-  32.70 s (f981): onto the door
+-  32.73 s (f982): he didn't stand: the whole band
+-  33.00 s (f990): and away with him
+-  33.27 s (f998): the officer takes off his hat
+-  33.80 s (f1014): the hat flies, out of the morning
+-  34.57 s (f1037): the parade in the evening, slower, his
+-  34.67 s (f1040): and lands in the evening
+-  35.13 s (f1054): the baton
+-  37.10 s (f1113): he marches under the bar
+-  38.43 s (f1153): down comes the bar, and down
+-  38.83 s (f1165): four notes down
+-  39.80 s (f1194): on his hair
+-  40.07 s (f1202): one finger too low
+-  40.60 s (f1218): the officer's words, the parade's tune
+-  40.60 s (f1218): the whole queue
+-  40.73 s (f1222): the same hat, another finger
+-  42.30 s (f1269): out of the hall, into the next morning
+-  42.47 s (f1274): the parade, straight into frame 0
+-  42.93 s (f1288): the same four friends, in step
+-  43.97 s (f1319): the officer waves like a king

@@ -27,6 +27,11 @@ act(king, (g) => ({ p: KING, yaw: 0, sit: 1, seatY: 0.64, l: [..], r: [..], lean
 - **Calm means still.** Somebody who sits and glares breathes and blinks, nothing else. The owner called a bouncing king "a doll".
 - `yaw` 0 looks toward +z. Cheat 15-25 degrees toward the lens so the face stays readable.
 
+## Lying, hopping, a lifted foot (carried, 2027-01-02, waiting for the owner's render)
+- `Pose3.feet` / `knee` / `toe` place the feet in the person's own space; left out, nothing changes. Somebody who lies down is a normal puppet inside a holder group that is laid on the door or bed
+  (`lay`, `aim` in `videos/carried/world.ts`): the pose stays simple, only the holder turns. `aim` turns a head toward the lens whatever the body does.
+- The same man can lie in bed by rolling the lens 90 degrees while the wall becomes a mattress: no cut, no second set.
+
 ## Near and far
 Puppets for everybody who is close; `Crowd3` for the rest. No flat cards next to puppets (KC apart). One puppet costs about 35 draw calls and 40 k triangles:
 up to 8 in one picture.
