@@ -6,6 +6,7 @@
 - **Title:** Why His Friends Had to Carry Him
 - **Description:** He refuses to stand up until it's his turn. #shorts #story #animation
 - **Composition:** `CarriedShort` (`video/src/videos/carried/`).
+- **Cover:** still `CarriedCover`, `thumbnail/BRIEF.md`, waiting for the owner.
 - **Frame 1:** his happy, wide-awake face and his socks in the air, lying on a door on four friends' shoulders, already marching down a busy street at us.
 - **KC cameo:** in the queue at the open door, sipping chai, when the officer measures again (line 10, about 23.9-25.3 s).
 - **Loop:** the officer wants his hat back, so the last picture is the officer carried to work on the same door, same street, same lens as frame 1.

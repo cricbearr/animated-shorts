@@ -45,7 +45,10 @@ const over = (x: number, k = 1.9) => { const t = c01(x) - 1; return 1 + (k + 1) 
 const ahead = (p: V3, yaw: number, side: number, y: number, fwd: number): V3 => [p[0] + Math.cos(yaw) * side + Math.sin(yaw) * fwd, p[1] + y, p[2] - Math.sin(yaw) * side + Math.cos(yaw) * fwd];
 const K3 = (...x: [number, V3][]) => (g: number): V3 => { let r = x[0][1]; for (let i = 1; i < x.length; i++) if (g > x[i - 1][0]) r = mix3(x[i - 1][1], x[i][1], sm((g - x[i - 1][0]) / (x[i][0] - x[i - 1][0]))); return r; };
 
-export const carriedWorld = async (): Promise<StageWorld> => {
+/** the cover (shorts/carried/thumbnail/BRIEF.md): seen from above and in front, the door with him on it, the four under it */
+const CF = 12;
+const COVER = (() => { const z = march(CF).z, on: V3 = [0, 1.22, z + 0.2], size = 3.95, fov = 30, el = (50 * Math.PI) / 180, d = size / (2 * Math.tan((fov * Math.PI) / 360)), pos: V3 = [0.0, on[1] + Math.sin(el) * d, on[2] - Math.cos(el) * d]; return { pos, look: on, fov, roll: 0, blur: 0, focus: on }; })();
+export const carriedWorld = async (_load?: unknown, cover = false): Promise<StageWorld> => {
   const root = new THREE.Group(), SE = season(), mt = materials(paintAll(), SE), PL = places(mt, root), L = Object.fromEntries(MOODS.map((k) => [k, new StageLight(root, SKY[k], SUN[k], [ROOM(k === "yday" ? "soft" : k === "night" ? "lamplit" : "sunlit", k === "eve" ? 0.85 : 1)])])) as Record<Mood, StageLight>;
   const RL = ruler(root, mt), DR = door(root, mt), BD = bed(root, mt), QT = quilt(root, mt), BR = bedroom(root), CU = new Cushions(root, mt), BT = baton(root, mt); portrait(root, mt); const DRW = new THREE.Group(); root.add(DRW); DRW.add(DR);
   const holdH = new THREE.Group(), holdO = new THREE.Group(); root.add(holdH, holdO); const hero = new Puppet(holdH, HERO), officer = new Puppet(holdO, OFFICER), cop = new Puppet(root, COP), pals = FRIENDS.map((q) => new Puppet(root, q)), kc = new LitCard(root);
@@ -63,7 +66,7 @@ export const carriedWorld = async (): Promise<StageWorld> => {
   const aim = (q: Puppet, dir: V3, roll = 0) => { Z.set(...dir).normalize(); X.crossVectors(Y.set(0, 1, 0), Z).normalize(); Y.crossVectors(Z, X); M4.makeBasis(X, Y, Z); Q1.setFromRotationMatrix(M4); Q1.multiply(Q2.setFromAxisAngle(Z.set(0, 0, 1), roll)); q.root.updateMatrixWorld(true); q.head.parent!.getWorldQuaternion(Q2); q.head.quaternion.copy(Q2.invert().multiply(Q1)); };
 
   const frame = (moment: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): StageFrame => {
-    const f = Math.floor(moment + 1e-6), t = f / 30, c = camOf(moment), id = pictureAt(f), mood = moodAt(f), S = at, macro = id === "gap" || id === "bar~line" || id === "under~gap";
+    const f = cover ? CF : Math.floor(moment + 1e-6), t = f / 30, c = cover ? COVER : camOf(moment), id = pictureAt(f), mood = moodAt(f), S = at, macro = id === "gap" || id === "bar~line" || id === "under~gap";
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll); cam.fov = c.fov; cam.near = 0.03; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     // ---------------- light: one room and one street, seen through one door ----------------
     for (const k of MOODS) L[k].sun.visible = L[k].sky.visible = L[k].bounce.visible = k === mood;
@@ -147,6 +150,9 @@ export const carriedWorld = async (): Promise<StageWorld> => {
     { const g0 = f >= OUT ? f - TOTAL : f, ppl: [number, number, number, number][] = [[3.0, 12.6, 1, 4], [-3.1, 11.6, 3, 4], [3.2, 17.6, 2, 2], [-3.0, 19.0, 5, 2], [2.9, 24.5, 0, 2], [-3.1, 26.5, 4, 2], [3.1, 8.9, 5, 4], [-3.3, 31, 2, 7], [3.2, 33, 3, 7]]; if (street) ppl.forEach(([x, z, k2, po], i) => crowd.put(k2, po, [x, 0.12, z], x > 0 ? -1.9 + sway(i) : 1.9 + sway(i), {})); // two who have to jump aside
       if (street) [[1.15, 11.4, 4, 1], [-1.2, 13.6, 2, -1]].forEach(([x, z, k2, s], i) => { const hit = i ? -28 : 12, u = sm((g0 - hit + 12) / 11); if (g0 > hit + 260) return; crowd.put(k2, g0 < hit - 12 ? 7 : 4, [x + s * 1.35 * u, 0.28 * Math.sin(Math.PI * u), z], s > 0 ? -2.3 : 2.3, { roll: -s * 0.25 * Math.sin(Math.PI * u) }); }); }
     if (f >= S(15, 6) && f < OUT + 17) [[0.95, -9.5, 0], [1.6, -9.3, 3], [-2.15, -9.6, 1], [0.62, -9.75, 4]].forEach(([x, z, k2], i) => { if (i < 3) crowd.put(k2, upPose(i), [x, FL + hop(i + 60, 1.4), z], x > 0 ? -0.55 : 0.5, {}); });
+    // ================= the cover: nobody else in the street, he lies at ease with his chin on his hands, the four look up at him =================
+    if (cover) { crowd.begin(); const q = liesAt(m); lay(holdH, q.base, q.body, q.chest); act(hero, () => lies(8, { l: [-0.11, 1.27, 0.1], r: [0.11, 1.27, 0.1], face: { ...FACES.smug, lid: 0.3, c: 0.95, w: 0.66 } }), CF); aim(hero, toLens([m.x, tl.y + 0.6, m.z - 0.8], [0, 0.04, -1], 0.86), 0.12);
+      pals.forEach((p, i) => { const s = i % 2 ? 1 : -1, back = i > 1, z = m.z - (back ? -0.64 : 0.5), x = s * 0.78, hold = (dz: number): V3 => [s * (DOOR.w / 2 + 0.02), edgeY(m, z + dz) - 0.02, z + dz], inner = s > 0 ? "r" : "l", outer = s > 0 ? "l" : "r"; p.set(() => ({ p: [x, slopeAt(z), z], yaw: Math.PI + 0.1 * s, gait: { d: m.d + 0.31 * i, k: 1, stride: 0.6 }, [inner]: hold(0.06), [outer]: hold(-0.24), lean: 0.05, crouch: 0.2, head: [(back ? 0.1 : 0.16) * s, back ? -0.62 : -0.66, -0.07 * s], look: [0.35 * s, 0.1], sweat: 1, face: FACES[(["strain", "worry", "worry", "strain"] as Look[])[i]] }), CF); }); }
     crowd.end();
     // KC waits his turn in the queue, with his chai
     if (upto(CHECK.all + 2, CHECK.all + 66)) { kc.visible = true; kc.draw((g) => drawMascot(g.g, { pose: "sip", expr: "smug", wind: 0.3 + 0.2 * Math.sin(f * 0.17), look: -0.4 })); kc.place([1.76, FL, -8.95], cam, SUN.today, { scale: 0.84, floorY: FL + 0.008 }); }

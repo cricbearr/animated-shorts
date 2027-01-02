@@ -31,7 +31,7 @@ import { PENGUINS_FRAMES, PenguinsShort } from "./videos/penguins/Penguins";
 import { SHEEPDAM_FRAMES, SheepdamShort } from "./videos/sheepdam/SheepDam";
 import { SHEEPDAM2_FRAMES, Sheepdam2Short } from "./videos/sheepdam2/SheepDam2";
 import { MONEYPOT_FRAMES, MoneypotShort } from "./videos/moneypot/Moneypot";
-import { CARRIED_FRAMES, CarriedShort } from "./videos/carried/Carried";
+import { CARRIED_FRAMES, CarriedCover, CarriedShort } from "./videos/carried/Carried";
 import { BUTTERWINDOWS_FRAMES, ButterwindowsCover, ButterwindowsShort } from "./videos/butterwindows/Butterwindows";
 import { TOAST_FRAMES, ToastShort } from "./videos/toast/Toast";
 import { UMBRELLA_FRAMES, UmbrellaShort } from "./videos/umbrella/Umbrella";
@@ -95,6 +95,7 @@ export const Root: React.FC = () => (
     <Composition id="Sheepdam2Short" component={Sheepdam2Short} durationInFrames={SHEEPDAM2_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="MoneypotShort" component={MoneypotShort} durationInFrames={MONEYPOT_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="CarriedShort" component={CarriedShort} durationInFrames={CARRIED_FRAMES} fps={30} width={1080} height={1920} />
+    <Still id="CarriedCover" component={CarriedCover} width={1080} height={1920} />
     <Composition id="ButterwindowsShort" component={ButterwindowsShort} durationInFrames={BUTTERWINDOWS_FRAMES} fps={30} width={1080} height={1920} />
     <Still id="ButterwindowsCover" component={ButterwindowsCover} width={1080} height={1920} />
     <Composition id="UmbrellaShort" component={UmbrellaShort} durationInFrames={UMBRELLA_FRAMES} fps={30} width={1080} height={1920} />
